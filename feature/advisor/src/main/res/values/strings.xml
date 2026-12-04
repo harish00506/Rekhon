@@ -31,7 +31,7 @@
     <string name="advisor_verdict_comfortable_summary">Nothing objects to this one.</string>
     <string name="advisor_verdict_stretch_summary">You can do this, with something to accept below.</string>
     <string name="advisor_verdict_not_now_summary">This breaks something below. It is still your call.</string>
-    <string name="advisor_verdict_for">%1$s · %2$s</string>
+    <string name="advisor_verdict_for">%1$s, %2$s</string>
 
     <!-- The gate table. One row per check, in the order §13.1 runs them. -->
     <string name="advisor_gates_label">What was checked</string>
@@ -91,12 +91,12 @@
     <string name="advisor_alternative_none">Waiting alone will not change this answer.</string>
 
     <!-- Provenance (P-02, AI-ARC-006). -->
-    <string name="advisor_evidence">From %1$s v%2$s · %3$s</string>
+    <string name="advisor_evidence">From %1$s v%2$s, %3$s</string>
 
     <!-- The history (§13.2 — revisit why a past decision was made). -->
     <string name="advisor_history_label">What you asked before</string>
     <string name="advisor_history_empty">Nothing yet. Ask about something and it will be kept here.</string>
-    <string name="advisor_history_row">%1$s · %2$s</string>
+    <string name="advisor_history_row">%1$s: %2$s</string>
 
     <!--
       Issue 10.2 — §13.3's buy list and its interview. The questions state a fact and ask one thing;
@@ -104,13 +104,13 @@
       with the user's own answers quoted back.
     -->
     <string name="buylist_label">Your buy list</string>
-    <string name="buylist_intro">Put a wish here instead of buying it now. The app asks a little about it — more for the big ones — and keeps what you said.</string>
+    <string name="buylist_intro">Park a wish here instead of buying it now. The app asks a few questions and keeps your answers.</string>
     <string name="buylist_name_label">What do you want?</string>
     <string name="buylist_price_label">About how much? (₹)</string>
     <string name="buylist_add">Add to the list</string>
     <string name="buylist_empty">Nothing on the list yet.</string>
-    <string name="buylist_row">%1$s · %2$s</string>
-    <string name="buylist_score">Want score %1$d · %2$s</string>
+    <string name="buylist_row">%1$s, %2$s</string>
+    <string name="buylist_score">Want score %1$d: %2$s</string>
     <string name="buylist_outcome_keep">Worth keeping</string>
     <string name="buylist_outcome_park">Parked for now</string>
     <string name="buylist_outcome_suggest_remove">Maybe drop this one</string>
@@ -168,7 +168,7 @@
       AI-SIM and is formatted by MoneyFormatter; no number is written into the copy (P-03). The
       wording states the comparison and stops: the app simulates, the user decides (P-07).
     -->
-    <string name="sim_title">What if?</string>
+    <string name="sim_title">Loan &amp; debt calculator</string>
     <string name="sim_intro">Two questions with exact answers: whether to put spare money against a loan or invest it, and which debt to clear first.</string>
     <string name="sim_prepay_label">Pay off the loan, or invest?</string>
     <string name="sim_prepay_none">No loans on file, so there is nothing to prepay.</string>
@@ -176,6 +176,9 @@
     <string name="sim_return_label">Return you expect (%)</string>
     <string name="sim_tax_label">Tax on that return (%)</string>
     <string name="sim_prepay_run">Compare them</string>
+    <string name="sim_prepay_inputs">For %1$s against %2$s, at %3$d%% return and %4$d%% tax:</string>
+    <string name="sim_payoff_inputs">With %1$s extra a month:</string>
+    <string name="sim_payoff_inputs_none">With no extra each month:</string>
     <string name="sim_prepay_saved">Prepaying saves %1$s in interest and ends the loan %2$s sooner.</string>
     <plurals name="sim_months">
         <item quantity="one">%1$d month</item>
@@ -196,11 +199,31 @@
     <string name="sim_payoff_saved">Going dearest first saves %1$s and finishes %2$s sooner.</string>
     <string name="sim_payoff_same">Both ways come out the same here — the dearest debt is also the smallest.</string>
     <string name="sim_order">In order: %1$s</string>
-    <string name="sim_evidence">From %1$s v%2$s · %3$s</string>
+    <string name="sim_evidence">From %1$s v%2$s, %3$s</string>
     <string name="sim_simulating">Working it out…</string>
     <string name="sim_nothing_moved">Nothing has been paid or moved — this is arithmetic.</string>
 
     <string name="advisor_error">Something went wrong reading your data. Nothing was changed.</string>
     <string name="advisor_error_dismiss">Dismiss</string>
     <string name="advisor_back">Back</string>
+    <!-- Debt overview (gap report 2026-11-28 §3.1) -->
+    <string name="debt_title">Your debts</string>
+    <string name="debt_intro">Everything you owe on loans and cards, and what paying only the minimums costs you.</string>
+    <string name="debt_loading">Adding it up…</string>
+    <string name="debt_error">Your debts could not be read just now. What is shown may be out of date.</string>
+    <string name="debt_none">Nothing is owed on any loan or card on file.</string>
+    <string name="debt_total_label">Total you owe</string>
+    <plurals name="debt_count">
+        <item quantity="one">across %1$d debt</item>
+        <item quantity="other">across %1$d debts</item>
+    </plurals>
+    <string name="debt_minimum_label">Minimums each month</string>
+    <string name="debt_free_label">Debt-free on minimums</string>
+    <string name="debt_unknown_value">Can\'t tell</string>
+    <string name="debt_minimums_cost">Paying only the minimums costs %1$s in interest before you are debt-free.</string>
+    <string name="debt_plan_unavailable">A payoff date could not be worked out from these debts, so none is shown.</string>
+    <string name="debt_list_label">Costliest rate first</string>
+    <string name="debt_row_supporting">%1$s%% a year, minimum %2$s</string>
+    <string name="debt_missing_note">A card is listed only when its rate, statement balance and minimum due are on file.</string>
+    <string name="debt_plan_action">Plan a faster payoff</string>
 </resources>

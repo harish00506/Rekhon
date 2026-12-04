@@ -1,5 +1,6 @@
 package com.aicfo.feature.advisor
 
+import com.aicfo.core.model.Money
 import com.aicfo.data.repository.SimulatableDebt
 import com.aicfo.domain.engines.simulator.PayoffComparison
 import com.aicfo.domain.engines.simulator.PrepayComparison
@@ -41,6 +42,18 @@ data class SimulatorsUiState(
 
     /** Whether a payoff plan can be drawn: something must be owed. */
     val canSimulatePayoff: Boolean get() = debts.isNotEmpty()
+
+    /**
+     * The chosen loan's name, for the line that restates a result's inputs (Laws of UX review
+     * 2026-12-03, Working Memory). `null` when no loan is chosen. Changelog: 2026-12-04 — Created.
+     */
+    val selectedLoanName: String? get() = loans.firstOrNull { it.accountId == selectedAccountId }?.name
+
+    /** The typed lump sum as paise (MNY-001); zero when blank. Changelog: 2026-12-04 — Created. */
+    val lumpSum: Money get() = wholeRupees(lumpSumRupees)
+
+    /** The typed spare monthly money as paise (MNY-001); zero when blank. Changelog: 2026-12-04 — Created. */
+    val extraMonthly: Money get() = wholeRupees(extraMonthlyRupees)
 }
 
 /**
@@ -74,3 +87,8 @@ sealed interface SimulatorsEvent {
     /** Dismiss the error banner. */
     data object DismissError : SimulatorsEvent
 }
+
+/** Result: whole rupees as typed, in paise (MNY-001); blank or unparseable is zero. */
+private fun wholeRupees(typed: String): Money = Money((typed.toLongOrNull() ?: 0L) * PAISE_PER_RUPEE)
+
+private const val PAISE_PER_RUPEE = 100L

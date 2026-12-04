@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.domain.engines.purchase.PaymentMethod
@@ -66,16 +67,19 @@ internal fun AdvisorContent(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(stringResource(R.string.advisor_title), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.advisor_intro), style = MaterialTheme.typography.bodyMedium)
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
+        CfoTopBar(title = stringResource(R.string.advisor_title), onBack = onDone)
+        Text(
+            stringResource(R.string.advisor_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         QuestionCard(uiState, onEvent)
         uiState.errorCode?.let { ErrorCard(onEvent) }
         uiState.card?.let { VerdictCard(it) }
         BuyListSection(uiState, onEvent)
         HistoryCard(uiState, onEvent)
-
-        CfoSecondaryButton(text = stringResource(R.string.advisor_back), onClick = onDone)
     }
 }
 

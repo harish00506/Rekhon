@@ -10,7 +10,7 @@
     <string name="transactions_empty">ಇನ್ನೂ ವಹಿವಾಟುಗಳಿಲ್ಲ. ಮೊದಲನೆಯದನ್ನು ಸೇರಿಸಲು + ಒತ್ತಿ.</string>
     <string name="transactions_uncategorised">ವರ್ಗೀಕರಿಸದ್ದು</string>
     <string name="transactions_day_total">ದಿನದ ಒಟ್ಟು</string>
-    <string name="transactions_transfer">ವರ್ಗಾವಣೆ · %1$s → %2$s</string>
+    <string name="transactions_transfer">ವರ್ಗಾವಣೆ: %1$s → %2$s</string>
     <string name="transactions_delete">ವಹಿವಾಟು ಅಳಿಸಿ</string>
     <plurals name="transactions_split_lines">
         <item quantity="one">%1$d ಸಾಲು</item>
@@ -127,8 +127,8 @@
     <string name="transactions_detail_receipt">ರಸೀದಿ</string>
     <string name="transactions_detail_receipt_image">ಸ್ಕ್ಯಾನ್ ಮಾಡಿದ ರಸೀದಿ</string>
     <string name="transactions_detail_receipt_delete">ಫೋಟೊ ಅಳಿಸಿ, ವಹಿವಾಟು ಉಳಿಸಿಕೊಳ್ಳಿ</string>
-    <string name="add_txn_scan">ರಸೀದಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
-    <string name="add_txn_review_sms">ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಸಂದೇಶಗಳಿಂದ</string>
+    <string name="add_txn_scan">ರಶೀದಿ ಸ್ಕ್ಯಾನ್</string>
+    <string name="add_txn_review_sms">ಬ್ಯಾಂಕ್ SMS ನಿಂದ</string>
     <string name="add_txn_error_validation">ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="add_txn_error_not_found">ಆ ಖಾತೆ ಈಗ ಲಭ್ಯವಿಲ್ಲ.</string>
     <string name="add_txn_error_storage">ಅದನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
@@ -136,7 +136,7 @@
     <string name="sms_title">ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಸಂದೇಶಗಳಿಂದ</string>
     <string name="sms_on_device">ಈ ಫೋನಿನಲ್ಲೇ ಓದಲಾಗಿದೆ. ನಿಮ್ಮ ಸಂದೇಶಗಳು ಎಂದಿಗೂ ಹೊರಹೋಗುವುದಿಲ್ಲ, ಮತ್ತು ನಾವು ಲೆಕ್ಕ ಹಾಕಿದ್ದನ್ನಷ್ಟೇ ಇಟ್ಟುಕೊಳ್ಳುತ್ತೇವೆ.</string>
     <string name="sms_consent_off_title">SMS ಓದುವುದು ಆಫ್ ಆಗಿದೆ</string>
-    <string name="sms_consent_off_body">ಬ್ಯಾಂಕ್ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಓದುವುದು ಆಫ್ ಆಗಿದೆ, ಹಾಗಾಗಿ ಏನನ್ನೂ ಓದುವುದಿಲ್ಲ. ಇದನ್ನು ಸೆಟಪ್ ವೇಳೆ ಆರಿಸಲಾಗಿತ್ತು ಮತ್ತು ಇದನ್ನು ಬದಲಿಸಲು ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಸೆಟ್ಟಿಂಗ್ಸ್ ಪರದೆ ಇಲ್ಲ.</string>
+    <string name="sms_consent_off_body">ಬ್ಯಾಂಕ್ ಎಚ್ಚರಿಕೆ ಓದುವುದು ಆಫ್ ಆಗಿದೆ. ಆನ್ ಮಾಡಿದರೆ ಆ್ಯಪ್ ಈ ಫೋನ್‌ನಲ್ಲೇ ಬ್ಯಾಂಕ್ SMS ಓದುತ್ತದೆ — ಯಾವಾಗ ಬೇಕಾದರೂ ಮತ್ತೆ ಆಫ್ ಮಾಡಬಹುದು.</string>
     <string name="sms_permission_title">ಇನ್ನೊಂದು ಹೆಜ್ಜೆ</string>
     <string name="sms_permission_body">ನಿಮ್ಮ ಸಂದೇಶಗಳನ್ನು ಓದಲು Android ಅನುಮತಿ ನೀಡಬೇಕು. ನಾವು ಬ್ಯಾಂಕ್ ಎಚ್ಚರಿಕೆಗಳನ್ನಷ್ಟೇ ನೋಡುತ್ತೇವೆ, ಅದೂ ಈ ಫೋನಿನಲ್ಲೇ.</string>
     <string name="sms_permission_grant">ಅನುಮತಿಸಿ</string>
@@ -147,7 +147,7 @@
     <string name="sms_account">ಯಾವ ಖಾತೆ</string>
     <string name="sms_direction_debit">ಹಣ ಹೋಯಿತು</string>
     <string name="sms_direction_credit">ಹಣ ಬಂತು</string>
-    <string name="sms_from_sender">%1$s · %2$s</string>
+    <string name="sms_from_sender">%1$s, %2$s</string>
     <string name="sms_account_tail">%1$s ನಲ್ಲಿ ಕೊನೆಯಾಗುವ ಖಾತೆ</string>
     <string name="sms_low_confidence">ಇದನ್ನು ಪರಿಶೀಲಿಸಿ — ನಮಗೆ ಖಚಿತವಿರಲಿಲ್ಲ</string>
     <string name="sms_amount">ಮೊತ್ತ</string>
@@ -157,7 +157,7 @@
     <string name="sms_done">ಮುಗಿಯಿತು</string>
     <string name="sms_error">ಅದು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (%1$s). ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="sms_dismiss_error">ಸರಿ</string>
-    <string name="add_txn_category_suggested">ಸಲಹೆ: %1$s · ನಿಯಮ %2$s</string>
+    <string name="add_txn_category_suggested">ಸಲಹೆ: %1$s, ನಿಯಮ %2$s</string>
     <string name="add_txn_category_suggestion_dismiss">ಇದಲ್ಲ</string>
     <string name="transactions_detail_nature">ಇದು ಏನಾಯಿತು</string>
     <string name="transactions_detail_nature_reason">ನಿಯಮ %1$s ರಿಂದ ನಿರ್ಧಾರ — ಬದಲಿಸಲು ಒತ್ತಿ</string>
@@ -168,4 +168,16 @@
     <string name="nature_asset">ಏನೋ ಆಗಿ ಬದಲಾಗಿದ್ದು</string>
     <string name="nature_liability">ಸಾಲ</string>
     <string name="transactions_source_aa">ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ನಿಂದ</string>
+    <string name="transactions_tab_all">ಎಲ್ಲಾ ಬಗೆ</string>
+    <string name="transactions_tab_expenses">ಖರ್ಚುಗಳು</string>
+    <string name="transactions_tab_income">ಆದಾಯ</string>
+    <string name="add_txn_rupee">₹</string>
+    <string name="sms_queue_label">ದೃಢೀಕರಣ ಸಾಲು</string>
+    <plurals name="sms_queue_count">
+        <item quantity="one">ಪರಿಶೀಲಿಸಲು %1$d ಸಂದೇಶ</item>
+        <item quantity="other">ಪರಿಶೀಲಿಸಲು %1$d ಸಂದೇಶಗಳು</item>
+    </plurals>
+    <string name="add_txn_details">ಅಂಗಡಿ ಅಥವಾ ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ</string>
+    <string name="sms_consent_off_open">ಆನ್ ಮಾಡಿ</string>
+    <string name="transactions_row_more">ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
 </resources>

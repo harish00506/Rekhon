@@ -7,8 +7,8 @@
   Changelog: 2026-09-26 — Created for issue 10.5.
 -->
 <resources>
-    <string name="chat_title">Ask your CFO</string>
-    <string name="chat_intro">Ask about your own money. Every figure comes from an engine in this app — the assistant only puts it into words, and anything it cannot back up is not shown.</string>
+    <string name="chat_title">Ask Rekhon</string>
+    <string name="chat_intro">Ask about your money. Every figure is worked out by the app; the assistant only puts it into words.</string>
     <string name="chat_input_label">Ask something</string>
     <string name="chat_send">Ask</string>
     <string name="chat_clear">Forget this conversation</string>
@@ -32,7 +32,7 @@
     <string name="chat_chip_buylist">What is on my buy list?</string>
     <string name="chat_chip_vehicle">When is the service due?</string>
 
-    <string name="chat_evidence">From %1$s · %2$s</string>
+    <string name="chat_evidence">Worked out by the app: %1$s</string>
     <string name="chat_evidence_checked">Checked against %1$s</string>
     <plurals name="chat_figures">
         <item quantity="one">%d engine figure</item>

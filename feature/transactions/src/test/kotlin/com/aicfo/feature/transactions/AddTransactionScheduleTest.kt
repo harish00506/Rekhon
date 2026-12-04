@@ -43,6 +43,7 @@ class AddTransactionScheduleTest {
 
     // 2026-08-02T18:00Z is 23:30 in Asia/Kolkata — after UTC's midnight but before the profile's,
     // which is the hour at which a bound read in the wrong zone gives the wrong day.
+    private val recentSaves = FakeRecentSaves()
     private val clock = FakeClock(initialMillis = Instant.parse("2026-08-02T18:00:00Z").toEpochMilli())
 
     /** Input: none. Output: `viewModelScope` runs on a test dispatcher. */
@@ -345,7 +346,7 @@ class AddTransactionScheduleTest {
     // --- fixtures ----------------------------------------------------------------------------------
 
     /** Result: a ViewModel over the two fakes and the frozen clock. Output: [AddTransactionViewModel]. */
-    private fun viewModel() = AddTransactionViewModel(transactions, accounts, clock)
+    private fun viewModel() = AddTransactionViewModel(transactions, accounts, clock, recentSaves)
 
     /**
      * Result: a ViewModel with two accounts, [amount] typed, Transfer chosen and a destination

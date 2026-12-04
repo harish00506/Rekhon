@@ -36,6 +36,7 @@ import com.aicfo.domain.engines.quicksetup.RecurringKind
  * What:   the three envelopes, the emergency-fund target, the obligation verdict, and the rules.
  * Result: the composition. Input: [plan] — what the engine derived. Output: the rendered card.
  * Changelog: 2026-07-27 — Created for issue 2.3.
+ *            2026-12-04 — Amounts in the body colour, not the inflow green.
  *
  * **It renders; it does not compute.** Every figure here comes off [plan] as-is — P-03 puts all
  * arithmetic in the engine, and a UI that did its own would be a second, untested implementation.
@@ -51,9 +52,13 @@ internal fun QuickSetupSummary(plan: QuickSetupPlan) {
             CfoListRow(
                 title = stringResource(envelope.nature.labelRes()),
                 trailing = {
-                    // No sign: these are budgets, not movements, and a "+₹42,500" would read as
-                    // money arriving.
-                    CfoAmountText(amount = envelope.amount, showSign = false)
+                    // No sign and no green: these are budgets, not movements. A "+₹42,500" read as
+                    // money arriving, and so did the inflow green (onboarding walk 2026-12-04).
+                    CfoAmountText(
+                        amount = envelope.amount,
+                        showSign = false,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                 },
             )
         }
@@ -66,7 +71,9 @@ internal fun QuickSetupSummary(plan: QuickSetupPlan) {
                         plan.emergencyRunwayMonths,
                         plan.emergencyRunwayMonths,
                     ),
-                trailing = { CfoAmountText(amount = target, showSign = false) },
+                trailing = {
+                    CfoAmountText(amount = target, showSign = false, color = MaterialTheme.colorScheme.onSurface)
+                },
             )
         }
         QuickSetupCaveats(plan)

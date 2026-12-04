@@ -1,0 +1,43 @@
+/*
+ * state-insight.dot — the lifecycle of an insight.
+ *
+ * Why:  `insight.status` is the one state machine in the schema whose transitions are
+ *       user-visible, and the rule that makes the feed bearable lives in it: a dismissed
+ *       finding returns only when the underlying condition has materially changed, which
+ *       is enforced by the fingerprint rather than by a timer.
+ * What: the legal transitions, who causes each, and the two that are deliberately absent.
+ * Result: docs/project-blueprint/diagrams/state-insight.png and .pdf
+ * Changelog: 2026-10-23 — Created with the project blueprint.
+ *
+ * Render: dot -Tpng state-insight.dot -o state-insight.png
+ */
+digraph insight_state {
+  rankdir = TB;
+  bgcolor = "white";
+  node [fontname = "Helvetica", fontsize = 10, shape = box, style = "rounded,filled", fillcolor = "#FFFFFF"];
+  edge [fontname = "Helvetica", fontsize = 9, color = "#555555"];
+
+  birth  [label = "An engine publishes a result\nwith its provenance", shape = ellipse, fillcolor = "#E8F4F2"];
+  dedupe [label = "fingerprint already present?", shape = diamond, fillcolor = "#FDF2E9"];
+  merged [label = "Collapsed into the existing row.\nTwo engines never show one finding twice", fillcolor = "#F3F4F6"];
+
+  active    [label = "active\n(in the ranked feed)", fillcolor = "#CCE8E4"];
+  snoozed   [label = "snoozed\n(returns when its window ends)", fillcolor = "#FFFBF5"];
+  dismissed [label = "dismissed\n(gone until the condition changes)", fillcolor = "#F3F4F6"];
+  acted     [label = "acted\n(the user did the thing)", fillcolor = "#EEF2FF"];
+  expired   [label = "past valid_until\n(left the feed on its own)", fillcolor = "#F3F4F6"];
+
+  birth -> dedupe;
+  dedupe -> merged [label = "yes"];
+  dedupe -> active [label = "no — insert"];
+  active -> snoozed   [label = "user snoozes"];
+  active -> dismissed [label = "user dismisses"];
+  active -> acted     [label = "user acts"];
+  active -> expired   [label = "valid_until passes"];
+  snoozed -> active   [label = "the window ends"];
+  dismissed -> active [label = "a NEW fingerprint —\nthe condition changed materially", style = dashed];
+
+  absent [shape = note, fillcolor = "#FEF3C7",
+          label = "Two transitions are deliberately missing:\n• dismissed → active on a timer. A finding the user\n  rejected does not return because time passed;\n  it returns because the facts moved.\n• acted → anything. An acted insight is history, and\n  the evidence it carried stays readable — the engine\n  version is stored with it, so an insight written six\n  months ago still renders (AI-ARC-006)."];
+  acted -> absent [style = invis];
+}

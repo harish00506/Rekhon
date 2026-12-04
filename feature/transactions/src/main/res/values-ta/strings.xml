@@ -10,7 +10,7 @@
     <string name="transactions_empty">இன்னும் பரிவர்த்தனைகள் இல்லை. முதலாவதைச் சேர்க்க + ஐத் தட்டுங்கள்.</string>
     <string name="transactions_uncategorised">வகைப்படுத்தப்படாதது</string>
     <string name="transactions_day_total">அன்றைய மொத்தம்</string>
-    <string name="transactions_transfer">பரிமாற்றம் · %1$s → %2$s</string>
+    <string name="transactions_transfer">பரிமாற்றம்: %1$s → %2$s</string>
     <string name="transactions_delete">பரிவர்த்தனையை நீக்கு</string>
     <plurals name="transactions_split_lines">
         <item quantity="one">%1$d வரி</item>
@@ -128,7 +128,7 @@
     <string name="transactions_detail_receipt_image">ஸ்கேன் செய்யப்பட்ட ரசீது</string>
     <string name="transactions_detail_receipt_delete">படத்தை நீக்கு, பரிவர்த்தனையை வைத்திரு</string>
     <string name="add_txn_scan">ரசீதை ஸ்கேன் செய்</string>
-    <string name="add_txn_review_sms">உங்கள் வங்கிச் செய்திகளிலிருந்து</string>
+    <string name="add_txn_review_sms">வங்கி SMS இலிருந்து</string>
     <string name="add_txn_error_validation">தொகையைச் சரிபார்த்து மீண்டும் முயலுங்கள்.</string>
     <string name="add_txn_error_not_found">அந்தக் கணக்கு இப்போது கிடைக்கவில்லை.</string>
     <string name="add_txn_error_storage">அதைச் சேமிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
@@ -136,7 +136,7 @@
     <string name="sms_title">உங்கள் வங்கிச் செய்திகளிலிருந்து</string>
     <string name="sms_on_device">இந்த ஃபோனிலேயே படிக்கப்பட்டது. உங்கள் செய்திகள் ஒருபோதும் வெளியே செல்லாது; நாங்கள் கணித்ததை மட்டுமே வைத்திருக்கிறோம்.</string>
     <string name="sms_consent_off_title">SMS படிப்பது அணைக்கப்பட்டுள்ளது</string>
-    <string name="sms_consent_off_body">வங்கி அறிவிப்புகளைப் படிப்பது அணைந்துள்ளது, எனவே எதுவும் படிக்கப்படுவதில்லை. இது அமைப்பின்போது தேர்ந்தெடுக்கப்பட்டது; இதை மாற்ற இந்தப் பதிப்பில் அமைப்புகள் திரை இல்லை.</string>
+    <string name="sms_consent_off_body">வங்கி எச்சரிக்கைகளைப் படிப்பது அணைக்கப்பட்டுள்ளது. இயக்கினால் ஆப் இந்த போனில் மட்டுமே வங்கி SMS-ஐப் படிக்கும் — எப்போது வேண்டுமானாலும் மீண்டும் அணைக்கலாம்.</string>
     <string name="sms_permission_title">இன்னும் ஒரு படி</string>
     <string name="sms_permission_body">உங்கள் செய்திகளைப் படிக்க Android அனுமதி தர வேண்டும். நாங்கள் வங்கி அறிவிப்புகளை மட்டுமே பார்க்கிறோம், அதுவும் இந்த ஃபோனிலேயே.</string>
     <string name="sms_permission_grant">அனுமதி</string>
@@ -147,7 +147,7 @@
     <string name="sms_account">எந்தக் கணக்கு</string>
     <string name="sms_direction_debit">பணம் வெளியே</string>
     <string name="sms_direction_credit">பணம் உள்ளே</string>
-    <string name="sms_from_sender">%1$s · %2$s</string>
+    <string name="sms_from_sender">%1$s, %2$s</string>
     <string name="sms_account_tail">%1$s இல் முடியும் கணக்கு</string>
     <string name="sms_low_confidence">இதைச் சரிபாருங்கள் — எங்களுக்கு உறுதியாகத் தெரியவில்லை</string>
     <string name="sms_amount">தொகை</string>
@@ -157,7 +157,7 @@
     <string name="sms_done">முடிந்தது</string>
     <string name="sms_error">அதைச் செய்ய முடியவில்லை (%1$s). மீண்டும் முயலுங்கள்.</string>
     <string name="sms_dismiss_error">சரி</string>
-    <string name="add_txn_category_suggested">பரிந்துரை: %1$s · விதி %2$s</string>
+    <string name="add_txn_category_suggested">பரிந்துரை: %1$s, விதி %2$s</string>
     <string name="add_txn_category_suggestion_dismiss">இது வேண்டாம்</string>
     <string name="transactions_detail_nature">இது எதுவாக மாறியது</string>
     <string name="transactions_detail_nature_reason">விதி %1$s மூலம் தீர்மானிக்கப்பட்டது — மாற்றத் தட்டுங்கள்</string>
@@ -168,4 +168,16 @@
     <string name="nature_asset">ஏதோ ஒன்றாக மாறியது</string>
     <string name="nature_liability">கடன்</string>
     <string name="transactions_source_aa">உங்கள் வங்கியிலிருந்து</string>
+    <string name="transactions_tab_all">அனைத்து வகைகள்</string>
+    <string name="transactions_tab_expenses">செலவுகள்</string>
+    <string name="transactions_tab_income">வருமானம்</string>
+    <string name="add_txn_rupee">₹</string>
+    <string name="sms_queue_label">உறுதிப்படுத்தும் வரிசை</string>
+    <plurals name="sms_queue_count">
+        <item quantity="one">சரிபார்க்க %1$d செய்தி</item>
+        <item quantity="other">சரிபார்க்க %1$d செய்திகள்</item>
+    </plurals>
+    <string name="add_txn_details">கடை அல்லது குறிப்பைச் சேர்</string>
+    <string name="sms_consent_off_open">இயக்கு</string>
+    <string name="transactions_row_more">மேலும் விருப்பங்கள்</string>
 </resources>

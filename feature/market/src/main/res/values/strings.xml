@@ -7,7 +7,7 @@
 -->
 <resources>
     <string name="market_title">Is today a good day to invest?</string>
-    <string name="market_intro">A score out of what could actually be measured, from prices this app has already cached. It is shown with how often the same verdict has been followed by a higher price — and it never buys anything.</string>
+    <string name="market_intro">A score from prices this app has already saved, with how often the same verdict was followed by a higher price.</string>
     <string name="market_empty">Nothing to score yet. Add an investment with a price key, and a history builds up as prices are fetched.</string>
 
     <string name="market_verdict_strong">Today scores as a strong day to deploy.</string>
@@ -55,7 +55,7 @@
     </plurals>
     <string name="market_as_of_today">Price from today.</string>
 
-    <string name="market_evidence">From %1$s v%2$s · %3$s</string>
+    <string name="market_evidence">From %1$s v%2$s, %3$s</string>
     <string name="market_nothing_bought">This screen never buys anything. It scores, it shows its working, and you decide.</string>
     <string name="market_back">Back</string>
 </resources>

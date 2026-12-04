@@ -65,6 +65,24 @@ class SmsDraftsFlowTest {
     }
 
     @Test
+    fun `consent off leads to the consent screen, never straight to Android`() {
+        var opened = 0
+        var asks = 0
+        setContent(
+            SmsDraftsUiState(access = SmsAccess(consentGranted = false)),
+            onRequestPermission = { asks++ },
+            onOpenConsents = { opened++ },
+        )
+
+        // ADR-0085: the card used to name the setting and offer no way to it. The way goes to the
+        // consents screen — the one owner of consent wording — and still never to the system dialog.
+        compose.onNodeWithText(text(R.string.sms_consent_off_open)).performClick()
+
+        assertEquals(1, opened)
+        assertEquals(0, asks)
+    }
+
+    @Test
     fun `with the consent and no permission the ask is offered, with an explanation first`() {
         var asks = 0
         setContent(
@@ -193,6 +211,7 @@ class SmsDraftsFlowTest {
         uiState: SmsDraftsUiState,
         onEvent: (SmsDraftsEvent) -> Unit = {},
         onRequestPermission: () -> Unit = {},
+        onOpenConsents: () -> Unit = {},
     ) {
         compose.setContent {
             CfoTheme {
@@ -200,7 +219,11 @@ class SmsDraftsFlowTest {
                     uiState = uiState,
                     onEvent = onEvent,
                     onDone = {},
-                    onRequestPermission = onRequestPermission,
+                    access =
+                        SmsAccessActions(
+                            onRequestPermission = onRequestPermission,
+                            onOpenConsents = onOpenConsents,
+                        ),
                 )
             }
         }

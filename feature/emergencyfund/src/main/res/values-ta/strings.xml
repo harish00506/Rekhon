@@ -24,11 +24,11 @@
     <string name="emf_status_building">கட்டமைந்து வருகிறது</string>
     <string name="emf_status_unknown">சொல்லும் அளவுக்குத் தகவல் இல்லை</string>
     <string name="emf_status_urgent">ஒரு மாதத்துக்கும் குறைவான பாதுகாப்பு</string>
-    <string name="emf_coach_surplus">உங்கள் இலக்கை நன்கு தாண்டிவிட்டீர்கள். மிகுதியான பணத்தை ஏதேனும் இலக்குக்குப் பயன்படுத்தலாம் — இங்கே அது சும்மா கிடக்கிறது.</string>
+    <string name="emf_coach_surplus">உங்கள் இலக்கை நன்கு தாண்டிவிட்டீர்கள். மிகுதியான பணம் சும்மா கிடப்பதற்குப் பதிலாக ஏதேனும் இலக்குக்குப் பயன்படலாம்.</string>
     <string name="emf_coach_funded">உங்கள் அவசரகால நிதி இலக்கை எட்டிவிட்டது. இதற்கு மேல் சேமிப்பது உங்கள் இலக்குகளுக்குச் செல்லலாம்.</string>
-    <string name="emf_coach_building">உங்களுக்கு உண்மையான தாங்குதல் உள்ளது, ஆனால் இன்னும் நிரம்பவில்லை. மாதம் மிஞ்சுவதிலிருந்து அதைக் கட்டுவதே வழக்கமாக அடுத்த படி.</string>
+    <string name="emf_coach_building">உங்கள் தாங்குதல் இன்னும் நிரம்பவில்லை. மாதம் மிஞ்சுவதைச் சேர்ப்பதே வழக்கமாக அடுத்த படி.</string>
     <string name="emf_coach_unknown">சில மாதச் செலவுகளைப் பதியுங்கள், அல்லது அமைப்பின்போது உங்கள் மாதத் தேவைகளைச் சொல்லுங்கள்; அப்போது ஆப் இதன் அளவைக் கணிக்கும்.</string>
-    <string name="emf_coach_urgent">அத்தியாவசியச் செலவுகளுக்கு ஒரு மாதம்கூட பாதுகாப்பு இல்லை. இதில் சற்று ஆழம் வரும்வரை அவசியமற்ற இலக்குகளை நிறுத்தி வைப்பதே வழக்கமாக நல்லது.</string>
+    <string name="emf_coach_urgent">அத்தியாவசியச் செலவுகளுக்கு ஒரு மாதம்கூட பாதுகாப்பு இல்லை. இப்போதைக்கு அவசியமற்ற இலக்குகளை நிறுத்தி வைப்பதே வழக்கமாக நல்லது.</string>
     <string name="emf_evidence_show">கணக்கைக் காட்டு</string>
     <string name="emf_evidence_hide">கணக்கை மறை</string>
     <string name="emf_evidence_essentials">ஒரு மாத அத்தியாவசியச் செலவு: %1$s</string>
@@ -49,5 +49,12 @@
     <string name="emf_evidence_liquid_none">இன்னும் சேமிப்பு அல்லது ரொக்கக் கணக்கு இல்லை</string>
     <string name="emf_evidence_liquid_note">இப்போதைக்கு சேமிப்பும் ரொக்கமும் மட்டுமே கணக்கில் வருகின்றன. வைப்புகளும் முதலீடுகளும் சேர்க்கப்படவில்லை, எனவே உங்கள் உண்மையான பாதுகாப்பு இதைவிட நீளமாக இருக்கலாம்.</string>
     <string name="emf_rule">விதிகள் RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0</string>
-    <string name="emf_disclaimer">இந்த எண்கள் நீங்கள் பதிந்தவற்றிலிருந்தே கணிக்கப்பட்டவை — அத்தியாவசியங்களுக்கு எவ்வளவு செலவழிக்கிறீர்கள், சேமிப்பிலும் ரொக்கத்திலும் எவ்வளவு உள்ளது என்பதிலிருந்து. இவை வழிகாட்டுதல், எந்தக் குறிப்பிட்ட தயாரிப்பு பற்றிய ஆலோசனையும் அல்ல.</string>
+    <string name="emf_disclaimer">இந்த எண்கள் நீங்கள் பதிந்தவற்றிலிருந்தே கணிக்கப்பட்டவை. இவை வழிகாட்டுதல், எந்தக் குறிப்பிட்ட தயாரிப்பு பற்றிய ஆலோசனையும் அல்ல.</string>
+    <string name="emf_ready_pct">%1$d%% தயார்</string>
+    <string name="emf_ring_description">அவசர நிதி இலக்கின் %1$d%%</string>
+    <string name="emf_monthly_need">மாத தேவை</string>
+    <string name="emf_current_runway">தற்போதைய காலம்</string>
+    <string name="emf_unknown_value">இன்னும் தெரியவில்லை</string>
+    <string name="emf_kept_in">இந்தச் சேமிப்பு எங்கே உள்ளது</string>
+    <string name="emf_kept_in_row">உடனடிப் பணமாகக் கணக்கிடப்படுகிறது</string>
 </resources>

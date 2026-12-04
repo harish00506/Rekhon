@@ -30,6 +30,7 @@ tasks.withType<Test>()
     .configureEach {
         exclude("**/AdvisorScreenTest.class")
         exclude("**/SimulatorsScreenTest.class")
+        exclude("**/DebtOverviewScreenTest.class")
     }
 
 dependencies {

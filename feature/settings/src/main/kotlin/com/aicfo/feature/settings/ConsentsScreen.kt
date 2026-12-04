@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.DateFormatter
 
@@ -59,7 +60,8 @@ internal fun ConsentsContent(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(stringResource(R.string.consents_title), style = MaterialTheme.typography.headlineSmall)
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
+        CfoTopBar(title = stringResource(R.string.consents_title), onBack = onDone)
         Text(
             stringResource(R.string.consents_intro),
             style = MaterialTheme.typography.bodyMedium,
@@ -78,7 +80,6 @@ internal fun ConsentsContent(
         }
         uiState.rows.forEach { row -> ConsentCard(row, onEvent) }
         Text(stringResource(R.string.consents_nothing_leaves), style = MaterialTheme.typography.labelSmall)
-        CfoSecondaryButton(text = stringResource(R.string.consents_done), onClick = onDone)
     }
 }
 

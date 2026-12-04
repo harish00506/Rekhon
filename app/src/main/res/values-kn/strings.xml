@@ -14,7 +14,6 @@
     <string name="privacy_blur_state_off">ಆಫ್</string>
     <string name="lock_title">ಲಾಕ್ ಆಗಿದೆ</string>
     <string name="lock_body">ನಿಮ್ಮ ಹಣಕಾಸು ನೋಡಲು PIN ಹಾಕಿ.</string>
-    <string name="lock_pin_label">PIN</string>
     <string name="lock_unlock">ತೆರೆಯಿರಿ</string>
     <string name="lock_use_biometric">ಬೆರಳಚ್ಚು ಅಥವಾ ಮುಖ ಬಳಸಿ</string>
     <string name="lock_biometric_prompt_title">AI Personal CFO ಅನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ</string>
@@ -22,7 +21,6 @@
     <string name="lock_biometric_prompt_negative">PIN ಬಳಸಿ</string>
     <string name="lock_error_wrong_pin">ಆ PIN ಸರಿಯಿಲ್ಲ.</string>
     <string name="lock_error_biometric">ನಿಮ್ಮನ್ನು ಗುರುತಿಸಲಾಗಲಿಲ್ಲ. PIN ಪ್ರಯತ್ನಿಸಿ.</string>
-    <string name="lock_error_dismiss">ಮುಚ್ಚಿ</string>
     <string name="notification_channel_budget_alerts">ಬಜೆಟ್ ಎಚ್ಚರಿಕೆಗಳು</string>
     <string name="notification_channel_budget_alerts_description">ಒಂದು ವರ್ಗ ತನ್ನ ಬಜೆಟ್‌ನ 80%% ತಲುಪಿದಾಗ ಒಮ್ಮೆ, 100%% ತಲುಪಿದಾಗ ಒಮ್ಮೆ ತಿಳಿಸುತ್ತದೆ.</string>
     <string name="budget_alert_warn_title">%1$s ಬಜೆಟ್‌ನ %2$d%% ತಲುಪಿದೆ</string>
@@ -74,4 +72,21 @@
         <item quantity="one">ತುಂಬಾ ಪ್ರಯತ್ನಗಳು. %1$d ಸೆಕೆಂಡ್ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</item>
         <item quantity="other">ತುಂಬಾ ಪ್ರಯತ್ನಗಳು. %1$d ಸೆಕೆಂಡುಗಳ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</item>
     </plurals>
+    <string name="tab_home">ಮುಖಪುಟ</string>
+    <string name="tab_money">ಹಣ</string>
+    <string name="tab_plan">ಯೋಜನೆ</string>
+    <string name="tab_reports">ವರದಿಗಳು</string>
+    <string name="tab_you">ನೀವು</string>
+    <string name="quick_add_description">ವಹಿವಾಟು ಸೇರಿಸಿ. ಹೆಚ್ಚಿನ ಕ್ರಿಯೆಗಳಿಗೆ ದೀರ್ಘವಾಗಿ ಒತ್ತಿ.</string>
+    <string name="quick_more_actions">ಇನ್ನಷ್ಟು ಕ್ರಿಯೆಗಳು</string>
+    <string name="quick_actions_title">ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?</string>
+    <string name="quick_scan_receipt">ರಸೀದಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
+    <string name="quick_new_account">ಹೊಸ ಖಾತೆ</string>
+    <string name="quick_set_goal">ಗುರಿ ನಿಗದಿಪಡಿಸಿ</string>
+    <string name="quick_ask_assistant">Rekhon ಸಹಾಯಕನನ್ನು ಕೇಳಿ</string>
+    <string name="lock_all_local">ಎಲ್ಲವೂ ಈ ಫೋನಿನಲ್ಲೇ ಇರುತ್ತದೆ.</string>
+    <string name="undo_saved">₹%1$s ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="undo_action">ರದ್ದುಮಾಡಿ</string>
+    <string name="undo_done">ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಬೇರೇನೂ ಬದಲಾಗಿಲ್ಲ.</string>
+    <string name="undo_failed">ರದ್ದುಮಾಡಲಾಗಲಿಲ್ಲ — ಈಗಾಗಲೇ ತೆಗೆದಿರಬಹುದು. ವಹಿವಾಟುಗಳನ್ನು ನೋಡಿ.</string>
 </resources>

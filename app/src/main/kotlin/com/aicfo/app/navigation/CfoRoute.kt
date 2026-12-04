@@ -263,4 +263,36 @@ sealed interface CfoRoute {
      */
     @Serializable
     data object Opportunity : CfoRoute
+
+    /**
+     * Everything owed and what the minimums cost (gap report 2026-11-28 §3.1; ADR-0085).
+     *
+     * **No arguments**: the debts are the profile's; there is nothing to carry.
+     */
+    @Serializable
+    data object Debts : CfoRoute
+
+    /**
+     * §38's old-versus-new regime comparison (ADR-0084).
+     *
+     * **No arguments**: a typed salary is the screen's state, not a place to navigate to.
+     */
+    @Serializable
+    data object Tax : CfoRoute
+
+    /**
+     * The Reports tab: the month's analysis, moved off the home screen (ADR-0085).
+     *
+     * **No arguments**: every figure is of the current profile and month.
+     */
+    @Serializable
+    data object Reports : CfoRoute
+
+    /**
+     * §5.10's plain-data export and import, moved off the home screen (ADR-0085).
+     *
+     * **No arguments**: the file is chosen in the system picker, not carried by the route.
+     */
+    @Serializable
+    data object DataExport : CfoRoute
 }

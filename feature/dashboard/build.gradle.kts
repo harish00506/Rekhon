@@ -39,6 +39,11 @@ tasks.withType<Test>()
         exclude("**/HealthSectionTest.class")
         // Issue 9.5: the insight feed's render test, for the same reason.
         exclude("**/InsightFeedSectionTest.class")
+        // ADR-0085: the slimmed home screen and the Reports tab — Compose, debug variant only.
+        exclude("**/DashboardFlowLawsTest.class")
+        exclude("**/ReportsScreenTest.class")
+        // 2026-12-04: the charts under Hide amounts (Robolectric Compose).
+        exclude("**/ReportsChartsPrivacyTest.class")
     }
 
 dependencies {

@@ -6,11 +6,12 @@
 -->
 <resources>
     <string name="vehicles_title">आपके वाहन</string>
-    <string name="vehicles_intro">बीच-बीच में ओडोमीटर दर्ज करते रहें, और हर सर्विस का खर्च भी। ऐप हिसाब लगाता है कि अगली कब होनी है और लगभग कितना खर्च होगा — और उसे आपके 90-दिन के नज़रिए में रख देता है।</string>
+    <string name="vehicles_intro">ओडोमीटर और हर सर्विस का खर्च दर्ज करें। ऐप हिसाब लगाता है कि अगली कब होनी है और लगभग कितना खर्च होगा।</string>
     <string name="vehicles_empty">अभी कोई वाहन नहीं। एक जोड़ें और पहली रीडिंग से ही ऐप अनुमान लगाना शुरू कर देगा।</string>
     <string name="vehicles_add_label">आप इसे क्या कहते हैं?</string>
     <string name="vehicles_add_class">यह किस तरह का है?</string>
     <string name="vehicles_add_action">वाहन जोड़ें</string>
+    <string name="vehicles_add_another">एक और वाहन जोड़ें</string>
     <string name="vehicles_class_two_wheeler">दोपहिया</string>
     <string name="vehicles_class_hatchback">हैचबैक</string>
     <string name="vehicles_class_sedan">सेडान</string>
@@ -52,7 +53,7 @@
         <item quantity="one">%d सर्विस</item>
         <item quantity="other">%d सर्विस</item>
     </plurals>
-    <string name="vehicles_evidence">%1$s v%2$s से · %3$s</string>
+    <string name="vehicles_evidence">%1$s v%2$s से, %3$s</string>
     <string name="vehicles_nothing_booked">कुछ भी बुक या भुगतान नहीं किया गया है — ये सिर्फ़ अनुमान हैं।</string>
     <string name="vehicles_back">वापस</string>
     <string name="vehicles_error">यह सहेजा नहीं गया। जो लिखा है उसे जाँच लें।</string>

@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -30,8 +31,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoHeroCard
+import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoScreenIntro
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.model.DateFormatter
 import com.aicfo.data.repository.SmsDraft
 import com.aicfo.domain.engines.sms.SmsDirection
 
@@ -51,12 +57,14 @@ import com.aicfo.domain.engines.sms.SmsDirection
  * Result: bank alerts become transactions the user confirmed, tagged `sms`.
  * Changelog: 2026-08-07 — Created for issue 3.9.
  *
- * Input:  [onDone] — leave the screen; [viewModel] — injected by Hilt. Output: the composition.
+ * Input:  [onDone] — leave the screen; [onOpenConsents] — the consents screen, for the consent-off
+ *         card (ADR-0085); [viewModel] — injected by Hilt. Output: the composition.
  */
 @Composable
 fun SmsDraftsScreen(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenConsents: () -> Unit = {},
     viewModel: SmsDraftsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -69,7 +77,11 @@ fun SmsDraftsScreen(
         uiState = uiState,
         onEvent = viewModel::onEvent,
         onDone = onDone,
-        onRequestPermission = { permissionLauncher.launch(Manifest.permission.READ_SMS) },
+        access =
+            SmsAccessActions(
+                onRequestPermission = { permissionLauncher.launch(Manifest.permission.READ_SMS) },
+                onOpenConsents = onOpenConsents,
+            ),
         modifier = modifier,
     )
 }
@@ -81,17 +93,18 @@ fun SmsDraftsScreen(
  *         unreachable in a test because Robolectric cannot present Android's own dialog. The split
  *         `AddTransactionContent` already uses, for the same reason.
  * Result: the composition.
- * Input:  [uiState]; [onEvent] — events up (ARC-004); [onDone]; [onRequestPermission] — launches the
- *         system dialog, a lambda rather than a launcher so a test can count the asks; [modifier].
+ * Input:  [uiState]; [onEvent] — events up (ARC-004); [onDone]; [access] — the two ways out of a
+ *         missing grant (ask Android; open the consents screen); [modifier].
  * Output: the rendered screen.
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-03 — The permission ask and the consents route grouped as [access] (ADR-0085).
  */
 @Composable
 fun SmsDraftsContent(
     uiState: SmsDraftsUiState,
     onEvent: (SmsDraftsEvent) -> Unit,
     onDone: () -> Unit,
-    onRequestPermission: () -> Unit,
+    access: SmsAccessActions,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -102,26 +115,16 @@ fun SmsDraftsContent(
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(text = stringResource(R.string.sms_title), style = MaterialTheme.typography.headlineSmall)
-        // FR-ONB-003's promise, repeated where the data actually is. A user deciding whether to
-        // grant a permission should not have to remember what an onboarding step said.
-        Text(text = stringResource(R.string.sms_on_device), style = MaterialTheme.typography.bodyMedium)
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the Done button at the foot.
+        CfoTopBar(title = stringResource(R.string.sms_title), onBack = onDone)
+        // FR-ONB-003's promise, repeated where the data is, not left to an onboarding memory.
+        CfoScreenIntro(stringResource(R.string.sms_on_device))
 
         when (uiState.stage) {
-            SmsDraftsStage.CONSENT_OFF -> ConsentOffCard()
-            SmsDraftsStage.PERMISSION_NEEDED -> PermissionCard(onGrant = onRequestPermission)
+            SmsDraftsStage.CONSENT_OFF -> ConsentOffCard(access.onOpenConsents)
+            SmsDraftsStage.PERMISSION_NEEDED -> PermissionCard(onGrant = access.onRequestPermission)
             SmsDraftsStage.EMPTY -> EmptyCard(uiState = uiState, onEvent = onEvent)
-            SmsDraftsStage.REVIEW -> {
-                AccountPicker(uiState = uiState, onEvent = onEvent)
-                uiState.drafts.forEach { draft ->
-                    DraftCard(
-                        draft = draft,
-                        edit = uiState.editFor(draft),
-                        canAccept = uiState.canAcceptDraft(draft),
-                        onEvent = onEvent,
-                    )
-                }
-            }
+            SmsDraftsStage.REVIEW -> ReviewStage(uiState = uiState, onEvent = onEvent)
         }
 
         uiState.errorCode?.let { code ->
@@ -133,24 +136,57 @@ fun SmsDraftsContent(
                 onClick = { onEvent(SmsDraftsEvent.DismissError) },
             )
         }
+    }
+}
 
-        CfoSecondaryButton(text = stringResource(R.string.sms_done), onClick = onDone)
+/**
+ * The review stage: the queue hero, the account picker and one card per draft.
+ * Why:    split out of [SmsDraftsContent] for the 40-line limit when the Rekhon hero joined it.
+ * Result: the composition. Input: [uiState], [onEvent]. Output: none.
+ * Changelog: 2026-11-25 — Created.
+ */
+@Composable
+private fun ReviewStage(
+    uiState: SmsDraftsUiState,
+    onEvent: (SmsDraftsEvent) -> Unit,
+) {
+    // Rekhon redesign (ADR-0083): the design's "3 items to check" hero. The count is the number of
+    // drafts on screen, nothing computed.
+    CfoHeroCard(label = stringResource(R.string.sms_queue_label), watermark = CfoIcons.Sms) {
+        Text(
+            text = pluralStringResource(R.plurals.sms_queue_count, uiState.drafts.size, uiState.drafts.size),
+            style = MaterialTheme.typography.headlineSmall,
+        )
+    }
+    AccountPicker(uiState = uiState, onEvent = onEvent)
+    uiState.drafts.forEach { draft ->
+        DraftCard(
+            draft = draft,
+            edit = uiState.editFor(draft),
+            canAccept = uiState.canAcceptDraft(draft),
+            onEvent = onEvent,
+        )
     }
 }
 
 /**
  * The user has not opted in (issue 3.9; P-01).
- * Why:    it says where the switch is rather than offering one, because consent belongs to the
- *         settings screen that owns the whole ledger of them — a second place to grant it would be
- *         a second place to get the wording wrong about what is being agreed to.
- * Result: the composition. Input: none. Output: the rendered card.
+ * Why:    it sends the user to the consent screen rather than offering a switch here, because consent
+ *         belongs to the screen that owns the whole ledger of them — a second place to grant it would
+ *         be a second place to get the wording wrong about what is being agreed to. The laws-of-UX
+ *         review (ADR-0085) found the card a dead end: it named the setting and gave no way to reach
+ *         it, so a user who skipped the onboarding step met this at the moment they wanted the
+ *         feature, with nowhere to go. The button is that way.
+ * Result: the composition. Input: [onOpenConsents] — the consents screen. Output: the rendered card.
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-03 — A button to the consents screen; the stale "no settings screen" line went.
  */
 @Composable
-private fun ConsentOffCard() {
+private fun ConsentOffCard(onOpenConsents: () -> Unit) {
     CfoCard {
         Text(text = stringResource(R.string.sms_consent_off_title), style = MaterialTheme.typography.titleMedium)
         Text(text = stringResource(R.string.sms_consent_off_body))
+        CfoButton(text = stringResource(R.string.sms_consent_off_open), onClick = onOpenConsents)
     }
 }
 
@@ -325,7 +361,7 @@ private fun DraftDetails(draft: SmsDraft) {
     )
     draft.counterparty?.let { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
     Text(
-        text = stringResource(R.string.sms_from_sender, draft.sender, draft.bookedOn.toString()),
+        text = stringResource(R.string.sms_from_sender, draft.sender, DateFormatter.day(draft.bookedOn.toString())),
         style = MaterialTheme.typography.bodySmall,
     )
     draft.accountTail?.let {

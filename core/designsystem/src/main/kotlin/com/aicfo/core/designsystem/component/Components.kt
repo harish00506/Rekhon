@@ -1,13 +1,16 @@
 package com.aicfo.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -16,19 +19,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /*
- * The shared components every screen builds from (SRS §24, §21.6, ACC-*).
+ * The shared components every screen builds from (SRS §24, §21.6, ACC-*; ADR-0083).
  *
  * Why:  a design system is only worth having if using it is easier than not. These are kept to the
  *       handful of shapes the app actually repeats — a card, two button weights, a list row — so
  *       there is nothing here nobody uses. Each takes its padding, radius and minimum size from
  *       [CfoDimens], which is what makes "no hardcoded dimensions" (§21.6) a thing a reviewer can
  *       check rather than a thing they must remember.
- * What: CfoCard, CfoButton, CfoSecondaryButton, CfoListRow.
+ * What: CfoCard, CfoButton, CfoSecondaryButton, CfoListRow. The Rekhon additions (hero card,
+ *       section header, accent buttons, pill, progress bar, icon tile) live in their own files.
  * Result: consistent spacing and touch targets without every screen re-deciding them.
  * Changelog: 2026-07-25 — Created for issue 1.8.
+ *            2026-11-25 — Rekhon redesign: white bordered cards, ink buttons, icon rows.
  *
  * Every clickable here is at least [CfoDimens.minTouchTarget] (48dp) tall. That is the most
  * commonly failed accessibility rule in review, so it is encoded in the component rather than left
@@ -37,12 +44,14 @@ import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
  * The standard surface for a block of content.
- * Why:    cards are the app's main grouping device; sharing one means corner radius and elevation
- *         cannot drift between screens.
+ * Why:    cards are the app's main grouping device; sharing one means corner radius and border
+ *         cannot drift between screens. The design draws them white on the slate page with a
+ *         hairline border instead of a shadow, which also survives dark mode and greyscale.
  * Result: a themed container.
  * Input:  [modifier]; [content] — the card's contents, laid out in a column with standard padding.
  * Output: the rendered card.
  * Changelog: 2026-07-25 — Created for issue 1.8.
+ *            2026-11-25 — White surface, hairline border, 24dp corners (was tinted, 12dp).
  */
 @Composable
 fun CfoCard(
@@ -51,22 +60,29 @@ fun CfoCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(CfoDimens.radiusMd),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = RoundedCornerShape(CfoDimens.radiusLg),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(CfoDimens.hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(modifier = Modifier.padding(CfoDimens.spaceMd)) { content() }
+        Column(
+            modifier = Modifier.padding(CfoDimens.spaceMd + CfoDimens.spaceXs),
+            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+        ) { content() }
     }
 }
 
 /**
  * The primary action on a screen.
  * Why:    one button definition so weight, radius and minimum height are decided once. The height
- *         floor is the accessibility requirement, not a style choice.
- * Result: a filled button that is always tappable.
+ *         floor is the accessibility requirement, not a style choice. The design fills every
+ *         save/commit action with ink (Slate Dark), which stays the strongest element on the
+ *         screen whatever accent the user picks.
+ * Result: a filled ink button that is always tappable.
  * Input:  [text] — the label, supplied by the caller from its own `strings.xml`; [onClick];
  *         [modifier]; [enabled].
  * Output: the rendered button.
  * Changelog: 2026-07-25 — Created for issue 1.8.
+ *            2026-11-25 — Ink fill (M3 `secondary`), 16dp corners, taller padding.
  */
 @Composable
 fun CfoButton(
@@ -78,7 +94,13 @@ fun CfoButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(CfoDimens.radiusSm),
+        shape = RoundedCornerShape(CfoDimens.radiusMd),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary,
+            ),
+        contentPadding = ButtonPadding,
         modifier = modifier.defaultMinSize(minHeight = CfoDimens.minTouchTarget),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
@@ -89,9 +111,10 @@ fun CfoButton(
  * A secondary action, for the choice a user is less likely to want.
  * Why:    pairing an outlined button with the filled one gives a visible hierarchy without a
  *         second colour, which keeps the distinction legible in greyscale.
- * Result: an outlined button with the same touch-target floor.
+ * Result: an outlined button on the card colour with the same touch-target floor.
  * Input:  [text], [onClick], [modifier], [enabled]. Output: the rendered button.
  * Changelog: 2026-07-25 — Created for issue 1.8.
+ *            2026-11-25 — Hairline border, ink label, 16dp corners.
  */
 @Composable
 fun CfoSecondaryButton(
@@ -103,7 +126,14 @@ fun CfoSecondaryButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(CfoDimens.radiusSm),
+        shape = RoundedCornerShape(CfoDimens.radiusMd),
+        border = BorderStroke(CfoDimens.hairline, MaterialTheme.colorScheme.outlineVariant),
+        colors =
+            ButtonDefaults.outlinedButtonColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+        contentPadding = ButtonPadding,
         modifier = modifier.defaultMinSize(minHeight = CfoDimens.minTouchTarget),
     ) {
         Text(text = text, style = MaterialTheme.typography.labelLarge)
@@ -111,21 +141,26 @@ fun CfoSecondaryButton(
 }
 
 /**
- * One line in a list: a label, an optional supporting line, and trailing content.
+ * One line in a list: an optional icon tile, a label, an optional supporting line, and trailing
+ * content.
  * Why:    transaction lists, account lists and settings all share this shape. The trailing slot
  *         exists so an amount can be placed with [CfoAmountText] rather than the row inventing its
- *         own money rendering.
+ *         own money rendering. The leading tile is the design's 48dp rounded square.
  * Result: a row with a consistent height floor and spacing.
- * Input:  [title]; [modifier]; [supporting] — optional second line; [trailing] — optional slot,
- *         usually an amount.
+ * Input:  [title]; [modifier]; [supporting] — optional second line; [leadingIcon] — optional;
+ *         [trailing] — optional slot, usually an amount.
  * Output: the rendered row.
  * Changelog: 2026-07-25 — Created for issue 1.8.
+ *            2026-11-25 — Optional leading icon tile; semibold title.
+ *            2026-12-03 — UI audit: no horizontal padding; the container pads the sides. At a
+ *            font scale of 1.5 or more the trailing slot goes under the text.
  */
 @Composable
 fun CfoListRow(
     title: String,
     modifier: Modifier = Modifier,
     supporting: String? = null,
+    leadingIcon: ImageVector? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -133,29 +168,52 @@ fun CfoListRow(
             modifier
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = CfoDimens.minTouchTarget)
-                .padding(horizontal = CfoDimens.spaceMd, vertical = CfoDimens.spaceSm),
+                // Vertical only: every row sits inside a card, a sheet or a screen that already
+                // pads its sides, and a second inset here pushed the icons 16dp in from the
+                // container's own title (UI audit 2026-12-03).
+                .padding(vertical = CfoDimens.spaceSm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        // weight(fill = false): at large font sizes the title yields width to the trailing amount
-        // rather than squeezing it. An amount that does not fit is worse than a wrapped label.
-        Column(
-            modifier =
-                Modifier
-                    .weight(1f, fill = false)
-                    .padding(end = CfoDimens.spaceSm),
-        ) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            if (supporting != null) {
-                Text(
-                    text = supporting,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        if (leadingIcon != null) CfoIconTile(icon = leadingIcon)
+        // At a large font scale the trailing amount moves under the text. Beside it, the amount is
+        // measured first at full width and the text column gets what is left: at 200% that was a
+        // few dp, and an account name broke into "HDF / C / Savi / ngs" (UI audit 2026-12-03).
+        val stacked = LocalDensity.current.fontScale >= STACK_TRAILING_AT_FONT_SCALE
+        Column(modifier = Modifier.weight(1f)) {
+            CfoListRowText(title = title, supporting = supporting)
+            if (stacked && trailing != null) trailing()
         }
-        if (trailing != null) {
-            trailing()
-        }
+        if (!stacked && trailing != null) trailing()
     }
 }
+
+/**
+ * A list row's title and optional supporting line.
+ * Why:    split from [CfoListRow] when the stacked large-font layout pushed it past the 40-line
+ *         guide (§21.6).
+ * Result: the two lines of text, the second muted.
+ * Input:  [title]; [supporting] — optional. Output: the rendered text.
+ * Changelog: 2026-12-03 — Split out of [CfoListRow] for the UI audit.
+ */
+@Composable
+private fun CfoListRowText(
+    title: String,
+    supporting: String?,
+) {
+    Text(text = title, style = MaterialTheme.typography.titleSmall)
+    if (supporting != null) {
+        Text(
+            text = supporting,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** The font scale from which a row's trailing content goes under its text instead of beside it. */
+private const val STACK_TRAILING_AT_FONT_SCALE = 1.5f
+
+/** The design's button padding: generous height, so labels sit like the mockups' `py-3.5`. */
+private val ButtonPadding =
+    PaddingValues(horizontal = CfoDimens.spaceLg, vertical = CfoDimens.spaceMd - CfoDimens.spaceXs)

@@ -71,6 +71,9 @@ class SettingsViewModel
         /** Backup and restore (issues 8.1, 8.2), split out to keep this class to its settings. */
         private val backupActions = BackupActions(backupRepository, _uiState, viewModelScope)
 
+        /** Light/dark and the accent hex (Rekhon redesign, ADR-0083), split out the same way. */
+        private val appearanceActions = AppearanceActions(settingsStore, _uiState, viewModelScope)
+
         init {
             observeSettings()
             observeConsents()
@@ -99,6 +102,7 @@ class SettingsViewModel
                 is SettingsEvent.LanguageChosen -> chooseLanguage(event.language)
                 is SettingsEvent.Backup -> backupActions.onBackupEvent(event)
                 is SettingsEvent.Restore -> backupActions.onRestoreEvent(event)
+                is AppearanceEvent -> appearanceActions.onEvent(event)
             }
         }
 
@@ -134,6 +138,7 @@ class SettingsViewModel
             settingsStore.observe()
                 .onEach { result ->
                     val settings = (result as? Ok)?.value
+                    appearanceActions.onStored(settings)
                     val seeds = settings?.quickSetup
                     _uiState.update { state ->
                         state.copy(

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoAmountText
+import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.recurring.RecurringSeries
 
@@ -50,11 +51,7 @@ internal fun LazyListScope.recurringSection(
     if (!uiState.hasSuggestions) return
 
     item(key = RECURRING_SECTION_KEY) {
-        Text(
-            text = stringResource(R.string.transactions_recurring_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.fillMaxWidth().padding(top = CfoDimens.spaceMd),
-        )
+        CfoSectionHeader(title = stringResource(R.string.transactions_recurring_title))
     }
     uiState.suggestions.forEach { series ->
         // Keyed by merchant, which is what the repository's exclusion is keyed by too: answering one
@@ -144,7 +141,7 @@ private fun EvidenceLine(series: RecurringSeries) {
             series.occurrences.size,
         )
     val dates = series.occurrences.joinToString { TransactionLabels.dayHeader(it.bookedOn) }
-    val evidence = "$cadence · $count · $dates"
+    val evidence = "$cadence, $count, $dates"
 
     // One Text, not three: a screen reader should read "Monthly, 3 payments, 3 Jun…" as one
     // sentence rather than as three fragments it has to reassemble.

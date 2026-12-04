@@ -20,6 +20,7 @@ import com.aicfo.domain.engines.loan.AmortisationRow
  * What: one callback per destination reachable from the list.
  * Result: the row, the content and the screen each take one parameter instead of three.
  * Changelog: 2026-08-24 — Created for issue 6.3, when holdings became the third destination.
+ *            2026-11-29 — Debts and vehicles, defaulted so existing callers are unchanged (ADR-0085).
  *
  * @property onAddAccount open the editor on a new account.
  * @property onEditAccount open the editor on an existing one.
@@ -27,6 +28,9 @@ import com.aicfo.domain.engines.loan.AmortisationRow
  * @property onOpenAllocation open the portfolio-wide allocation (issue 6.4, FR-INV-002). No id: it
  *   is a question about every investable account at once, which is why it hangs off the list rather
  *   than off a row.
+ * @property onOpenDebts the debt overview — what is owed across loans and cards (ADR-0085); `null`
+ *   hides the row.
+ * @property onOpenVehicles §12's vehicles, moved here from the home screen (ADR-0085); `null` hides it.
  */
 @Immutable
 data class AccountsActions(
@@ -34,6 +38,8 @@ data class AccountsActions(
     val onEditAccount: (String) -> Unit,
     val onOpenHoldings: (String) -> Unit,
     val onOpenAllocation: () -> Unit,
+    val onOpenDebts: (() -> Unit)? = null,
+    val onOpenVehicles: (() -> Unit)? = null,
 )
 
 /**

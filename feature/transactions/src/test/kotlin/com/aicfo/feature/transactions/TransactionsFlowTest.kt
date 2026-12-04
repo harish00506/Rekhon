@@ -185,7 +185,9 @@ class TransactionsFlowTest {
         val events = mutableListOf<TransactionsEvent>()
         setContent(items = transferDay(), onEvent = { events += it })
 
-        compose.onNodeWithContentDescription(text(R.string.transactions_delete)).performClick()
+        // Delete sits in the row's ⋮ menu since the UI audit (2026-12-03).
+        compose.onNodeWithContentDescription(text(R.string.transactions_row_more)).performClick()
+        compose.onNodeWithText(text(R.string.transactions_delete)).performClick()
 
         // A transaction id, not the transfer id: the repository decides whether a sibling goes too.
         assertEquals(listOf(TransactionsEvent.Delete("tfr:1:out")), events)
@@ -196,7 +198,9 @@ class TransactionsFlowTest {
         val events = mutableListOf<TransactionsEvent>()
         setContent(items = day(transaction()), onEvent = { events += it })
 
-        compose.onNodeWithContentDescription(text(R.string.transactions_delete)).performClick()
+        // Delete sits in the row's ⋮ menu since the UI audit (2026-12-03).
+        compose.onNodeWithContentDescription(text(R.string.transactions_row_more)).performClick()
+        compose.onNodeWithText(text(R.string.transactions_delete)).performClick()
 
         assertEquals(listOf(TransactionsEvent.Delete("txn:1")), events)
     }
@@ -267,7 +271,9 @@ class TransactionsFlowTest {
             onEvent = { events += it },
         )
 
-        compose.onNodeWithContentDescription(text(R.string.transactions_delete)).performClick()
+        // Delete sits in the row's ⋮ menu since the UI audit (2026-12-03).
+        compose.onNodeWithContentDescription(text(R.string.transactions_row_more)).performClick()
+        compose.onNodeWithText(text(R.string.transactions_delete)).performClick()
 
         assertEquals(listOf(TransactionsEvent.Delete("txn:rent")), events)
     }
@@ -301,7 +307,7 @@ class TransactionsFlowTest {
             items = day(splitTransaction(lines = 2).copy(source = TransactionSource.IMPORT), transaction()),
         )
 
-        compose.onNodeWithText("${text(R.string.transactions_source_import)} · 2 lines").assertIsDisplayed()
+        compose.onNodeWithText("${text(R.string.transactions_source_import)}, 2 lines").assertIsDisplayed()
     }
 
     @Test
@@ -480,7 +486,7 @@ class TransactionsFlowTest {
             items = day(transaction()),
         )
 
-        compose.onNodeWithContentDescription(text(R.string.transactions_delete)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(text(R.string.transactions_row_more)).assertDoesNotExist()
         compose.onNodeWithContentDescription(text(R.string.transactions_bulk_delete)).assertIsDisplayed()
     }
 

@@ -22,7 +22,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
+import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -42,13 +44,18 @@ import com.aicfo.domain.engines.budget.BudgetAlertBand
  * Result: FR-BUD-001's CRUD and FR-BUD-002's one-tap accept are reachable, and every figure on the
  *       screen came from the engine (P-03) with a rule attached (P-02).
  * Changelog: 2026-08-11 — Created for issue 4.4.
+ *            2026-11-29 — planLinks (ADR-0085).
  *            2026-08-15 — Added the monthly review section for issue 4.6.
+ *            2026-12-04 — [onRecordSpend]: the empty state's way out.
  *
- * Input:  [modifier]; [viewModel]. Output: the rendered screen.
+ * Input:  [modifier]; [planLinks]; [onRecordSpend] — opens Add transaction, `null` to offer no
+ *         button; [viewModel]. Output: the rendered screen.
  */
 @Composable
 fun BudgetsScreen(
     modifier: Modifier = Modifier,
+    planLinks: PlanLinks = PlanLinks(),
+    onRecordSpend: (() -> Unit)? = null,
     viewModel: BudgetsViewModel = hiltViewModel(),
 ) {
     // collectAsStateWithLifecycle, not collectAsState: a backgrounded screen must stop collecting.
@@ -57,7 +64,13 @@ fun BudgetsScreen(
         requested = uiState.requestNotificationPermission,
         onSettled = { viewModel.onEvent(BudgetsEvent.NotificationPermissionSettled) },
     )
-    BudgetsContent(uiState = uiState, onEvent = viewModel::onEvent, modifier = modifier)
+    BudgetsContent(
+        uiState = uiState,
+        onEvent = viewModel::onEvent,
+        modifier = modifier,
+        planLinks = planLinks,
+        onRecordSpend = onRecordSpend,
+    )
 }
 
 /**
@@ -67,12 +80,16 @@ fun BudgetsScreen(
  * Result: the rendered content.
  * Input:  [uiState]; [onEvent] — events up (ARC-004); [modifier]. Output: the composition.
  * Changelog: 2026-08-11 — Created for issue 4.4.
+ *            2026-11-29 — planLinks: the "More planning" card (ADR-0085).
+ *            2026-12-04 — onRecordSpend: the empty state's button.
  */
 @Composable
 fun BudgetsContent(
     uiState: BudgetsUiState,
     onEvent: (BudgetsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    planLinks: PlanLinks = PlanLinks(),
+    onRecordSpend: (() -> Unit)? = null,
 ) {
     // One scrolling Column, not a LazyColumn, for the reason the categories editor records: with the
     // list lazy and the sheet above it the sheet itself could not scroll, and at 200% font Save was
@@ -86,10 +103,7 @@ fun BudgetsContent(
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(
-            text = stringResource(R.string.budgets_title),
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        CfoScreenHeader(title = stringResource(R.string.budgets_title))
 
         uiState.errorCode?.let { code ->
             ErrorBanner(code = code, onDismiss = { onEvent(BudgetsEvent.DismissError) })
@@ -108,13 +122,14 @@ fun BudgetsContent(
         uiState.editing?.let { editing -> BudgetEditorSheet(state = editing, onEvent = onEvent) }
 
         if (uiState.isEmpty) {
-            EmptyState()
-            return@Column
+            EmptyState(onRecordSpend)
+        } else {
+            PlannedSection(uiState = uiState, onEvent = onEvent)
+            SuggestionsSection(uiState = uiState, onEvent = onEvent)
+            UnplannedSection(uiState = uiState, onEvent = onEvent)
         }
-
-        PlannedSection(uiState = uiState, onEvent = onEvent)
-        SuggestionsSection(uiState = uiState, onEvent = onEvent)
-        UnplannedSection(uiState = uiState, onEvent = onEvent)
+        // ADR-0085: the rest of planning, so the Plan tab holds what its name says.
+        PlanLinksCard(planLinks)
     }
 }
 
@@ -132,10 +147,7 @@ private fun PlannedSection(
     onEvent: (BudgetsEvent) -> Unit,
 ) {
     if (uiState.planned.isEmpty()) return
-    Text(
-        text = stringResource(R.string.budgets_section_planned),
-        style = MaterialTheme.typography.titleMedium,
-    )
+    CfoSectionHeader(title = stringResource(R.string.budgets_section_planned))
     uiState.planned.forEach { budget ->
         BudgetCard(
             budget = budget,
@@ -161,10 +173,7 @@ private fun UnplannedSection(
     onEvent: (BudgetsEvent) -> Unit,
 ) {
     if (uiState.unplanned.isEmpty()) return
-    Text(
-        text = stringResource(R.string.budgets_section_unplanned),
-        style = MaterialTheme.typography.titleMedium,
-    )
+    CfoSectionHeader(title = stringResource(R.string.budgets_section_unplanned))
     uiState.unplanned.forEach { row ->
         CfoCard {
             Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
@@ -198,6 +207,7 @@ private fun UnplannedSection(
  * Changelog:
  *   2026-08-11 — Created for issue 4.4.
  *   2026-08-13 — Added the band chip for issue 4.5.
+ *   2026-11-25 — Rekhon redesign: progress track above the chip.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -219,6 +229,7 @@ private fun BudgetCard(
                     )
                 },
             )
+            BudgetProgress(budget = budget, band = band)
             BudgetBandChip(band = band, usedPct = usedPct)
             BudgetFigures(budget = budget)
             FlowRow(
@@ -303,22 +314,30 @@ private fun CategoryBudget.plannedSupporting(): String =
  * Why:    an empty plan and a failed read must look different — one invites an action, the other
  *         reports a problem. See [BudgetsUiState.isEmpty] for the three states that all empty this
  *         list and why only one of them is an invitation.
- * Result: the composition. Input: none.
+ *         A budget is set on a category being spent in (the Unplanned list's Set button), so
+ *         with nothing spent the way forward is to record a spend. The onboarding walk
+ *         (2026-12-04) found this screen, reached from Home's "Set your first budget", with
+ *         no button at all (Laws of UX, Flow).
+ * Result: the title, the body, and a "Record a spend" button when [onRecordSpend] is given.
+ * Input:  [onRecordSpend] — opens Add transaction, or `null`. Output: none.
  * Changelog: 2026-08-11 — Created for issue 4.4.
+ *            2026-12-03 — UI audit: on the page, not in a card.
+ *            2026-12-04 — The button; the body says where budgets come from.
  */
 @Composable
-private fun EmptyState() {
-    CfoCard {
-        Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(
-                text = stringResource(R.string.budgets_empty_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(R.string.budgets_empty_body),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+private fun EmptyState(onRecordSpend: (() -> Unit)?) {
+    // Title and paragraph on the page, not boxed: a card is for an item, and an empty state is not
+    // one (UI audit 2026-12-03).
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        Text(
+            text = stringResource(R.string.budgets_empty_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = stringResource(R.string.budgets_empty_body),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        onRecordSpend?.let { CfoSecondaryButton(text = stringResource(R.string.budgets_empty_action), onClick = it) }
     }
 }
 

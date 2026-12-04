@@ -17,10 +17,10 @@
     <string name="transactions_day_total">Total for the day</string>
     <!--
       FR-TXN-003: a transfer is one row, not two. The two account names are substituted in, so this
-      reads "Transfer · HDFC Savings → Cash Wallet". The arrow is the direction, which is why it is
+      reads "Transfer: HDFC Savings → Cash Wallet". The arrow is the direction, which is why it is
       not left to the amount's sign — a collapsed row has no single sign.
     -->
-    <string name="transactions_transfer">Transfer · %1$s → %2$s</string>
+    <string name="transactions_transfer">Transfer: %1$s → %2$s</string>
     <!-- Icon-only, so this is what a screen reader announces for the delete action. -->
     <string name="transactions_delete">Delete transaction</string>
     <!--
@@ -284,8 +284,8 @@
     -->
     <string name="transactions_detail_receipt_delete">Delete the photo, keep the transaction</string>
 
-    <string name="add_txn_scan">Scan a receipt</string>
-    <string name="add_txn_review_sms">From your bank messages</string>
+    <string name="add_txn_scan">Scan receipt</string>
+    <string name="add_txn_review_sms">From bank SMS</string>
 
     <string name="add_txn_error_validation">Check the amount and try again.</string>
     <string name="add_txn_error_not_found">That account is no longer available.</string>
@@ -308,8 +308,8 @@
     -->
     <string name="sms_on_device">Read on this phone. Your messages never leave it, and we only keep what we worked out.</string>
 
-    <string name="sms_consent_off_title">SMS parsing is off</string>
-    <string name="sms_consent_off_body">Reading bank alerts is off, so nothing is read. It was chosen during setup and this build has no settings screen to change it in.</string>
+    <string name="sms_consent_off_title">Reading bank messages is off</string>
+    <string name="sms_consent_off_body">Reading bank alerts is off. Turn it on to read bank SMS on this phone only; you can turn it off any time.</string>
 
     <string name="sms_permission_title">One more step</string>
     <!--
@@ -330,7 +330,7 @@
     <string name="sms_direction_debit">Money out</string>
     <string name="sms_direction_credit">Money in</string>
     <!-- The sender and the date together are how a person recognises their own transaction (P-02). -->
-    <string name="sms_from_sender">%1$s · %2$s</string>
+    <string name="sms_from_sender">%1$s, %2$s</string>
     <string name="sms_account_tail">Account ending %1$s</string>
     <!--
       The flag is a WORD, not a colour (§21.6 accessibility) — the same choice the receipt review
@@ -355,7 +355,7 @@
 
       Worded as a proposal, never as a statement of fact: the user decides (P-07).
     -->
-    <string name="add_txn_category_suggested">Suggested: %1$s · rule %2$s</string>
+    <string name="add_txn_category_suggested">Suggested: %1$s (rule %2$s)</string>
     <string name="add_txn_category_suggestion_dismiss">Not this</string>
 
     <!--
@@ -376,4 +376,16 @@
     <string name="nature_invest">Kept &amp; growing</string>
     <string name="nature_asset">Turned into something</string>
     <string name="nature_liability">Debt</string>
+    <string name="transactions_tab_all">All types</string>
+    <string name="transactions_tab_expenses">Expenses</string>
+    <string name="transactions_tab_income">Income</string>
+    <string name="add_txn_rupee">₹</string>
+    <string name="sms_queue_label">Confirmation queue</string>
+    <plurals name="sms_queue_count">
+        <item quantity="one">%1$d message to check</item>
+        <item quantity="other">%1$d messages to check</item>
+    </plurals>
+    <string name="add_txn_details">Add merchant or note</string>
+    <string name="sms_consent_off_open">Turn it on</string>
+    <string name="transactions_row_more">More actions</string>
 </resources>

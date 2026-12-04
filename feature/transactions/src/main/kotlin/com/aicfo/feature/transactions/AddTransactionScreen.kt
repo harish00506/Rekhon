@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -31,12 +33,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoFieldRow
+import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
 
 /**
  * Capture one transaction (issue 3.1; FR-TXN-002, FR-TXN-001, ARC-004).
@@ -68,7 +75,8 @@ fun AddTransactionScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Navigation is a side effect of state, not of the tap: a save that failed must not leave the
-    // screen, and the ViewModel is the only thing that knows whether it succeeded.
+    // screen, and the ViewModel is the only thing that knows whether it succeeded. The
+    // "Saved · Undo" confirmation is shown by the app, which outlives this screen (ADR-0085).
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) onDone()
     }
@@ -83,26 +91,6 @@ fun AddTransactionScreen(
 }
 
 /**
- * Where the add screen's two automated alternatives go (issues 3.8, 3.9).
- *
- * Why:    one value rather than two more lambdas, because the second one took
- *         [AddTransactionContent] past detekt's six-parameter ceiling (§21.6) — and the grouping is
- *         real: both are "leave this form for a capture path that fills it in for you", both are
- *         separate destinations, and a screen adding a third would add it here rather than widening
- *         the signature again. Defaulted to no-ops so the existing call sites and previews are
- *         unchanged.
- * Result: the argument to [AddTransactionContent].
- * Changelog: 2026-08-07 — Created for issue 3.9.
- *
- * Input:  [onScanReceipt] — issue 3.8's scanner; [onReviewSms] — issue 3.9's bank-alert review.
- * Output: an immutable value.
- */
-data class CaptureRoutes(
-    val onScanReceipt: () -> Unit = {},
-    val onReviewSms: () -> Unit = {},
-)
-
-/**
  * The add screen's body, with no dependencies of its own.
  * Why:    stateless so the tap-count test can drive it without Hilt, a database or a navigator —
  *         FR-TXN-002's budget is asserted against this function.
@@ -114,6 +102,8 @@ data class CaptureRoutes(
  * Changelog: 2026-08-02 — Created for issue 3.1.
  *            2026-08-06 — Issue 3.8: the "Scan a receipt" action.
  *            2026-08-07 — Issue 3.9: the "From your bank messages" action.
+ *            2026-11-29 — Laws-of-UX review (ADR-0085): capture first, Save pinned and full width,
+ *            the Cancel button removed (the close control cancels), details folded.
  */
 @Composable
 fun AddTransactionContent(
@@ -123,110 +113,74 @@ fun AddTransactionContent(
     modifier: Modifier = Modifier,
     captureRoutes: CaptureRoutes = CaptureRoutes(),
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                // **`imePadding` before `verticalScroll`, and it is load-bearing.** The app draws
-                // edge-to-edge, so the keypad overlays the window rather than resizing it: without
-                // this the Column still believes it has the full screen, finds nothing to scroll,
-                // and Save sits *behind* the keypad with no way to reach it. Found on the emulator
-                // on a profile with four accounts and twelve categories — the short form a new user
-                // sees hid the bug completely.
-                .imePadding()
-                // Scrollable because at 200% font the form is taller than any phone, and the keypad
-                // takes half of what is left (§21.6's accessibility line).
-                .verticalScroll(rememberScrollState())
-                .padding(CfoDimens.spaceMd),
-        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
-    ) {
-        Text(
-            text = stringResource(R.string.add_txn_title),
-            style = MaterialTheme.typography.headlineSmall,
-        )
-
-        uiState.errorCode?.let { code ->
-            AddTransactionErrorBanner(code = code, onDismiss = { onEvent(AddTransactionEvent.DismissError) })
-        }
-
-        AmountField(uiState = uiState, onEvent = onEvent)
-        DirectionToggle(uiState = uiState, onEvent = onEvent)
-
-        if (uiState.hasNoAccount) {
-            Text(
-                text = stringResource(R.string.add_txn_no_account),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    // Laws-of-UX review (ADR-0085, Fitts's law): the form scrolls and Save stays pinned at the foot,
+    // full width, where the thumb is — above the keypad thanks to imePadding on the outer column.
+    Column(modifier = modifier.fillMaxSize().imePadding()) {
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    // Scrollable because at 200% font the form is taller than any phone, and the
+                    // keypad takes half of what is left (§21.6's accessibility line). imePadding sits
+                    // on the outer column: the app draws edge-to-edge, so without it Save would sit
+                    // behind the keypad (found on the emulator, issue 3.1).
+                    .verticalScroll(rememberScrollState())
+                    .padding(CfoDimens.spaceMd),
+            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
+        ) {
+            // Rekhon redesign (ADR-0083): the capture bar — close on the left, title centred. The
+            // close control is the only cancel (Jakob's law); the separate Cancel button went.
+            CfoTopBar(
+                title = stringResource(R.string.add_txn_title),
+                onBack = onCancel,
+                navigationIcon = CfoIcons.Close,
+                navigationLabel = stringResource(R.string.add_txn_cancel),
             )
+            uiState.errorCode?.let { code ->
+                AddTransactionErrorBanner(code = code, onDismiss = { onEvent(AddTransactionEvent.DismissError) })
+            }
+            CaptureAlternatives(captureRoutes)
+            FormFields(uiState, onEvent)
         }
-        AccountPicker(uiState = uiState, onEvent = onEvent)
-        DestinationPicker(uiState = uiState, onEvent = onEvent)
-        CategoryPicker(uiState = uiState, onEvent = onEvent)
-        // Issue 3.4: below the pickers rather than above them, so the ≤ 3-tap path never scrolls
-        // past it (FR-TXN-002), and pre-filled with today so it costs that path nothing.
-        ScheduleField(uiState = uiState, onEvent = onEvent)
-        SplitToggle(uiState = uiState, onEvent = onEvent)
-        SplitEditor(uiState = uiState, onEvent = onEvent)
-        NoteFieldAndActions(uiState = uiState, onEvent = onEvent, onCancel = onCancel)
-        CaptureAlternatives(captureRoutes)
-    }
-}
-
-/**
- * The two ways to have the form filled in for you (issues 3.8, 3.9).
- * Why:    **last on purpose, and together.** FR-TXN-002 budgets the typed path at three taps, and an
- *         action above the amount field would put a choice in front of the user before the thing
- *         they came here to do. Both of these are the alternative, not the default. Extracted so
- *         [AddTransactionContent] stays inside detekt's forty-line ceiling (§21.6).
- * Result: the composition. Input: [routes]. Output: the rendered actions.
- * Changelog: 2026-08-07 — Created for issue 3.9.
- */
-@Composable
-private fun CaptureAlternatives(routes: CaptureRoutes) {
-    CfoSecondaryButton(text = stringResource(R.string.add_txn_scan), onClick = routes.onScanReceipt)
-    CfoSecondaryButton(text = stringResource(R.string.add_txn_review_sms), onClick = routes.onReviewSms)
-}
-
-/**
- * The optional note and the two buttons.
- * Why:    split from [AddTransactionContent] to stay within detekt's 40-line function limit (§21.6).
- *         The seam is a real one: everything above it is a decision that affects what is saved, and
- *         these two are the free-text afterthought and the commit.
- * Result: the composition. Input: [uiState], [onEvent], [onCancel]. Output: none.
- * Changelog: 2026-08-02 — Created for issue 3.1.
- */
-@Composable
-private fun NoteFieldAndActions(
-    uiState: AddTransactionUiState,
-    onEvent: (AddTransactionEvent) -> Unit,
-    onCancel: () -> Unit,
-) {
-    // FR-TXN-001's payee/merchant. **Hidden for a transfer** — moving money between your own
-    // accounts has no payee, which is why `TransferDraft` has no field to carry one.
-    if (uiState.hasMerchant) {
-        OutlinedTextField(
-            value = uiState.merchant,
-            onValueChange = { onEvent(AddTransactionEvent.MerchantChanged(it)) },
-            label = { Text(stringResource(R.string.add_txn_merchant)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-    OutlinedTextField(
-        value = uiState.note,
-        onValueChange = { onEvent(AddTransactionEvent.NoteChanged(it)) },
-        label = { Text(stringResource(R.string.add_txn_note)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
         CfoButton(
             text = stringResource(R.string.add_txn_save),
             onClick = { onEvent(AddTransactionEvent.Save) },
             enabled = uiState.canSave,
+            modifier = Modifier.fillMaxWidth().padding(CfoDimens.spaceMd),
         )
-        CfoSecondaryButton(text = stringResource(R.string.add_txn_cancel), onClick = onCancel)
     }
+}
+
+/**
+ * The typed form: amount first, then the choices, then the optional details.
+ * Why:    split from [AddTransactionContent] for detekt's forty-line ceiling (§21.6).
+ * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
+ * Changelog: 2026-11-29 — Extracted when Save was pinned to the foot (ADR-0085).
+ */
+@Composable
+private fun FormFields(
+    uiState: AddTransactionUiState,
+    onEvent: (AddTransactionEvent) -> Unit,
+) {
+    AmountField(uiState = uiState, onEvent = onEvent)
+    DirectionToggle(uiState = uiState, onEvent = onEvent)
+    if (uiState.hasNoAccount) {
+        Text(
+            text = stringResource(R.string.add_txn_no_account),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+    AccountPicker(uiState = uiState, onEvent = onEvent)
+    DestinationPicker(uiState = uiState, onEvent = onEvent)
+    CategoryPicker(uiState = uiState, onEvent = onEvent)
+    // Issue 3.4: below the pickers rather than above them, so the ≤ 3-tap path never scrolls past
+    // it (FR-TXN-002), and pre-filled with today so it costs that path nothing.
+    ScheduleField(uiState = uiState, onEvent = onEvent)
+    SplitToggle(uiState = uiState, onEvent = onEvent)
+    SplitEditor(uiState = uiState, onEvent = onEvent)
+    OptionalDetails(uiState = uiState, onEvent = onEvent)
 }
 
 /**
@@ -253,6 +207,10 @@ private fun AmountField(
         placeholder = { Text(stringResource(R.string.add_txn_amount_hint)) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         singleLine = true,
+        // Rekhon redesign (ADR-0083): the design's "ENTER AMOUNT" — the one figure on the screen,
+        // large and centred, with the rupee sign fixed in front.
+        textStyle = CfoHeroAmountTextStyle.copy(textAlign = TextAlign.Center),
+        prefix = { Text(stringResource(R.string.add_txn_rupee), style = CfoHeroAmountTextStyle) },
         modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
     )
 }
@@ -381,14 +339,12 @@ private fun AccountPicker(
 ) {
     if (uiState.accounts.size <= 1 && !uiState.isTransfer) return
 
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        Text(
-            text =
-                stringResource(
-                    if (uiState.isTransfer) R.string.add_txn_from_account else R.string.add_txn_account,
-                ),
-            style = MaterialTheme.typography.titleSmall,
-        )
+    // Rekhon redesign (ADR-0083): the design's "PAID FROM" card.
+    CfoFieldRow(
+        icon = CfoIcons.Bank,
+        label = stringResource(if (uiState.isTransfer) R.string.add_txn_from_account else R.string.add_txn_account),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         uiState.accounts.forEach { account ->
             Row(
                 modifier =
@@ -431,8 +387,12 @@ private fun CategoryPicker(
 ) {
     if (!uiState.hasCategories) return
 
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        Text(text = stringResource(R.string.add_txn_category), style = MaterialTheme.typography.titleSmall)
+    // Rekhon redesign (ADR-0083): the design's "CATEGORY" card.
+    CfoFieldRow(
+        icon = CfoIcons.Category,
+        label = stringResource(R.string.add_txn_category),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
             uiState.categories.forEach { category ->
                 val selected = category.id == uiState.selectedCategoryId

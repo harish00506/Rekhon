@@ -9,6 +9,9 @@
              2026-10-11 — Calibrated for a standing start: W01 is the author's first-ever LinkedIn
              post, so the cadence rationale, the pre-week-1 checklist and the metrics table no
              longer assume an existing following.
+             2026-10-27 — W03's beats rewritten as a story and its asset changed from a
+             side-by-side screenshot to a poster in W01's drawing; the W02-W03 length figure
+             corrected to what both posts actually are.
              2026-10-12 — Resequenced shallow-to-deep and extended to sixteen weeks. A new W01
              ("why I started") carries the problem before any engineering, the rules post moved to
              W04, and the AI block to W10–W14. §2.6's checkpoint moved with it.
@@ -116,7 +119,9 @@ W01 gives the reader the problem, and the claim is earned over W02–W04.
 - **Each post stands alone.** With no following yet, each post reaches a different handful of
   people, so none may depend on the previous one. The "first time posting" framing is stated once,
   in W01, and never again.
-- **150–250 words**, and length follows the arc: W01 at ~140, W02–W03 under 190, W04–W09 around
+- **150–250 words**, and length follows the arc: W01 at ~140, W02–W03 planned at under 190 and
+  written at ~225 each (a story has to pay for the wrong turn it records; see `linkedin-posts.md`),
+  W04–W09 around
   215–235, W10–W16 up to the full 250. Hook in the first line (LinkedIn truncates at ~210
   characters). One idea.
 - **One asset:** a screenshot, a code snippet image, a terminal output, or a hand-drawn diagram.
@@ -144,25 +149,25 @@ unsure about, and the register firms up as the run earns it.
 
 | # | Date | Pillar | Post |
 |---|---|---|---|
-| 1 | Tue 13 Oct 2026 | Product | Why I started building a finance app for one person |
-| 2 | Tue 20 Oct 2026 | Discipline | Money is a `Long`, and `Double` fails my build |
-| 3 | Tue 27 Oct 2026 | Product | ₹1,23,456.78 is not a formatting detail |
-| 4 | Tue 03 Nov 2026 | Product | Seven rules I wrote before I wrote any code |
-| 5 | Tue 10 Nov 2026 | War story | The gate that never ran |
-| 6 | Tue 17 Nov 2026 | Privacy | Your receipts never leave your phone |
-| 7 | Tue 24 Nov 2026 | Product | Your SIP's return is roughly double what your app shows |
-| 8 | Tue 01 Dec 2026 | Product | Every verdict names the rule that fired |
-| 9 | Tue 08 Dec 2026 | Privacy | "Erase everything" should destroy the key, not the files |
-| 10 | Tue 15 Dec 2026 | AI | Numbers from math, words from AI |
-| 11 | Tue 22 Dec 2026 | AI | I put a real LLM on the phone and gave it no numbers |
-| 12 | Tue 29 Dec 2026 | Discipline | A truncated download is not a model |
-| 13 | Tue 05 Jan 2027 | War story | My safety check was stricter than my safety gate |
-| 14 | Tue 12 Jan 2027 | AI | How do you test a feature that writes sentences? |
-| 15 | Tue 19 Jan 2027 | Business | Open source as proof, not marketing |
-| 16 | Tue 26 Jan 2027 | Close | Sixteen weeks in public, and what I am looking for |
+| 1 | Posted Wed 14 Oct 2026 | Product | Why I started building a finance app for one person |
+| 2 | Posted Wed 21 Oct 2026 | Discipline | Money is a `Long`, and `Double` fails my build |
+| 3 | Posted Wed 28 Oct 2026 | Product | ₹1,23,456.78 is not a formatting detail |
+| 4 | Tue 10 Nov 2026 | Product | Seven rules I wrote before I wrote any code |
+| 5 | Tue 17 Nov 2026 | Product | Your money grew 12% a year. The screen says 6%. |
+| 6 | Tue 24 Nov 2026 | Privacy | A receipt photo can save where you were standing |
+| 7 | Tue 01 Dec 2026 | War story | The check that never passed |
+| 8 | Tue 08 Dec 2026 | Product | Every verdict names the rule that fired |
+| 9 | Tue 15 Dec 2026 | Privacy | "Erase everything" should destroy the key, not the files |
+| 10 | Tue 22 Dec 2026 | AI | Numbers from math, words from AI |
+| 11 | Tue 29 Dec 2026 | AI | I put a real LLM on the phone and gave it no numbers |
+| 12 | Tue 05 Jan 2027 | Discipline | A truncated download is not a model |
+| 13 | Tue 12 Jan 2027 | War story | My safety check was stricter than my safety gate |
+| 14 | Tue 19 Jan 2027 | AI | How do you test a feature that writes sentences? |
+| 15 | Wed 27 Jan 2027 | Business | Open source as proof, not marketing |
+| 16 | Tue 02 Feb 2027 | Close | Sixteen weeks in public, and what I am looking for |
 
-One post in three is still a failure story (W05, W13) or a defect found by my own gates (W12), and
-the two posts a non-engineer can read all the way through are W03 and W07.
+One post in three is still a failure story (W07, W13) or a defect found by my own gates (W12), and
+the two posts a non-engineer can read all the way through are W03 and W05.
 
 ---
 
@@ -179,25 +184,37 @@ copy — the run earns attention by continuing, not by announcing itself.
 **Proof:** `docs/concept-brief.md` §Problem · **CTA:** "What does your money app know about you?"
 
 ### W02 · Money is a `Long`, and `Double` fails my build
-**Hook:** "`0.1 + 0.2 != 0.3`. In a finance app that is not a curiosity. It is a bug you ship and
-hear about from a user angrier than the amount involved."
-**Beats:** paise as `Long` everywhere (column, engine, screen, export) → the `Money` value class,
-HALF_EVEN with remainder distribution so splits always sum, and the property test that is the only
-reason I trust it → a custom lint detector that flags a floating-point declaration with a monetary
-name → the word list lives in an ADR, not in my head.
-**Asset:** terminal screenshot of the lint error.
+**Hook:** "Add ₹0.10 to ₹0.20 on a computer and the answer is not always ₹0.30. You get
+0.30000000000000004. Harmless in most apps. In a money app it is a bug your user finds before you
+do." (Rewritten 2026-10-18: W01's comments said it read as hard to follow for non-engineers, so the
+hook keeps the same fact in rupees rather than in `0.1 + 0.2 != 0.3`.)
+**Beats:** money is never a decimal, every figure a whole number of paise in one `Money` type →
+one paise is left over when 1,000 rupees splits three ways, it goes to the part rounding
+shortchanged most, and a seeded test over 200 amounts and every part count up to 97 is the only
+reason I trust it → a money name plus a decimal type fails the build → the check goes by name, so
+badly named money still slips past, which is the trade-off ADR-0001 took on purpose.
+**Vocabulary stays out of the body.** `Long`, HALF_EVEN, value class, property test and lint
+detector all live in the first comment. The body is plain English end to end.
+**Asset:** `w02-money-dark.png`, W01's sheet with W02's three beats (`build_w02_money.py`). The
+terminal screenshot of the lint error is kept for replies, not the post.
 **Proof:** ADR-0001, `:lint` · **CTA:** "What rule in your codebase should be a build failure and
 isn't?"
 
 ### W03 · ₹1,23,456.78 is not a formatting detail
-**Hook:** "Most apps show me ₹123,456.78. I read it three times before it means anything, because
-nobody in India writes a number that way."
-**Beats:** Indian digit grouping, lakh and crore → the rule that a figure may be rounded to the
-rupee but **never** to the nearest lakh ("₹2 lakh" for ₹1.5 lakh is a third of the figure) → exact
-lakh wording allowed, inexact refused → why a formatter ended up being a safety rule, since there is
-a language model downstream of it.
-**Asset:** side-by-side of both groupings on a real screen.
-**Proof:** `MoneyFormatter`, `AllowedRenderings` · **CTA:** "What does your app do with ₹1,50,000?"
+**Hook:** "Most apps show me ₹123,456.78. Nobody in India writes a number that way, so I read it
+three times before it means anything."
+**Beats (written as a story, 2026-10-27):** the grouping, and the half hour I thought it would take
+→ neither standard formatter can do it, one silently and one depending on the device, so the 2,2,3
+rule is written out by hand → *then the harder question*: there is a language model downstream, so
+which other ways of writing a number count as the same number? → the answer as a list the code
+checks — rounded to the rupee yes, exact lakh wording yes, "about ₹2 lakh" for ₹1.5 lakh refused,
+Western grouping not a rendering at all → a formatter was the last place I expected a safety rule.
+**Asset:** `w03-lakh-dark.png`, W01's sheet with W03's three beats (`build_w03_lakh.py`), row 2
+reworded 2026-10-28 to state the constraint in plain words rather than name the mechanism. The
+side-by-side of both groupings on a real screen is kept for replies: it pictures the smallest claim
+the post makes, not its argument.
+**Proof:** `MoneyFormatter` (its doc comment records both failed approaches), `AllowedRenderings`,
+ADR-0048 §2–§4 · **CTA:** "What does your app do with ₹1,50,000, and who decided?"
 
 ### W04 · Seven rules I wrote before I wrote any code
 **Hook:** "Before I wrote any code, I wrote seven rules my personal-finance app is not allowed to
@@ -209,37 +226,37 @@ in one line.
 **Asset:** the rules table, as an image.
 **Proof:** `CLAUDE.md` §1 · **CTA:** "Which of these would you have cut first?"
 
-### W05 · The gate that never ran
-**Hook:** "My CI was green for weeks. Then I looked at what it was actually running."
-**Beats:** a coverage gate applied with zero rules — it passed at 0% → `testDebugUnitTest` silently
-skipping every pure-Kotlin module → screenshot baselines verified by nothing → and the one I found
-this week: CI runs `lintDebug`, which does not exist on a JVM module, so the detectors that enforce
-money and time rules **had never run against the domain modules they police** → the shape they share:
-something asserts the pipeline passed, nothing asserts what it measured.
-**Asset:** the two CI lines, side by side.
-**Proof:** `docs/sessions/`, issue 2.6 · **CTA:** "Go and check one gate in your pipeline. I'll
-wait."
+### W05 · Your money grew 12% a year. The screen says 6%.
+**Hook:** "Imagine your money grows 12% every year. After the first year, your investment screen says
+you earned only 6%."
+**Beats:** nothing went wrong → what a SIP is → why the total looks small → total gain after 1, 3, 5
+and 10 years against XIRR at 12% → what each number tells you → what Rekhon shows, and the open
+question on very young SIPs.
+**Asset:** `w05-sip-dark.png`.
+**Proof:** `domain/engines/investment/ENGINE.md`, `golden/investment.txt` · **CTA:** "Does your
+investment app show total gain, XIRR, or both?"
 
-### W06 · Your receipts never leave your phone
-**Hook:** "A receipt says where you were, when, and what you bought. It is the most personal
-document a finance app will ever hold. Mine never leaves the device."
-**Beats:** ML Kit's **bundled** recogniser, not the thin client, because the thin one fetches a model
-at first use → opt-in SMS parsing, default off, revocable, with the grant and revoke timestamps kept
-→ a consent dashboard that shows the record, not just a switch → chat turns hard-deleted with no
-tombstone row → the whole thing works in airplane mode, and a test turns airplane mode on.
-**Asset:** the consents dashboard screen.
-**Proof:** ADR-0059, issue 3.9 · **CTA:** "Which of your apps could survive airplane mode?"
+### W06 · A receipt photo can save where you were standing
+**Hook:** "When you take a photo of a receipt, your phone may also save where you were standing."
+**Beats:** what a location tag is → why it matters on a receipt → before Rekhon keeps the photo, it
+removes the hidden location, reads the receipt on the phone, and encrypts it → how the location goes
+(a fresh copy holds only the picture) → not done yet: a device test that checks it → a tip any reader
+can use today. Rewritten 2026-11-11 under the newcomer check; the SMS consent, chat delete and
+airplane-mode beats were cut so the post holds one idea. "Never leaves your phone" dropped: ML Kit's
+usage logger can send statistics (not images) to Google.
+**Asset:** `w06-receipt-dark.png`.
+**Proof:** `ReceiptImagePrivacy.kt`, `ReceiptImageStore.kt`, `ml/ocr/build.gradle.kts` · **CTA:** "Did
+you know your photos could save where you took them?"
 
-### W07 · Your SIP's return is roughly double what your app shows
-**Hook:** "If your portfolio screen shows a monthly SIP's return as (value − cost) / cost, it is
-understating what you actually earned, often by about half."
-**Beats:** why cost/value is wrong for staggered investments → money-weighted return (XIRR) with
-dated lots → the same rigour applied to a credit card's real billing cycle and a loan's
-principal/interest split, amortised to the rupee → budgets that show *pace* and a projection
-mid-month, not just spent-versus-planned.
-**Asset:** the allocation screen, or the pace-vs-projection chart.
-**Proof:** `:domain:engines:investment`, `:domain:engines:budget` · **CTA:** "What does your
-portfolio app show — cost/value or XIRR?"
+### W07 · The check that never passed
+**Hook:** "My app's automatic checks have run on GitHub 85 times. Not one run passed."
+**Beats:** six numbered checks, matching the poster's six rows word for word: the GitHub run, coverage
+with no minimum, the test command that skipped the money code, unread screen baselines, the scan
+reading old versions, three unreached engines. Four fixed, two open. Corrected 2026-11-07: the
+earlier "CI was green" and "lint never ran on the domain modules" beats were false.
+**Asset:** `w07-checks-dark.png`.
+**Proof:** see `linkedin-posts.md` W07 · **CTA:** "When did you last check that one of your checks can
+actually fail?"
 
 ### W08 · Every verdict names the rule that fired
 **Hook:** "A score you cannot check is a verdict. I did not want to build a verdict machine."
@@ -381,6 +398,22 @@ profile views, DMs.
 | Good impressions, no DMs | The ask is missing | Add one line of availability to every third post, not just W16 |
 | Flat across the board | Distribution, not content | Post in two relevant groups, and comment on 3 bigger posts a day for a fortnight |
 
+**The first three posts (LinkedIn export, 7 Nov 2026).**
+
+| Post | Impressions | Reached | Reactions | Comments, reposts, saves, sends | Profile viewers | New followers | Outside network |
+|---|---|---|---|---|---|---|---|
+| W01, 14 Oct | 497 | 224 | 10 | 0 | 6 | 0 | 38% |
+| W02, 21 Oct | 394 | 202 | 9 | 0 | 5 | 1 | 51% |
+| W03, 28 Oct | 183 | 108 | 5 | 0 | 2 | 0 | 44% |
+
+Who sees the posts: 56% Greater Bengaluru, 61% entry level, 33% software engineers. Followers: 293.
+
+How to read it: older posts have had longer to collect views, and three posts prove little. About 1 in
+85 impressions became a profile view on all three, so more reach should mean more visitors. The
+clearest gap is zero comments, reposts, saves or sends on all three. So W05 asks a question that takes
+one word to answer, and each post should go directly to a few people who would care, as §2.6 already
+says. All three used the same hashtags, so they cannot show which hashtags work. Log W04 onward here.
+
 **Decision point at W09:** if DMs are still zero *and* impressions have grown past the first
 month's double digits, rewrite W10–W16 to lead with the freelance positioning rather than the
 engineering. If impressions are still tiny, the posts are not being seen and rewriting them fixes
@@ -392,5 +425,5 @@ the means; the conversations are the goal.
 - Each post → a short X/Twitter thread the same afternoon.
 - W10, W11, W13, W14 → one long-form article, "Putting an LLM in a finance app without letting it
   lie" — the single best portfolio artefact this project can produce.
-- W05 + W13 → a conference or meetup talk, "The gates that never ran".
+- W07 + W13 → a conference or meetup talk, "The gates that never ran".
 - All sixteen → the case-study page in a freelance portfolio.

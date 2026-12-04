@@ -14,7 +14,6 @@
     <string name="privacy_blur_state_off">அணைக்கப்பட்டது</string>
     <string name="lock_title">பூட்டப்பட்டுள்ளது</string>
     <string name="lock_body">உங்கள் நிதிநிலையைத் திறக்க PIN-ஐ உள்ளிடுங்கள்.</string>
-    <string name="lock_pin_label">PIN</string>
     <string name="lock_unlock">திற</string>
     <string name="lock_use_biometric">கைரேகை அல்லது முகத்தைப் பயன்படுத்து</string>
     <string name="lock_biometric_prompt_title">AI Personal CFO-ஐத் திறக்கவும்</string>
@@ -22,7 +21,6 @@
     <string name="lock_biometric_prompt_negative">PIN-ஐப் பயன்படுத்து</string>
     <string name="lock_error_wrong_pin">அந்த PIN சரியில்லை.</string>
     <string name="lock_error_biometric">உங்களை உறுதிப்படுத்த முடியவில்லை. PIN-ஐ முயலுங்கள்.</string>
-    <string name="lock_error_dismiss">மூடு</string>
     <string name="notification_channel_budget_alerts">பட்ஜெட் எச்சரிக்கைகள்</string>
     <string name="notification_channel_budget_alerts_description">ஒரு வகை தன் பட்ஜெட்டில் 80%% ஐ எட்டும்போது ஒருமுறையும், 100%% ஐ எட்டும்போது ஒருமுறையும் சொல்கிறது.</string>
     <string name="budget_alert_warn_title">%1$s பட்ஜெட்டில் %2$d%% ஐ எட்டியுள்ளது</string>
@@ -74,4 +72,21 @@
         <item quantity="one">அதிக முயற்சிகள். %1$d நொடி கழித்து மீண்டும் முயலுங்கள்.</item>
         <item quantity="other">அதிக முயற்சிகள். %1$d நொடிகள் கழித்து மீண்டும் முயலுங்கள்.</item>
     </plurals>
+    <string name="tab_home">முகப்பு</string>
+    <string name="tab_money">பணம்</string>
+    <string name="tab_plan">திட்டம்</string>
+    <string name="tab_reports">அறிக்கைகள்</string>
+    <string name="tab_you">நீங்கள்</string>
+    <string name="quick_add_description">பரிவர்த்தனையைச் சேர். மேலும் செயல்களுக்கு நீண்ட நேரம் அழுத்தவும்.</string>
+    <string name="quick_more_actions">மேலும் செயல்கள்</string>
+    <string name="quick_actions_title">நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?</string>
+    <string name="quick_scan_receipt">ரசீதை ஸ்கேன் செய்</string>
+    <string name="quick_new_account">புதிய கணக்கு</string>
+    <string name="quick_set_goal">இலக்கை அமை</string>
+    <string name="quick_ask_assistant">Rekhon உதவியாளரிடம் கேள்</string>
+    <string name="lock_all_local">அனைத்தும் இந்த ஃபோனிலேயே இருக்கும்.</string>
+    <string name="undo_saved">₹%1$s சேமிக்கப்பட்டது</string>
+    <string name="undo_action">செயல்தவிர்</string>
+    <string name="undo_done">நீக்கப்பட்டது. வேறு எதுவும் மாறவில்லை.</string>
+    <string name="undo_failed">செயல்தவிர்க்க முடியவில்லை — ஏற்கனவே நீக்கப்பட்டிருக்கலாம். பரிவர்த்தனைகளைப் பாருங்கள்.</string>
 </resources>

@@ -538,6 +538,13 @@ sonar {
                 "kotlin:S6517" to "**/core/network/src/main/kotlin/com/aicfo/core/network/MarketDataApi.kt",
                 "kotlin:S6517" to "**/core/network/src/main/kotlin/com/aicfo/core/network/AccountAggregatorApi.kt",
 
+                // kotlin:S6517 on `TaxRepository` (ADR-0084). Its one method is `suspend`, and Kotlin
+                // does not allow an abstract suspend function in a `fun interface` — the declaration
+                // the rule asks for does not compile (tried, 2026-12-03). Replacing it with a function
+                // type would delete the named contract `RepositoryFactory.tax` returns and the doc
+                // comment §5 requires on it, the same loss the two entries above record.
+                "kotlin:S6517" to "**/data/repository/src/main/kotlin/com/aicfo/data/repository/TaxRepository.kt",
+
                 // xml:S5322 "make sure intents are received safely" on the widget receiver.
                 // `android.appwidget.action.APPWIDGET_UPDATE` is a **protected broadcast**: the
                 // platform refuses to deliver it from a non-system sender, so no third-party app can

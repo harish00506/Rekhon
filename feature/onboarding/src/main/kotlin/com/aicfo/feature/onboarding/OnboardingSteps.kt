@@ -19,6 +19,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoPinField
+import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.model.AccountType
 
@@ -52,8 +53,9 @@ internal fun WelcomeStep(
     uiState: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    Text(text = stringResource(R.string.onboarding_welcome_title), style = MaterialTheme.typography.headlineSmall)
-    Text(text = stringResource(R.string.onboarding_welcome_body))
+    // Rekhon redesign (ADR-0083): the design's welcome — brand mark, centred title and promise,
+    // three plain facts — before the pledge in full and the way into the demo.
+    WelcomeHero()
     CfoCard {
         Text(
             text = stringResource(R.string.onboarding_welcome_pledge_title),
@@ -91,8 +93,8 @@ internal fun ConsentStep(
     uiState: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    Text(text = stringResource(R.string.onboarding_consent_title), style = MaterialTheme.typography.headlineSmall)
-    Text(text = stringResource(R.string.onboarding_consent_body))
+    CfoScreenHeader(title = stringResource(R.string.onboarding_consent_title))
+    Text(text = stringResource(R.string.onboarding_consent_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
     CfoCard {
         Text(text = stringResource(R.string.onboarding_consent_what_is_read))
         Text(text = stringResource(R.string.onboarding_consent_on_device))
@@ -124,49 +126,6 @@ internal fun ConsentStep(
 }
 
 /**
- * Step 3 — display name, currency and time zone (FR-ONB-001, TIM-001).
- * Why:    the time zone is the consequential answer here: it decides when the user's day and month
- *         roll over, and until this step nothing in the app has ever written it, so every date
- *         resolved in the device zone by fallback.
- * Result: the composition. Input: [uiState], [onEvent]. Output: the rendered step.
- * Changelog: 2026-07-25 — Created for issue 2.1.
- */
-@Composable
-internal fun ProfileStep(
-    uiState: OnboardingUiState,
-    onEvent: (OnboardingEvent) -> Unit,
-) {
-    Text(text = stringResource(R.string.onboarding_profile_title), style = MaterialTheme.typography.headlineSmall)
-    Text(text = stringResource(R.string.onboarding_profile_body))
-    OutlinedTextField(
-        value = uiState.displayName,
-        onValueChange = { onEvent(OnboardingEvent.DisplayNameChanged(it)) },
-        label = { Text(text = stringResource(R.string.onboarding_profile_name_label)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    Text(
-        text = stringResource(R.string.onboarding_profile_currency_label),
-        style = MaterialTheme.typography.titleMedium,
-    )
-    OnboardingOptions.currencies.forEach { code ->
-        ChoiceRow(label = code, selected = code == uiState.currencyCode) {
-            onEvent(OnboardingEvent.CurrencyChanged(code))
-        }
-    }
-    Text(
-        text = stringResource(R.string.onboarding_profile_time_zone_label),
-        style = MaterialTheme.typography.titleMedium,
-    )
-    Text(text = stringResource(R.string.onboarding_profile_time_zone_help), style = MaterialTheme.typography.bodySmall)
-    uiState.timeZoneOptions.forEach { zoneId ->
-        ChoiceRow(label = zoneId, selected = zoneId == uiState.timeZoneId) {
-            onEvent(OnboardingEvent.TimeZoneChanged(zoneId))
-        }
-    }
-}
-
-/**
  * Step 4 — the optional quick-setup seeds (FR-ONB-002).
  * Why:    issue 2.3 turns these into budgets and an emergency-fund target. They are amounts, so
  *         they are captured as text here and converted once, by `MoneyFormatter.parse` (MNY-001) —
@@ -180,8 +139,11 @@ internal fun QuickSetupStep(
     uiState: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    Text(text = stringResource(R.string.onboarding_quick_setup_title), style = MaterialTheme.typography.headlineSmall)
-    Text(text = stringResource(R.string.onboarding_quick_setup_body))
+    CfoScreenHeader(title = stringResource(R.string.onboarding_quick_setup_title))
+    Text(
+        text = stringResource(R.string.onboarding_quick_setup_body),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     AmountField(
         value = uiState.monthlyIncomeText,
         label = stringResource(R.string.onboarding_quick_setup_income_label),
@@ -217,8 +179,8 @@ internal fun AccountStep(
     uiState: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    Text(text = stringResource(R.string.onboarding_account_title), style = MaterialTheme.typography.headlineSmall)
-    Text(text = stringResource(R.string.onboarding_account_body))
+    CfoScreenHeader(title = stringResource(R.string.onboarding_account_title))
+    Text(text = stringResource(R.string.onboarding_account_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
     OutlinedTextField(
         value = uiState.accountName,
         onValueChange = { onEvent(OnboardingEvent.AccountNameChanged(it)) },
@@ -268,12 +230,13 @@ private fun onboardingAccountTypeLabel(type: AccountType): Int =
  * One selectable option.
  * Why:    a radio list rather than a dropdown — every option stays visible to a screen reader and
  *         at a 200% font, and there is no menu to open before a choice can be made.
- * Result: the row. Input: [label] — a currency or zone id, which is data, not copy; [selected];
+ * Result: the row. Input: [label] — a currency code or a zone's city label; [selected];
  *         [onSelect]. Output: the composition.
  * Changelog: 2026-07-25 — Created for issue 2.1.
+ *            2026-12-04 — Internal: the profile step moved to `OnboardingProfileStep.kt`.
  */
 @Composable
-private fun ChoiceRow(
+internal fun ChoiceRow(
     label: String,
     selected: Boolean,
     onSelect: () -> Unit,
@@ -327,8 +290,8 @@ internal fun SecurityStep(
     uiState: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    Text(text = stringResource(R.string.onboarding_security_title), style = MaterialTheme.typography.headlineSmall)
-    Text(text = stringResource(R.string.onboarding_security_body))
+    CfoScreenHeader(title = stringResource(R.string.onboarding_security_title))
+    Text(text = stringResource(R.string.onboarding_security_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
     CfoCard {
         Text(text = stringResource(R.string.onboarding_security_explainer))
     }

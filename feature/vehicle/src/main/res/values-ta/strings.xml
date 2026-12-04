@@ -6,11 +6,12 @@
 -->
 <resources>
     <string name="vehicles_title">உங்கள் வாகனங்கள்</string>
-    <string name="vehicles_intro">அவ்வப்போது ஓடோமீட்டரைப் பதியுங்கள், ஒவ்வொரு சர்வீஸுக்கும் ஆன செலவையும். அடுத்தது எப்போது, தோராயமாக எவ்வளவு என்பதை ஆப் கணித்து உங்கள் 90-நாள் பார்வையில் வைக்கும்.</string>
+    <string name="vehicles_intro">ஓடோமீட்டரையும் ஒவ்வொரு சர்வீஸ் செலவையும் பதியுங்கள். அடுத்தது எப்போது, தோராயமாக எவ்வளவு என்பதை ஆப் கணிக்கும்.</string>
     <string name="vehicles_empty">இன்னும் வாகனம் இல்லை. ஒன்றைச் சேர்த்தால், முதல் பதிவிலிருந்தே ஆப் கணிக்கத் தொடங்கும்.</string>
     <string name="vehicles_add_label">இதை என்ன என்று அழைக்கிறீர்கள்?</string>
     <string name="vehicles_add_class">இது எந்த வகை?</string>
     <string name="vehicles_add_action">வாகனத்தைச் சேர்</string>
+    <string name="vehicles_add_another">இன்னொரு வாகனத்தைச் சேர்</string>
     <string name="vehicles_class_two_wheeler">இருசக்கர வாகனம்</string>
     <string name="vehicles_class_hatchback">ஹாட்ச்பேக்</string>
     <string name="vehicles_class_sedan">செடான்</string>
@@ -52,7 +53,7 @@
         <item quantity="one">%d சர்வீஸ்</item>
         <item quantity="other">%d சர்வீஸ்கள்</item>
     </plurals>
-    <string name="vehicles_evidence">%1$s v%2$s இலிருந்து · %3$s</string>
+    <string name="vehicles_evidence">%1$s v%2$s இலிருந்து, %3$s</string>
     <string name="vehicles_nothing_booked">எதுவும் முன்பதிவு செய்யப்படவும் இல்லை, செலுத்தப்படவும் இல்லை — இவை கணிப்புகள்.</string>
     <string name="vehicles_back">பின்செல்</string>
     <string name="vehicles_error">அது சேமிக்கப்படவில்லை. நீங்கள் எழுதியதைச் சரிபாருங்கள்.</string>

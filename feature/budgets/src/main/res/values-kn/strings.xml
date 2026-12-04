@@ -13,9 +13,10 @@
     <string name="budgets_section_unplanned">ಬಜೆಟ್ ಇಲ್ಲದ ಖರ್ಚು</string>
     <string name="budgets_section_suggested">ನಿಮಗಾಗಿ ಸಲಹೆ</string>
     <string name="budgets_empty_title">ಇನ್ನೂ ಯಾವ ಯೋಜನೆಯೂ ಇಲ್ಲ</string>
-    <string name="budgets_empty_body">ಬಜೆಟ್ ಎಂದರೆ ಒಂದು ವರ್ಗಕ್ಕೆ ನೀವು ಆರಿಸುವ ಸಂಖ್ಯೆ; ತಿಂಗಳು ಅದರ ಎದುರು ಹೇಗೆ ಸಾಗುತ್ತಿದೆ ಎಂದು ಆ್ಯಪ್ ಹೇಳುತ್ತದೆ. ಕೆಲವು ವಹಿವಾಟುಗಳನ್ನು ದಾಖಲಿಸಿದರೆ, ನಿಮ್ಮ ನಿಜವಾದ ಖರ್ಚಿನಿಂದ ಅದೇ ಸಲಹೆ ನೀಡಬಲ್ಲದು.</string>
+    <string name="budgets_empty_body">ಬಜೆಟ್ ನಿಮ್ಮ ಖರ್ಚಿನಿಂದ ಶುರುವಾಗುತ್ತದೆ. ಒಂದು ಖರ್ಚು ದಾಖಲಿಸಿ, ಅದರ ವರ್ಗ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ, ತಿಂಗಳ ಮಿತಿ ಹಾಕಬಹುದು.</string>
+    <string name="budgets_empty_action">ಖರ್ಚು ದಾಖಲಿಸಿ</string>
     <string name="budgets_planned_supporting">ಈ ತಿಂಗಳು ಖರ್ಚಾಗಿದ್ದು</string>
-    <string name="budgets_planned_with_rollover">ಈ ತಿಂಗಳು ಖರ್ಚಾಗಿದ್ದು · %1$s ಹಿಂದಿನಿಂದ ಬಂದದ್ದು</string>
+    <string name="budgets_planned_with_rollover">ಈ ತಿಂಗಳು ಖರ್ಚಾಗಿದ್ದು, %1$s ಹಿಂದಿನಿಂದ ಬಂದದ್ದು</string>
     <string name="budgets_remaining">%2$s ರಲ್ಲಿ %1$s ಉಳಿದಿದೆ</string>
     <string name="budgets_pace_within">ವೇಗ ಸರಿಯಿದೆ — ಸಮನಾಗಿ ಖರ್ಚಾಗಿದ್ದರೆ ಇಂದಿನವರೆಗೆ %1$s ಆಗಿರುತ್ತಿತ್ತು</string>
     <string name="budgets_pace_ahead">ವೇಗಕ್ಕಿಂತ ಮುಂದೆ — ಸಮನಾಗಿ ಖರ್ಚಾಗಿದ್ದರೆ ಇಂದಿನವರೆಗೆ %1$s ಆಗಿರುತ್ತಿತ್ತು</string>
@@ -71,4 +72,11 @@
     <string name="budgets_error_storage">ನಿಮ್ಮ ಉಳಿಸಿದ ಬಜೆಟ್‌ಗಳನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="budgets_error_not_found">ಆ ಬಜೆಟ್ ಈಗ ಇಲ್ಲ.</string>
     <string name="budgets_error_generic">ಏನೋ ತಪ್ಪಾಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="budgets_progress_description">%2$s ರಲ್ಲಿ %1$s ಖರ್ಚಾಗಿದೆ</string>
+    <string name="plan_more_label">ಇನ್ನಷ್ಟು ಯೋಜನೆ</string>
+    <string name="plan_goals">ಗುರಿಗಳು</string>
+    <string name="plan_emergency_fund">ತುರ್ತು ನಿಧಿ</string>
+    <string name="plan_tax">ಹಳೆಯ ಅಥವಾ ಹೊಸ ತೆರಿಗೆ ಪದ್ಧತಿ?</string>
+    <string name="plan_calculator">ಸಾಲ ಮತ್ತು ಋಣ ಕ್ಯಾಲ್ಕುಲೇಟರ್</string>
+    <string name="plan_opportunity">ಇಂದು ಹೂಡಿಕೆಗೆ ಒಳ್ಳೆಯ ದಿನವೇ?</string>
 </resources>

@@ -40,6 +40,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountsViewModelTest {
     private val repository = FakeAccountRepository()
+    private val netWorth = FakeNetWorthRepository()
 
     /**
      * Result: the ViewModel, with fakes for the collaborators this file does not exercise.
@@ -49,7 +50,7 @@ class AccountsViewModelTest {
      * Changelog: 2026-08-24 — Created for issue 6.3.
      */
     private fun viewModel(loans: FakeLoanRepository = FakeLoanRepository()) =
-        AccountsViewModel(repository, FakeCreditCardRepository(), loans, FakeInvestmentRepository())
+        AccountsViewModel(repository, FakeCreditCardRepository(), loans, FakeInvestmentRepository(), netWorth)
 
     /** Input: none. Output: pins `viewModelScope` to a test dispatcher so writes run inline. */
     @Before
@@ -61,6 +62,22 @@ class AccountsViewModelTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    /** Input: no snapshot yet. Output: no net worth — the hero is left out, never shown as ₹0. */
+    @Test
+    fun `net worth is absent until the engine has a snapshot`() {
+        assertEquals(null, viewModel().uiState.value.netWorth)
+    }
+
+    /** Input: a published snapshot. Output: the Money hero's figure is the engine's own. */
+    @Test
+    fun `net worth follows the engine's snapshot`() {
+        val model = viewModel()
+
+        netWorth.emit(2_92_000_00L)
+
+        assertEquals(2_92_000_00L, model.uiState.value.netWorth?.netWorth?.minor)
     }
 
     @Test

@@ -5,8 +5,8 @@
   TranslationCoverageTest. Provenance and review status: ADR-0056.
 -->
 <resources>
-    <string name="chat_title">ನಿಮ್ಮ CFO ಅವರನ್ನು ಕೇಳಿ</string>
-    <string name="chat_intro">ನಿಮ್ಮದೇ ಹಣದ ಬಗ್ಗೆ ಕೇಳಿ. ಪ್ರತಿ ಅಂಕಿಯೂ ಈ ಆ್ಯಪ್‌ನ ಒಂದು ಎಂಜಿನ್‌ನಿಂದ ಬರುತ್ತದೆ — ಸಹಾಯಕ ಅದನ್ನು ಮಾತಿಗೆ ಇಳಿಸುತ್ತದೆ ಅಷ್ಟೆ, ಮತ್ತು ಆಧಾರವಿಲ್ಲದ್ದನ್ನು ತೋರಿಸುವುದೇ ಇಲ್ಲ.</string>
+    <string name="chat_title">Rekhon ಅನ್ನು ಕೇಳಿ</string>
+    <string name="chat_intro">ನಿಮ್ಮ ಹಣದ ಬಗ್ಗೆ ಕೇಳಿ. ಪ್ರತಿ ಅಂಕಿಯೂ ಈ ಆ್ಯಪ್‌ನ ಎಂಜಿನ್‌ನಿಂದ ಬರುತ್ತದೆ — ಸಹಾಯಕ ಅದನ್ನು ಮಾತಿಗೆ ಇಳಿಸುತ್ತದೆ ಅಷ್ಟೆ.</string>
     <string name="chat_input_label">ಏನಾದರೂ ಕೇಳಿ</string>
     <string name="chat_send">ಕೇಳಿ</string>
     <string name="chat_clear">ಈ ಸಂಭಾಷಣೆಯನ್ನು ಮರೆತುಬಿಡಿ</string>
@@ -27,7 +27,7 @@
     <string name="chat_chip_debt">ಸಾಲ ತೀರಿಸಲೇ ಅಥವಾ ಹೂಡಿಕೆ ಮಾಡಲೇ?</string>
     <string name="chat_chip_buylist">ನನ್ನ ಖರೀದಿ ಪಟ್ಟಿಯಲ್ಲಿ ಏನಿದೆ?</string>
     <string name="chat_chip_vehicle">ಸರ್ವಿಸ್ ಯಾವಾಗ ಮಾಡಿಸಬೇಕು?</string>
-    <string name="chat_evidence">%1$s ಇಂದ · %2$s</string>
+    <string name="chat_evidence">ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕಿದೆ: %1$s</string>
     <string name="chat_evidence_checked">%1$s ವಿರುದ್ಧ ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
     <plurals name="chat_figures">
         <item quantity="one">%d ಎಂಜಿನ್ ಅಂಕಿ</item>

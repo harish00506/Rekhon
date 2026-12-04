@@ -19,7 +19,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoFootnote
+import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoListRow
+import com.aicfo.core.designsystem.component.CfoMenuItem
+import com.aicfo.core.designsystem.component.CfoOverflowMenu
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.DateFormatter
@@ -87,10 +92,8 @@ internal fun HoldingsContent(
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(
-            text = stringResource(R.string.holdings_title),
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the Cancel button at the foot.
+        CfoTopBar(title = stringResource(R.string.holdings_title), onBack = onDone)
 
         uiState.errorCode?.let { code ->
             ErrorBanner(code = code, onDismiss = { onEvent(HoldingsEvent.DismissError) })
@@ -103,15 +106,11 @@ internal fun HoldingsContent(
             HoldingsList(uiState = uiState, onEvent = onEvent)
         }
 
-        CfoSecondaryButton(text = stringResource(R.string.holdings_cancel), onClick = onDone)
-
         // §11.1: this wording MUST appear in the module footer. It is placed last and always
         // rendered — including while the editor is open — because it qualifies every figure above
         // it, and a disclaimer that comes and goes is one the reader learns to stop seeing (P-07).
-        Text(
-            text = stringResource(R.string.holdings_disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-        )
+        // One footnote style for every P-07 line (UI audit 2026-12-03; screen review 2026-12-04).
+        CfoFootnote(stringResource(R.string.holdings_disclaimer))
     }
 }
 
@@ -150,6 +149,7 @@ private fun HoldingsList(
  *         to be able to check the last one against the first three (P-02).
  * Result: the row. Input: [holding]; [onEvent]. Output: none.
  * Changelog: 2026-08-24 — Created for issue 6.3.
+ *            2026-12-04 — Delete moved into a ⋮ menu on the row.
  */
 @Composable
 private fun HoldingRow(
@@ -159,19 +159,29 @@ private fun HoldingRow(
     val holding = priced.performance
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-            Text(text = holding.name, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = stringResource(AccountLabels.assetClassLabel(holding.assetClass)),
-                style = MaterialTheme.typography.bodySmall,
+            // Rekhon redesign (ADR-0083): the design's holding row — tile, name, class. The value
+            // stays a sentence below it ("Worth ₹…"), because it is read with its price date.
+            CfoListRow(
+                title = holding.name,
+                supporting = stringResource(AccountLabels.assetClassLabel(holding.assetClass)),
+                leadingIcon = CfoIcons.Growth,
+                // Delete in a ⋮ menu, as on every other list (screen review 2026-12-04).
+                trailing = {
+                    CfoOverflowMenu(
+                        items =
+                            listOf(
+                                CfoMenuItem(stringResource(R.string.holdings_delete)) {
+                                    onEvent(HoldingsEvent.DeleteHolding(holding.holdingId))
+                                },
+                            ),
+                        contentDescription = stringResource(R.string.accounts_more, holding.name),
+                    )
+                },
             )
             HoldingValue(holding)
             PriceAge(priced.freshness)
             HoldingCost(holding)
             HoldingReturn(holding)
-            CfoSecondaryButton(
-                text = stringResource(R.string.holdings_delete),
-                onClick = { onEvent(HoldingsEvent.DeleteHolding(holding.holdingId)) },
-            )
         }
     }
 }

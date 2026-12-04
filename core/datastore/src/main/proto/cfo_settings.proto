@@ -110,4 +110,13 @@ message CfoSettingsProto {
   // tag — a language a later build dropped, or an older build reading a newer one's choice — reads
   // back as "follow the phone" rather than crashing on a value it has no strings for.
   string language_tag = 18;
+
+  // --- Appearance (Rekhon redesign, 2026-11-25; ADR-0083) ---
+
+  // The accent colour the user typed, stored in canonical "#RRGGBB" form. Empty means "the design's
+  // default mint", which is proto3's default and the right one: an install that never opened the
+  // picker looks exactly like the design. A string rather than an int32 so an unset value and black
+  // (#000000) are different bytes. A damaged value reads back as the default rather than crashing —
+  // the theme is drawn before the lock screen, and a bad colour must never stop the app opening.
+  string accent_hex = 19;
 }

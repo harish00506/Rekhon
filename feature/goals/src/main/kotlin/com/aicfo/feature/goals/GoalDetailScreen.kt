@@ -16,8 +16,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.GoalContribution
 import com.aicfo.data.repository.GoalFundingAccount
@@ -61,10 +64,8 @@ internal fun GoalDetailContent(
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         val goal = uiState.goal
-        Text(
-            text = goal?.name ?: stringResource(R.string.goal_detail_title),
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the Back button at the foot.
+        CfoTopBar(title = goal?.name ?: stringResource(R.string.goal_detail_title), onBack = onDone)
 
         uiState.errorCode?.let {
             Text(text = stringResource(R.string.goals_error), color = CfoTheme.extendedColors.negative)
@@ -82,8 +83,6 @@ internal fun GoalDetailContent(
             FundingAccountsSection(uiState = uiState, onEvent = onEvent)
             AnchorLine(goal)
         }
-
-        CfoSecondaryButton(text = stringResource(R.string.goal_detail_back), onClick = onDone)
     }
 }
 
@@ -101,20 +100,17 @@ private fun ProgressCard(
     uiState: GoalDetailUiState,
     onEvent: (GoalDetailEvent) -> Unit,
 ) {
-    CfoCard {
-        Text(
-            text =
-                stringResource(
-                    R.string.goals_saved_of_target,
-                    MoneyFormatter.format(goal.saved),
-                    MoneyFormatter.format(goal.target),
-                ),
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        Text(
-            text = stringResource(R.string.goal_detail_evidenced, MoneyFormatter.format(goal.savedEvidenced)),
-        )
-        if (uiState.hasGhostProgress) {
+    // Rekhon redesign (ADR-0083, rule 2): how far along the goal is leads as the hero. The ghost
+    // warning sits in its own card below, because red text on an arbitrary accent has no
+    // contrast guarantee (P-02).
+    GoalHero(goal)
+    Text(
+        text = stringResource(R.string.goal_detail_evidenced, MoneyFormatter.format(goal.savedEvidenced)),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    if (uiState.hasGhostProgress) {
+        CfoCard {
             Text(
                 text = stringResource(R.string.goal_detail_ghost, MoneyFormatter.format(goal.savedDeclared)),
                 color = CfoTheme.extendedColors.negative,
@@ -137,7 +133,7 @@ private fun ContributionsSection(
     uiState: GoalDetailUiState,
     onEvent: (GoalDetailEvent) -> Unit,
 ) {
-    Text(text = stringResource(R.string.goal_detail_contributions), style = MaterialTheme.typography.titleMedium)
+    CfoSectionHeader(title = stringResource(R.string.goal_detail_contributions))
     if (uiState.hasNoEvidence) {
         Text(text = stringResource(R.string.goal_detail_no_evidence), style = MaterialTheme.typography.bodyMedium)
     }
@@ -155,7 +151,7 @@ private fun ContributionsSection(
                         R.string.goal_detail_picker_row,
                         transaction.merchant ?: transaction.note ?: transaction.bookedOn,
                         MoneyFormatter.format(transaction.amount),
-                        transaction.bookedOn,
+                        DateFormatter.day(transaction.bookedOn),
                     ),
                 onClick = { onEvent(GoalDetailEvent.Link(transaction.id)) },
             )
@@ -189,7 +185,7 @@ private fun ContributionRow(
                     R.string.goal_detail_contribution_row,
                     transaction.merchant ?: transaction.note ?: transaction.bookedOn,
                     MoneyFormatter.format(contribution.amount),
-                    transaction.bookedOn,
+                    DateFormatter.day(transaction.bookedOn),
                 ),
         )
         CfoSecondaryButton(
@@ -212,7 +208,7 @@ private fun FundingAccountsSection(
     uiState: GoalDetailUiState,
     onEvent: (GoalDetailEvent) -> Unit,
 ) {
-    Text(text = stringResource(R.string.goal_detail_funding), style = MaterialTheme.typography.titleMedium)
+    CfoSectionHeader(title = stringResource(R.string.goal_detail_funding))
     uiState.fundingAccounts.forEach { funding -> FundingAccountRow(funding, onEvent) }
 
     if (uiState.isAccountPickerOpen) {
@@ -261,7 +257,7 @@ private fun FundingAccountRow(
                     stringResource(
                         R.string.goal_detail_funding_row,
                         funding.account.name,
-                        funding.linkedFromIsoDate,
+                        DateFormatter.day(funding.linkedFromIsoDate),
                     )
                 },
         )

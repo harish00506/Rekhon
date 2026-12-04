@@ -39,7 +39,7 @@ class ChatScreenTest {
         render(ChatUiState(turns = listOf(turn(text = "You have ₹9,823.00 available."))))
 
         compose.onNodeWithText("You have ₹9,823.00 available.").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("From model=template, tools=1 · RULE-STS").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Worked out by the app: RULE-STS").performScrollTo().assertIsDisplayed()
     }
 
     @Test

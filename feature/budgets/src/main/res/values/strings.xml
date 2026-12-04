@@ -22,14 +22,13 @@
     <string name="budgets_section_suggested">Suggested for you</string>
 
     <string name="budgets_empty_title">Nothing planned yet</string>
-    <string name="budgets_empty_body">A budget is a number you choose for a category, and the app
-        tells you how the month is going against it. Record a few transactions and it can suggest
-        one from what you actually spend.</string>
+    <string name="budgets_empty_body">Budgets start from your spending. Record a spend and its category appears here, ready for a monthly limit.</string>
+    <string name="budgets_empty_action">Record a spend</string>
 
     <!-- FR-BUD-003. Remaining is stated against the total so the figure has a size to be judged
          by; a bare "₹2,400 left" hides whether that is most of the budget or the last of it. -->
     <string name="budgets_planned_supporting">Spent this month</string>
-    <string name="budgets_planned_with_rollover">Spent this month · %1$s carried over</string>
+    <string name="budgets_planned_with_rollover">Spent this month, with %1$s carried over</string>
     <string name="budgets_remaining">%1$s left of %2$s</string>
     <!-- Pace is a comparison, not a number: "am I ahead?" is the question, and the safe-pace figure
          is shown so the user can check the answer rather than take it on trust (P-02). -->
@@ -131,4 +130,11 @@
     <string name="budgets_error_storage">We couldn\'t reach your saved budgets. Try again.</string>
     <string name="budgets_error_not_found">That budget is no longer there.</string>
     <string name="budgets_error_generic">Something went wrong. Try again.</string>
+    <string name="budgets_progress_description">Spent %1$s of %2$s</string>
+    <string name="plan_more_label">More planning</string>
+    <string name="plan_goals">Goals</string>
+    <string name="plan_emergency_fund">Emergency fund</string>
+    <string name="plan_tax">Old or new tax regime?</string>
+    <string name="plan_calculator">Loan &amp; debt calculator</string>
+    <string name="plan_opportunity">Is today a good day to invest?</string>
 </resources>

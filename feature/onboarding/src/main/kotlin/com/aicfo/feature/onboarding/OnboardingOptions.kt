@@ -55,4 +55,15 @@ internal object OnboardingOptions {
             .mapNotNull { id -> runCatching { ZoneId.of(id) }.getOrNull() }
             .distinctBy { it.rules }
             .map { it.id }
+
+    /**
+     * A time zone as a person names it: its city.
+     * Why:    the step listed raw ids — "America/New_York" with its underscore — which is how a
+     *         database names a zone, not how a person does (onboarding walk 2026-12-04, Mental
+     *         Model). The id is still what is stored; this changes only the label.
+     * Result: "Kolkata", "New York", "Los Angeles"; an id with no region part ("UTC") unchanged.
+     * Input:  [zoneId] — an IANA id. Output: [String].
+     * Changelog: 2026-12-04 — Created.
+     */
+    fun zoneLabel(zoneId: String): String = zoneId.substringAfterLast('/').replace('_', ' ')
 }

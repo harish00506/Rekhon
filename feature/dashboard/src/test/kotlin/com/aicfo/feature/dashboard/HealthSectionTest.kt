@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.domain.engines.healthscore.HealthScore
 import org.junit.Assert.assertEquals
@@ -13,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The health card, rendered (issue 9.4; §14, FR-AI-001, P-02).
@@ -26,6 +30,9 @@ import org.robolectric.RobolectricTestRunner
  * Changelog: 2026-09-19 — Created for issue 9.4.
  */
 @RunWith(RobolectricTestRunner::class)
+// Tall enough for the whole section, now taller with its grouped spacing (UI audit 2026-12-03). On the
+// Reports tab it scrolls; this harness does not, so a short window put the last lines off-screen.
+@Config(qualifiers = "w400dp-h1600dp")
 class HealthSectionTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -34,18 +41,21 @@ class HealthSectionTest {
     fun `the total is shown with its band`() {
         render(fixtureHealth())
 
-        compose.onNodeWithText(
+        // Since the UI audit (2026-12-03) the score is a ring: the band word shows inside it, and the
+        // full sentence is what TalkBack reads for the ring.
+        compose.onNodeWithContentDescription(
             text(R.string.dashboard_health_score, 765, 1_000, text(R.string.dashboard_health_band_good)),
         )
             .assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.dashboard_health_band_good)).assertIsDisplayed()
     }
 
     @Test
     fun `each pillar shows its points, the points it adds and its share of the weight`() {
         render(fixtureHealth())
 
-        compose.onNodeWithText("Liquidity & emergency: 80.0/100 · 235 points (weight 29.4%)").assertIsDisplayed()
-        compose.onNodeWithText("Debt health: 90.4/100 · 213 points (weight 23.5%)").assertIsDisplayed()
+        compose.onNodeWithText("Liquidity & emergency: 80.0/100, 235 points (weight 29.4%)").assertIsDisplayed()
+        compose.onNodeWithText("Debt health: 90.4/100, 213 points (weight 23.5%)").assertIsDisplayed()
     }
 
     @Test
@@ -96,7 +106,7 @@ class HealthSectionTest {
         render(fixtureHealth(empty = true))
 
         compose.onNodeWithText(text(R.string.dashboard_health_empty)).assertIsDisplayed()
-        assertEquals(0, compose.onAllNodes(hasText(" of 1000 · ", substring = true)).fetchSemanticsNodes().size)
+        assertEquals(0, compose.onAllNodes(hasText(" of 1000 (", substring = true)).fetchSemanticsNodes().size)
     }
 
     @Test
@@ -108,10 +118,26 @@ class HealthSectionTest {
 
     private fun render(health: HealthScore?) {
         compose.setContent { CfoTheme { Column { HealthSection(health) } } }
+        openWorking()
     }
 
     private fun text(
         id: Int,
         vararg args: Any,
     ): String = if (args.isEmpty()) compose.activity.getString(id) else compose.activity.getString(id, *args)
+
+    /**
+     * Opens every "How is this worked out?" fold on screen.
+     * Why:    the working is folded behind a tap since the UI audit (2026-12-03); these tests check
+     *         what the working says, so they open it first. Each tap renames that button, so the
+     *         first match is always the next closed one.
+     * Result: every fold open. Input: none. Output: none.
+     */
+    private fun openWorking() {
+        repeat(compose.onAllNodesWithText(SHOW_WORKING).fetchSemanticsNodes().size) {
+            compose.onAllNodesWithText(SHOW_WORKING)[0].performClick()
+        }
+    }
 }
+
+private const val SHOW_WORKING = "How is this worked out?"

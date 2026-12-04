@@ -8,6 +8,7 @@ import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.PricedHolding
 import com.aicfo.domain.engines.card.CardStatus
 import com.aicfo.domain.engines.loan.AmortisationRow
+import com.aicfo.domain.engines.networth.NetWorthResult
 
 /**
  * Everything the accounts list renders, as one value (ARC-004).
@@ -71,6 +72,9 @@ data class AccountsUiState(
      * ₹0 across 0 holdings (P-03).
      */
     val investments: Map<String, List<PricedHolding>> = emptyMap(),
+    // Rekhon redesign (ADR-0083): the Money tab's ink hero — the net-worth engine's own figure,
+    // with its assets and liabilities, `null` until a snapshot exists (never ₹0, P-03).
+    val netWorth: NetWorthResult? = null,
 ) {
     /**
      * Whether to show the "no accounts yet" invitation rather than a list.

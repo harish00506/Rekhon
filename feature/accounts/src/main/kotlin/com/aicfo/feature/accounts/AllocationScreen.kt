@@ -22,7 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.chart.CfoProportionBar
 import com.aicfo.core.designsystem.chart.CfoProportionSegment
 import com.aicfo.core.designsystem.component.CfoCard
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoFootnote
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.AssetClass
@@ -82,10 +83,8 @@ internal fun AllocationContent(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(
-            text = stringResource(R.string.allocation_title),
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
+        CfoTopBar(title = stringResource(R.string.allocation_title), onBack = onDone)
 
         val allocation = uiState.allocation
         when {
@@ -99,12 +98,8 @@ internal fun AllocationContent(
             }
         }
 
-        Text(
-            text = stringResource(R.string.holdings_disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        CfoSecondaryButton(text = stringResource(R.string.allocation_done), onClick = onDone)
+        // One footnote style for every P-07 line (UI audit 2026-12-03; screen review 2026-12-04).
+        CfoFootnote(stringResource(R.string.holdings_disclaimer))
     }
 }
 
@@ -194,7 +189,7 @@ private fun LegendRow(slice: AllocationSlice) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        Text(text = "$amount · $share", style = MaterialTheme.typography.bodyMedium)
+        Text(text = "$amount ($share)", style = MaterialTheme.typography.bodyMedium)
     }
 }
 

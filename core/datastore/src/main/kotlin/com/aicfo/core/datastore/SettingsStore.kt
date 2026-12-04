@@ -28,6 +28,7 @@ import java.io.IOException
  * Result: settings that the UI observes and the `Clock` can be wired to.
  * Changelog: 2026-07-25 — Created for issue 1.9.
  */
+@Suppress("TooManyFunctions") // One setter per stored setting: the count is the schema's, not a design choice.
 interface SettingsStore {
     /**
      * Watches the settings.
@@ -76,6 +77,16 @@ interface SettingsStore {
      * Input:  [language] — [LanguageSetting.SYSTEM] to follow the phone. Output: `Result`.
      */
     suspend fun setLanguage(language: LanguageSetting): Result<Unit, AppError>
+
+    /**
+     * Sets the accent colour (Rekhon redesign, 2026-11-25; ADR-0083).
+     * Why:    the user can recolour the app with a hex code. The store holds the string and nothing
+     *         more: deciding what is a valid colour is the settings screen's job (it owns the error
+     *         messages), so this module stays free of any UI dependency.
+     * Result: `Ok(Unit)` or `Err(Storage)`.
+     * Input:  [hex] — canonical `#RRGGBB`, or `null` to return to the default mint. Output: `Result`.
+     */
+    suspend fun setAccentHex(hex: String?): Result<Unit, AppError>
 
     /**
      * Records everything first-run onboarding captured, in one write (issue 2.1, FR-ONB-001/002).
@@ -173,6 +184,7 @@ data class OnboardingProfile(
  *         (TIM-001); [dispatchers] — I/O off the caller's thread (ARC-006).
  * Output: a working settings store.
  */
+@Suppress("TooManyFunctions") // Implements SettingsStore: one method per stored setting.
 internal class DataStoreSettingsStore(
     private val dataStore: DataStore<CfoSettingsProto>,
     private val clock: Clock,
@@ -200,6 +212,10 @@ internal class DataStoreSettingsStore(
     // the phone and never having chosen are the same bytes, which is what they should be.
     override suspend fun setLanguage(language: LanguageSetting): Result<Unit, AppError> =
         dataStore.update(dispatchers) { it.setLanguageTag(language.tag.orEmpty()) }
+
+    // null and "" are the same bytes on disk, which is right: both mean "the default mint".
+    override suspend fun setAccentHex(hex: String?): Result<Unit, AppError> =
+        dataStore.update(dispatchers) { it.setAccentHex(hex.orEmpty()) }
 
     override suspend fun setQuickSetupSeeds(seeds: QuickSetupSeeds): Result<Unit, AppError> =
         dataStore.update(dispatchers) { builder ->
@@ -281,6 +297,7 @@ internal fun CfoSettingsProto.toSnapshot(): SettingsSnapshot =
         // An unknown or empty tag reads as "follow the phone" rather than throwing — see
         // LanguageSetting.ofTag.
         language = LanguageSetting.ofTag(languageTag.takeIf { it.isNotEmpty() }),
+        accentHex = accentHex.takeIf { it.isNotEmpty() },
         quickSetup =
             QuickSetupSeeds(
                 monthlyIncome = quickSetupMonthlyIncomeMinor.toSeed(),

@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
@@ -66,10 +67,6 @@ internal fun NextBestRupeeCard(
 @Composable
 private fun TopAction(top: StageOutcome) {
     Text(text = stringResource(OrderOfOperationsLabels.stage(top.stage)), style = MaterialTheme.typography.bodyLarge)
-    Text(
-        text = stringResource(OrderOfOperationsLabels.reason(top.reason)),
-        style = MaterialTheme.typography.bodyMedium,
-    )
     val need = top.need
     when {
         top.amountMonthly > Money.ZERO ->
@@ -77,12 +74,20 @@ private fun TopAction(top: StageOutcome) {
         need != null && need > Money.ZERO ->
             Text(text = stringResource(R.string.dashboard_foo_need, maskedAmount(need)))
     }
-    val citation = top.citations.first()
-    Text(
-        text = stringResource(R.string.dashboard_reason_rule, citation.ruleId, citation.ruleVersion),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    // The step and the amount stay in view; the reason and the rule fold behind a tap (UI audit
+    // 2026-12-03: "text heavy").
+    CfoWorking {
+        Text(
+            text = stringResource(OrderOfOperationsLabels.reason(top.reason)),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        val citation = top.citations.first()
+        Text(
+            text = stringResource(R.string.dashboard_reason_rule, citation.ruleId, citation.ruleVersion),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /**

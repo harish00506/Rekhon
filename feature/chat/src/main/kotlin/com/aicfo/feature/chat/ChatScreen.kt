@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -14,14 +15,19 @@ import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoBubbleSide
 import com.aicfo.core.designsystem.component.CfoButton
-import com.aicfo.core.designsystem.component.CfoCard
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoChatBubble
+import com.aicfo.core.designsystem.component.CfoFootnote
+import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoTileButton
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.ChatTurn
 import com.aicfo.domain.engines.chat.ChatIntent
@@ -67,8 +73,23 @@ internal fun ChatContent(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(stringResource(R.string.chat_title), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.chat_intro), style = MaterialTheme.typography.bodyMedium)
+        // Rekhon redesign (ADR-0083): the design's top bar — back on the left, "forget this
+        // conversation" as the tile on the right once there is one.
+        CfoTopBar(
+            title = stringResource(R.string.chat_title),
+            onBack = onDone,
+            action =
+                if (uiState.turns.isNotEmpty()) {
+                    { CfoTileButton(CfoIcons.Erase, stringResource(R.string.chat_clear), { onEvent(ChatEvent.Clear) }) }
+                } else {
+                    null
+                },
+        )
+        Text(
+            stringResource(R.string.chat_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (uiState.turns.isEmpty()) {
             Text(stringResource(R.string.chat_empty), style = MaterialTheme.typography.bodyMedium)
         }
@@ -83,7 +104,7 @@ internal fun ChatContent(
                 )
             }
         }
-        AskBox(uiState, onEvent, onDone)
+        AskBox(uiState, onEvent)
     }
 }
 
@@ -92,34 +113,32 @@ internal fun ChatContent(
  * Why:    split from the conversation above it because the two change for different reasons — and
  *         because the promise that the assistant never moves money belongs on screen, not in a
  *         help page nobody opens (P-07).
- * Result: the footer. Input: [uiState]; [onEvent]; [onDone]. Output: none.
+ * Result: the footer. Input: [uiState]; [onEvent]. Output: none.
  */
 @Composable
 private fun AskBox(
     uiState: ChatUiState,
     onEvent: (ChatEvent) -> Unit,
-    onDone: () -> Unit,
 ) {
-    OutlinedTextField(
-        value = uiState.typed,
-        onValueChange = { onEvent(ChatEvent.Typed(it)) },
-        label = { Text(stringResource(R.string.chat_input_label)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    CfoButton(
-        text = stringResource(R.string.chat_send),
-        onClick = { onEvent(ChatEvent.Ask) },
-        enabled = uiState.canAsk,
-    )
-    if (uiState.turns.isNotEmpty()) {
-        CfoSecondaryButton(
-            text = stringResource(R.string.chat_clear),
-            onClick = { onEvent(ChatEvent.Clear) },
+    // Rekhon redesign (ADR-0083): the design's input bar — the field and the send button on one line.
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedTextField(
+            value = uiState.typed,
+            onValueChange = { onEvent(ChatEvent.Typed(it)) },
+            label = { Text(stringResource(R.string.chat_input_label)) },
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+        )
+        CfoButton(
+            text = stringResource(R.string.chat_send),
+            onClick = { onEvent(ChatEvent.Ask) },
+            enabled = uiState.canAsk,
         )
     }
-    Text(stringResource(R.string.chat_nothing_moved), style = MaterialTheme.typography.labelSmall)
-    CfoSecondaryButton(text = stringResource(R.string.chat_back), onClick = onDone)
+    CfoFootnote(stringResource(R.string.chat_nothing_moved))
 }
 
 /**
@@ -128,40 +147,51 @@ private fun AskBox(
  */
 @Composable
 private fun TurnCard(turn: ChatTurn) {
-    CfoCard {
-        Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(R.string.chat_you), style = MaterialTheme.typography.labelMedium)
-            Text(turn.question, style = MaterialTheme.typography.bodyMedium)
-            val refusal = turn.reply.refusal
-            if (refusal == null) {
-                Text(turn.reply.text, style = MaterialTheme.typography.bodyLarge)
-            } else {
-                Text(stringResource(refusalLabel(refusal)), style = MaterialTheme.typography.bodyLarge)
-            }
-            if (turn.reply.citations.isNotEmpty()) {
-                Text(
-                    stringResource(
-                        R.string.chat_evidence,
-                        turn.reply.provenance.inputWindow.orEmpty(),
-                        turn.reply.citations.joinToString(" · "),
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
-            if (turn.reply.verified.isNotEmpty()) {
-                Text(
-                    stringResource(
-                        R.string.chat_evidence_checked,
-                        pluralStringResource(
-                            R.plurals.chat_figures,
-                            turn.reply.verified.size,
-                            turn.reply.verified.size,
-                        ),
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
-        }
+    // Rekhon redesign (ADR-0083): a conversation, as the design draws it — the question on the
+    // right in ink, the answer on the left. The answer's words are exactly what the guardrail
+    // passed (AI-ARC-004); only the frame changed.
+    CfoChatBubble(side = CfoBubbleSide.USER) {
+        Text(turn.question, style = MaterialTheme.typography.bodyMedium)
+    }
+    CfoChatBubble(side = CfoBubbleSide.ASSISTANT) {
+        val refusal = turn.reply.refusal
+        Text(
+            if (refusal == null) turn.reply.text else stringResource(refusalLabel(refusal)),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        ReplyEvidence(turn)
+    }
+}
+
+/**
+ * The fine print under an answer: what it read and how many figures were checked.
+ * Result: zero, one or two muted lines. Input: [turn]. Output: none.
+ * Changelog: 2026-11-25 — Split out of [TurnCard] for the bubble layout.
+ *            2026-12-04 — Rule ids in plain words; the raw input window left out.
+ */
+@Composable
+private fun ReplyEvidence(turn: ChatTurn) {
+    if (turn.reply.citations.isNotEmpty()) {
+        Text(
+            stringResource(
+                R.string.chat_evidence,
+                // The rule ids only. The provenance's input window ("model=template, tools=1") is
+                // for the audit trail, not for a person (screen review 2026-12-04); it stays stored.
+                turn.reply.citations.joinToString(", "),
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (turn.reply.verified.isNotEmpty()) {
+        Text(
+            stringResource(
+                R.string.chat_evidence_checked,
+                pluralStringResource(R.plurals.chat_figures, turn.reply.verified.size, turn.reply.verified.size),
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

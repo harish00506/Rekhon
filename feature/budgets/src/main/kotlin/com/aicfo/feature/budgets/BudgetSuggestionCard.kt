@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
+import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.CategoryBudgetSuggestion
@@ -34,10 +35,7 @@ internal fun SuggestionsSection(
     onEvent: (BudgetsEvent) -> Unit,
 ) {
     if (uiState.suggestions.isEmpty()) return
-    Text(
-        text = stringResource(R.string.budgets_section_suggested),
-        style = MaterialTheme.typography.titleMedium,
-    )
+    CfoSectionHeader(title = stringResource(R.string.budgets_section_suggested))
     Text(
         text = stringResource(R.string.budgets_suggested_intro),
         style = MaterialTheme.typography.bodySmall,

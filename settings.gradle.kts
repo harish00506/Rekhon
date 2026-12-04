@@ -112,6 +112,7 @@ include(":feature:transactions")
 include(":feature:vehicle")      // §12 AI-VEH — the vehicles, when each is due and what it will cost
 include(":feature:chat")         // §19 AI-CHAT — ask about your own money, in words
 include(":feature:market")       // §30 AI-MKT — is today a better day than usual to deploy?
+include(":feature:tax")          // §38 AI-TAX — old regime or new, with the working and what it left out (ADR-0084)
 
 // :sync:*                  E2EE backup/restore
 include(":sync:backup")

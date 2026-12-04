@@ -7,6 +7,7 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.RuleCitation
+import com.aicfo.data.repository.DebtOverview
 import com.aicfo.data.repository.SimulatableDebt
 import com.aicfo.data.repository.SimulatorRepository
 import com.aicfo.domain.engines.simulator.Debt
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  *       arithmetic is proven in `:domain:engines:simulator` and the wiring in `:data:repository`.
  * Result: the comparisons a test sets, and a record of what was asked.
  * Changelog: 2026-09-26 — Created for issue 10.3.
+ *            2026-11-28 — observeOverview, for the debt overview screen.
  */
 class FakeSimulatorRepository : SimulatorRepository {
     /** The debts the screen lists. */
@@ -40,7 +42,12 @@ class FakeSimulatorRepository : SimulatorRepository {
     /** When set, both calls fail with it. */
     var failure: AppError? = null
 
+    /** What the debt overview receives; replace it with a failing flow to test the error path. */
+    var overview: Flow<DebtOverview> = MutableStateFlow(OVERVIEW)
+
     override fun observeDebts(): Flow<List<SimulatableDebt>> = debts
+
+    override fun observeOverview(): Flow<DebtOverview> = overview
 
     override suspend fun prepayVsInvest(
         accountId: String,
@@ -107,6 +114,17 @@ class FakeSimulatorRepository : SimulatorRepository {
                         0L,
                         listOf(RuleCitation("RULE-PREPAY-VS-INVEST", "1.0")),
                     ),
+            )
+
+        /** Paying only the minimums on [DEBTS]: 132 months and ₹9,87,654.32 of interest. */
+        val MINIMUMS_ONLY = PayoffPlan(listOf("Credit card", "Home loan"), 132, Money(9_87_654_32L))
+
+        /** [DEBTS] as the overview: card first (42% beats 9%), ₹20,80,000 owed, ₹24,285 a month. */
+        val OVERVIEW: DebtOverview =
+            DebtOverview.of(
+                DEBTS,
+                MINIMUMS_ONLY,
+                EngineProvenance("AI-SIM", "1.0", 0L, listOf(RuleCitation("RULE-PAYOFF-ORDER", "1.0"))),
             )
 
         val PAYOFF =

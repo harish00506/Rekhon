@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,9 +32,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
-import com.aicfo.core.model.AccountType
 
 /**
  * Create or edit one account (issue 2.5; FR-ACC-001, ARC-004).
@@ -79,6 +77,7 @@ fun AccountEditorScreen(
  * Input:  [uiState]; [onEvent] — events up (ARC-004); [onCancel]; [modifier].
  * Output: the composition.
  * Changelog: 2026-07-28 — Created for issue 2.5.
+ *            2026-12-03 — UI audit: the type picker comes before the fields.
  */
 @Composable
 fun AccountEditorContent(
@@ -97,8 +96,8 @@ fun AccountEditorContent(
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(
-            text =
+        CfoScreenHeader(
+            title =
                 stringResource(
                     if (uiState.isEditing) {
                         R.string.account_editor_title_edit
@@ -106,16 +105,18 @@ fun AccountEditorContent(
                         R.string.account_editor_title_new
                     },
                 ),
-            style = MaterialTheme.typography.headlineSmall,
         )
 
         uiState.errorCode?.let { code ->
             EditorErrorBanner(code = code, onDismiss = { onEvent(AccountEditorEvent.DismissError) })
         }
 
-        EditorFields(uiState = uiState, onEvent = onEvent)
+        // The type first: it decides which fields matter (a card's terms, a loan's schedule, the
+        // negative opening balance), so the form follows the choice instead of asking for it last
+        // (UI audit 2026-12-03, Tesler: settle the decision that shapes the rest before the rest).
+        AccountTypePicker(selected = uiState.type, onSelect = { onEvent(AccountEditorEvent.TypeChanged(it)) })
 
-        TypePicker(selected = uiState.type, onSelect = { onEvent(AccountEditorEvent.TypeChanged(it)) })
+        EditorFields(uiState = uiState, onEvent = onEvent)
 
         Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
             CfoButton(
@@ -303,6 +304,7 @@ private fun CardField(
  *         their list either way.
  * Result: the composition. Input: [checked], [onCheckedChange]. Output: none.
  * Changelog: 2026-08-01 — Created for issue 2.6.
+ *            2026-12-03 — UI audit: switch moved after its label, as in Settings.
  */
 @Composable
 private fun NetWorthToggle(
@@ -318,11 +320,14 @@ private fun NetWorthToggle(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
     ) {
-        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics {})
+        // Label first, switch trailing: the order Settings uses, so every switch in the app sits in
+        // the same place (UI audit 2026-12-03).
         Text(
             text = stringResource(R.string.account_editor_include_in_networth),
             style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
         )
+        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics {})
     }
     Text(
         text = stringResource(R.string.account_editor_include_in_networth_help),
@@ -352,47 +357,6 @@ private fun EditorErrorBanner(
                 color = MaterialTheme.colorScheme.error,
             )
             CfoSecondaryButton(text = stringResource(R.string.accounts_error_dismiss), onClick = onDismiss)
-        }
-    }
-}
-
-/**
- * FR-ACC-001's eleven types, as a single-choice list.
- * Why:    a radio list rather than a dropdown — eleven is too many to remember behind a closed
- *         control, and `selectable` with a `RadioButton` gives a screen reader the whole set and its
- *         current choice, which a custom menu would not.
- * Result: the composition.
- * Input:  [selected]; [onSelect]. Output: none.
- * Changelog: 2026-07-28 — Created for issue 2.5.
- */
-@Composable
-private fun TypePicker(
-    selected: AccountType,
-    onSelect: (AccountType) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        Text(
-            text = stringResource(R.string.account_editor_type),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        AccountType.entries.forEach { type ->
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        // On the Row, not the RadioButton: the whole line is the target, which is
-                        // what keeps it above the 48dp minimum at any font scale.
-                        .selectable(selected = type == selected, onClick = { onSelect(type) })
-                        .padding(vertical = CfoDimens.spaceXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-            ) {
-                RadioButton(selected = type == selected, onClick = null)
-                Text(
-                    text = stringResource(AccountLabels.typeLabel(type)),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
         }
     }
 }

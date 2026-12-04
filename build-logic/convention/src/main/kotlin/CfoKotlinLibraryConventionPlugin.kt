@@ -20,6 +20,7 @@ import org.gradle.kotlin.dsl.dependencies
  *            (governance audit G-01 — it previously passed at 0% coverage).
  *            2026-10-01 — Issue 11.5: configureCheckedDataAsTestInput() replaces 7.2's
  *            rulebook-only input, which left nine other data files able to be skipped.
+ *            2026-11-22 — Installs the ARC-001 / ARC-005 guard for :domain:* modules.
  *            2026-09-02 — Issue 7.2: added configureRulebookAsTestInput(), because a rulebook
  *            edit could leave every RulebookDriftTest UP-TO-DATE and the build green.
  */
@@ -57,6 +58,8 @@ class CfoKotlinLibraryConventionPlugin : Plugin<Project> {
             }
             // Defense-in-depth for the reverse ordering (Android plugin applied later).
             enforceNoAndroidPlugins()
+            // ARC-001 / ARC-005: an engine never depends on a feature or on :core:database.
+            enforceModuleBoundaries()
             dependencies {
                 add("testImplementation", libs.findLibrary("junit4").get())
             }

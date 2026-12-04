@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Transaction
@@ -135,10 +136,7 @@ fun ReceiptReviewContent(
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(
-            text = stringResource(R.string.receipt_title),
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        CfoScreenHeader(title = stringResource(R.string.receipt_title))
 
         uiState.errorCode?.let { code ->
             AddTransactionErrorBanner(code = code, onDismiss = { onEvent(ReceiptReviewEvent.DismissError) })
@@ -252,11 +250,11 @@ private fun EditableExtractedFields(
             keyboardType = KeyboardType.Decimal,
             onValueChange = { onEvent(ReceiptReviewEvent.AmountChanged(it)) },
         )
-        ReceiptField(
-            labelId = R.string.receipt_date,
-            value = uiState.dateText,
+        // A calendar, not typed ISO text (screen review 2026-12-04).
+        ReceiptDateField(
+            isoDate = uiState.dateText,
             flagged = uiState.dateFlagged,
-            onValueChange = { onEvent(ReceiptReviewEvent.DateChanged(it)) },
+            onDateChosen = { onEvent(ReceiptReviewEvent.DateChanged(it)) },
         )
         ReceiptField(
             labelId = R.string.receipt_merchant,

@@ -4,13 +4,12 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.unit.dp
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
@@ -42,6 +41,14 @@ import org.robolectric.annotation.Config
 class AccountsFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /** Opens the first account row's ⋮ menu. Output: none. */
+    private fun openRowMenu() {
+        compose.onAllNodesWithContentDescription(
+            "More actions for",
+            substring = true,
+        )[0].performScrollTo().performClick()
+    }
 
     /** Result: a string from this module's resources. Input: [id]. Output: the resolved text. */
     private fun text(id: Int): String = compose.activity.getString(id)
@@ -146,22 +153,16 @@ class AccountsFlowTest {
             }
         }
 
-        compose.onNodeWithText(text(R.string.accounts_delete)).performScrollTo().performClick()
+        openRowMenu()
+        compose.onNodeWithText(text(R.string.accounts_delete)).performClick()
 
         assertEquals(listOf(AccountsEvent.Delete("account:7")), events)
     }
 
     @Test
-    @Config(qualifiers = "w320dp-h1200dp")
     fun `every action stays reachable on an archived row`() {
-        // **This test did not find the bug and cannot.** On a real device a plain `Row` squeezed
-        // the Delete button to 10px on the active row and to nothing on the archived one, where the
-        // action reads the longer "Reopen account". Robolectric measures text with a stub that
-        // gives every glyph the same narrow width, so all three fit here regardless of layout —
-        // the assertion below stays green against the very code that produced the defect, which was
-        // confirmed by reverting the fix and re-running. It is kept as a cheap smoke check that the
-        // three actions exist and are not zero-width; **the device is the gate**, and the tracker
-        // records it that way rather than claiming this one bites.
+        // Since 2026-12-04 the actions live in the row's ⋮ menu, so a long "Reopen account" can no
+        // longer squeeze Delete off the card (the device defect the old width check guarded).
         compose.setContent {
             CfoTheme {
                 AccountsContent(
@@ -177,17 +178,13 @@ class AccountsFlowTest {
             }
         }
 
-        // Width rather than `assertIsDisplayed`, because the failure mode is a squeeze, not an
-        // absence: the semantics tree calls a 10px-wide button displayed.
+        openRowMenu()
         listOf(
             R.string.account_editor_title_edit,
+            R.string.accounts_reconcile,
             R.string.accounts_unarchive,
             R.string.accounts_delete,
-        ).forEach { label ->
-            val bounds = compose.onNodeWithText(text(label)).getUnclippedBoundsInRoot()
-            val width = bounds.right - bounds.left
-            assertTrue("${text(label)} is only $width wide — it has been squeezed", width > MIN_ACTION_WIDTH)
-        }
+        ).forEach { label -> compose.onNodeWithText(text(label)).assertIsDisplayed() }
     }
 
     @Test
@@ -292,7 +289,8 @@ class AccountsFlowTest {
             }
         }
 
-        compose.onNodeWithText(text(R.string.accounts_reconcile)).performScrollTo().performClick()
+        openRowMenu()
+        compose.onNodeWithText(text(R.string.accounts_reconcile)).performClick()
 
         assertEquals(listOf(AccountsEvent.OpenReconcile("account:7")), events)
     }
@@ -401,11 +399,6 @@ class AccountsFlowTest {
         assertEquals(listOf(AccountsEvent.StatementChanged("93000")), events)
     }
 }
-
-/**
- * The narrowest a readable action label can be. Well under any real button, well over a squeeze.
- */
-private val MIN_ACTION_WIDTH = 48.dp
 
 /**
  * Asserts a node is absent, tolerating a matcher that finds nothing.

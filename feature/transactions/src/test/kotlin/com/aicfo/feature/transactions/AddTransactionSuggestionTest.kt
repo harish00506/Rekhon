@@ -45,6 +45,7 @@ import java.time.Instant
 class AddTransactionSuggestionTest {
     private val transactions = FakeTransactionRepository()
     private val accounts = FakeAccountRepository()
+    private val recentSaves = FakeRecentSaves()
     private val clock = FakeClock(initialMillis = Instant.parse("2026-08-10T06:00:00Z").toEpochMilli())
 
     /** Input: none. Output: `viewModelScope` runs on a test dispatcher whose clock this test drives. */
@@ -216,7 +217,7 @@ class AddTransactionSuggestionTest {
             )
     }
 
-    private fun viewModel() = AddTransactionViewModel(transactions, accounts, clock)
+    private fun viewModel() = AddTransactionViewModel(transactions, accounts, clock, recentSaves)
 }
 
 /**

@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoHeroCard
+import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.MoneyFormatter
@@ -30,19 +32,22 @@ import com.aicfo.domain.engines.purchase.PurchaseVerdictCard
  */
 @Composable
 internal fun VerdictCard(card: PurchaseVerdictCard) {
+    // Rekhon redesign (ADR-0083, rule 2): the verdict is this screen's one answer, so it leads as
+    // the hero; what was checked and what it moves follow in a plain card (rules 3, 4, 7).
+    CfoHeroCard(label = stringResource(R.string.advisor_title), watermark = CfoIcons.Calculator) {
+        Text(stringResource(AdvisorLabels.verdict(card.verdict)), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(
+                R.string.advisor_verdict_for,
+                card.request.item,
+                MoneyFormatter.format(card.request.price),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(stringResource(AdvisorLabels.summary(card.verdict)), style = MaterialTheme.typography.bodyMedium)
+    }
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(AdvisorLabels.verdict(card.verdict)), style = MaterialTheme.typography.headlineSmall)
-            Text(
-                stringResource(
-                    R.string.advisor_verdict_for,
-                    card.request.item,
-                    MoneyFormatter.format(card.request.price),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(stringResource(AdvisorLabels.summary(card.verdict)), style = MaterialTheme.typography.bodyMedium)
-
             Text(stringResource(R.string.advisor_gates_label), style = MaterialTheme.typography.titleSmall)
             card.gates.forEach { GateRow(it) }
 
@@ -56,15 +61,15 @@ internal fun VerdictCard(card: PurchaseVerdictCard) {
                     R.string.advisor_evidence,
                     card.provenance.engineId,
                     card.provenance.engineVersion,
-                    card.provenance.evidence.joinToString(" · ") { it.ruleId },
+                    card.provenance.evidence.joinToString(", ") { it.ruleId },
                 ),
                 style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
 
-/** §13.2's impact strip: the money and the runway, before and after. */
 @Composable
 private fun ImpactStrip(card: PurchaseVerdictCard) {
     Text(stringResource(R.string.advisor_impact_label), style = MaterialTheme.typography.titleSmall)
@@ -91,7 +96,7 @@ private fun ImpactStrip(card: PurchaseVerdictCard) {
 private fun GateRow(gate: GateResult) {
     Column(modifier = Modifier.padding(vertical = CfoDimens.spaceXs)) {
         Text(
-            "${stringResource(AdvisorLabels.gate(gate.gate))} · ${stringResource(AdvisorLabels.outcome(gate.outcome))}",
+            "${stringResource(AdvisorLabels.gate(gate.gate))}: ${stringResource(AdvisorLabels.outcome(gate.outcome))}",
             style = MaterialTheme.typography.bodyLarge,
         )
         gate.figures.forEach { FigureLine(it) }

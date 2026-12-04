@@ -13,8 +13,9 @@
     <string name="accounts_archive">खाता बंद करें</string>
     <string name="accounts_unarchive">खाता फिर खोलें</string>
     <string name="accounts_delete">हटाएँ</string>
+    <string name="accounts_more">%1$s के और विकल्प</string>
     <string name="accounts_archived_label">बंद</string>
-    <string name="accounts_row_supporting">%1$s · %2$s से शुरू</string>
+    <string name="accounts_row_supporting">%1$s, %2$s से शुरू</string>
     <string name="accounts_row_supporting_no_institution">%1$s से शुरू</string>
     <string name="accounts_error_dismiss">बंद करें</string>
     <string name="accounts_error_storage">हम आपके सहेजे हुए खातों तक नहीं पहुँच पाए। फिर कोशिश करें।</string>
@@ -41,10 +42,14 @@
     <string name="account_editor_opening_balance_help">जब आपने हिसाब रखना शुरू किया तब इसमें कितना था। मौजूदा बैलेंस आपके लेन-देन से निकाला जाता है।</string>
     <string name="account_editor_liability_help">कार्ड या कर्ज़ के लिए, जो बकाया है उसे ऋणात्मक राशि के रूप में लिखें।</string>
     <string name="account_editor_include_in_networth">कुल संपत्ति में गिनें</string>
-    <string name="account_editor_include_in_networth_help">ऐसे खाते के लिए इसे बंद रखें जिसे आप इस्तेमाल तो करते हैं पर वह आपका नहीं है — कंपनी का कार्ड, या किसी और के लिए रखा खाता। दोनों हाल में वह आपकी सूची में बना रहता है।</string>
+    <string name="account_editor_include_in_networth_help">ऐसे खाते के लिए बंद रखें जिसे आप इस्तेमाल करते हैं पर वह आपका नहीं, जैसे कंपनी का कार्ड। वह आपकी सूची में बना रहता है।</string>
     <string name="account_editor_save">सहेजें</string>
     <string name="account_editor_cancel">रद्द करें</string>
     <string name="account_editor_error_validation">जो आपने भरा है उसे जाँच लें — नाम, राशियाँ, और कोई तारीख या दिन।</string>
+    <string name="account_type_group_everyday">रोज़मर्रा</string>
+    <string name="account_type_group_borrowing">उधार</string>
+    <string name="account_type_group_investments">निवेश</string>
+    <string name="account_type_group_other">संपत्ति और अन्य</string>
     <string name="account_type_bank">बैंक खाता</string>
     <string name="account_type_cash">नकद</string>
     <string name="account_type_credit_card">क्रेडिट कार्ड</string>
@@ -63,7 +68,7 @@
     <string name="account_editor_card_last_statement">पिछले स्टेटमेंट की राशि</string>
     <string name="account_editor_card_minimum_due">न्यूनतम देय</string>
     <string name="account_editor_card_apr">सालाना ब्याज दर (%)</string>
-    <string name="account_editor_card_help">सीमा और दोनों दिन एक साथ चाहिए — तीनों के बिना ऐप आपका बिलिंग चक्र नहीं निकाल सकता, और इस हिस्से का बाकी कुछ भी सहेजा नहीं जा सकता। स्टेटमेंट की राशि और न्यूनतम वैकल्पिक हैं; इन्हें भरें तो भुगतान से पहले आपको याद दिलाया जाएगा। ब्याज दर भी वैकल्पिक है; उसके बिना, पहले क्या चुकाना है यह सुझाते समय कार्ड को महंगा कर्ज़ मान लिया जाता है।</string>
+    <string name="account_editor_card_help">सीमा और दोनों दिन एक साथ चाहिए। स्टेटमेंट की राशि और न्यूनतम भरें तो भुगतान से पहले याद दिलाया जाएगा। ब्याज दर के बिना कार्ड को महंगा कर्ज़ माना जाता है।</string>
     <string name="accounts_card_utilisation">अभी %2$s में से %1$s इस्तेमाल</string>
     <string name="accounts_card_utilisation_percent">%1$d%%</string>
     <string name="accounts_card_utilisation_description">इस कार्ड की सीमा का %1$d%% अभी इस्तेमाल हो रहा है। %3$s में से %2$s।</string>
@@ -75,9 +80,9 @@
     <string name="account_editor_loan_tenure">अवधि (महीने)</string>
     <string name="account_editor_loan_first_emi">पहली EMI की तारीख (YYYY-MM-DD)</string>
     <string name="account_editor_loan_emi_override">आपके बैंक की EMI (वैकल्पिक)</string>
-    <string name="account_editor_loan_help">राशि, दर, अवधि और पहली EMI की तारीख एक साथ चाहिए — चारों के बिना कोई अनुसूची नहीं निकलती। EMI खाली छोड़ें तो ऐप खुद निकाल लेगा; अगर आपके बैंक का आँकड़ा अलग है तो वह लिखें, ऐप उसी को इस्तेमाल करेगा।</string>
+    <string name="account_editor_loan_help">राशि, दर, अवधि और पहली EMI की तारीख एक साथ चाहिए। EMI खाली छोड़ें तो ऐप खुद निकाल लेगा, या अपने बैंक का आँकड़ा लिखें।</string>
     <string name="accounts_loan_next_emi">अगली EMI %1$s, %2$s को</string>
-    <string name="accounts_loan_split">%1$s मूलधन · %2$s ब्याज</string>
+    <string name="accounts_loan_split">%1$s मूलधन, %2$s ब्याज</string>
     <string name="accounts_loan_next_emi_description">अगली EMI %1$s, देय %2$s। %3$s मूलधन में और %4$s ब्याज में जाता है।</string>
     <string name="accounts_loan_no_terms">इस कर्ज़ की राशि, दर और अवधि जोड़ें</string>
     <string name="accounts_investments_value">%2$s में फैला %1$s</string>
@@ -88,7 +93,7 @@
     <string name="accounts_investments_none">इस खाते में जो है वह जोड़ें</string>
     <string name="accounts_investments_open">होल्डिंग</string>
     <string name="holdings_title">होल्डिंग</string>
-    <string name="holdings_empty">अभी यहाँ कुछ नहीं है। कोई फंड, शेयर या जमा जोड़ें, तो ऐप निकाल सकेगा कि उसकी कीमत क्या है और उसने कितना दिया।</string>
+    <string name="holdings_empty">अभी यहाँ कुछ नहीं है। कोई फंड, शेयर या जमा जोड़ें, उसकी कीमत और कमाई दिखेगी।</string>
     <string name="holdings_add">होल्डिंग जोड़ें</string>
     <string name="holdings_add_lot">खरीद या बिक्री जोड़ें</string>
     <string name="holdings_delete">हटाएँ</string>
@@ -160,4 +165,9 @@
     <string name="lot_kind_sell">बेचा</string>
     <string name="lot_kind_income">लाभांश या ब्याज</string>
     <string name="holdings_disclaimer">यह स्क्रीन आपके पास जो पहले से है उसी का विश्लेषण और व्याख्या करती है। यह किसी खास शेयर या फंड की सिफ़ारिश नहीं करती, और यह SEBI-पंजीकृत निवेश सलाह नहीं है। यहाँ का हर आँकड़ा आपके भरे हुए से निकाला गया है — किसी आँकड़े पर टैप करके उसके इनपुट देखें।</string>
+    <string name="accounts_net_worth_label">कुल नेट वर्थ</string>
+    <string name="accounts_own">आपके पास</string>
+    <string name="accounts_owe">देना है</string>
+    <string name="accounts_debts_link">आपके कर्ज़</string>
+    <string name="accounts_vehicles_link">वाहन</string>
 </resources>

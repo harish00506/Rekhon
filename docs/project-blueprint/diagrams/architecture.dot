@@ -1,0 +1,110 @@
+/*
+ * architecture.dot — the module graph and the AI pipeline.
+ *
+ * Why:  two rules carry most of the architecture's weight and neither is visible from a
+ *       file tree: dependencies run one way (feature → domain → data/core, ARC-001), and
+ *       the AI is a layered pipeline in which figures and sentences are produced by
+ *       different layers (P-03). This draws both.
+ * What: the five module tiers with their arrows, and the six AI layers beside them.
+ * Result: docs/project-blueprint/diagrams/architecture.png and .pdf
+ * Changelog: 2026-10-23 — Created with the project blueprint.
+ *
+ * Render: dot -Tpng architecture.dot -o architecture.png
+ */
+digraph architecture {
+  rankdir = TB;
+  compound = true;
+  bgcolor = "white";
+  node [fontname = "Helvetica", fontsize = 10, shape = box, style = "rounded,filled", fillcolor = "#FFFFFF"];
+  edge [fontname = "Helvetica", fontsize = 9, color = "#555555"];
+
+  subgraph cluster_app {
+    label = ":app — composition root (nav graph, Hilt graph, 9 workers, the lock gate)";
+    fontname = "Helvetica-Bold"; color = "#0F766E"; style = "rounded"; bgcolor = "#F7FCFB";
+    app [label = "MainActivity · CfoNavHost · CfoRoute (21 typed routes)", fillcolor = "#CCE8E4"];
+  }
+
+  subgraph cluster_feature {
+    label = ":feature:* — 13 modules, 25 screens. No feature depends on another";
+    fontname = "Helvetica-Bold"; color = "#2563EB"; style = "rounded"; bgcolor = "#F7FAFF";
+    f1 [label = "onboarding · dashboard · transactions"];
+    f2 [label = "budgets · goals · emergencyfund · categories"];
+    f3 [label = "accounts · vehicle · advisor · chat · market · settings"];
+    f1 -> f2 -> f3 [style = invis];
+  }
+
+  subgraph cluster_domain {
+    label = ":domain:* — 30 engines, pure Kotlin, no Android imports (ARC-002)";
+    fontname = "Helvetica-Bold"; color = "#7C3AED"; style = "rounded"; bgcolor = "#FAF7FF";
+    d1 [label = "classification · stream · nature · recurring · receipt · sms"];
+    d2 [label = "budget · safetospend · networth · card · loan · investment"];
+    d3 [label = "goals · emergencyfund · orderofoperations · forecast · seasonality"];
+    d4 [label = "healthscore · insight · notification · guardrail · purchase"];
+    d5 [label = "simulator · vehicle · appliance · insurance · tax · chat · marketsignal · quicksetup"];
+    d1 -> d2 -> d3 -> d4 -> d5 [style = invis];
+  }
+
+  subgraph cluster_data {
+    label = ":data:* — the ONLY DAO and network touchers (ARC-005)";
+    fontname = "Helvetica-Bold"; color = "#B45309"; style = "rounded"; bgcolor = "#FFFBF5";
+    r1 [label = ":data:repository — 49 repositories, Result<T, AppError>"];
+    r2 [label = ":data:sms — the inbox, behind a consent"];
+    r1 -> r2 [style = invis];
+  }
+
+  subgraph cluster_core {
+    label = ":core:* — primitives and infrastructure";
+    fontname = "Helvetica-Bold"; color = "#374151"; style = "rounded"; bgcolor = "#F9FAFB";
+    c1 [label = "model — Money (Long paise), Result, provenance"];
+    c2 [label = "common — injected Clock, DispatcherProvider"];
+    c3 [label = "database — Room + SQLCipher, 40 entities, 32 migrations"];
+    c4 [label = "datastore · network · crypto · designsystem"];
+    c1 -> c2 -> c3 -> c4 [style = invis];
+  }
+
+  subgraph cluster_ml {
+    label = ":ml:* — models behind interfaces";
+    fontname = "Helvetica-Bold"; color = "#BE185D"; style = "rounded"; bgcolor = "#FFF7FA";
+    m1 [label = "ocr — ML Kit"];
+    m2 [label = "llm — LlmEngine"];
+    m1 -> m2 [style = invis];
+  }
+
+  subgraph cluster_edge {
+    label = "edges and tooling";
+    fontname = "Helvetica-Bold"; color = "#374151"; style = "rounded"; bgcolor = "#F9FAFB";
+    e1 [label = ":sync:backup"];
+    e2 [label = ":widget"];
+    e3 [label = ":lint — 6 detectors that fail the build\n(ships in no APK)", style = "rounded,filled,dashed"];
+    e1 -> e2 -> e3 [style = invis];
+  }
+
+  app -> f1 [lhead = cluster_feature];
+  f1 -> d1 [lhead = cluster_domain];
+  f2 -> d3;
+  f3 -> d5;
+  d1 -> r1 [lhead = cluster_data];
+  d3 -> r1;
+  r1 -> c3 [lhead = cluster_core];
+  r2 -> c1;
+  d1 -> c1;
+  app -> e1;
+  app -> e2;
+  f3 -> m2 [lhead = cluster_ml];
+  f1 -> m1;
+  e3 -> c1 [style = dashed, label = "checks every module"];
+
+  c4 -> pipeline [style = invis];
+  pipeline [shape = none, fillcolor = "none", margin = 0, label = <
+    <table border="0" cellborder="1" cellspacing="0" cellpadding="5">
+      <tr><td bgcolor="#EEF2FF"><b>The AI pipeline — layer N depends only on N−1</b></td></tr>
+      <tr><td align="left">L6 · language — :ml:llm, chat &nbsp;<b>gated by the guardrail</b></td></tr>
+      <tr><td align="left">L5 · decisions — purchase, insight, healthscore, orderofoperations</td></tr>
+      <tr><td align="left">L4 · predictions — forecast, vehicle, marketsignal</td></tr>
+      <tr><td align="left">L3 · rules — ai/rules/*, versioned and cited by id</td></tr>
+      <tr><td align="left">L2 · analytics — stream, seasonality, windows and medians</td></tr>
+      <tr><td align="left">L1 · data — :data:repository, :core:database</td></tr>
+      <tr><td bgcolor="#FEF3C7" align="left">Determinism increases downward · fluency upward.<br/>
+          Nothing above L5 may produce a figure.<br/>Nothing below L6 may produce a sentence.</td></tr>
+    </table>>];
+}

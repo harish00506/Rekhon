@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Personal CFO — 3D Function Flow Map</title>
+<!--
+  Why:    functional-flow.html explains the flow in 2D steps. This page lets a reader walk around it:
+          each call flow gets its own depth lane, each architecture layer its own height.
+  What:   Self-contained 3D map (plain canvas, own projection — no library, no network).
+          Drag = rotate · wheel = zoom · click a node = details · buttons = isolate one flow.
+  Result: The reader sees which functions each flow touches and where the flows share engines.
+  Source: FLOW.md §1-§4, §2.10-§2.17. If this and FLOW.md disagree, FLOW.md is right.
+  Changed: 2026-11-22 — created.
+-->
+<style>
+  :root{--bg:#0d1218;--panel:#151c25;--ink:#e7ecf2;--mute:#8e9bad;--line:#263140;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+  canvas.drag{cursor:grabbing}
+  .top{position:fixed;top:0;left:0;right:0;padding:14px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+  .top h1{font-size:1rem;margin:0 12px 0 0;pointer-events:auto}
+  .top button{pointer-events:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--c,#888);
+    padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+  .top button.on{background:#223045;border-color:var(--c,#888)}
+  .top button.plain{border-left-width:1px}
+  .panel{position:fixed;right:16px;bottom:16px;width:min(340px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:14px 16px}
+  .panel h2{margin:0 0 2px;font-size:1.05rem}
+  .panel .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+  .panel p{margin:8px 0 0;color:#c7d0dc}
+  .panel code{font-size:.8rem;color:#8fe3cf}
+  .hint{position:fixed;left:16px;bottom:16px;color:var(--mute);font-size:.8rem;max-width:300px}
+  noscript{position:fixed;top:60px;left:18px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top" id="top"><h1>AI Personal CFO · 3D function flow</h1></div>
+<div class="hint">Drag to rotate · scroll to zoom · click a node for details · height = architecture layer · depth lane = flow</div>
+<div class="panel" id="panel"><div class="k">Select a node</div><h2>Click any function</h2><p>Each dot travelling along a line is one call. Shared engines sit where flows cross.</p></div>
+<noscript>This page needs JavaScript to draw the 3D map. <a href="functional-flow.html">Open the 2D explainer</a>.</noscript>
+
+<script>
+"use strict";
+
+/** Flow lanes: one colour and one depth (z) each. */
+const FLOWS = {
+  startup:{label:"Cold start", color:"#6ea0ff", z:-210},
+  screen: {label:"Screen",     color:"#38c3a8", z:-70},
+  worker: {label:"Background worker", color:"#f2b45a", z:70},
+  chat:   {label:"Ask your CFO", color:"#ff7a8a", z:210},
+};
+
+/** Architecture layers: height (y) and name. */
+const LAYERS = [
+  {y:300, name:"Entry"},
+  {y:200, name:"UI / worker"},
+  {y:100, name:"Repository"},
+  {y:0,   name:"Engine"},
+  {y:-100,name:"Data & rules"},
+];
+
+/** [id, label, x, y, z, flow, layer text, description] */
+const NODES = [
+  ["app","CfoApplication",-180,300,-210,"startup","Entry","Process start, always first. Builds the Hilt graph, starts the time-zone and SMS-consent watchers, creates notification channels, schedules the background workers."],
+  ["act","MainActivity",0,300,-210,"startup","Entry","Launched from the icon, a notification or a widget. Draws edge-to-edge and sets the theme."],
+  ["lock","AppLockGate",0,200,-210,"startup","UI","Wraps the whole graph (SEC-002). No deep link reaches a screen without passing it; the encrypted database refuses to open while locked."],
+  ["main","MainViewModel",-150,200,-210,"startup","UI","Exposes startDestination (null until the onboarding flag is read) and the privacy-blur flag."],
+  ["nav","CfoNavHost",150,200,-210,"startup","UI","Matches a typed CfoRoute to a screen. Feature modules never call each other; they emit a route and :app resolves it (ARC-001)."],
+  ["store","SettingsStore",-150,-100,-210,"startup","Data","Proto DataStore. Holds onboarding and privacy-blur flags. A read failure means 'not blurred' — the lock, not the blur, is the security boundary."],
+
+  ["scr","Screen (Compose)",-120,200,-70,"screen","UI","Collects one StateFlow<UiState> and sends events up through a sealed interface (ARC-004)."],
+  ["vm","ViewModel",60,200,-70,"screen","UI","Holds the UiState. Computes no money (P-03) — every figure arrived from an engine."],
+  ["repo","Repository",-60,100,-70,"screen","Repository","The only class that touches DAOs (ARC-005). Owns the injected Clock, assembles engine input, returns domain models."],
+  ["eng","Engine",-60,0,-70,"screen","Engine","Pure Kotlin: no clock, no I/O, fixed input gives fixed output (P-08). The result carries provenance and cites a rule (P-02)."],
+  ["room","Room (encrypted)",0,-100,-70,"screen","Data","Local database. A write invalidates the query, the Flow re-emits, the screen updates — the loop closes through the database."],
+  ["rules","ai/rules",150,-100,-70,"screen","Rules","Thresholds as data rows (RULE-BUD-ALERT …), versioned and cited by ID. Never hard-coded in an engine."],
+
+  ["wm","WorkManager",-180,300,70,"worker","Entry","Wakes a job on its own schedule — the app need not be open. Scheduled with KEEP so relaunching never resets a period."],
+  ["wk","Worker.doWork()",-180,200,70,"worker","Worker","Checks sessionLock first and returns retry() if locked — before the repository is injected."],
+  ["wrepo","pendingAlerts()",-60,100,70,"worker","Repository","Reads, runs the engine, subtracts rows already claimed. Claim-first: a unique index decides who notifies."],
+  ["ntf","NotificationPolicyEngine",60,0,70,"worker","Engine","DELIVER / WAIT_FOR_QUIET_HOURS / FOLD_INTO_DIGEST / ALREADY_SENT. 22:00–08:00 quiet; 2 a day, 8 a week unless critical."],
+  ["notifier","Notifier",180,100,70,"worker","Repository","Composes text from engine fields only, asks the guardrail, then posts. Blurred mode omits digits entirely."],
+
+  ["chatscr","ChatScreen",-150,200,210,"chat","UI","Ask(text) or AskChip(intent). A chip sends the words a person would type."],
+  ["chatrepo","ChatRepository.ask()",-60,100,210,"chat","Repository","Orchestrates plan, tools, verbalise, compose. Chat history stays local, is never backed up, hard-deleted on request."],
+  ["chateng","ChatEngine",-60,0,210,"chat","Engine","plan(): refuses out-of-scope first and reads nothing; else picks a few tools. compose(): builds the answer and its citations."],
+  ["tools","ChatToolExecutor",60,100,210,"chat","Repository","The complete list of what chat may see: balance, spend, forecast, goals, health score, buy-list, vehicle."],
+  ["llm","LlmEngine.verbalise",150,0,210,"chat","Engine","On-device model gets intent + already-formatted figures — no ledger, not even the question. Falls back to a translated template."],
+  ["grd","GuardrailEngine",230,0,140,"chat","Engine","AI-ARC-004. Extracts every rupee amount, percent, date and number and resolves each against evidence: Pass | Regenerate | Refuse. Decides; never rewrites."],
+];
+
+/** [from, to, flow, label] */
+const EDGES = [
+  ["app","act","startup","starts"],["app","wm","startup","schedules workers"],["act","lock","startup","setContent"],
+  ["lock","main","startup","unlocked"],["main","store","startup","reads flags"],["lock","nav","startup","start route"],
+  ["nav","scr","screen","composable<Route>"],["nav","chatscr","chat","composable<Chat>"],
+
+  ["scr","vm","screen","event up"],["vm","scr","screen","state down"],["vm","repo","screen","observe / write"],
+  ["repo","room","screen","DAO"],["repo","eng","screen","engine input"],["rules","eng","screen","rule row"],
+
+  ["wm","wk","worker","doWork"],["wk","wrepo","worker","unlocked"],["wrepo","room","worker","claim"],
+  ["wrepo","ntf","worker","candidates"],["ntf","notifier","worker","DELIVER"],["notifier","grd","worker","verify text"],
+
+  ["chatscr","chatrepo","chat","Ask"],["chatrepo","chateng","chat","plan"],["chatrepo","tools","chat","run tools"],
+  ["tools","eng","chat","engine figures"],["chatrepo","llm","chat","verbalise"],["llm","grd","chat","draft"],["chateng","grd","chat","compose"],
+];
+
+const byId = {};
+for (const n of NODES) byId[n[0]] = {id:n[0],label:n[1],x:n[2],y:n[3],z:n[4],flow:n[5],layer:n[6],desc:n[7]};
+
+/* ---- state ---- */
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let W=0,H=0,DPR=1;
+let ry=-0.6, rx=0.35, zoom=1.0, auto=true, active="all", selected=null, vy=0;
+const hits = [];
+
+/** Resize the canvas to the window at device-pixel resolution. */
+function resize(){DPR=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener("resize",resize);resize();
+
+/** Rotate a world point by the camera angles, then perspective-project it. Returns [sx,sy,scale,depth]. */
+function project(x,y,z){
+  y-=100;                                   // centre the layer stack on screen
+  const cy=Math.cos(ry), sy=Math.sin(ry);
+  const X=x*cy+z*sy; let Z=-x*sy+z*cy;
+  const cx=Math.cos(rx), sx=Math.sin(rx);
+  const Y=y*cx-Z*sx; Z=y*sx+Z*cx;
+  const f=900/(900+Z)*zoom*Math.min(W/900,H/700,1.4);
+  return [W/2+X*f, H/2-Y*f, f, Z];
+}
+
+/** Is this edge visible in the current flow filter? */
+const edgeOn = e => active==="all" || e[2]===active;
+/** Is this node touched by a visible edge? */
+const nodeOn = n => active==="all" || EDGES.some(e=>edgeOn(e)&&(e[0]===n.id||e[1]===n.id));
+
+/** Draw one translucent horizontal plane per architecture layer, with its name. */
+function drawLayers(){
+  for(const L of LAYERS){
+    const c=[[-290,-260],[290,-260],[290,260],[-290,260]].map(p=>project(p[0],L.y,p[1]));
+    ctx.beginPath();c.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+    ctx.fillStyle="rgba(120,150,190,.045)";ctx.fill();
+    ctx.strokeStyle="rgba(120,150,190,.22)";ctx.lineWidth=1;ctx.stroke();
+    const l=project(-290,L.y,260);
+    ctx.fillStyle="rgba(160,180,205,.65)";ctx.font="600 11px system-ui";ctx.textAlign="left";
+    ctx.fillText(L.name.toUpperCase(),l[0]+4,l[1]-5);
+  }
+  for(const k in FLOWS){                    // lane labels on the floor edge
+    const f=FLOWS[k], p=project(-290,-100,f.z);
+    ctx.fillStyle=f.color;ctx.globalAlpha=active==="all"||active===k?.9:.25;
+    ctx.font="700 11px system-ui";ctx.textAlign="right";ctx.fillText(f.label,p[0]-8,p[1]+4);ctx.globalAlpha=1;
+  }
+}
+
+/** Draw edges with arrowheads, plus a travelling pulse per edge. */
+function drawEdges(t){
+  EDGES.forEach((e,i)=>{
+    const a=byId[e[0]], b=byId[e[1]], on=edgeOn(e);
+    const p=project(a.x,a.y,a.z), q=project(b.x,b.y,b.z), col=FLOWS[e[2]].color;
+    ctx.globalAlpha=on?.75:.07;ctx.strokeStyle=col;ctx.lineWidth=Math.max(1,1.6*p[2]);
+    ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();
+    if(!on){ctx.globalAlpha=1;return;}
+    const ang=Math.atan2(q[1]-p[1],q[0]-p[0]), m=.62, mx=p[0]+(q[0]-p[0])*m, my=p[1]+(q[1]-p[1])*m, s=7*q[2];
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(mx+Math.cos(ang)*s,my+Math.sin(ang)*s);
+    ctx.lineTo(mx+Math.cos(ang+2.5)*s,my+Math.sin(ang+2.5)*s);ctx.lineTo(mx+Math.cos(ang-2.5)*s,my+Math.sin(ang-2.5)*s);ctx.fill();
+    const u=((t*0.00035)+i*0.137)%1;        // pulse position along the edge
+    ctx.globalAlpha=1;ctx.shadowColor=col;ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u,3.2*q[2],0,7);ctx.fill();ctx.shadowBlur=0;
+    if(selected&&(e[0]===selected.id||e[1]===selected.id)){
+      ctx.fillStyle="#fff";ctx.font="11px system-ui";ctx.textAlign="center";
+      ctx.fillText(e[3],(p[0]+q[0])/2,(p[1]+q[1])/2-6);
+    }
+  });
+  ctx.globalAlpha=1;
+}
+
+/** Draw nodes back-to-front so nearer ones overlap farther ones; record hit areas. */
+function drawNodes(){
+  hits.length=0;
+  const list=Object.values(byId).map(n=>({n,p:project(n.x,n.y,n.z)})).sort((a,b)=>b.p[3]-a.p[3]);
+  for(const {n,p} of list){
+    const col=FLOWS[n.flow].color, on=nodeOn(n), r=11*p[2];
+    ctx.globalAlpha=on?1:.15;
+    ctx.shadowColor=col;ctx.shadowBlur=selected===n?26:12;
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle=selected===n?"#fff":"rgba(0,0,0,.45)";ctx.lineWidth=selected===n?2.5:1.5;ctx.stroke();
+    ctx.fillStyle="#e9eef5";ctx.font=`${Math.max(9,11.5*p[2])}px system-ui`;ctx.textAlign="center";
+    ctx.fillText(n.label,p[0],p[1]-r-6);
+    ctx.globalAlpha=1;
+    if(on)hits.push({n,x:p[0],y:p[1],r:Math.max(r+6,14)});
+  }
+}
+
+/** One animation frame: advance auto-rotate and inertia, then redraw everything. */
+function frame(t){
+  if(auto&&!dragging)ry+=0.0022;
+  ry+=vy;vy*=0.92;
+  ctx.clearRect(0,0,W,H);
+  drawLayers();drawEdges(t);drawNodes();
+  requestAnimationFrame(frame);
+}
+
+/* ---- controls ---- */
+let dragging=false,lx=0,ly=0,moved=0;
+cv.addEventListener("pointerdown",e=>{dragging=true;moved=0;lx=e.clientX;ly=e.clientY;cv.classList.add("drag");cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+  const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  ry+=dx*0.006;vy=dx*0.0008;rx=Math.max(-1.2,Math.min(1.2,rx+dy*0.005));
+});
+cv.addEventListener("pointerup",e=>{
+  dragging=false;cv.classList.remove("drag");
+  if(moved<5)pick(e.clientX,e.clientY);
+});
+cv.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.4,Math.min(2.8,zoom*(e.deltaY<0?1.08:.92)));},{passive:false});
+
+/** Select the nearest node under the pointer, or clear the selection. */
+function pick(x,y){
+  let best=null,bd=1e9;
+  for(const h of hits){const d=Math.hypot(h.x-x,h.y-y);if(d<h.r&&d<bd){bd=d;best=h.n;}}
+  selected=best;showPanel(best);
+}
+
+/** Fill the side panel from a node, listing what it calls and what calls it. */
+function showPanel(n){
+  const el=document.getElementById("panel");
+  if(!n){el.innerHTML='<div class="k">Select a node</div><h2>Click any function</h2><p>Each dot travelling along a line is one call.</p>';return;}
+  const out=EDGES.filter(e=>e[0]===n.id).map(e=>byId[e[1]].label), inn=EDGES.filter(e=>e[1]===n.id).map(e=>byId[e[0]].label);
+  const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+  el.innerHTML=`<div class="k" style="color:${FLOWS[n.flow].color}">${esc(FLOWS[n.flow].label)} · ${esc(n.layer)}</div>
+    <h2>${esc(n.label)}</h2><p>${esc(n.desc)}</p>
+    <p><span class="k">Called by</span><br><code>${inn.length?esc(inn.join(", ")):"—"}</code></p>
+    <p><span class="k">Calls</span><br><code>${out.length?esc(out.join(", ")):"—"}</code></p>`;
+}
+
+/* ---- toolbar ---- */
+const bar=document.getElementById("top");
+/** Add one toolbar button: a flow filter, or the rotate / reset actions. */
+function btn(label,key,color){
+  const b=document.createElement("button");b.textContent=label;
+  if(color)b.style.setProperty("--c",color);else b.className="plain";
+  const isAction=key==="rotate"||key==="reset";
+  if(!isAction)b.dataset.f=key;
+  if(key==="all"||key==="rotate")b.classList.add("on");
+  b.onclick=()=>{
+    if(key==="rotate"){auto=!auto;b.classList.toggle("on",auto);return;}
+    if(key==="reset"){ry=-0.6;rx=0.35;zoom=1;return;}
+    active=key;selected=null;showPanel(null);
+    bar.querySelectorAll("button[data-f]").forEach(x=>x.classList.toggle("on",x.dataset.f===key));
+  };
+  bar.appendChild(b);
+}
+btn("All flows","all");
+for(const k in FLOWS)btn(FLOWS[k].label,k,FLOWS[k].color);
+btn("Auto-rotate","rotate");btn("Reset view","reset");
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

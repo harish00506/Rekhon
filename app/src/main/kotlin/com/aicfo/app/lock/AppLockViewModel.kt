@@ -239,13 +239,19 @@ class AppLockViewModel
          * Folds the three sources into what the screen renders.
          * Why:    the status rule is the security-critical line in this class, so it is one
          *         expression that can be read in full rather than scattered across the combine.
-         * Result: an [AppLockUiState]; `CHECKING` only before the setting is known, `UNLOCKED` only
-         *         when the lock is off or the session is open, `LOCKED` for everything else —
-         *         including a storage failure, which arrives here as a null [stored].
+         * Result: an [AppLockUiState]; `UNLOCKED` **only when the session is open** — a lock that
+         *         is switched off still waits the frame it takes `init` to open it, as `CHECKING`;
+         *         `LOCKED` for everything else, including a storage failure, which arrives here as
+         *         a null [stored].
          * Input:  [stored] — the persisted lock state, `null` when it could not be read;
          *         [unlocked] — the session flag; [current] — the user-driven parts.
          * Output: [AppLockUiState].
          * Changelog: 2026-07-26 — Created for issue 2.2.
+         *            2026-11-28 — A disabled lock no longer reports `UNLOCKED` ahead of the session.
+         *            It raced `init`'s `sessionLock.unlock()`: when this mapping won, the gate
+         *            composed the app, a ViewModel injected the database, and the SEC-002 `check`
+         *            in `CoreModule.provideDatabase` crashed the launch (2 of 12 fresh installs on
+         *            the emulator). The screen now follows the session flag, never ahead of it.
          */
         private fun toUiState(
             stored: AppLockSettings?,
@@ -255,8 +261,9 @@ class AppLockViewModel
             val status =
                 when {
                     stored == null -> LockStatus.LOCKED
-                    !stored.enabled -> LockStatus.UNLOCKED
                     unlocked -> LockStatus.UNLOCKED
+                    // Lock off: `init` is about to open the session; draw nothing until it has.
+                    !stored.enabled -> LockStatus.CHECKING
                     else -> LockStatus.LOCKED
                 }
             val lockedUntil =

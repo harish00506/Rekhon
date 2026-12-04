@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.aicfo.core.designsystem.component.CfoSegmentedTabs
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.TransactionType
@@ -284,3 +285,32 @@ private const val TAG_SEPARATOR = ','
 
 /** What [appendTag] joins with — the separator plus the space a reader expects after it. */
 private const val TAG_SEPARATOR_TEXT = ", "
+
+/**
+ * The pill tabs over the ledger: All · Expenses · Income (Rekhon design, 23 Transactions).
+ * Why:    the design's quickest filter. It writes the same `TransactionFilter.type` the filter
+ *         sheet writes, so the two can never disagree; transfers are left to the sheet, because a
+ *         transfer is two typed legs and a single "Transfers" pill would show only one of them.
+ * Result: the tabs; the selected one mirrors the current filter. Input: [uiState], [onEvent].
+ * Output: the composition.
+ * Changelog: 2026-11-25 — Created.
+ */
+@Composable
+internal fun TypeTabs(
+    uiState: TransactionsUiState,
+    onEvent: (TransactionsEvent) -> Unit,
+) {
+    val filter = uiState.filter
+    val types = listOf(null, TransactionType.EXPENSE, TransactionType.INCOME)
+    val selected = types.indexOf(filter.type).coerceAtLeast(0)
+    CfoSegmentedTabs(
+        labels =
+            listOf(
+                stringResource(R.string.transactions_tab_all),
+                stringResource(R.string.transactions_tab_expenses),
+                stringResource(R.string.transactions_tab_income),
+            ),
+        selectedIndex = if (filter.type in types) selected else -1,
+        onSelect = { index -> onEvent(FilterEvent.Changed(filter.copy(type = types[index]))) },
+    )
+}

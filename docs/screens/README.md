@@ -1,11 +1,41 @@
-# The two documents about this project
+# The documents about this project
 
 | File | What it is |
 |------|------------|
+| [`SCREENS.md`](SCREENS.md) | **Every screen, with a render that cannot go stale** — built from the committed Paparazzi baselines, so a screen that stops matching its picture turns the build red (ADR-0082) |
+| [`SCREENS.pdf`](SCREENS.pdf) | the same document as one file to send or print — 31 pages, every one of the 115 renders in it, built from `SCREENS.md` by `build_screens_pdf.py` |
+| [`USER_FLOW.md`](USER_FLOW.md) | **Who goes where** — the app's map: which screen leads to which, what the user taps to get there, and what Back does. Written for somebody who has never opened the app |
+| [`USER_FLOW.pdf`](USER_FLOW.pdf) | the same document as one file — 24 pages, the map, all 25 screens and twelve journeys end to end, built by `build_user_flow_pdf.py` |
 | [`../AI_Personal_CFO_screens.pdf`](../AI_Personal_CFO_screens.pdf) | 51 pages — every screen, with the engine and rules behind each figure |
 | [`../AI_Personal_CFO_story.pdf`](../AI_Personal_CFO_story.pdf) | 38 pages — the pitch, the method, the build story, one page per stakeholder, and the decisions still open |
 
-`build_pdf.py` composes the first; `build_story_pdf.py` composes the second. Both read `shots/`.
+`SCREENS.md` is written by hand beside the baselines it embeds, and
+`python3 docs/screens/build_screens_pdf.py` prints it to `SCREENS.pdf` — it needs `magick` and
+`google-chrome`, and reads nothing but the Markdown and the committed PNGs, so the PDF is a
+rendering of the checked document rather than a second copy that drifts.
+
+`build_pdf.py` composes the older screens PDF and `build_story_pdf.py` the story PDF; both read
+`shots/`, the uncommitted device captures.
+
+## The map — and the one rule that keeps it true
+
+[`USER_FLOW.md`](USER_FLOW.md) answers the question `SCREENS.md` does not: not *what is on this
+screen* but *how does anybody get to it*. Every row of its map table is read off `CfoRoute.kt` and
+`CfoNavHost.kt`, and every tap is quoted from the feature module's own `strings.xml`.
+
+**The table is the source and [`flow/map.svg`](flow/map.svg) is drawn from it**, so the picture
+cannot disagree with the words. The build also refuses to print a document where a screen is routed
+to but never written up, or written up and routed to by nothing — the two ways this file could
+quietly become wrong.
+
+```bash
+python3 docs/screens/build_user_flow_pdf.py     # redraws the map, reprints the PDF
+python3 docs/screens/test_doc_builders.py       # the checks behind both builders
+```
+
+What neither can notice is a route added to `CfoNavHost.kt` and never written down. **Change
+navigation, change `USER_FLOW.md` in the same commit** — the rule `FLOW.md` has for call paths,
+for the same reason. `FLOW.md` is how execution travels; this is how the user travels.
 
 ## The screen-by-screen guide
 

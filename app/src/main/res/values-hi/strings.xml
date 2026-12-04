@@ -14,7 +14,6 @@
     <string name="privacy_blur_state_off">बंद</string>
     <string name="lock_title">लॉक है</string>
     <string name="lock_body">अपना हिसाब खोलने के लिए PIN डालें।</string>
-    <string name="lock_pin_label">PIN</string>
     <string name="lock_unlock">खोलें</string>
     <string name="lock_use_biometric">उंगली या चेहरे से खोलें</string>
     <string name="lock_biometric_prompt_title">AI Personal CFO अनलॉक करें</string>
@@ -22,7 +21,6 @@
     <string name="lock_biometric_prompt_negative">PIN इस्तेमाल करें</string>
     <string name="lock_error_wrong_pin">यह PIN सही नहीं है।</string>
     <string name="lock_error_biometric">पहचान नहीं हो पाई। अपना PIN आज़माएँ।</string>
-    <string name="lock_error_dismiss">बंद करें</string>
     <string name="notification_channel_budget_alerts">बजट की चेतावनियाँ</string>
     <string name="notification_channel_budget_alerts_description">जब कोई श्रेणी अपने बजट के 80%% तक पहुँचती है तब एक बार बताता है, और 100%% पर एक बार।</string>
     <string name="budget_alert_warn_title">%1$s बजट के %2$d%% पर है</string>
@@ -74,4 +72,21 @@
         <item quantity="one">बहुत सारी कोशिशें। %1$d सेकंड बाद फिर कोशिश करें।</item>
         <item quantity="other">बहुत सारी कोशिशें। %1$d सेकंड बाद फिर कोशिश करें।</item>
     </plurals>
+    <string name="tab_home">होम</string>
+    <string name="tab_money">पैसा</string>
+    <string name="tab_plan">योजना</string>
+    <string name="tab_reports">रिपोर्ट</string>
+    <string name="tab_you">आप</string>
+    <string name="quick_add_description">लेन-देन जोड़ें। और विकल्पों के लिए देर तक दबाएँ।</string>
+    <string name="quick_more_actions">और विकल्प</string>
+    <string name="quick_actions_title">आप क्या करना चाहेंगे?</string>
+    <string name="quick_scan_receipt">रसीद स्कैन करें</string>
+    <string name="quick_new_account">नया खाता</string>
+    <string name="quick_set_goal">लक्ष्य तय करें</string>
+    <string name="quick_ask_assistant">Rekhon सहायक से पूछें</string>
+    <string name="lock_all_local">सब इसी फ़ोन पर रहता है।</string>
+    <string name="undo_saved">₹%1$s सहेजा गया</string>
+    <string name="undo_action">वापस लें</string>
+    <string name="undo_done">हटा दिया गया। और कुछ नहीं बदला।</string>
+    <string name="undo_failed">वापस नहीं हो सका — शायद पहले ही हट चुका है। लेन-देन देखें।</string>
 </resources>

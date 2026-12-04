@@ -7,20 +7,25 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.aicfo.domain.engines.tax.TaxMode
 import com.aicfo.feature.accounts.AccountEditorScreen
 import com.aicfo.feature.accounts.AccountsActions
 import com.aicfo.feature.accounts.AccountsScreen
 import com.aicfo.feature.accounts.AllocationScreen
 import com.aicfo.feature.accounts.HoldingsScreen
 import com.aicfo.feature.advisor.AdvisorScreen
+import com.aicfo.feature.advisor.DebtOverviewScreen
 import com.aicfo.feature.advisor.SimulatorsScreen
 import com.aicfo.feature.budgets.BudgetsScreen
+import com.aicfo.feature.budgets.PlanLinks
 import com.aicfo.feature.categories.CategoriesScreen
 import com.aicfo.feature.chat.ChatScreen
 import com.aicfo.feature.dashboard.DashboardActions
 import com.aicfo.feature.dashboard.DashboardScreen
+import com.aicfo.feature.dashboard.DataExportScreen
 import com.aicfo.feature.dashboard.OrderOfOperationsActions
 import com.aicfo.feature.dashboard.OrderOfOperationsScreen
+import com.aicfo.feature.dashboard.ReportsScreen
 import com.aicfo.feature.emergencyfund.EmergencyFundScreen
 import com.aicfo.feature.goals.GoalDetailScreen
 import com.aicfo.feature.goals.GoalsScreen
@@ -30,6 +35,7 @@ import com.aicfo.feature.settings.ConsentsScreen
 import com.aicfo.feature.settings.EraseScreen
 import com.aicfo.feature.settings.SettingsActions
 import com.aicfo.feature.settings.SettingsScreen
+import com.aicfo.feature.tax.TaxScreen
 import com.aicfo.feature.transactions.AddTransactionScreen
 import com.aicfo.feature.transactions.ReceiptReviewScreen
 import com.aicfo.feature.transactions.SmsDraftsScreen
@@ -83,17 +89,16 @@ fun CfoNavHost(
                 actions =
                     DashboardActions(
                         onNavigateToTransactions = { navController.navigate(CfoRoute.Transactions) },
-                        onNavigateToAccounts = { navController.navigate(CfoRoute.Accounts) },
+                        onNavigateToAddTransaction = { navController.navigate(CfoRoute.AddTransaction) },
                         onNavigateToBudgets = { navController.navigate(CfoRoute.Budgets) },
                         onNavigateToGoals = { navController.navigate(CfoRoute.Goals) },
                         onNavigateToEmergencyFund = { navController.navigate(CfoRoute.EmergencyFund) },
-                        onNavigateToPurchaseAdvisor = { navController.navigate(CfoRoute.PurchaseAdvisor) },
-                        onNavigateToSimulators = { navController.navigate(CfoRoute.Simulators) },
-                        onNavigateToVehicles = { navController.navigate(CfoRoute.Vehicles) },
-                        onNavigateToChat = { navController.navigate(CfoRoute.Chat) },
-                        onNavigateToOpportunity = { navController.navigate(CfoRoute.Opportunity) },
-                        onNavigateToSettings = { navController.navigate(CfoRoute.Settings) },
                         onNavigateToOrderOfOperations = { navController.navigate(CfoRoute.OrderOfOperations) },
+                        onNavigateToPurchaseAdvisor = { navController.navigate(CfoRoute.PurchaseAdvisor) },
+                        onNavigateToChat = { navController.navigate(CfoRoute.Chat) },
+                        onNavigateToDebts = { navController.navigate(CfoRoute.Debts) },
+                        // ADR-0084: offered only while the tax surface is on.
+                        onNavigateToTax = { navController.navigate(CfoRoute.Tax) }.takeIf { TaxMode.IS_ENABLED },
                     ),
             )
         }
@@ -103,6 +108,7 @@ fun CfoNavHost(
             )
         }
         planningDestinations(navController)
+        planAndReportsTabs(navController)
         adviceDestinations(navController)
         captureDestinations(navController)
         accountsDestinations(navController)
@@ -118,7 +124,7 @@ fun CfoNavHost(
  *       [onboardingDestination], and the same kind of seam rather than an arbitrary cut. These two
  *       belong together: the taxonomy decides what a payment *is*, budgets decide what each of those
  *       categories *should cost*, and the second is meaningless without the first.
- * What: registers `Categories` and `Budgets`.
+ * What: registers `Categories` (its tab moved to Reports, ADR-0085) and the planning screens.
  * Result: [CfoNavHost] reads as a list of destinations again.
  * Changelog: 2026-08-11 — Extracted for issue 4.4.
  *
@@ -130,8 +136,7 @@ fun CfoNavHost(
  */
 
 private fun NavGraphBuilder.planningDestinations(navController: NavHostController) {
-    composable<CfoRoute.Categories> { CategoriesScreen() }
-    composable<CfoRoute.Budgets> { BudgetsScreen() }
+    composable<CfoRoute.Categories> { CategoriesScreen(onDone = { navController.popBackStack() }) }
     // Issue 7.1: a goal is the plan for the years after this month, so it sits with the budget
     // rather than with the accounts it will eventually be funded from.
     composable<CfoRoute.Goals> {
@@ -202,6 +207,8 @@ private fun NavGraphBuilder.accountsDestinations(navController: NavHostControlle
                     onEditAccount = { id -> navController.navigate(CfoRoute.AccountEditor(id)) },
                     onOpenHoldings = { id -> navController.navigate(CfoRoute.Holdings(id)) },
                     onOpenAllocation = { navController.navigate(CfoRoute.Allocation) },
+                    onOpenDebts = { navController.navigate(CfoRoute.Debts) },
+                    onOpenVehicles = { navController.navigate(CfoRoute.Vehicles) },
                 ),
         )
     }
@@ -256,7 +263,11 @@ private fun NavGraphBuilder.captureDestinations(navController: NavHostController
     }
     composable<CfoRoute.SmsDrafts> {
         // popBackStack, like the receipt screen above and for the same reason (issue 3.9).
-        SmsDraftsScreen(onDone = { navController.popBackStack() })
+        SmsDraftsScreen(
+            onDone = { navController.popBackStack() },
+            // ADR-0085: consent off is a doorway, not a dead end.
+            onOpenConsents = { navController.navigate(CfoRoute.Consents) },
+        )
     }
 }
 
@@ -337,8 +348,12 @@ private fun NavGraphBuilder.settingsDestinations(
                 SettingsActions(
                     onNavigateToConsents = { navController.navigate(CfoRoute.Consents) },
                     onNavigateToErase = { navController.navigate(CfoRoute.Erase) },
+                    onNavigateToDataExport = { navController.navigate(CfoRoute.DataExport) },
                 ),
         )
+    }
+    composable<CfoRoute.DataExport> {
+        DataExportScreen(onDone = { navController.popBackStack() })
     }
     composable<CfoRoute.Consents> {
         ConsentsScreen(onDone = { navController.popBackStack() })
@@ -352,5 +367,45 @@ private fun NavGraphBuilder.settingsDestinations(
             onDone = { navController.popBackStack() },
             onErased = onEraseComplete,
         )
+    }
+}
+
+/**
+ * The Plan and Reports tab roots (ADR-0085).
+ * Why:    split out of [planningDestinations] when the Plan tab gained its links and the Reports tab
+ *         its own screen, which took that function past detekt's forty-line ceiling (§21.6).
+ * What: registers `Budgets` with its planning links, `Reports` with its way to the categories, and
+ *       the debt and tax screens those tabs (and the home screen) lead to.
+ * Result: two composable destinations. Input: [navController]. Output: none.
+ * Changelog: 2026-11-29 — Created (ADR-0085).
+ */
+private fun NavGraphBuilder.planAndReportsTabs(navController: NavHostController) {
+    composable<CfoRoute.Debts> {
+        DebtOverviewScreen(
+            onDone = { navController.popBackStack() },
+            onOpenSimulators = { navController.navigate(CfoRoute.Simulators) },
+        )
+    }
+    composable<CfoRoute.Tax> {
+        TaxScreen(onDone = { navController.popBackStack() })
+    }
+    composable<CfoRoute.Budgets> {
+        // ADR-0085: the Plan tab is the planning hub — budgets, then everything else that plans.
+        BudgetsScreen(
+            planLinks =
+                PlanLinks(
+                    onOpenGoals = { navController.navigate(CfoRoute.Goals) },
+                    onOpenEmergencyFund = { navController.navigate(CfoRoute.EmergencyFund) },
+                    onOpenTax = { navController.navigate(CfoRoute.Tax) }.takeIf { TaxMode.IS_ENABLED },
+                    onOpenCalculator = { navController.navigate(CfoRoute.Simulators) },
+                    onOpenOpportunity = { navController.navigate(CfoRoute.Opportunity) },
+                ),
+            // A budget is set on a category being spent in; with none yet, recording a spend is
+            // the way forward (onboarding walk, 2026-12-04).
+            onRecordSpend = { navController.navigate(CfoRoute.AddTransaction) },
+        )
+    }
+    composable<CfoRoute.Reports> {
+        ReportsScreen(onManageCategories = { navController.navigate(CfoRoute.Categories) })
     }
 }

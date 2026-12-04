@@ -16,6 +16,7 @@ import org.junit.Test
  * What: the ordering guarantee, alias collapsing, and the unknown-zone case.
  * Result: the offered list is proven to have one entry per real zone, device zone first.
  * Changelog: 2026-07-25 — Created for issue 2.1 after the defect was found on a device.
+ *            2026-12-04 — City labels (onboarding walk).
  */
 class OnboardingOptionsTest {
     /**
@@ -72,5 +73,22 @@ class OnboardingOptionsTest {
     @Test
     fun `offers the rupee`() {
         assertEquals(listOf("INR"), OnboardingOptions.currencies)
+    }
+
+    @Test
+    fun `a zone is labelled by its city, without underscores`() {
+        assertEquals("Kolkata", OnboardingOptions.zoneLabel("Asia/Kolkata"))
+        assertEquals("New York", OnboardingOptions.zoneLabel("America/New_York"))
+        assertEquals("Los Angeles", OnboardingOptions.zoneLabel("America/Los_Angeles"))
+    }
+
+    @Test
+    fun `a zone with more than one region part keeps only the city`() {
+        assertEquals("Buenos Aires", OnboardingOptions.zoneLabel("America/Argentina/Buenos_Aires"))
+    }
+
+    @Test
+    fun `an id with no region part is shown as it is`() {
+        assertEquals("UTC", OnboardingOptions.zoneLabel("UTC"))
     }
 }

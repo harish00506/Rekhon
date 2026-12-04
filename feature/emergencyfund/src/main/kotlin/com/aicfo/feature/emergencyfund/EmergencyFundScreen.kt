@@ -17,9 +17,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
 import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
 
@@ -68,7 +69,8 @@ internal fun EmergencyFundContent(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(text = stringResource(R.string.emf_title), style = MaterialTheme.typography.headlineSmall)
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the Back button at the foot.
+        CfoTopBar(title = stringResource(R.string.emf_title), onBack = onDone)
 
         uiState.errorCode?.let {
             Text(text = stringResource(R.string.emf_error), color = CfoTheme.extendedColors.negative)
@@ -79,11 +81,12 @@ internal fun EmergencyFundContent(
         }
 
         uiState.plan?.let { plan ->
+            FundHero(plan = plan)
+            FundStats(plan = plan)
             FundCard(plan = plan)
+            KeptIn(plan = plan)
             EvidenceSection(plan = plan, isOpen = uiState.isEvidenceOpen, onEvent = onEvent)
         }
-
-        CfoSecondaryButton(text = stringResource(R.string.emf_back), onClick = onDone)
 
         Text(
             text = stringResource(R.string.emf_disclaimer),
@@ -96,40 +99,36 @@ internal fun EmergencyFundContent(
  * The headline: where the user stands, and what closes the gap.
  * Why:    split out to keep [EmergencyFundContent] within the 40-line limit (§21.6).
  * Result: the composition. Input: [plan]. Output: none.
+ * Changelog: 2026-11-25 — Rekhon redesign: the runway figure moved to the ink hero and the stat
+ *            tiles above; this card keeps the status, the coaching and the target lines.
+ *            2026-12-03 — UI audit: status and target lines dropped (the hero shows both); amounts
+ *            masked under "Hide amounts"; the rules line moved into the working.
  */
 @Composable
 private fun FundCard(plan: EmergencyFundPlan) {
-    CfoCard(modifier = Modifier.fillMaxWidth()) {
+    // Rekhon redesign (ADR-0083): the runway is this screen's one big answer, so it leads as the
+    // hero. Every line inside takes the hero's on-accent colour, which is proved readable.
+    CfoCard {
+        // The status and the target are the hero's label and target line; repeating them here put
+        // each on screen twice (UI audit 2026-12-03). Amounts go through maskedAmount so "Hide
+        // amounts" hides them here too, as it does in the hero.
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(
-                text = plan.runwayText(),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Text(
-                text = stringResource(EmergencyFundLabels.status(plan.status)),
-                style = MaterialTheme.typography.titleMedium,
-            )
             Text(
                 text = stringResource(EmergencyFundLabels.coach(plan.status)),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (plan.status != EmergencyStatus.UNKNOWN) {
                 Text(
-                    text = stringResource(R.string.emf_target, MoneyFormatter.format(plan.target)),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
                     text =
                         stringResource(
                             R.string.emf_saved_of_target,
-                            MoneyFormatter.format(plan.liquidFunds),
-                            MoneyFormatter.format(plan.target),
+                            maskedAmount(plan.liquidFunds),
+                            maskedAmount(plan.target),
                         ),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 TopUpLine(plan = plan)
             }
-            Text(text = stringResource(R.string.emf_rule), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
@@ -142,6 +141,7 @@ private fun FundCard(plan: EmergencyFundPlan) {
  *         funded goal — arithmetically true, and absurd. A funded emergency fund must not say
  *         "₹0.00 a month closes it over 6 months"; it says there is nothing left to put aside.
  * Result: the composition. Input: [plan]. Output: none.
+ * Changelog: 2026-12-03 — UI audit: amounts masked under "Hide amounts".
  */
 @Composable
 private fun TopUpLine(plan: EmergencyFundPlan) {
@@ -152,14 +152,14 @@ private fun TopUpLine(plan: EmergencyFundPlan) {
             pluralStringResource(
                 R.plurals.emf_top_up,
                 plan.multiplierMonths,
-                MoneyFormatter.format(plan.topUpMonthly),
+                maskedAmount(plan.topUpMonthly),
                 plan.multiplierMonths,
             )
         }
     Text(text = text, style = MaterialTheme.typography.bodyMedium)
     if (!plan.isFunded) {
         Text(
-            text = stringResource(R.string.emf_shortfall, MoneyFormatter.format(plan.shortfall)),
+            text = stringResource(R.string.emf_shortfall, maskedAmount(plan.shortfall)),
             style = MaterialTheme.typography.bodyMedium,
         )
     }
@@ -206,6 +206,13 @@ private fun EvidenceSection(
                 text = stringResource(R.string.emf_evidence_liquid_note),
                 style = MaterialTheme.typography.bodySmall,
             )
+            // The rules moved here from the card above: they are part of the working, and the card
+            // read as small print without them (UI audit 2026-12-03: "text heavy").
+            Text(
+                text = stringResource(R.string.emf_rule),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -219,18 +226,21 @@ private fun EvidenceSection(
  * Result: "4.5 months of cover", or the unknown line. Input: the receiver. Output: [String].
  */
 @Composable
-private fun EmergencyFundPlan.runwayText(): String {
+internal fun EmergencyFundPlan.runwayText(): String {
     val bps = runwayMonthsBps ?: return stringResource(R.string.emf_runway_unknown)
     val whole = bps / BPS_PER_MONTH
     val tenths = (bps % BPS_PER_MONTH) / TENTH_OF_A_MONTH_BPS
     return stringResource(R.string.emf_runway, "$whole.$tenths")
 }
 
-/** Result: the essentials figure and where it came from. Input: the receiver. Output: [String]. */
+/**
+ * Result: the essentials figure and where it came from. Input: the receiver. Output: [String].
+ * Changelog: 2026-12-03 — UI audit: the figure is masked under "Hide amounts".
+ */
 @Composable
 private fun EmergencyFundPlan.essentialsText(): String {
     val basis = stringResource(EmergencyFundLabels.essentialsBasis(essentialsBasis))
-    val amount = monthlyEssentials?.let { MoneyFormatter.format(it) }
+    val amount = monthlyEssentials?.let { maskedAmount(it) }
     return if (amount == null) basis else "$amount — $basis"
 }
 

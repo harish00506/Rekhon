@@ -6,4 +6,13 @@
 -->
 <resources>
     <string name="cfo_amount_hidden">தொகை மறைக்கப்பட்டுள்ளது</string>
+    <string name="cfo_back">பின்செல்</string>
+    <string name="cfo_close">மூடு</string>
+    <string name="cfo_pin_delete">கடைசி இலக்கத்தை நீக்கு</string>
+    <plurals name="cfo_pin_entered">
+        <item quantity="one">%2$d இல் %1$d இலக்கம் உள்ளிடப்பட்டது</item>
+        <item quantity="other">%2$d இல் %1$d இலக்கங்கள் உள்ளிடப்பட்டன</item>
+    </plurals>
+    <string name="cfo_show_working">இது எப்படிக் கணக்கிடப்பட்டது?</string>
+    <string name="cfo_hide_working">கணக்கை மறை</string>
 </resources>

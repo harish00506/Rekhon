@@ -6,11 +6,10 @@
 -->
 <resources>
     <string name="settings_title">அமைப்புகள்</string>
-    <string name="settings_done">முடிந்தது</string>
     <string name="settings_error">ஏதோ சேமிக்கப்படவில்லை. எதுவும் மாறவில்லை.</string>
     <string name="settings_dismiss">மூடு</string>
     <string name="settings_money_title">உங்கள் மாதப் பணம்</string>
-    <string name="settings_money_body">இதைத் தேவைகள், விருப்பங்கள், சேமிப்பு எனப் பிரிக்கிறோம்; செலவழிக்கப் பாதுகாப்பானது எவ்வளவு என்பதையும் இதிலிருந்தே கணக்கிடுகிறோம். மாறும்போதெல்லாம் நீங்கள் இதை மாற்றலாம்.</string>
+    <string name="settings_money_body">இதிலிருந்தே தேவைகள், விருப்பங்கள், சேமிப்புப் பகிர்வும் செலவழிக்கப் பாதுகாப்பான தொகையும் தீர்மானிக்கப்படுகின்றன.</string>
     <string name="settings_monthly_income">மாத வருமானம்</string>
     <string name="settings_rent_or_emi">வாடகை அல்லது EMI (விருப்பத்தேர்வு)</string>
     <string name="settings_typical_savings">வழக்கமாக எவ்வளவு சேமிக்கிறீர்கள் (விருப்பத்தேர்வு)</string>
@@ -18,7 +17,7 @@
     <string name="settings_money_saved">சேமிக்கப்பட்டது. உங்கள் டாஷ்போர்டு புதுப்பிக்கப்பட்டது.</string>
     <string name="settings_income_required">உங்கள் மாத வருமானத்தை எண்ணாக எழுதுங்கள், எடுத்துக்காட்டாக 95000.</string>
     <string name="settings_consents_title">ஆப் எதைப் பயன்படுத்தலாம்</string>
-    <string name="settings_consents_body">இவை ஒவ்வொன்றும் நீங்கள் இயக்கும் வரை அணைந்தே இருக்கும், எதையும் இங்கிருந்தே எப்போது வேண்டுமானாலும் அணைக்கலாம். இவற்றில் ஒன்றும் இயக்கப்படாதவரை உங்கள் பணம் பற்றிய எதுவும் இந்தச் சாதனத்தை விட்டு வெளியே செல்லாது.</string>
+    <string name="settings_consents_body">நீங்கள் இயக்கும் வரை அனைத்தும் அணைந்தே இருக்கும். இவற்றில் ஒன்றும் இயக்கப்படாதவரை உங்கள் பணம் பற்றிய எதுவும் இந்தச் சாதனத்தை விட்டு வெளியே செல்லாது.</string>
     <string name="consent_sms_parsing">இந்தச் சாதனத்தின் வங்கிச் செய்திகளைப் படி</string>
     <string name="consent_market_data">தங்கம், கிரிப்டோ, நிதி விலைகளைப் பெறு</string>
     <string name="consent_cloud_llm">கிளவுட் உதவியாளரிடம் கேள்</string>
@@ -29,7 +28,7 @@
     <string name="settings_pin">புதிய PIN (குறைந்தது 4 இலக்கம்)</string>
     <string name="settings_pin_required">பூட்டை இயக்கும் முன் குறைந்தது 4 இலக்கங்களை எழுதுங்கள்.</string>
     <string name="settings_backup_title">மறைகுறியாக்கப்பட்ட காப்புப்பிரதி</string>
-    <string name="settings_backup_body">ஆப்பில் உள்ள அனைத்தின் நகல், உங்களுக்கு மட்டுமே தெரிந்த கடவுச்சொற்றொடரால் பூட்டப்பட்டது. எங்கு வேண்டுமானாலும் சேமியுங்கள் — நினைவட்டை, கணினி, கிளவுட் டிரைவ். கடவுச்சொற்றொடர் இல்லாமல் அதை யாராலும் படிக்க முடியாது.</string>
+    <string name="settings_backup_body">அனைத்தின் நகல், உங்களுக்கு மட்டுமே தெரிந்த கடவுச்சொற்றொடரால் பூட்டப்பட்டது. எங்கு வேண்டுமானாலும் சேமியுங்கள்; கடவுச்சொற்றொடர் இல்லாமல் அதை யாராலும் படிக்க முடியாது.</string>
     <string name="settings_backup_passphrase">காப்புப்பிரதி கடவுச்சொற்றொடர் (குறைந்தது 12 எழுத்து)</string>
     <string name="settings_backup_confirmation">கடவுச்சொற்றொடரை மீண்டும் எழுதுங்கள்</string>
     <string name="settings_backup_irrecoverable">இந்தக் கடவுச்சொற்றொடரை மறந்தால் இந்தக் காப்புப்பிரதி ஒருபோதும் திறக்காது — என்னாலும் அல்ல, ஆப்பாலும் அல்ல என்பதை நான் புரிந்துகொள்கிறேன். மீட்டமைக்க வழியில்லை.</string>
@@ -72,7 +71,7 @@
     <string name="consents_nothing_leaves">இவற்றில் ஒன்றும் இயக்கப்படாதவரை உங்கள் பணம் பற்றிய எதுவும் இந்தச் சாதனத்தை விட்டு வெளியே செல்லாது.</string>
     <string name="consents_in_use_since">%1$s முதல் பயன்பாட்டில்</string>
     <string name="consents_never_given">ஒருபோதும் தரப்படவில்லை</string>
-    <string name="consents_withdrawn_on">%1$s அன்று திரும்பப் பெறப்பட்டது · நீங்கள் %2$s அன்று தந்தீர்கள்</string>
+    <string name="consents_withdrawn_on">%1$s அன்று திரும்பப் பெறப்பட்டது, நீங்கள் %2$s அன்று தந்தீர்கள்</string>
     <string name="consents_withdraw">திரும்பப் பெறு</string>
     <string name="consents_allow">அனுமதி</string>
     <string name="consents_error">அது சேமிக்கப்படவில்லை, எனவே எதுவும் மாறவில்லை. அனுமதி இருந்தபடியே உள்ளது.</string>
@@ -110,4 +109,23 @@
     <string name="consent_account_aggregator">உங்கள் வங்கியிலிருந்து அறிக்கைகளைப் பெறுங்கள்</string>
     <string name="consent_account_aggregator_purpose">இந்தியாவின் அக்கவுண்ட் அக்ரிகேட்டர் வழியாக உங்கள் வங்கி நேரடியாக இந்த ஆப்-க்கு அறிக்கைகளை அனுப்ப அனுமதிக்கும், அதனால் பரிவர்த்தனைகளைத் தட்டச்சு செய்ய வேண்டியதில்லை. இன்னும் உருவாக்கப்படவில்லை — இதை இயக்கினால் இன்று எதுவும் நடக்காது.</string>
     <string name="consent_account_aggregator_withdrawn">ஆப் உங்கள் வங்கியிடம் எதையும் கேட்பதை நிறுத்தும். ஏற்கனவே பெறப்பட்ட அறிக்கைகள் நீங்கள் நீக்கும் வரை இந்தச் சாதனத்திலேயே இருக்கும்.</string>
+    <string name="settings_appearance_title">தோற்றம்</string>
+    <string name="settings_appearance_body">லைட் அல்லது டார்க்கைத் தேர்ந்தெடுக்கவும், Rekhon முக்கியப் பகுதிகளுக்குப் பயன்படுத்தும் அக்சென்ட் நிறத்தையும் தேர்ந்தெடுக்கவும்.</string>
+    <string name="settings_theme_system">ஃபோனைப் பின்பற்று</string>
+    <string name="settings_theme_light">லைட்</string>
+    <string name="settings_theme_dark">டார்க்</string>
+    <string name="settings_accent_title">அக்சென்ட் நிறம்</string>
+    <string name="settings_accent_body">ஒரு நிறத்தைத் தேர்ந்தெடுக்கவும் அல்லது ஏதேனும் ஹெக்ஸ் குறியீட்டை உள்ளிடவும், எ.கா. #2DD4BF. எல்லாம் படிக்க எளிதாக இருக்க Rekhon உரையின் நிழல்களைச் சரிசெய்கிறது.</string>
+    <string name="settings_accent_field_label">ஹெக்ஸ் குறியீடு</string>
+    <string name="settings_accent_apply">நிறத்தைப் பயன்படுத்து</string>
+    <string name="settings_accent_reset">மின்ட்டுக்குத் திரும்பு</string>
+    <string name="settings_accent_error_empty">ஹெக்ஸ் குறியீட்டை உள்ளிடவும், எ.கா. #2DD4BF.</string>
+    <string name="settings_accent_error_length"># க்குப் பிறகு 3 அல்லது 6 எழுத்துகளைப் பயன்படுத்தவும்.</string>
+    <string name="settings_accent_error_character">0–9 மற்றும் A–F மட்டும் பயன்படுத்தவும்.</string>
+    <string name="settings_accent_preview_sample">சரியாக உள்ளது</string>
+    <string name="settings_accent_preset_description">%1$s நிறத்தைப் பயன்படுத்து</string>
+    <string name="settings_accent_current">இப்போது: %1$s</string>
+    <string name="settings_accent_sample_glyph">அ</string>
+    <string name="settings_data_export">உங்கள் தரவை ஏற்றுமதி அல்லது இறக்குமதி செய்</string>
+    <string name="settings_accent_custom">தனிப்பயன் நிறம்…</string>
 </resources>

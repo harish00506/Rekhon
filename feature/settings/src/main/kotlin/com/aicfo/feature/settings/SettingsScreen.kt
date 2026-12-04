@@ -27,8 +27,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoNavRow
 import com.aicfo.core.designsystem.component.CfoPinField
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -79,6 +82,8 @@ fun SettingsScreen(
  *   2026-09-18 — Issue 8.2 added the restore card and its file picker.
  *   2026-10-01 — Issue 11.4: the three navigation lambdas became [SettingsActions], because the
  *   erase page made this a seven-parameter function.
+ *   2026-11-29 — Sections reordered by use; the data export row arrived from the dashboard (ADR-0085).
+ *   2026-12-03 — UI audit: a back arrow in a top bar replaces the tab header and the Done button.
  */
 @Composable
 internal fun SettingsContent(
@@ -96,7 +101,9 @@ internal fun SettingsContent(
             ).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(text = stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
+        // A back arrow, not a tab header: Settings is opened from Home now, not from the bar. It
+        // replaces the Done button that used to close the page (UI audit 2026-12-03).
+        CfoTopBar(title = stringResource(R.string.settings_title), onBack = onDone)
 
         uiState.errorCode?.let {
             CfoCard {
@@ -110,15 +117,19 @@ internal fun SettingsContent(
             }
         }
 
-        LanguageSection(uiState = uiState, onEvent = onEvent)
+        // Laws-of-UX review (ADR-0085, Pareto): ordered by how often each is needed — safety and
+        // money first, display choices next, things done once or rarely after, the destructive
+        // one last. Language was first; it is chosen once, and the phone's language is the default.
+        AppLockSection(uiState = uiState, onEvent = onEvent)
         MoneySection(uiState = uiState, onEvent = onEvent)
         ConsentSection(uiState = uiState, onEvent = onEvent, onNavigateToConsents = actions.onNavigateToConsents)
-        EraseSection(onNavigateToErase = actions.onNavigateToErase)
-        AppLockSection(uiState = uiState, onEvent = onEvent)
+        // Rekhon redesign (ADR-0083): light/dark and the accent hex, beside the other display choice.
+        AppearanceSection(state = uiState.appearance, onEvent = onEvent)
+        LanguageSection(uiState = uiState, onEvent = onEvent)
         BackupSection(uiState = uiState, onEvent = onEvent)
         RestoreSection(state = uiState.restore, onEvent = onEvent, onPickBackup = actions.onPickBackup)
-
-        CfoSecondaryButton(text = stringResource(R.string.settings_done), onClick = onDone)
+        DataExportRow(onNavigateToDataExport = actions.onNavigateToDataExport)
+        EraseSection(onNavigateToErase = actions.onNavigateToErase)
     }
 }
 
@@ -225,7 +236,12 @@ private fun ConsentSection(
             // Issue 11.3: the switches stay — they are the shortcut for the common case — and the
             // dashboard is where the record lives: what each consent is for, what stops without it,
             // and when it was given. Both write through the same store, so they cannot disagree.
-            CfoSecondaryButton(text = stringResource(R.string.consents_open), onClick = onNavigateToConsents)
+            // Rekhon redesign (ADR-0083, rule 4): a row that opens a screen, not a button.
+            CfoNavRow(
+                title = stringResource(R.string.consents_open),
+                icon = CfoIcons.Shield,
+                onClick = onNavigateToConsents,
+            )
         }
     }
 }
@@ -279,6 +295,7 @@ private fun AppLockSection(
  *         reassemble, the same argument the accounts row makes for its utilisation bar.
  * Result: the composition. Input: [label]; [checked]; [onCheckedChange]. Output: none.
  * Changelog: 2026-08-29 — Created for FR-SET-001.
+ *            2026-12-04 — The label wraps instead of pushing the switch off screen.
  */
 @Composable
 private fun ToggleRow(
@@ -291,7 +308,9 @@ private fun ToggleRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        // weight(1f): without it a long label at 200% font took the whole width and pushed the
+        // switch off the card's edge (screen review 2026-12-04).
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
@@ -362,7 +381,7 @@ private fun EraseSection(onNavigateToErase: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            CfoSecondaryButton(text = stringResource(R.string.erase_open), onClick = onNavigateToErase)
+            CfoNavRow(title = stringResource(R.string.erase_open), icon = CfoIcons.Erase, onClick = onNavigateToErase)
         }
     }
 }

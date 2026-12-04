@@ -1,9 +1,6 @@
 package com.aicfo.app
 
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.aicfo.core.designsystem.component.CfoIcons
 
 /**
  * The one-tap privacy blur (issue 5.3; §23, FR-PRIV-*, P-01).
@@ -33,6 +31,7 @@ import androidx.compose.ui.unit.dp
  * What: an icon button that reports its own state to the accessibility layer and calls back.
  * Result: every amount on screen masks or unmasks, and `FLAG_SECURE` follows.
  * Changelog: 2026-08-16 — Created for issue 5.3.
+ *            2026-12-03 — UI audit: eye / struck-eye glyphs replace Search / Lock, which read as search.
  *
  * **It lives in `:app`, not `:core:designsystem`.** The component that *renders* a masked amount is
  * shared (`CfoAmountText`); the control that flips the setting is app chrome, like the demo banner's
@@ -75,7 +74,8 @@ internal fun CfoPrivacyBlurToggle(
             Icon(
                 // Two distinct glyphs rather than one that changes colour: the state has to be
                 // readable in greyscale, the same rule CfoAmountText follows for its sign.
-                imageVector = if (blurred) Icons.Filled.Lock else Icons.Filled.Search,
+                // An eye, not the magnifying glass it used to be: that read as search (UI audit 2026-12-03).
+                imageVector = if (blurred) CfoIcons.AmountsHidden else CfoIcons.AmountsVisible,
                 contentDescription = stringResource(R.string.privacy_blur_toggle),
             )
         }

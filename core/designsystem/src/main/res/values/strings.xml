@@ -19,4 +19,14 @@
       place a "blur" cannot rely on the reader being the only person in the room.
     -->
     <string name="cfo_amount_hidden">Amount hidden</string>
+    <string name="cfo_back">Back</string>
+    <string name="cfo_close">Close</string>
+    <string name="cfo_pin_delete">Delete last digit</string>
+    <plurals name="cfo_pin_entered">
+        <item quantity="one">%1$d of %2$d digit entered</item>
+        <item quantity="other">%1$d of %2$d digits entered</item>
+    </plurals>
+    <!-- CfoWorking: the tap that shows or hides how a figure was worked out (UI audit 2026-12-03). -->
+    <string name="cfo_show_working">How is this worked out?</string>
+    <string name="cfo_hide_working">Hide the working</string>
 </resources>

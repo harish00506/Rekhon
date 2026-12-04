@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- :feature:tax — §38 regime comparison (ADR-0084). -->
+<resources>
+    <string name="tax_title">Old or new regime?</string>
+    <string name="tax_intro">Type your salary and the deductions you actually use. Both regimes are worked out slab by slab, so you can check every line.</string>
+    <string name="tax_error">That could not be estimated. Check that no deduction is larger than your salary.</string>
+    <string name="tax_error_dismiss">Dismiss</string>
+    <string name="tax_form_label">Your year</string>
+    <string name="tax_form_hint">Use the deductions you actually claim, not the maximum allowed.</string>
+    <string name="tax_field_salary">Gross salary for the year (₹)</string>
+    <string name="tax_field_80c">80C — PPF, ELSS, EPF, life cover (₹)</string>
+    <string name="tax_field_80ccd1b">80CCD(1B) — your own NPS (₹)</string>
+    <string name="tax_field_80d">80D — health insurance (₹)</string>
+    <string name="tax_field_home_loan">Home loan interest (₹)</string>
+    <string name="tax_field_hra">HRA exemption (₹)</string>
+    <string name="tax_estimate_run">Compare the regimes</string>
+    <string name="tax_estimating">Working it out…</string>
+    <string name="tax_nothing_filed">Nothing has been filed or sent to your employer — this is an estimate.</string>
+    <string name="tax_evidence">From %1$s v%2$s, tax rules FY %3$s</string>
+    <string name="tax_verdict_label">Lower tax this year</string>
+    <string name="tax_verdict_tie">Both regimes come to the same tax</string>
+    <string name="tax_verdict_winner">The %1$s is lower</string>
+    <string name="tax_verdict_margin">by %1$s</string>
+    <string name="tax_limits_label">What this estimate leaves out</string>
+    <string name="tax_limit_salary_only">Salary only. Interest, rent, business income and capital gains are not included.</string>
+    <string name="tax_limit_not_advice">An estimate to help you choose, not filing advice. Your payroll team or a CA has the final word.</string>
+    <string name="tax_limit_surcharge">Your income is above the surcharge threshold. Surcharge is not included, so your real tax is higher than shown.</string>
+    <string name="tax_limit_property">Property gains are not estimated. Ask a tax professional.</string>
+    <string name="tax_limit_hra">Your HRA exemption is used exactly as you typed it; it was not worked out from your rent.</string>
+    <string name="tax_old_total">Old regime total</string>
+    <string name="tax_new_total">New regime total</string>
+    <string name="tax_breakeven_old_ahead">With the deductions you entered, the old regime is ahead.</string>
+    <string name="tax_breakeven_none">The old regime does not come out ahead at this salary.</string>
+    <string name="tax_breakeven_more">The old regime would only win with %1$s more in deductions than you entered.</string>
+    <string name="tax_regime_old">old regime</string>
+    <string name="tax_regime_new">new regime</string>
+    <string name="tax_line_gross">Gross salary</string>
+    <string name="tax_line_deductions">Deductions allowed</string>
+    <string name="tax_line_taxable">Taxable income</string>
+    <string name="tax_line_before_rebate">Tax from slabs</string>
+    <string name="tax_line_rebate">Rebate (87A)</string>
+    <string name="tax_line_cess">Health and education cess</string>
+    <string name="tax_line_total">Total tax</string>
+    <string name="tax_band">%1$s – %2$s at %3$s%%</string>
+    <string name="tax_band_top">Above %1$s at %2$s%%</string>
+    <string name="tax_bullet">• %1$s</string>
+</resources>

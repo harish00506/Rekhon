@@ -1,40 +1,46 @@
 package com.aicfo.core.designsystem.theme
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import com.aicfo.core.designsystem.theme.accent.AccentPalette
+import com.aicfo.core.designsystem.theme.accent.AccentRoles
+import com.aicfo.core.designsystem.theme.accent.HexColor
 
 /*
- * The colour tokens (SRS §24, §21.6, ACC-*; docs/Design.md).
+ * The colour tokens (SRS §24, §21.6, ACC-*; ADR-0083).
  *
  * Why:  §21.6 bans a hardcoded colour in any composable, which only becomes enforceable once
- *       there is somewhere else to get one. This file is that somewhere: the single place in the
- *       app a hex literal is allowed to appear. Values come from `docs/Design.md`, which chose the
- *       seed `#00696E` — a deep trust-teal, deliberately not bank-blue — and derived the M3 roles
- *       from it.
- * What: the light and dark `ColorScheme`, plus the three finance roles Material has no slot for.
- * Result: every screen reads colour from the theme, and dark mode is one branch, not a rewrite.
+ *       there is somewhere else to get one. This file is that somewhere. Since 2026-11-25 the
+ *       neutrals come from the UXPilot "Rekhon" design (`RekhonPalette`) and the accent is the
+ *       user's choice — mint `#2DD4BF` until they change it — derived into readable roles by
+ *       `AccentPalette`.
+ * What: the light and dark `ColorScheme` builders, and the three finance roles Material has no
+ *       slot for.
+ * Result: every screen reads colour from the theme, dark mode is one branch, and a new accent is
+ *       one argument.
  * Changelog: 2026-07-25 — Created for issue 1.8 from the docs/Design.md proposal.
+ *            2026-11-25 — Rekhon redesign: slate neutrals, user-chosen accent, ink buttons.
+ *
+ * **How the design maps onto Material roles.** The design has two button colours: ink (Slate
+ * Dark) for every save/commit action, and the accent for in-context confirmations ("Looks right").
+ *   - `secondary`/`onSecondary`        → ink: `CfoButton`.
+ *   - `primaryContainer`/`on…`         → the accent exactly as chosen: hero cards, accent buttons.
+ *   - `primary`/`onPrimary`            → the accent nudged until it reads as text on every page
+ *                                        surface: links, progress, switches, the selected tab.
+ *   - `secondaryContainer`/`on…`       → a pale accent tint with readable accent on it: chips,
+ *                                        tonal buttons, the navigation indicator.
  *
  * **P-02: colour never carries meaning alone.** `positive`/`negative` exist to reinforce a sign
- * and a label, never to replace them — otherwise the difference between income and spending
- * vanishes for a colour-blind user, in greyscale, and under the privacy-blur mode.
+ * and a label, never to replace them. They are deliberately **not** user-customisable: a user who
+ * picked a red accent must still be able to tell a loss from their theme.
  */
 
-private val TrustTeal = Color(0xFF00696E)
-private val TrustTealDark = Color(0xFF4FD8DE)
-private val OnTrustTealDark = Color(0xFF00363A)
-
-private val CanvasLight = Color(0xFFF5FBFA)
-private val CanvasDark = Color(0xFF191C1C)
-private val OnCanvasLight = Color(0xFF191C1C)
-private val OnCanvasDark = Color(0xFFE0E3E2)
-private val SurfaceVariantLight = Color(0xFFDAE5E3)
-private val SurfaceVariantDark = Color(0xFF3F4948)
-private val OutlineLight = Color(0xFF3F4948)
-private val OutlineDark = Color(0xFFBEC9C7)
+/** Input: a palette value. Output: the Compose colour. */
+private fun HexColor.compose(): Color = Color(toArgbLong())
 
 private val PositiveLight = Color(0xFF146C2E)
 private val PositiveDark = Color(0xFF7DDC97)
@@ -51,37 +57,108 @@ private val WarningDark = Color(0xFFFFB86B)
 private val OnWarningLight = Color(0xFFFFFFFF)
 private val OnWarningDark = Color(0xFF4A2800)
 
-/** The M3 roles for light mode. */
-internal val CfoLightColorScheme =
-    lightColorScheme(
-        primary = TrustTeal,
-        onPrimary = Color.White,
-        background = CanvasLight,
-        onBackground = OnCanvasLight,
-        surface = CanvasLight,
-        onSurface = OnCanvasLight,
-        surfaceVariant = SurfaceVariantLight,
-        onSurfaceVariant = OnCanvasLight,
-        outline = OutlineLight,
+/**
+ * The accent roles for light mode.
+ * Why:    derivation is pure and deterministic, so it lives beside the palette it is checked
+ *         against rather than inside a composable.
+ * Result: roles readable on every light surface. Input: [accent]. Output: [AccentRoles].
+ * Changelog: 2026-11-25 — Created.
+ */
+internal fun lightAccentRoles(accent: HexColor): AccentRoles =
+    AccentPalette.derive(accent, RekhonPalette.lightPages, AccentPalette.INK)
+
+/** Input: [accent]. Output: roles readable on every dark surface. Changelog: 2026-11-25 — Created. */
+internal fun darkAccentRoles(accent: HexColor): AccentRoles =
+    AccentPalette.derive(accent, RekhonPalette.darkPages, AccentPalette.WHITE)
+
+/**
+ * The M3 roles for light mode.
+ * Why:    a function of the accent, because the accent is now the user's.
+ * Result: the scheme `CfoTheme` installs. Input: [accent] — defaults to mint. Output: [ColorScheme].
+ * Changelog: 2026-07-25 — Created. 2026-11-25 — Rekhon palette; accent became a parameter.
+ */
+fun cfoLightColorScheme(accent: HexColor = AccentPalette.DEFAULT): ColorScheme {
+    val roles = lightAccentRoles(accent)
+    val p = RekhonPalette
+    return lightColorScheme(
+        primary = roles.readable.compose(),
+        onPrimary = AccentPalette.textOn(roles.readable).compose(),
+        primaryContainer = roles.fill.compose(),
+        onPrimaryContainer = roles.onFill.compose(),
+        secondary = p.ink.compose(),
+        onSecondary = Color.White,
+        secondaryContainer = roles.soft.compose(),
+        onSecondaryContainer = roles.readable.compose(),
+        tertiary = WarningLight,
+        onTertiary = OnWarningLight,
+        background = p.pageLight.compose(),
+        onBackground = p.ink.compose(),
+        surface = p.cardLight.compose(),
+        onSurface = p.ink.compose(),
+        surfaceVariant = p.tileLight.compose(),
+        onSurfaceVariant = p.mutedTextLight.compose(),
+        surfaceContainerLowest = p.cardLight.compose(),
+        surfaceContainerLow = p.pageLight.compose(),
+        surfaceContainer = p.cardLight.compose(),
+        surfaceContainerHigh = p.tileLight.compose(),
+        surfaceContainerHighest = p.tileLight.compose(),
+        inverseSurface = p.ink.compose(),
+        inverseOnSurface = p.pageLight.compose(),
+        inversePrimary = roles.fill.compose(),
+        outline = p.outlineLight.compose(),
+        outlineVariant = p.hairlineLight.compose(),
         error = NegativeLight,
         onError = OnNegativeLight,
     )
+}
 
-/** The M3 roles for dark mode. */
-internal val CfoDarkColorScheme =
-    darkColorScheme(
-        primary = TrustTealDark,
-        onPrimary = OnTrustTealDark,
-        background = CanvasDark,
-        onBackground = OnCanvasDark,
-        surface = CanvasDark,
-        onSurface = OnCanvasDark,
-        surfaceVariant = SurfaceVariantDark,
-        onSurfaceVariant = OnCanvasDark,
-        outline = OutlineDark,
+/**
+ * The M3 roles for dark mode.
+ * Why:    the design drew only light screens; dark mode inverts the slate scale and keeps the
+ *         accent's fill, lightening only its readable variant.
+ * Result: the dark scheme. Input: [accent]. Output: [ColorScheme].
+ * Changelog: 2026-07-25 — Created. 2026-11-25 — Rekhon palette; accent became a parameter.
+ */
+fun cfoDarkColorScheme(accent: HexColor = AccentPalette.DEFAULT): ColorScheme {
+    val roles = darkAccentRoles(accent)
+    val p = RekhonPalette
+    return darkColorScheme(
+        primary = roles.readable.compose(),
+        onPrimary = AccentPalette.textOn(roles.readable).compose(),
+        primaryContainer = roles.fill.compose(),
+        onPrimaryContainer = roles.onFill.compose(),
+        secondary = p.textDark.compose(),
+        onSecondary = p.ink.compose(),
+        secondaryContainer = roles.soft.compose(),
+        onSecondaryContainer = roles.readable.compose(),
+        tertiary = WarningDark,
+        onTertiary = OnWarningDark,
+        background = p.pageDark.compose(),
+        onBackground = p.textDark.compose(),
+        surface = p.cardDark.compose(),
+        onSurface = p.textDark.compose(),
+        surfaceVariant = p.tileDark.compose(),
+        onSurfaceVariant = p.mutedTextDark.compose(),
+        surfaceContainerLowest = p.pageDark.compose(),
+        surfaceContainerLow = p.pageDark.compose(),
+        surfaceContainer = p.cardDark.compose(),
+        surfaceContainerHigh = p.tileDark.compose(),
+        surfaceContainerHighest = p.tileDark.compose(),
+        inverseSurface = p.textDark.compose(),
+        inverseOnSurface = p.ink.compose(),
+        inversePrimary = roles.fill.compose(),
+        outline = p.outlineDark.compose(),
+        outlineVariant = p.tileDark.compose(),
         error = NegativeDark,
         onError = OnNegativeDark,
     )
+}
+
+/** The light scheme with the default accent — what previews and the contrast test read. */
+internal val CfoLightColorScheme: ColorScheme = cfoLightColorScheme()
+
+/** The dark scheme with the default accent. */
+internal val CfoDarkColorScheme: ColorScheme = cfoDarkColorScheme()
 
 /**
  * The finance roles Material 3 has no slot for.
@@ -104,7 +181,24 @@ data class CfoExtendedColors(
     val onNegative: Color,
     val warning: Color,
     val onWarning: Color,
+    // Rekhon redesign (2026-11-25): the ink hero. Fixed ink in both themes, white text, and the
+    // accent's dark-theme readable variant for its figures — proved ≥ 4.5:1 on ink because ink's
+    // luminance lies between the dark page and the dark card it was derived against.
+    val heroInk: Color = HeroInk,
+    val onHeroInk: Color = Color.White,
+    val accentOnInk: Color = darkAccentRoles(AccentPalette.DEFAULT).readable.compose(),
 )
+
+/** The ink hero's fill — Slate Dark, the design's ink. */
+private val HeroInk = Color(RekhonPalette.ink.toArgbLong())
+
+/**
+ * The finance roles with the ink-hero accent derived for [accent].
+ * Result: [base] with `accentOnInk` for this accent. Input: [base], [accent]. Output: the copy.
+ * Changelog: 2026-11-25 — Created.
+ */
+internal fun CfoExtendedColors.forAccent(accent: HexColor): CfoExtendedColors =
+    copy(accentOnInk = darkAccentRoles(accent).readable.compose())
 
 /** Finance roles for light mode. */
 internal val CfoLightExtendedColors =

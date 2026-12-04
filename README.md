@@ -105,9 +105,19 @@ entry cites its requirement IDs. Three items are open rather than done:
 - **Orphaned receipt blobs** — a finding opened while closing an earlier one
   ([ADR-0078](docs/adr/0078-import-batches-exists-and-the-wipe-is-checked-not-trusted.md)).
 
-See [`docs/issues/`](docs/issues/) for the backlog, [`DECISIONS.md`](DECISIONS.md)
-for why things are the way they are, and [`FLOW.md`](FLOW.md) for how execution
-actually travels through the app.
+See [`docs/screens/SCREENS.md`](docs/screens/SCREENS.md) to see every screen in the app —
+115 committed renders the build keeps honest — [`docs/issues/`](docs/issues/) for the backlog,
+[`DECISIONS.md`](DECISIONS.md) for why things are the way they are, and [`FLOW.md`](FLOW.md)
+for how execution actually travels through the app.
+
+For the whole project in one place, read
+[`docs/project-blueprint/`](docs/project-blueprint/00-master-blueprint.md): twelve linked
+documents that carry every requirement with **what was actually built against it**, the
+schema read off the code, 55 use cases with their failure paths, and a traceability matrix
+that names its gaps rather than omitting them. The
+[ten-minute summary](docs/blueprint-summary.md) is the short way in, and the
+[architecture and gap report](docs/architecture-and-gap-report.md) is the unflattering
+companion — where the code differs from the SRS, and from this project's own rules.
 
 ---
 

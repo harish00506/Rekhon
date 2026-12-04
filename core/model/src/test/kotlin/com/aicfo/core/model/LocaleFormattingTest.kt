@@ -27,6 +27,7 @@ import java.util.Locale
  * What: money and dates rendered under Hindi, Kannada and Tamil.
  * Result: switching language changes the words and not the arithmetic.
  * Changelog: 2026-09-28 — Created for issue 10.8.
+ *            2026-12-04 — Dates pinned to the Indian region (Laws of UX review, open item 4).
  */
 class LocaleFormattingTest {
     private val original: Locale = Locale.getDefault()
@@ -78,6 +79,32 @@ class LocaleFormattingTest {
 
         assertNotEquals("a date that ignores the language is not localised", english, hindi)
         assertTrue("the day number must stay readable: $hindi", hindi.contains("15"))
+    }
+
+    /**
+     * Input:  a March date under a US-English locale.
+     * Output: asserts day-first Indian order — the review found "Mar 3, 2027" on an en-US phone.
+     */
+    @Test
+    fun `an English date is written day first even on a US phone`() {
+        assertEquals("3 Mar 2027", DateFormatter.day("2027-03-03", Locale.US))
+        assertEquals("3 Mar 2027", DateFormatter.day("2027-03-03", Locale.forLanguageTag("en-IN")))
+        assertEquals("15 Aug 2026", DateFormatter.day("2026-08-15", Locale.ENGLISH))
+    }
+
+    /** Input: Hindi with no region. Output: asserts it renders in the Indian region, not echoed. */
+    @Test
+    fun `a Hindi date uses the Indian region`() {
+        val hindi = DateFormatter.day("2027-03-03", Locale.forLanguageTag("hi"))
+
+        assertEquals(DateFormatter.day("2027-03-03", Locale.forLanguageTag("hi-IN")), hindi)
+        assertTrue(hindi.startsWith("3 "))
+    }
+
+    /** Input: a locale with no language at all. Output: asserts it falls back to English. */
+    @Test
+    fun `a locale with no language falls back to English`() {
+        assertEquals("3 Mar 2027", DateFormatter.day("2027-03-03", Locale.ROOT))
     }
 
     private companion object {

@@ -6,10 +6,20 @@ import android.content.ContextWrapper
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
@@ -22,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -34,8 +45,12 @@ import androidx.navigation.compose.rememberNavController
 import com.aicfo.app.lock.AppLockGate
 import com.aicfo.app.navigation.CfoNavHost
 import com.aicfo.app.navigation.CfoRoute
+import com.aicfo.app.navigation.CfoTabChrome
+import com.aicfo.app.navigation.TopLevelTab
+import com.aicfo.app.undo.UndoSnackbar
 import com.aicfo.app.work.MarketPriceWorker
 import com.aicfo.core.designsystem.component.CfoDemoBanner
+import com.aicfo.core.designsystem.component.LocalHeaderAction
 import com.aicfo.core.designsystem.component.LocalPrivacyBlur
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -58,6 +73,9 @@ import kotlin.system.exitProcess
  *            2026-07-26 — Issue 2.2: became a `FragmentActivity` and the graph moved inside
  *            [AppLockGate].
  *            2026-07-28 — Issue 2.4: the graph moved inside [AppContent], which labels it as a demo.
+ *            2026-11-25 — Rekhon redesign: theme takes the stored mode and accent ([AppThemeViewModel]).
+ *            2026-12-03 — UI audit: the Scaffold pads top and sides only; the bottom inset moved
+ *            to whoever owns the bottom edge, so the tab bar is no longer inset twice.
  *
  * `enableEdgeToEdge()` before `setContent`, with the `Scaffold`'s insets applied to the content —
  * drawing under the system bars without consuming their insets is how content ends up hidden
@@ -86,10 +104,26 @@ class MainActivity : FragmentActivity() {
             // nothing that opens the encrypted database is composed before the PIN (SEC-002).
             val languageViewModel: AppLanguageViewModel = hiltViewModel()
             val language by languageViewModel.language.collectAsStateWithLifecycle()
+            // Rekhon redesign (ADR-0083): the stored light/dark choice and the user's accent hex,
+            // read from settings alone so the lock screen is themed without opening the database.
+            val themeViewModel: AppThemeViewModel = hiltViewModel()
+            val appearance by themeViewModel.appearance.collectAsStateWithLifecycle()
             LocalisedContent(language) {
-                CfoTheme {
+                CfoTheme(darkTheme = appearance.isDark(isSystemInDarkTheme()), accent = appearance.accent) {
                     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                        Box(modifier = Modifier.padding(innerPadding)) {
+                        // Top and sides only. The bottom inset is applied below the graph by
+                        // whoever owns the bottom edge: the tab bar fills the gesture area with its
+                        // own surface, and every other screen pads itself (UI audit 2026-12-03 —
+                        // padding here too left a grey strip under a bar that was inset twice).
+                        val layoutDirection = LocalLayoutDirection.current
+                        Box(
+                            modifier =
+                                Modifier.padding(
+                                    start = innerPadding.calculateStartPadding(layoutDirection),
+                                    top = innerPadding.calculateTopPadding(),
+                                    end = innerPadding.calculateEndPadding(layoutDirection),
+                                ),
+                        ) {
                             // Everything below is composed only once the session is unlocked (SEC-002).
                             // The gate wraps the graph rather than being a destination inside it, so
                             // there is no navigation — deep link, restored back stack or otherwise —
@@ -134,6 +168,10 @@ class MainActivity : FragmentActivity() {
  * Changelog: 2026-07-28 — Created for issue 2.4.
  *
  * Changelog: 2026-08-02 — Issue 3.1: the global add-transaction FAB sits here, over the graph.
+ *            2026-11-25 — Rekhon redesign: the five-tab bottom bar and the quick-actions sheet.
+ *            2026-12-03 — The Undo snackbar for a just-saved transaction (ADR-0085).
+ *            2026-12-03 — UI audit: owns the bottom inset when no tab bar does; the privacy toggle
+ *            moved into each screen's header ([LocalHeaderAction]) and stays off the forms.
  *
  * Input:  [startDestination] — decided by [MainViewModel]; [viewModel] — supplies the demo flag and
  *         the wipe. Output: the rendered app.
@@ -151,12 +189,16 @@ private fun AppContent(
     val isDemoActive by viewModel.isDemoActive.collectAsStateWithLifecycle()
     val isBlurred by viewModel.isPrivacyBlurred.collectAsStateWithLifecycle()
     val currentEntry by navController.currentBackStackEntryAsState()
+    // Rekhon redesign (ADR-0083): the bottom bar shows on the five tab roots only.
+    val tab = TopLevelTab.of(currentEntry?.destination)
 
     // The capture guard is not here any more. Issue 5.3 tied FLAG_SECURE to this toggle, which
     // meant the window was capturable whenever the blur was off — the default. Issue 11.2 made the
     // policy always-on and moved it to `onCreate` (`SecureWindow`); the blur still masks the text.
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    // With no tab bar to own the bottom edge, the screen keeps clear of the gesture area itself.
+    val bottomInset = if (tab == null) Modifier.windowInsetsPadding(BottomSystemInset) else Modifier
+    Column(modifier = Modifier.fillMaxSize().then(bottomInset)) {
         if (isDemoActive) DemoBanner(viewModel, navController)
         // A Box rather than a second Scaffold: MainActivity's already owns the window insets, and
         // nesting one inside it would apply them twice and push the FAB above the gesture bar.
@@ -164,26 +206,80 @@ private fun AppContent(
             // Issue 5.3: provided around the graph rather than inside a screen — the argument the
             // demo banner above makes, for the same reason. No destination, existing or added
             // later, can render an amount outside this provider.
-            CompositionLocalProvider(LocalPrivacyBlur provides isBlurred) {
+            // UI audit 2026-12-03: the privacy toggle goes into each screen's header rather than
+            // floating over the graph, where scrolled content slid underneath it. Not on the
+            // full-screen forms, where it read as one of the form's own controls.
+            val headerAction =
+                headerActionFor(currentEntry, isBlurred, viewModel::setPrivacyBlur) {
+                    navController.navigate(CfoRoute.Settings)
+                }
+            CompositionLocalProvider(LocalPrivacyBlur provides isBlurred, LocalHeaderAction provides headerAction) {
                 CfoNavHost(
                     startDestination = startDestination,
                     navController = navController,
                     onEraseComplete = { endProcessAfterErase(activity) },
                 )
             }
-            CfoPrivacyBlurToggle(
-                blurred = isBlurred,
-                onToggle = viewModel::setPrivacyBlur,
-                modifier = Modifier.align(Alignment.TopEnd).padding(CfoDimens.spaceMd),
-            )
-            if (currentEntry.showsAddTransactionFab()) {
+            // On a tab root the bar's centre button is the one-tap add (FR-TXN-002), so the FAB
+            // would be a second copy of the same control; elsewhere it stays.
+            // Only on the screens that are about transactions (UI audit 2026-12-03, Fitts): elsewhere
+            // it covered the screen's own button or its closing line. See showsFloatingAdd().
+            if (tab == null && currentEntry.showsAddTransactionFab() && currentEntry.showsFloatingAdd()) {
                 CfoAddTransactionFab(
                     onClick = { navController.navigate(CfoRoute.AddTransaction) },
                     modifier = Modifier.align(Alignment.BottomEnd).padding(CfoDimens.spaceMd),
                 )
             }
+            // ADR-0085: "Saved · Undo" after Add transaction closes, above the bottom bar.
+            UndoSnackbar(modifier = Modifier.align(Alignment.BottomCenter).padding(CfoDimens.spaceMd))
+        }
+        CfoTabChrome(tab = tab, navController = navController)
+    }
+}
+
+/**
+ * The controls a screen header shows at its trailing edge (UI audit 2026-12-03).
+ *
+ * Why:  the privacy toggle belongs in every header, and Home's header also carries the way into
+ *       Settings now that "You" is no longer a tab. Built here, outside [AppContent], to keep that
+ *       function within the 40-line guide (§21.6).
+ * What: `null` on Onboarding and Add transaction; on Home, the You button and the toggle; on every
+ *       other screen, the toggle alone.
+ * Result: the value handed to `LocalHeaderAction`.
+ * Changelog: 2026-12-03 — Created for the UI audit.
+ * Input:  [entry] — the current back-stack entry; [blurred] — the blur state; [onToggleBlur] — flips
+ *         it; [onOpenYou] — opens Settings. Output: the composable, or `null`.
+ */
+private fun headerActionFor(
+    entry: NavBackStackEntry?,
+    blurred: Boolean,
+    onToggleBlur: (Boolean) -> Unit,
+    onOpenYou: () -> Unit,
+): (@Composable () -> Unit)? {
+    if (!entry.showsAddTransactionFab()) return null
+    val onHome = entry?.destination?.hasRoute(CfoRoute.Dashboard::class) == true
+    return {
+        Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+            if (onHome) CfoYouButton(onClick = onOpenYou)
+            CfoPrivacyBlurToggle(blurred = blurred, onToggle = onToggleBlur)
         }
     }
+}
+
+/**
+ * Whether the floating add button belongs on the current pushed screen (UI audit 2026-12-03).
+ * Why:    the walk-through found it over the chat's Ask button, over the tax screen's Compare button
+ *         and closing line, over the calculator's footer, the account form's last option and the
+ *         money-order's disclaimer. Excluding screens one by one kept missing the next one, so this
+ *         is an allow-list: the screens that are about transactions. Every tab root has the bar's
+ *         round add, so recording a spend stays one tap from any tab (FR-TXN-002).
+ * Result: `true` on the transaction list and an account's holdings.
+ * Changelog: 2026-12-03 — Created for the UI audit (first as an exclusion list).
+ * Input:  the receiver — the current back-stack entry. Output: [Boolean].
+ */
+private fun NavBackStackEntry?.showsFloatingAdd(): Boolean {
+    val destination = this?.destination ?: return false
+    return destination.hasRoute(CfoRoute.Transactions::class) || destination.hasRoute(CfoRoute.Holdings::class)
 }
 
 /**
@@ -298,3 +394,7 @@ private tailrec fun Context.findActivity(): Activity? =
         is ContextWrapper -> baseContext.findActivity()
         else -> null
     }
+
+/** The bottom system-bar inset alone: the sides are already applied by the activity's Scaffold. */
+internal val BottomSystemInset: WindowInsets
+    @Composable get() = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)

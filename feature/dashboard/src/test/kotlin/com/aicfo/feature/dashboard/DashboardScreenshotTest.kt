@@ -104,17 +104,14 @@ class DashboardScreenshotTest {
                         actions =
                             DashboardActions(
                                 onNavigateToTransactions = {},
-                                onNavigateToAccounts = {},
+                                onNavigateToAddTransaction = {},
+                                onNavigateToDebts = {},
                                 onNavigateToBudgets = {},
                                 onNavigateToGoals = {},
                                 onNavigateToEmergencyFund = {},
-                                onNavigateToSettings = {},
                                 onNavigateToOrderOfOperations = {},
                                 onNavigateToPurchaseAdvisor = {},
-                                onNavigateToSimulators = {},
-                                onNavigateToVehicles = {},
                                 onNavigateToChat = {},
-                                onNavigateToOpportunity = {},
                             ),
                     )
                 }

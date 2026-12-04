@@ -26,6 +26,7 @@ import javax.inject.Inject
  * What: holds the question, asks it, and shows the answer.
  * Result: one immutable [SimulatorsUiState] as a `StateFlow`.
  * Changelog: 2026-09-26 — Created for issue 10.3.
+ *            2026-11-29 — An edit clears the answer it no longer matches (ADR-0085).
  */
 @HiltViewModel
 class SimulatorsViewModel
@@ -46,13 +47,23 @@ class SimulatorsViewModel
          */
         fun onEvent(event: SimulatorsEvent) {
             when (event) {
-                is SimulatorsEvent.LoanSelected -> _uiState.update { it.copy(selectedAccountId = event.accountId) }
-                is SimulatorsEvent.LumpSumChanged -> _uiState.update { it.copy(lumpSumRupees = digits(event.rupees)) }
+                // Laws-of-UX review (ADR-0085, working memory): any edit drops the answer it no
+                // longer matches, so a result is never shown beside inputs that did not produce it.
+                is SimulatorsEvent.LoanSelected ->
+                    _uiState.update { it.copy(selectedAccountId = event.accountId, prepay = null) }
+                is SimulatorsEvent.LumpSumChanged ->
+                    _uiState.update { it.copy(lumpSumRupees = digits(event.rupees), prepay = null) }
                 is SimulatorsEvent.ExpectedReturnChanged ->
-                    _uiState.update { it.copy(expectedReturnPercent = digits(event.percent)) }
-                is SimulatorsEvent.TaxChanged -> _uiState.update { it.copy(taxPercent = digits(event.percent)) }
+                    _uiState.update { it.copy(expectedReturnPercent = digits(event.percent), prepay = null) }
+                is SimulatorsEvent.TaxChanged ->
+                    _uiState.update {
+                        it.copy(
+                            taxPercent = digits(event.percent),
+                            prepay = null,
+                        )
+                    }
                 is SimulatorsEvent.ExtraMonthlyChanged ->
-                    _uiState.update { it.copy(extraMonthlyRupees = digits(event.rupees)) }
+                    _uiState.update { it.copy(extraMonthlyRupees = digits(event.rupees), payoff = null) }
                 SimulatorsEvent.SimulatePrepay -> simulatePrepay()
                 SimulatorsEvent.SimulatePayoff -> simulatePayoff()
                 SimulatorsEvent.DismissError -> _uiState.update { it.copy(errorCode = null) }

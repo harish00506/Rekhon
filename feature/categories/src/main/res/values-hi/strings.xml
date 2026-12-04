@@ -11,7 +11,7 @@
     <string name="categories_delete">हटाएँ</string>
     <string name="categories_default_label">डिफ़ॉल्ट</string>
     <string name="categories_empty_title">अभी कोई श्रेणी नहीं</string>
-    <string name="categories_empty_body">श्रेणियों से ही ऐप को पता चलता है कि भुगतान किस लिए था। एक जोड़ें और लेन-देन दर्ज करते समय वह एक विकल्प बन जाएगी।</string>
+    <string name="categories_empty_body">श्रेणियाँ बताती हैं कि भुगतान किस लिए था। एक जोड़ें, लेन-देन दर्ज करते समय आप उसे चुन सकेंगे।</string>
     <string name="category_editor_title_add">नई श्रेणी</string>
     <string name="category_editor_title_edit">श्रेणी बदलें</string>
     <string name="category_editor_name">नाम</string>
@@ -42,4 +42,5 @@
     <string name="categories_error_storage">हम आपकी सहेजी हुई श्रेणियों तक नहीं पहुँच पाए। फिर से कोशिश करें।</string>
     <string name="categories_error_not_found">वह श्रेणी अब मौजूद नहीं है।</string>
     <string name="categories_error_generic">कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>
+    <string name="categories_more">%1$s के और विकल्प</string>
 </resources>

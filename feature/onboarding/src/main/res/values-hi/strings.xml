@@ -14,22 +14,23 @@
     <string name="onboarding_error">हम आपका सेटअप सहेज नहीं पाए। कृपया फिर कोशिश करें।</string>
     <string name="onboarding_error_dismiss">बंद करें</string>
     <string name="onboarding_welcome_title">आपका पैसा, आपके फ़ोन पर</string>
-    <string name="onboarding_welcome_body">आपके पैसों के लिए एक पूरा-वक़्त का CFO — यह हिसाब रखता है, अनुमान लगाता है, सलाह देता है, और हमेशा अपना हिसाब दिखाता है।</string>
+    <string name="onboarding_welcome_body">हिसाब रखता है, योजना बनाता है, सलाह देता है — और हर आँकड़े का हिसाब दिखाता है।</string>
     <string name="onboarding_welcome_pledge_title">हमारा निजता का वादा</string>
-    <string name="onboarding_welcome_pledge">सब कुछ इसी डिवाइस पर एन्क्रिप्टेड रहता है। जब तक आप खुद कोई सुविधा चालू न करें, आपके पैसे की कोई बात कहीं नहीं भेजी जाती, और आप उसे कभी भी बंद कर सकते हैं। ऐप पूरी तरह ऑफ़लाइन चलता है।</string>
+    <string name="onboarding_welcome_pledge">इसी फ़ोन पर एन्क्रिप्ट करके रखा जाता है। आपके चालू किए बिना कुछ भी कहीं नहीं भेजा जाता, और आप उसे फिर बंद कर सकते हैं। पूरी तरह ऑफ़लाइन चलता है।</string>
     <string name="onboarding_demo_title">पहले बस देखना चाहते हैं?</string>
-    <string name="onboarding_demo_body">एक नमूना परिवार के हिसाब पर पूरा ऐप घूम कर देखें — कोई सेटअप नहीं, और आपका कुछ भी दर्ज नहीं। देखते समय नमूना डेटा साफ़-साफ़ चिह्नित रहता है, और डेमो से बाहर निकलते ही उसका एक-एक हिस्सा मिट जाता है।</string>
+    <string name="onboarding_demo_body">पूरा ऐप एक नमूना परिवार के डेटा पर आज़माएँ। आपका कुछ भी नहीं भरा जाता, और डेमो छोड़ने पर सब मिट जाता है।</string>
     <string name="onboarding_demo_action">नमूना डेटा के साथ देखें</string>
     <string name="onboarding_consent_title">बैंक के संदेश पढ़ें?</string>
     <string name="onboarding_consent_body">यह चालू करने पर ऐप बैंकों और UPI ऐप्स के लेन-देन अलर्ट पढ़कर आपका खर्च अपने आप भर देता है।</string>
     <string name="onboarding_consent_what_is_read">यह क्या पढ़ता है: राशि, दुकान, तारीख और खाता — सिर्फ़ उन्हीं संदेशों से जो बैंक और भुगतान ऐप भेजते हैं। निजी संदेश यह कभी नहीं पढ़ता।</string>
     <string name="onboarding_consent_on_device">यह सब इसी डिवाइस पर होता है। कोई संदेश आपके फ़ोन से बाहर नहीं जाता।</string>
     <string name="onboarding_consent_toggle">लेन-देन के संदेश पढ़ें</string>
-    <string name="onboarding_consent_optional">यह वैकल्पिक है, और जब तक आप चालू न करें कुछ नहीं पढ़ा जाता। अभी चुन लें — इस बिल्ड में इसे बाद में बदलने के लिए सेटिंग्स स्क्रीन नहीं है।</string>
+    <string name="onboarding_consent_optional">यह वैकल्पिक है, और जब तक आप चालू न करें कुछ नहीं पढ़ा जाता। इसे बाद में सेटिंग्स › ऐप क्या-क्या इस्तेमाल कर सकता है में बदल सकते हैं।</string>
     <string name="onboarding_profile_title">आपके बारे में</string>
     <string name="onboarding_profile_body">सिर्फ़ इसी डिवाइस पर रखा जाता है।</string>
     <string name="onboarding_profile_name_label">हम आपको क्या कहकर बुलाएँ?</string>
     <string name="onboarding_profile_currency_label">मुद्रा</string>
+    <string name="onboarding_profile_currency_only">रकम %1$s में है।</string>
     <string name="onboarding_profile_time_zone_label">समय क्षेत्र</string>
     <string name="onboarding_profile_time_zone_help">इससे तय होता है कि आपका दिन और महीना कब बदलता है, ताकि बजट और देय तारीखें आपके फ़ोन के नहीं, आपके जीवन के हिसाब से चलें।</string>
     <string name="onboarding_profile_selected">चुना गया</string>
@@ -39,7 +40,7 @@
     <string name="onboarding_quick_setup_rent_label">हर महीने किराया या EMI</string>
     <string name="onboarding_quick_setup_savings_label">हर महीने आम तौर पर बचत</string>
     <string name="onboarding_account_title">आपका पहला खाता</string>
-    <string name="onboarding_account_body">जो खाता आप सबसे ज़्यादा इस्तेमाल करते हैं उसे जोड़ें। बाकी बाद में जोड़ सकते हैं, और नाम खाली छोड़कर इसे पूरी तरह छोड़ भी सकते हैं।</string>
+    <string name="onboarding_account_body">जो खाता आप सबसे ज़्यादा इस्तेमाल करते हैं उसे जोड़ें। बाकी बाद में जोड़ सकते हैं।</string>
     <string name="onboarding_account_name_label">खाते का नाम</string>
     <string name="onboarding_account_balance_label">शुरुआती बैलेंस (वैकल्पिक)</string>
     <string name="onboarding_account_balance_help">इसमें अभी कितना है। क्रेडिट कार्ड के लिए, जितना बकाया है उसे ऋणात्मक राशि के रूप में लिखें।</string>
@@ -71,7 +72,7 @@
     <string name="onboarding_security_pin_label">एक PIN चुनें</string>
     <string name="onboarding_security_pin_confirm_label">इसे दोबारा लिखें</string>
     <string name="onboarding_security_pin_help">4 से 6 अंक। इसे वापस पाने का कोई तरीका नहीं है, इसलिए ऐसा चुनें जो याद रहे।</string>
-    <string name="onboarding_security_optional">अभी चुन लें — इस बिल्ड में इसे बाद में चालू करने के लिए सेटिंग्स स्क्रीन नहीं है।</string>
+    <string name="onboarding_security_optional">वैकल्पिक। इसे बाद में सेटिंग्स में चालू या बंद कर सकते हैं।</string>
     <string name="onboarding_security_error_pin_short">PIN में 4 से 6 अंक होने चाहिए।</string>
     <string name="onboarding_security_error_pin_mismatch">दोनों PIN अलग हैं।</string>
 </resources>

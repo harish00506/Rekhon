@@ -7,12 +7,13 @@
 -->
 <resources>
     <string name="vehicles_title">Your vehicles</string>
-    <string name="vehicles_intro">Record the odometer now and then, and what each service cost. The app works out when the next one is due and roughly what to expect — and puts it in your 90-day view.</string>
+    <string name="vehicles_intro">Log the odometer and each service. The app works out when the next one is due and roughly what it costs.</string>
     <string name="vehicles_empty">No vehicles yet. Add one and the app starts predicting from the first reading.</string>
 
     <string name="vehicles_add_label">What do you call it?</string>
     <string name="vehicles_add_class">What kind is it?</string>
     <string name="vehicles_add_action">Add vehicle</string>
+    <string name="vehicles_add_another">Add another vehicle</string>
     <string name="vehicles_class_two_wheeler">Two-wheeler</string>
     <string name="vehicles_class_hatchback">Hatchback</string>
     <string name="vehicles_class_sedan">Sedan</string>
@@ -59,7 +60,7 @@
         <item quantity="other">%d services</item>
     </plurals>
 
-    <string name="vehicles_evidence">From %1$s v%2$s · %3$s</string>
+    <string name="vehicles_evidence">From %1$s v%2$s, %3$s</string>
     <string name="vehicles_nothing_booked">Nothing has been booked or paid — these are predictions.</string>
     <string name="vehicles_back">Back</string>
     <string name="vehicles_error">That did not save. Check what you typed.</string>

@@ -30,13 +30,14 @@ class TaxEngineTest {
 
     /**
      * Input:  the shipped constant.
-     * Output: asserts the tax surface is off in v1 (AC2/AC3). A number labelled "tax" reads as
-     *         authoritative, and this one omits surcharge — the label has to be designed before the
-     *         figure appears on a screen.
+     * Output: asserts the tax surface is on (ADR-0084). It was off in v1 (ADR-0072 §5) until a
+     *         screen showed the limitations as prominently as the figure; `:feature:tax`'s
+     *         `TaxScreenTest` now pins that the limitations render above the breakdown. Flipping
+     *         this back must be a decision recorded in an ADR, which is why a test holds it.
      */
     @Test
-    fun `the tax surface is off in v1`() {
-        assertFalse(TaxMode.IS_ENABLED)
+    fun `the tax surface is on since ADR-0084`() {
+        assertTrue(TaxMode.IS_ENABLED)
     }
 
     // --- what each regime allows ------------------------------------------------------------------

@@ -5,8 +5,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.model.Money
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.simulator.PayoffComparison
 import com.aicfo.domain.engines.simulator.PrepayComparison
 import com.aicfo.domain.engines.simulator.SimulatorVerdict
@@ -20,20 +20,30 @@ import com.aicfo.domain.engines.simulator.SimulatorVerdict
 // What: the prepay-versus-invest readout, both payoff plans, and the evidence line under each.
 // Result: figures with their provenance attached; nothing here computes a number.
 // Changelog: 2026-09-26 — Split out of SimulatorsScreen.kt for issue 10.3.
+//            2026-12-04 — Each result opens with the inputs that produced it.
 
-/** What §36's comparison came to, with the breakeven that decides it. */
+/**
+ * What §36's comparison came to, with the breakeven that decides it.
+ * Input: [comparison]; [inputs] — the sentence restating what produced it, shown first, or
+ *        `null` to show none.
+ * Changelog: 2026-12-04 — [inputs] line added (Laws of UX review, Working Memory).
+ */
 @Composable
-internal fun PrepayResult(comparison: PrepayComparison) {
+internal fun PrepayResult(
+    comparison: PrepayComparison,
+    inputs: String?,
+) {
+    inputs?.let { InputsLine(it) }
     Text(
         stringResource(
             R.string.sim_prepay_saved,
-            MoneyFormatter.format(comparison.prepay.interestSaved),
+            maskedAmount(comparison.prepay.interestSaved),
             months(comparison.prepay.monthsSaved),
         ),
         style = MaterialTheme.typography.bodyMedium,
     )
     Text(
-        stringResource(R.string.sim_invest_gain, MoneyFormatter.format(comparison.invest.afterTaxGain)),
+        stringResource(R.string.sim_invest_gain, maskedAmount(comparison.invest.afterTaxGain)),
         style = MaterialTheme.typography.bodyMedium,
     )
     Text(verdict(comparison), style = MaterialTheme.typography.bodyLarge)
@@ -45,21 +55,29 @@ internal fun PrepayResult(comparison: PrepayComparison) {
         comparison.provenance.engineId,
         comparison.provenance.engineVersion,
         comparison.provenance.evidence.joinToString(
-            " · ",
+            ", ",
         ) {
             it.ruleId
         },
     )
 }
 
-/** Both plans, and what choosing the cheaper one is worth. */
+/**
+ * Both plans, and what choosing the cheaper one is worth.
+ * Input: [comparison]; [inputs] — the sentence restating what produced it, shown first.
+ * Changelog: 2026-12-04 — [inputs] line added (Laws of UX review, Working Memory).
+ */
 @Composable
-internal fun PayoffResult(comparison: PayoffComparison) {
+internal fun PayoffResult(
+    comparison: PayoffComparison,
+    inputs: String,
+) {
+    InputsLine(inputs)
     Text(
         stringResource(
             R.string.sim_avalanche,
             months(comparison.avalanche.months),
-            MoneyFormatter.format(comparison.avalanche.totalInterest),
+            maskedAmount(comparison.avalanche.totalInterest),
         ),
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -67,7 +85,7 @@ internal fun PayoffResult(comparison: PayoffComparison) {
         stringResource(
             R.string.sim_snowball,
             months(comparison.snowball.months),
-            MoneyFormatter.format(comparison.snowball.totalInterest),
+            maskedAmount(comparison.snowball.totalInterest),
         ),
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -80,7 +98,7 @@ internal fun PayoffResult(comparison: PayoffComparison) {
         comparison.provenance.engineId,
         comparison.provenance.engineVersion,
         comparison.provenance.evidence.joinToString(
-            " · ",
+            ", ",
         ) {
             it.ruleId
         },
@@ -99,7 +117,7 @@ private fun PayoffDelta(comparison: PayoffComparison) {
         Text(
             stringResource(
                 R.string.sim_payoff_saved,
-                MoneyFormatter.format(saved),
+                maskedAmount(saved),
                 months(comparison.monthsSavedByAvalanche),
             ),
             style = MaterialTheme.typography.bodyLarge,
@@ -107,6 +125,17 @@ private fun PayoffDelta(comparison: PayoffComparison) {
     } else {
         Text(stringResource(R.string.sim_payoff_same), style = MaterialTheme.typography.bodyLarge)
     }
+}
+
+/**
+ * The inputs a result came from, as its first line.
+ * Why:    the fields above stay editable, so without this the reader has to remember what they
+ *         typed (Laws of UX review 2026-12-03, Working Memory).
+ * Input:  [text] — the formatted sentence. Output: none. Changelog: 2026-12-04 — Created.
+ */
+@Composable
+private fun InputsLine(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** Which engine and rules produced a figure (P-02). */
@@ -133,12 +162,12 @@ private fun verdict(comparison: PrepayComparison): String =
         SimulatorVerdict.PREPAY_AHEAD ->
             stringResource(
                 R.string.sim_verdict_prepay,
-                MoneyFormatter.format(comparison.advantage),
+                maskedAmount(comparison.advantage),
             )
         SimulatorVerdict.INVEST_AHEAD ->
             stringResource(
                 R.string.sim_verdict_invest,
-                MoneyFormatter.format(comparison.advantage),
+                maskedAmount(comparison.advantage),
             )
         SimulatorVerdict.LEVEL -> stringResource(R.string.sim_verdict_level)
     }

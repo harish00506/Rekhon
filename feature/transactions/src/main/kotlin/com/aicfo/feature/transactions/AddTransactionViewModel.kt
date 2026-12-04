@@ -9,12 +9,15 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.common.toAppError
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
+import com.aicfo.core.model.Transaction
 import com.aicfo.data.repository.AccountRepository
+import com.aicfo.data.repository.RecentSaves
 import com.aicfo.data.repository.SplitDraft
 import com.aicfo.data.repository.SplitLineDraft
 import com.aicfo.data.repository.TransactionDraft
 import com.aicfo.data.repository.TransactionRepository
 import com.aicfo.data.repository.TransferDraft
+import com.aicfo.data.repository.UndoableSave
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -43,6 +46,7 @@ import javax.inject.Inject
  * What: exposes [uiState] and handles [AddTransactionEvent]s.
  * Result: a transaction can be captured in two taps, and the tap count is a property of this class.
  * Changelog: 2026-08-02 — Created for issue 3.1.
+ *            2026-12-03 — Announces each save to [RecentSaves] for the app's Undo (ADR-0085).
  *
  * **Two repositories, deliberately.** Accounts come from [AccountRepository] rather than being
  * duplicated onto [TransactionRepository]: "which accounts are pickable" already has one definition
@@ -59,7 +63,8 @@ import javax.inject.Inject
  * `LocalDate.now()`. So the bound travels down in the state.
  *
  * Input:  [transactions] — the store that writes; [accounts] — the store the picker reads;
- *         [clock] — today, in the profile zone (issue 3.4).
+ *         [clock] — today, in the profile zone (issue 3.4); [recentSaves] — where a successful
+ *         save is announced, so the app can offer Undo after this screen has closed (ADR-0085).
  * Output: an observable screen state.
  */
 @HiltViewModel
@@ -69,6 +74,7 @@ class AddTransactionViewModel
         private val transactions: TransactionRepository,
         private val accounts: AccountRepository,
         private val clock: Clock,
+        private val recentSaves: RecentSaves,
     ) : ViewModel() {
         private val _uiState =
             MutableStateFlow(
@@ -253,6 +259,13 @@ class AddTransactionViewModel
             _uiState.update { it.copy(isSaving = true, errorCode = null) }
             viewModelScope.launch {
                 val outcome = write()
+                // ADR-0085: hand the save to the app's snackbar, which outlives this screen and
+                // offers Undo. A transfer's result names the transfer, not a row, so it is offered
+                // as a confirmation only.
+                if (outcome is Ok) {
+                    val id = (outcome.value as? Transaction)?.id
+                    recentSaves.announce(UndoableSave(transactionId = id, amountText = state.amountText))
+                }
                 _uiState.update {
                     when (outcome) {
                         is Ok -> it.copy(isSaving = false, isSaved = true)

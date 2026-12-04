@@ -16,7 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoFootnote
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.OpportunityView
 import com.aicfo.domain.engines.marketsignal.AssessmentOutcome
@@ -62,14 +63,18 @@ internal fun OpportunityContent(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(stringResource(R.string.market_title), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.market_intro), style = MaterialTheme.typography.bodyMedium)
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
+        CfoTopBar(title = stringResource(R.string.market_title), onBack = onDone)
+        Text(
+            stringResource(R.string.market_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (uiState.isLoaded && uiState.views.isEmpty()) {
             Text(stringResource(R.string.market_empty), style = MaterialTheme.typography.bodyMedium)
         }
         uiState.views.forEach { view -> OpportunityCard(view) }
-        Text(stringResource(R.string.market_nothing_bought), style = MaterialTheme.typography.labelSmall)
-        CfoSecondaryButton(text = stringResource(R.string.market_back), onClick = onDone)
+        CfoFootnote(stringResource(R.string.market_nothing_bought))
     }
 }
 
@@ -107,7 +112,7 @@ private fun OpportunityCard(view: OpportunityView) {
                     R.string.market_evidence,
                     assessment.provenance.engineId,
                     assessment.provenance.engineVersion,
-                    assessment.provenance.evidence.joinToString(" · ") { it.ruleId },
+                    assessment.provenance.evidence.joinToString(", ") { it.ruleId },
                 ),
                 style = MaterialTheme.typography.labelSmall,
             )

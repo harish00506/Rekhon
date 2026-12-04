@@ -28,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
  *       promise that nothing was booked.
  * Result: a screen a user can disagree with by pointing at a step.
  * Changelog: 2026-09-26 — Created for issue 10.4.
+ *            2026-12-04 — The add form folds behind a button once a vehicle exists.
  */
 @RunWith(RobolectricTestRunner::class)
 class VehiclesScreenTest {
@@ -38,7 +39,7 @@ class VehiclesScreenTest {
     fun `the due date says which limit decided it`() {
         render(VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true))
 
-        compose.onNodeWithText("Next service around 2026-10-31, at about 50000 km — you are driving it there.")
+        compose.onNodeWithText("Next service around 31 Oct 2026, at about 50000 km — you are driving it there.")
             .performScrollTo()
             .assertIsDisplayed()
     }
@@ -82,7 +83,7 @@ class VehiclesScreenTest {
     fun `every figure names the engine and the rows behind it`() {
         render(VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true))
 
-        compose.onNodeWithText("From AI-VEH v1.0 · VEH-KB.service").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("From AI-VEH v1.0, VEH-KB.service").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -159,6 +160,23 @@ class VehiclesScreenTest {
         }
 
         assertTrue("every class must be reachable: $events", events.size == 5)
+    }
+
+    @Test
+    fun `with a vehicle on file the add form waits behind a button`() {
+        render(VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true))
+
+        compose.onNodeWithText("What do you call it?").assertDoesNotExist()
+        compose.onNodeWithText("Add another vehicle").performScrollTo().performClick()
+        compose.onNodeWithText("What do you call it?").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a half-typed name keeps the form open`() {
+        render(VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true, newLabel = "Acti"))
+
+        compose.onNodeWithText("Acti").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Add another vehicle").assertDoesNotExist()
     }
 
     private fun render(

@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,10 +38,11 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.aicfo.core.designsystem.component.CfoAmountText
+import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoListRow
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoScreenHeader
+import com.aicfo.core.designsystem.component.CfoTileButton
 import com.aicfo.core.designsystem.theme.CfoDimens
-import com.aicfo.core.model.Money
 
 /**
  * The recent transactions, grouped by the day they were booked on (issue 3.1; ARC-004).
@@ -191,15 +191,14 @@ private fun ListHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(
-                text = stringResource(R.string.transactions_title),
-                style = MaterialTheme.typography.headlineSmall,
-            )
+            CfoScreenHeader(title = stringResource(R.string.transactions_title))
             // Issue 4.1: the way into FR-SET-001's taxonomy editor. It belongs in Settings, which
             // does not exist yet — this is where categories are actually used, so this is where the
             // entry point goes until the settings shell lands (see `CfoRoute.Categories`).
-            CfoSecondaryButton(
-                text = stringResource(R.string.transactions_manage_categories),
+            // Rekhon redesign (ADR-0083): the design's square tile button in the header corner.
+            CfoTileButton(
+                icon = CfoIcons.Category,
+                label = stringResource(R.string.transactions_manage_categories),
                 onClick = onManageCategories,
             )
         }
@@ -216,6 +215,10 @@ private fun ListHeader(
 
     // Issue 3.6: FR-TXN-007's search half.
     SearchField(uiState = uiState, onEvent = onEvent)
+
+    // Rekhon redesign (ADR-0083): the design's All · Expenses · Income pills — the same
+    // FR-TXN-007 type filter the filter sheet sets, one tap away.
+    TypeTabs(uiState = uiState, onEvent = onEvent)
 
     // Issue 3.5: renders nothing unless the ledger holds two or more distinct sources, which a real
     // profile today does not (FR-TXN-009).
@@ -322,7 +325,7 @@ private fun EmptyState(
  * A middle dot rather than a comma or a dash: it reads as "and also" without implying a list or a
  * range, and it is the separator the transfer row already uses.
  */
-private const val SUPPORTING_SEPARATOR = " · "
+private const val SUPPORTING_SEPARATOR = ", "
 
 /**
  * One day's header and net total (FR-TXN-007's grouping half).
@@ -398,6 +401,8 @@ internal fun ListRow(
                         ?: row.transaction.categoryId?.let { names.categories[it] }
                         ?: stringResource(R.string.transactions_uncategorised),
                 supporting = supportingLine(row),
+                // Rekhon redesign (ADR-0083): the design's leading tile on every ledger row.
+                leadingIcon = CfoIcons.Merchant,
                 trailing = {
                     RowTrailing(row.transaction.amount, onDelete, selection = selection)
                 },
@@ -410,6 +415,7 @@ internal fun ListRow(
                 // sign to colour. An id that no longer resolves to a name falls back to the id
                 // rather than rendering an empty arrow.
                 title = transferTitle(row = row, accountNames = names.accounts),
+                leadingIcon = CfoIcons.Bank,
                 // `showSign = false`: the amount is the size of the movement, and a leading "+" would
                 // claim the user gained money they only moved.
                 trailing = {
@@ -487,37 +493,4 @@ private fun supportingLine(row: TransactionRow.Single): String? {
             pluralStringResource(R.plurals.transactions_split_lines, count, count)
         }
     return listOfNotNull(source, split).takeIf { it.isNotEmpty() }?.joinToString(SUPPORTING_SEPARATOR)
-}
-
-/**
- * A row's amount and its delete action.
- * Why:    shared by both row kinds so the delete affordance cannot end up on one and not the other.
- *         The icon is icon-only, so the content description is what a screen reader announces —
- *         without it the app's only destructive control reads as "button" (§21.6).
- * Result: the composition. Input: [amount]; [showSign]; [onDelete]. Output: none.
- * Changelog: 2026-08-02 — Created for issue 3.2.
- */
-@Composable
-private fun RowTrailing(
-    amount: Money,
-    onDelete: () -> Unit,
-    showSign: Boolean = true,
-    selection: RowSelection = RowSelection(),
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-    ) {
-        CfoAmountText(amount = amount, showSign = showSign)
-        // Hidden in selection mode (issue 3.6): a per-row bin beside a bulk Delete is two
-        // destructive controls on one screen, which is how a user deletes the wrong thing.
-        if (selection.showDelete) {
-            IconButton(onClick = onDelete, modifier = Modifier.defaultMinSize(CfoDimens.minTouchTarget)) {
-                Icon(
-                    imageVector = Icons.Filled.Delete,
-                    contentDescription = stringResource(R.string.transactions_delete),
-                )
-            }
-        }
-    }
 }

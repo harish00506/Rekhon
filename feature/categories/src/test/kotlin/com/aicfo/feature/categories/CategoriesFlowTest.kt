@@ -65,7 +65,7 @@ class CategoriesFlowTest {
         // The nature is text, not a colour: a distinction carried only by hue is unreadable in
         // greyscale and to a colour-blind user.
         val want = text(R.string.category_nature_want)
-        compose.onNodeWithText("$want · ${text(R.string.categories_default_label)}").assertIsDisplayed()
+        compose.onNodeWithText("$want (${text(R.string.categories_default_label)})").assertIsDisplayed()
         compose.onNodeWithText(want, substring = false).assertIsDisplayed()
     }
 

@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -161,7 +162,8 @@ class AllocationScreenTest {
             CfoTheme { AllocationContent(uiState = state, onDone = { popped = true }) }
         }
 
-        composeRule.onNodeWithText("Done").performClick()
+        // ADR-0083: "Done" became the top bar's back tile; it still pops back.
+        composeRule.onNodeWithContentDescription("Back").performClick()
 
         assertTrue(popped)
     }

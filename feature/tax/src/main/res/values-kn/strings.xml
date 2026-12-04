@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- :feature:tax — §38 regime comparison (ADR-0084). -->
+<resources>
+    <string name="tax_title">ಹಳೆಯ ಅಥವಾ ಹೊಸ ತೆರಿಗೆ ಪದ್ಧತಿ?</string>
+    <string name="tax_intro">ನಿಮ್ಮ ಸಂಬಳ ಮತ್ತು ನೀವು ನಿಜವಾಗಿ ಬಳಸುವ ಕಡಿತಗಳನ್ನು ನಮೂದಿಸಿ. ಎರಡೂ ಪದ್ಧತಿಗಳ ಲೆಕ್ಕ ಸ್ಲ್ಯಾಬ್‌ವಾರು ಕಾಣುತ್ತದೆ, ಪ್ರತಿ ಸಾಲನ್ನೂ ಪರಿಶೀಲಿಸಬಹುದು.</string>
+    <string name="tax_error">ಇದನ್ನು ಅಂದಾಜಿಸಲಾಗಲಿಲ್ಲ. ಯಾವುದೇ ಕಡಿತ ನಿಮ್ಮ ಸಂಬಳಕ್ಕಿಂತ ಹೆಚ್ಚಿಲ್ಲವೇ ನೋಡಿ.</string>
+    <string name="tax_error_dismiss">ಮುಚ್ಚಿ</string>
+    <string name="tax_form_label">ನಿಮ್ಮ ವರ್ಷ</string>
+    <string name="tax_form_hint">ಗರಿಷ್ಠ ಮಿತಿಯಲ್ಲ, ನೀವು ನಿಜವಾಗಿ ಪಡೆಯುವ ಕಡಿತಗಳನ್ನು ನಮೂದಿಸಿ.</string>
+    <string name="tax_field_salary">ವರ್ಷದ ಒಟ್ಟು ಸಂಬಳ (₹)</string>
+    <string name="tax_field_80c">80C — PPF, ELSS, EPF, ಜೀವ ವಿಮೆ (₹)</string>
+    <string name="tax_field_80ccd1b">80CCD(1B) — ನಿಮ್ಮ ಸ್ವಂತ NPS (₹)</string>
+    <string name="tax_field_80d">80D — ಆರೋಗ್ಯ ವಿಮೆ (₹)</string>
+    <string name="tax_field_home_loan">ಗೃಹ ಸಾಲದ ಬಡ್ಡಿ (₹)</string>
+    <string name="tax_field_hra">HRA ವಿನಾಯಿತಿ (₹)</string>
+    <string name="tax_estimate_run">ಎರಡು ಪದ್ಧತಿಗಳನ್ನು ಹೋಲಿಸಿ</string>
+    <string name="tax_estimating">ಲೆಕ್ಕ ಹಾಕುತ್ತಿದೆ…</string>
+    <string name="tax_nothing_filed">ಏನನ್ನೂ ಫೈಲ್ ಮಾಡಿಲ್ಲ, ಉದ್ಯೋಗದಾತರಿಗೆ ಕಳುಹಿಸಿಲ್ಲ — ಇದು ಅಂದಾಜು ಮಾತ್ರ.</string>
+    <string name="tax_evidence">%1$s v%2$s ನಿಂದ, ತೆರಿಗೆ ನಿಯಮ FY %3$s</string>
+    <string name="tax_verdict_label">ಈ ವರ್ಷ ಕಡಿಮೆ ತೆರಿಗೆ</string>
+    <string name="tax_verdict_tie">ಎರಡೂ ಪದ್ಧತಿಗಳಲ್ಲಿ ತೆರಿಗೆ ಸಮ</string>
+    <string name="tax_verdict_winner">%1$s ದಲ್ಲಿ ಕಡಿಮೆ</string>
+    <string name="tax_verdict_margin">%1$s ರಷ್ಟು</string>
+    <string name="tax_limits_label">ಈ ಅಂದಾಜು ಏನನ್ನು ಬಿಟ್ಟಿದೆ</string>
+    <string name="tax_limit_salary_only">ಸಂಬಳ ಮಾತ್ರ. ಬಡ್ಡಿ, ಬಾಡಿಗೆ, ವ್ಯಾಪಾರ ಆದಾಯ ಮತ್ತು ಬಂಡವಾಳ ಲಾಭ ಸೇರಿಲ್ಲ.</string>
+    <string name="tax_limit_not_advice">ಆಯ್ಕೆಗೆ ಸಹಾಯಕ್ಕಾಗಿ ಅಂದಾಜು, ಫೈಲಿಂಗ್ ಸಲಹೆಯಲ್ಲ. ಅಂತಿಮ ಮಾತು ನಿಮ್ಮ ಪೇರೋಲ್ ತಂಡ ಅಥವಾ CA ಅವರದು.</string>
+    <string name="tax_limit_surcharge">ನಿಮ್ಮ ಆದಾಯ ಸರ್‌ಚಾರ್ಜ್ ಮಿತಿಗಿಂತ ಹೆಚ್ಚು. ಸರ್‌ಚಾರ್ಜ್ ಸೇರಿಲ್ಲ, ಹಾಗಾಗಿ ನಿಜವಾದ ತೆರಿಗೆ ತೋರಿಸಿದ್ದಕ್ಕಿಂತ ಹೆಚ್ಚು.</string>
+    <string name="tax_limit_property">ಆಸ್ತಿ ಲಾಭವನ್ನು ಅಂದಾಜಿಸಿಲ್ಲ. ತೆರಿಗೆ ತಜ್ಞರನ್ನು ಕೇಳಿ.</string>
+    <string name="tax_limit_hra">ನಿಮ್ಮ HRA ವಿನಾಯಿತಿಯನ್ನು ನೀವು ನಮೂದಿಸಿದಂತೆಯೇ ಬಳಸಲಾಗಿದೆ; ಬಾಡಿಗೆಯಿಂದ ಲೆಕ್ಕ ಹಾಕಿಲ್ಲ.</string>
+    <string name="tax_old_total">ಹಳೆಯ ಪದ್ಧತಿ ಒಟ್ಟು</string>
+    <string name="tax_new_total">ಹೊಸ ಪದ್ಧತಿ ಒಟ್ಟು</string>
+    <string name="tax_breakeven_old_ahead">ನೀವು ನಮೂದಿಸಿದ ಕಡಿತಗಳೊಂದಿಗೆ ಹಳೆಯ ಪದ್ಧತಿ ಮುಂದಿದೆ.</string>
+    <string name="tax_breakeven_none">ಈ ಸಂಬಳಕ್ಕೆ ಹಳೆಯ ಪದ್ಧತಿ ಮುಂದೆ ಬರುವುದಿಲ್ಲ.</string>
+    <string name="tax_breakeven_more">ನೀವು ನಮೂದಿಸಿದ್ದಕ್ಕಿಂತ %1$s ಹೆಚ್ಚು ಕಡಿತ ಇದ್ದರೆ ಮಾತ್ರ ಹಳೆಯ ಪದ್ಧತಿ ಗೆಲ್ಲುತ್ತದೆ.</string>
+    <string name="tax_regime_old">ಹಳೆಯ ಪದ್ಧತಿ</string>
+    <string name="tax_regime_new">ಹೊಸ ಪದ್ಧತಿ</string>
+    <string name="tax_line_gross">ಒಟ್ಟು ಸಂಬಳ</string>
+    <string name="tax_line_deductions">ಅನುಮತಿಸಿದ ಕಡಿತ</string>
+    <string name="tax_line_taxable">ತೆರಿಗೆಗೆ ಒಳಪಡುವ ಆದಾಯ</string>
+    <string name="tax_line_before_rebate">ಸ್ಲ್ಯಾಬ್‌ನಿಂದ ತೆರಿಗೆ</string>
+    <string name="tax_line_rebate">ರಿಬೇಟ್ (87A)</string>
+    <string name="tax_line_cess">ಆರೋಗ್ಯ ಮತ್ತು ಶಿಕ್ಷಣ ಸೆಸ್</string>
+    <string name="tax_line_total">ಒಟ್ಟು ತೆರಿಗೆ</string>
+    <string name="tax_band">%1$s – %2$s ಕ್ಕೆ %3$s%%</string>
+    <string name="tax_band_top">%1$s ಮೇಲೆ %2$s%%</string>
+    <string name="tax_bullet">• %1$s</string>
+</resources>

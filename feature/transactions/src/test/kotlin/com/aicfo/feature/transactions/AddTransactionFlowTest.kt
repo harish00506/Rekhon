@@ -11,8 +11,10 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Category
@@ -203,7 +205,8 @@ class AddTransactionFlowTest {
         val events = mutableListOf<AddTransactionEvent>()
         setContent(state = loadedState(amountText = "250"), onEvent = { events += it }, onCancel = { cancelled = true })
 
-        compose.onNodeWithText(text(R.string.add_txn_cancel)).performClick()
+        // ADR-0085: the close control is the only cancel; it is announced by this label.
+        compose.onNodeWithContentDescription(text(R.string.add_txn_cancel)).performClick()
 
         assertTrue(cancelled)
         assertTrue(events.isEmpty())
@@ -538,6 +541,8 @@ class AddTransactionFlowTest {
         val events = mutableListOf<AddTransactionEvent>()
         setContent(state = loadedState(amountText = "250"), onEvent = { events += it })
 
+        // ADR-0085: the optional details open with one tap first.
+        compose.onNodeWithText(text(R.string.add_txn_details)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.add_txn_merchant)).performTextInput("Big Bazaar")
 
         assertTrue(events.any { it == AddTransactionEvent.MerchantChanged("Big Bazaar") })

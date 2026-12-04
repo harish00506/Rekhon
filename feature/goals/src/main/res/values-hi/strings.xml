@@ -7,7 +7,7 @@
 <resources>
     <string name="goals_title">आपके लक्ष्य</string>
     <string name="goals_add">लक्ष्य जोड़ें</string>
-    <string name="goals_empty">अभी यहाँ कुछ नहीं है। आप जिसके लिए बचत कर रहे हैं उसे जोड़ें; ऐप निकाल देगा कि हर महीने कितना लगेगा — और बताएगा कि आपकी योजना वहाँ पहुँचती है या नहीं।</string>
+    <string name="goals_empty">अभी यहाँ कुछ नहीं है। आप जिसके लिए बचत कर रहे हैं उसे जोड़ें; ऐप निकाल देगा कि हर महीने कितना लगेगा।</string>
     <string name="goals_error">आपके लक्ष्य पढ़ने में कुछ गड़बड़ हो गई।</string>
     <string name="goals_dismiss_error">बंद करें</string>
     <string name="goals_required_monthly">%1$s हर महीने</string>
@@ -34,6 +34,7 @@
     <string name="goals_editor_planned">आप हर महीने कितना अलग रखने की सोचते हैं</string>
     <string name="goals_editor_planned_help">तय न किया हो तो खाली छोड़ दें। ऐप फिर भी बताएगा कि कितना लगेगा।</string>
     <string name="goals_edit">बदलें</string>
+    <string name="goals_more">%1$s के और विकल्प</string>
     <string name="goals_editor_save">सहेजें</string>
     <string name="goals_editor_cancel">रद्द करें</string>
     <string name="goals_editor_delete">हटाएँ</string>
@@ -61,7 +62,7 @@
     <string name="goals_reorder_hint">खींचने के लिए दबाकर रखें, या इस लक्ष्य को खिसकाने के लिए दिए गए विकल्प इस्तेमाल करें।</string>
     <string name="goals_move_up">ऊपर ले जाएँ</string>
     <string name="goals_move_down">नीचे ले जाएँ</string>
-    <string name="goals_disclaimer">ये आँकड़े आपके भरे हुए से निकाले गए हैं — लक्ष्य, तारीख और अब तक की बचत। ये एक योजना हैं, किसी खास निवेश की सलाह नहीं।</string>
+    <string name="goals_disclaimer">ये आँकड़े लक्ष्य, तारीख और अब तक की बचत से निकाले गए हैं। ये एक योजना हैं, किसी खास निवेश की सलाह नहीं।</string>
     <string name="goals_open_detail">इस आँकड़े के पीछे क्या है</string>
     <string name="goals_ghost_note">इसमें से %1$s सिर्फ़ आपका बताया हुआ है, जिसके पीछे कुछ जुड़ा नहीं है।</string>
     <string name="goal_detail_title">लक्ष्य</string>
@@ -89,4 +90,7 @@
     <string name="goal_detail_release">इस खाते को गिनना बंद करें</string>
     <string name="goal_detail_pay_first">आपकी आमदनी महीने की %1$d तारीख को आती है। महीने के अंत के बजाय तभी डालें।</string>
     <string name="goal_detail_pay_first_rule">RULE-PAY-FIRST v1.0</string>
+    <string name="goal_detail_saved_label">बचाया</string>
+    <string name="goal_detail_target_line">लक्ष्य %1$s</string>
+    <string name="goal_detail_to_go">%1$s बाकी, %2$s तक</string>
 </resources>

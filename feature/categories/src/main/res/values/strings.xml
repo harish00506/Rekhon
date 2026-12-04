@@ -16,8 +16,7 @@
     <string name="categories_default_label">Default</string>
 
     <string name="categories_empty_title">No categories yet</string>
-    <string name="categories_empty_body">Categories are how the app knows what a payment was for.
-        Add one and it becomes a choice when you record a transaction.</string>
+    <string name="categories_empty_body">Categories say what a payment was for. Add one and you can pick it when you record a transaction.</string>
 
     <!-- The sheet serves add and edit; the title is what tells the two apart. -->
     <string name="category_editor_title_add">New category</string>
@@ -64,4 +63,5 @@
     <string name="categories_error_storage">We couldn\'t reach your saved categories. Try again.</string>
     <string name="categories_error_not_found">That category is no longer there.</string>
     <string name="categories_error_generic">Something went wrong. Try again.</string>
+    <string name="categories_more">More actions for %1$s</string>
 </resources>

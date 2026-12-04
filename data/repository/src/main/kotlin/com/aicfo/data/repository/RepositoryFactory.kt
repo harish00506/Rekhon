@@ -44,6 +44,7 @@ import com.aicfo.domain.engines.simulator.DebtPayoffSimulator
 import com.aicfo.domain.engines.simulator.PrepayVsInvestSimulator
 import com.aicfo.domain.engines.sms.SmsEngine
 import com.aicfo.domain.engines.stream.StreamEngine
+import com.aicfo.domain.engines.tax.TaxEngine
 import com.aicfo.domain.engines.vehicle.VehicleEngine
 import com.aicfo.ml.ocr.ReceiptTextRecognizer
 import kotlinx.coroutines.flow.Flow
@@ -733,6 +734,27 @@ object RepositoryFactory {
             clock = clock,
             dispatchers = dispatchers,
         )
+
+    /**
+     * Builds the hand-off for "Saved · Undo" (ADR-0085).
+     * Result: a [RecentSaves] — one per app, so the add screen and the snackbar share it.
+     * Input: none. Output: the channel.
+     * Changelog: 2026-12-03 — Created (ADR-0085).
+     */
+    fun recentSaves(): RecentSaves = InMemoryRecentSaves()
+
+    /**
+     * Builds the regime comparison (ADR-0084; §38).
+     * Why:    AI-TAX needs today's date in the profile's zone; the repository is where the clock is
+     *         read, so the engine stays pure and the ViewModel never sees a clock (P-08, ARC-005).
+     * Result: a [TaxRepository]. Input: [engine]; [clock]; [dispatchers]. Output: the repository.
+     * Changelog: 2026-11-28 — Created for the tax screen (ADR-0084).
+     */
+    fun tax(
+        engine: TaxEngine,
+        clock: Clock,
+        dispatchers: DispatcherProvider,
+    ): TaxRepository = EngineTaxRepository(engine, clock, dispatchers)
 
     /**
      * Where imported rows came from (ADR-0078; §20.1, §33).

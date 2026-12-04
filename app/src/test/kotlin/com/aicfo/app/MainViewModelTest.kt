@@ -326,6 +326,8 @@ private class StubSettingsStore(
 
     override suspend fun setLanguage(language: LanguageSetting): Result<Unit, AppError> = Ok(Unit)
 
+    override suspend fun setAccentHex(hex: String?): Result<Unit, AppError> = Ok(Unit)
+
     override suspend fun setQuickSetupSeeds(seeds: QuickSetupSeeds): Result<Unit, AppError> = Ok(Unit)
 
     override suspend fun completeOnboarding(profile: OnboardingProfile): Result<Unit, AppError> = Ok(Unit)

@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -24,10 +24,21 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoHeadlineAmountText
+import com.aicfo.core.designsystem.component.CfoHeroCard
+import com.aicfo.core.designsystem.component.CfoHeroTone
+import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoNavRow
+import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
+import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.Money
+import com.aicfo.domain.engines.networth.NetWorthResult
 
 /**
  * The accounts list (issue 2.5; FR-ACC-001, FR-ACC-007, ARC-004).
@@ -69,6 +80,7 @@ fun AccountsScreen(
  *         [onOpenHoldings]; [modifier].
  * Output: the composition.
  * Changelog: 2026-07-28 — Created for issue 2.5.
+ *            2026-12-03 — UI audit: the whole tab scrolls as one column.
  */
 @Composable
 fun AccountsContent(
@@ -77,20 +89,23 @@ fun AccountsContent(
     actions: AccountsActions,
     modifier: Modifier = Modifier,
 ) {
+    // One scroll for the whole tab (UI audit 2026-12-03). The list used to be a LazyColumn of its
+    // own under a fixed block of hero, buttons and links, so on a phone it got a sliver of the
+    // screen, and an account's buttons sat under the tab bar where nothing could scroll them out.
     Column(
-        modifier = modifier.fillMaxWidth().padding(CfoDimens.spaceMd),
+        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(
-            text = stringResource(R.string.accounts_title),
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        CfoScreenHeader(title = stringResource(R.string.accounts_title))
+        uiState.netWorth?.let { NetWorthHero(it) }
 
         uiState.errorCode?.let { code ->
             ErrorBanner(code = code, onDismiss = { onEvent(AccountsEvent.DismissError) })
         }
 
         CfoButton(text = stringResource(R.string.accounts_add), onClick = actions.onAddAccount)
+        // ADR-0085: the Money tab is where people look for what they owe and what they own.
+        MoneyLinks(actions)
 
         // Only once something investable exists. Offering "see allocation" to a user whose only
         // account is a savings account is offering a screen that can only say "nothing invested
@@ -124,6 +139,7 @@ fun AccountsContent(
  *         chrome, this is the list.
  * Result: the list. Input: [uiState]; [actions]; [onEvent]. Output: none.
  * Changelog: 2026-08-24 — Created for issue 6.3.
+ *            2026-12-03 — UI audit: a Column scrolled by the tab, not a LazyColumn of its own.
  */
 @Composable
 private fun AccountsList(
@@ -135,8 +151,10 @@ private fun AccountsList(
         EmptyState()
         return
     }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-        items(uiState.accounts, key = { it.id }) { account ->
+    // A plain Column: it scrolls with the tab, and a household has a handful of accounts, not
+    // thousands, so laziness bought nothing.
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        uiState.accounts.forEach { account ->
             AccountRow(
                 account = account,
                 figures =
@@ -162,6 +180,7 @@ private fun AccountsList(
  *         row owns the interaction, so it is announced once with its label and state.
  * Result: the composition. Input: [checked], [onCheckedChange]. Output: none.
  * Changelog: 2026-07-28 — Created for issue 2.5.
+ *            2026-12-03 — UI audit: switch moved after its label, as in Settings.
  */
 @Composable
 private fun ArchivedToggle(
@@ -177,11 +196,14 @@ private fun ArchivedToggle(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
     ) {
-        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics {})
+        // Label first, switch trailing: the order Settings uses, so every switch in the app sits in
+        // the same place (UI audit 2026-12-03).
         Text(
             text = stringResource(R.string.accounts_show_archived),
             style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
         )
+        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 
@@ -231,6 +253,68 @@ internal fun ErrorBanner(
                 color = MaterialTheme.colorScheme.error,
             )
             CfoSecondaryButton(text = stringResource(R.string.accounts_error_dismiss), onClick = onDismiss)
+        }
+    }
+}
+
+/**
+ * The Money tab's ink hero: net worth, and what is owned and owed (Rekhon design, 05 Money).
+ * Why:    the design leads the tab with the one figure that sums every account. All three amounts
+ *         are the net-worth engine's (P-03) and go through `CfoAmountText`, so the privacy blur
+ *         hides them like every other figure.
+ * Result: the hero. Input: [netWorth]. Output: the composition.
+ * Changelog: 2026-11-25 — Created.
+ */
+@Composable
+private fun NetWorthHero(netWorth: NetWorthResult) {
+    val onInk = CfoTheme.extendedColors.onHeroInk
+    CfoHeroCard(
+        label = stringResource(R.string.accounts_net_worth_label),
+        watermark = CfoIcons.Money,
+        tone = CfoHeroTone.INK,
+    ) {
+        // ADR-0085: no "+" on a balance; a negative net worth keeps its minus from the formatter.
+        CfoHeadlineAmountText(
+            amount = netWorth.netWorth,
+            style = CfoHeroAmountTextStyle,
+            color = onInk,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceXl)) {
+            HeroFigure(stringResource(R.string.accounts_own), netWorth.assets)
+            HeroFigure(stringResource(R.string.accounts_owe), netWorth.liabilities)
+        }
+    }
+}
+
+/** One small labelled figure inside the ink hero. Input: [label], [amount]. Output: the column. */
+@Composable
+private fun HeroFigure(
+    label: String,
+    amount: Money,
+) {
+    Column {
+        // Sentence case, untracked (UI audit 2026-12-03).
+        Text(text = label, style = MaterialTheme.typography.bodySmall)
+        CfoAmountText(amount = amount, showSign = false, color = CfoTheme.extendedColors.onHeroInk)
+    }
+}
+
+/**
+ * The Money tab's links to the debt overview and the vehicles screen (ADR-0085).
+ * Why:    the laws-of-UX review moved both off the home screen to where a person looks for them —
+ *         debts beside the accounts they are owed on, vehicles beside the other things owned.
+ * Result: nothing when neither is offered; otherwise one card of rows. Input: [actions].
+ * Changelog: 2026-11-29 — Created (ADR-0085).
+ */
+@Composable
+private fun MoneyLinks(actions: AccountsActions) {
+    if (actions.onOpenDebts == null && actions.onOpenVehicles == null) return
+    CfoCard {
+        actions.onOpenDebts?.let {
+            CfoNavRow(title = stringResource(R.string.accounts_debts_link), icon = CfoIcons.Card, onClick = it)
+        }
+        actions.onOpenVehicles?.let {
+            CfoNavRow(title = stringResource(R.string.accounts_vehicles_link), icon = CfoIcons.Vehicle, onClick = it)
         }
     }
 }

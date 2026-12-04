@@ -1,0 +1,86 @@
+/*
+ * er-diagram.dot — the core of the 40-table schema.
+ *
+ * Why:  forty tables do not fit on a page anyone would read, and three quarters of them
+ *       hang off one of five roots. This draws the ledger's spine — profile, account,
+ *       transaction, category — plus the claim tables and the AI results, and names the
+ *       columns that look like foreign keys and are not.
+ * What: the entities a reader needs to understand a figure's derivation, with
+ *       cardinalities. The full 435-column dictionary is document 04 §3.
+ * Result: docs/project-blueprint/diagrams/er-diagram.png and .pdf
+ * Changelog: 2026-10-23 — Created with the project blueprint.
+ *
+ * Render: dot -Tpng er-diagram.dot -o er-diagram.png
+ */
+digraph er {
+  rankdir = TB;
+  nodesep = 0.25;
+  ranksep = 0.9;
+  bgcolor = "white";
+  node [fontname = "Helvetica", fontsize = 9, shape = record, style = filled, fillcolor = "#FFFFFF"];
+  edge [fontname = "Helvetica", fontsize = 8, color = "#555555"];
+
+  household [label = "{ENT-001 household|id PK\ldisplay_name\lcreated_at_utc_millis\l|NOT profile-scoped\l}", fillcolor = "#F3F4F6"];
+  profile   [label = "{ENT-002 profile|id PK\lhousehold_id\ltime_zone_id (IANA, not a FK)\lcurrency_code\ldeleted_at_utc_millis\l}", fillcolor = "#E8F4F2"];
+  account   [label = "{ENT-003 account|id PK\lprofile_id\ltype (11 values, no CHECK)\lopening_balance_minor\lcurrent_balance_minor  ← a CACHE (DB-001)\linclude_in_networth\larchived_at_utc_millis\l}", fillcolor = "#CCE8E4"];
+  txn       [label = "{ENT-004 transactions|id PK\lprofile_id · account_id · category_id\lamount_minor (paise)\lbooked_on_iso_date\ltransfer_id  ← the other leg\limport_batch_id\lsource · classification · nature\l}", fillcolor = "#CCE8E4"];
+  split     [label = "{ENT-005 transaction_splits|transaction_id\lcategory_id\lamount_minor\l|moves no money\l}"];
+  category  [label = "{ENT-008 category|id PK\lparent_id  ← self\lname (unique per profile)\l}"];
+  tags      [label = "{ENT-006 tags|id PK · name}"];
+  txntag    [label = "{ENT-007 transaction_tags|transaction_id · tag_id}"];
+  attach    [label = "{ENT-015 attachments|transaction_id\lcontent hash\l|the blob is on the\lencrypted filesystem\l}"];
+
+  card      [label = "{ENT-017 credit_card|account_id PK (the account itself)\lcredit_limit_minor\lstatement_day · due_day\l}", fillcolor = "#FDF2E9"];
+  loan      [label = "{ENT-018 loan|account_id PK (the account itself)\lprincipal_minor\lannual_rate_bps\l|the schedule is DERIVED\l(no rows stored)\l}", fillcolor = "#FDF2E9"];
+  holding   [label = "{ENT-020 investment_holding|id PK · account_id\lasset_class\l}", fillcolor = "#FDF2E9"];
+  lot       [label = "{ENT-021 investment_lot|holding_id\ldated buy/sell\l|what makes XIRR possible\l}", fillcolor = "#FDF2E9"];
+
+  goal      [label = "{ENT-022 goal|id PK\ltarget_minor · target_date\lpriority · status\l}", fillcolor = "#EEF2FF"];
+  contrib   [label = "{ENT-023 goal_contribution|goal_id\ltransaction_id (nullable)\l|evidenced vs declared —\lnever merged\l}", fillcolor = "#EEF2FF"];
+  funding   [label = "{ENT-024 goal_funding_account|goal_id · account_id}", fillcolor = "#EEF2FF"];
+
+  budget    [label = "{ENT-009 budget|category_id · month\lamount_minor\lrule_id  ← an ai/ row, not a FK\l}", fillcolor = "#FFFBF5"];
+  balert    [label = "{ENT-010 budget_alert|CLAIM: budget + band + month}", fillcolor = "#FFFBF5"];
+  snapshot  [label = "{ENT-014 net_worth_snapshot|CLAIM: profile + as_of_iso_date\lassets_minor − liabilities_minor\l}", fillcolor = "#FFFBF5"];
+
+  insight   [label = "{ENT-025 insight|fingerprint UNIQUE\lsource_engine_id · engine_version\levidence_json (versioned)\lstatus: active/dismissed/snoozed/acted\l}", fillcolor = "#FAF7FF"];
+  trace     [label = "{ENT-027 purchase_trace|the kept verdict\lengine_id · engine_version\l}", fillcolor = "#FAF7FF"];
+  gate      [label = "{ENT-028 purchase_trace_gate|trace_id\lgate · pass/warn/fail\l}", fillcolor = "#FAF7FF"];
+
+  audit     [label = "{ENT-013 audit_log|event · occurred_at\l|NOT profile-scoped,\lso NOT exportable\l}", fillcolor = "#F3F4F6"];
+  batch     [label = "{ENT-040 import_batches|provenance\l|a wipe is VERIFIED,\lnot trusted\l}"];
+
+  // Invisible edges stack same-rank siblings, so the graph grows downward
+  // rather than into a strip nobody can read on a page.
+  split -> attach -> txntag -> tags [style = invis];
+  card -> loan -> holding [style = invis];
+  goal -> contrib -> funding [style = invis];
+  budget -> balert -> snapshot [style = invis];
+  insight -> trace -> audit [style = invis];
+
+  household -> profile  [label = "1..*"];
+  profile   -> account   [label = "1..*"];
+  profile   -> category  [label = "1..*"];
+  account   -> txn       [label = "1..*"];
+  category  -> txn       [label = "0..*"];
+  category  -> category  [label = "parent"];
+  txn       -> split     [label = "1..*"];
+  txn       -> txn       [label = "transfer_id\n(two legs)"];
+  txn       -> attach    [label = "0..*"];
+  txn       -> txntag    [label = "0..*"];
+  tags      -> txntag    [label = "0..*"];
+  batch     -> txn       [label = "0..*"];
+  account   -> card      [label = "1..1"];
+  account   -> loan      [label = "1..1"];
+  account   -> holding   [label = "0..*"];
+  holding   -> lot       [label = "1..*"];
+  goal      -> contrib   [label = "0..*"];
+  txn       -> contrib   [label = "0..1 (evidence)"];
+  goal      -> funding   [label = "1..*"];
+  account   -> funding   [label = "0..*"];
+  category  -> budget    [label = "0..*"];
+  budget    -> balert    [label = "0..*"];
+  profile   -> snapshot  [label = "1..*"];
+  profile   -> insight   [label = "0..*"];
+  trace     -> gate      [label = "1..*"];
+}

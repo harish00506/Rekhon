@@ -26,7 +26,7 @@
     <string name="advisor_verdict_comfortable_summary">इस पर किसी को कोई आपत्ति नहीं।</string>
     <string name="advisor_verdict_stretch_summary">यह आप कर सकते हैं, पर नीचे दी बात माननी होगी।</string>
     <string name="advisor_verdict_not_now_summary">यह नीचे दी किसी बात को तोड़ता है। फिर भी फ़ैसला आपका है।</string>
-    <string name="advisor_verdict_for">%1$s · %2$s</string>
+    <string name="advisor_verdict_for">%1$s, %2$s</string>
     <string name="advisor_gates_label">क्या-क्या जाँचा गया</string>
     <string name="advisor_gate_affordability">उपलब्ध पैसा</string>
     <string name="advisor_gate_cash_flow">अगले 90 दिन</string>
@@ -76,18 +76,18 @@
     <string name="advisor_alternative_date">%1$s से आप इसे अपने आपातकालीन कोष को छुए बिना ले सकते हैं।</string>
     <string name="advisor_alternative_cooloff">आपकी आमदनी के हिसाब से यह बड़ी बात है। एक रात सोच लें — सलाहकार कल भी यही कहेगा।</string>
     <string name="advisor_alternative_none">सिर्फ़ इंतज़ार करने से यह जवाब नहीं बदलेगा।</string>
-    <string name="advisor_evidence">%1$s v%2$s से · %3$s</string>
+    <string name="advisor_evidence">%1$s v%2$s से, %3$s</string>
     <string name="advisor_history_label">आपने पहले क्या पूछा</string>
     <string name="advisor_history_empty">अभी कुछ नहीं। किसी चीज़ के बारे में पूछें, वह यहाँ रख ली जाएगी।</string>
-    <string name="advisor_history_row">%1$s · %2$s</string>
+    <string name="advisor_history_row">%1$s: %2$s</string>
     <string name="buylist_label">आपकी खरीद सूची</string>
-    <string name="buylist_intro">अभी खरीदने के बजाय इच्छा यहाँ रख दें। ऐप उसके बारे में थोड़ा पूछता है — बड़ी चीज़ों के बारे में ज़्यादा — और आपका कहा हुआ रख लेता है।</string>
+    <string name="buylist_intro">अभी खरीदने के बजाय इच्छा यहाँ रख दें। ऐप कुछ सवाल पूछता है और आपके जवाब रख लेता है।</string>
     <string name="buylist_name_label">आपको क्या चाहिए?</string>
     <string name="buylist_price_label">लगभग कितने का? (₹)</string>
     <string name="buylist_add">सूची में जोड़ें</string>
     <string name="buylist_empty">सूची में अभी कुछ नहीं।</string>
-    <string name="buylist_row">%1$s · %2$s</string>
-    <string name="buylist_score">चाहत स्कोर %1$d · %2$s</string>
+    <string name="buylist_row">%1$s, %2$s</string>
+    <string name="buylist_score">चाहत स्कोर %1$d: %2$s</string>
     <string name="buylist_outcome_keep">रखने लायक</string>
     <string name="buylist_outcome_park">फ़िलहाल टाल दिया</string>
     <string name="buylist_outcome_suggest_remove">शायद इसे छोड़ दें</string>
@@ -135,7 +135,7 @@
     <string name="buylist_reason_goal_delay_refused">आप चाहते हैं कि लक्ष्य समय पर पूरे हों</string>
     <string name="buylist_reason_still_wanted">एक महीने बाद भी आपको यह चाहिए था</string>
     <string name="buylist_reason_points">%1$s (%2$d)</string>
-    <string name="sim_title">अगर ऐसा करें तो?</string>
+    <string name="sim_title">लोन और कर्ज़ कैलकुलेटर</string>
     <string name="sim_intro">दो सवाल, जिनके जवाब पक्के हैं: बचा हुआ पैसा कर्ज़ में लगाएँ या निवेश करें, और पहले कौन सा कर्ज़ चुकाएँ।</string>
     <string name="sim_prepay_label">कर्ज़ चुकाएँ, या निवेश करें?</string>
     <string name="sim_prepay_none">कोई कर्ज़ दर्ज नहीं है, इसलिए पहले चुकाने को कुछ नहीं।</string>
@@ -143,6 +143,9 @@
     <string name="sim_return_label">आप कितनी वापसी की उम्मीद रखते हैं (%)</string>
     <string name="sim_tax_label">उस वापसी पर टैक्स (%)</string>
     <string name="sim_prepay_run">दोनों की तुलना करें</string>
+    <string name="sim_prepay_inputs">%2$s पर %1$s, %3$d%% वापसी और %4$d%% टैक्स पर:</string>
+    <string name="sim_payoff_inputs">हर महीने %1$s अतिरिक्त के साथ:</string>
+    <string name="sim_payoff_inputs_none">हर महीने बिना अतिरिक्त रकम के:</string>
     <string name="sim_prepay_saved">पहले चुकाने से ब्याज में %1$s बचता है और कर्ज़ %2$s जल्दी खत्म होता है।</string>
     <plurals name="sim_months">
         <item quantity="one">%1$d महीना</item>
@@ -162,10 +165,30 @@
     <string name="sim_payoff_saved">सबसे महंगा पहले चुकाने से %1$s बचते हैं और %2$s जल्दी खत्म होता है।</string>
     <string name="sim_payoff_same">यहाँ दोनों तरीके बराबर पड़ते हैं — सबसे महंगा कर्ज़ ही सबसे छोटा भी है।</string>
     <string name="sim_order">क्रम में: %1$s</string>
-    <string name="sim_evidence">%1$s v%2$s से · %3$s</string>
+    <string name="sim_evidence">%1$s v%2$s से, %3$s</string>
     <string name="sim_simulating">हिसाब लगाया जा रहा है…</string>
     <string name="sim_nothing_moved">कुछ भी चुकाया या भेजा नहीं गया — यह सिर्फ़ गणित है।</string>
     <string name="advisor_error">आपका डेटा पढ़ने में कुछ गड़बड़ हो गई। कुछ नहीं बदला।</string>
     <string name="advisor_error_dismiss">बंद करें</string>
     <string name="advisor_back">वापस</string>
+    <!-- कर्ज़ का सार (gap report 2026-11-28 §3.1) -->
+    <string name="debt_title">आपके कर्ज़</string>
+    <string name="debt_intro">लोन और कार्ड पर आपका पूरा बकाया, और सिर्फ़ न्यूनतम भुगतान करने की कीमत।</string>
+    <string name="debt_loading">जोड़ रहे हैं…</string>
+    <string name="debt_error">अभी आपके कर्ज़ पढ़े नहीं जा सके। दिखाई गई जानकारी पुरानी हो सकती है।</string>
+    <string name="debt_none">दर्ज किसी भी लोन या कार्ड पर कुछ बकाया नहीं है।</string>
+    <string name="debt_total_label">कुल बकाया</string>
+    <plurals name="debt_count">
+        <item quantity="one">%1$d कर्ज़ में</item>
+        <item quantity="other">%1$d कर्ज़ों में</item>
+    </plurals>
+    <string name="debt_minimum_label">हर महीने न्यूनतम</string>
+    <string name="debt_free_label">न्यूनतम पर कर्ज़-मुक्त</string>
+    <string name="debt_unknown_value">पता नहीं</string>
+    <string name="debt_minimums_cost">सिर्फ़ न्यूनतम भुगतान करने पर कर्ज़-मुक्त होने तक %1$s ब्याज लगेगा।</string>
+    <string name="debt_plan_unavailable">इन कर्ज़ों से चुकाने की तारीख़ नहीं निकल सकी, इसलिए कोई तारीख़ नहीं दिखाई गई।</string>
+    <string name="debt_list_label">सबसे महँगी दर पहले</string>
+    <string name="debt_row_supporting">%1$s%% सालाना, न्यूनतम %2$s</string>
+    <string name="debt_missing_note">कार्ड तभी दिखता है जब उसकी दर, स्टेटमेंट बैलेंस और न्यूनतम देय दर्ज हों।</string>
+    <string name="debt_plan_action">जल्दी चुकाने की योजना</string>
 </resources>

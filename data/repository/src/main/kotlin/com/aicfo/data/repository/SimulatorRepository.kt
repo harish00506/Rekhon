@@ -37,6 +37,7 @@ import kotlinx.coroutines.withContext
  * Result: a ViewModel sees comparisons and never a DAO (ARC-005). **Nothing is written** — a
  *         simulation is arithmetic, not a decision (P-07), so this repository has no writes at all.
  * Changelog: 2026-09-26 — Created for issue 10.3.
+ *            2026-11-28 — Added observeOverview for the debt overview screen.
  */
 interface SimulatorRepository {
     /**
@@ -65,6 +66,16 @@ interface SimulatorRepository {
      * Input:  [extraMonthly]. Output: `Result<PayoffComparison, AppError>`.
      */
     suspend fun payoff(extraMonthly: Money): Result<PayoffComparison, AppError>
+
+    /**
+     * Everything owed, with what paying only the minimums costs (gap report 2026-11-28 §3.1).
+     * Result: re-emits as balances change; [DebtOverview.EMPTY] when nothing is owed. When the
+     *         engine refuses the debts, the overview still carries the debts and totals with a
+     *         `null` plan, so the screen can show what is owed without inventing a payoff date.
+     * Input:  none. Output: `Flow<DebtOverview>`.
+     * Changelog: 2026-11-28 — Created for the debt overview screen.
+     */
+    fun observeOverview(): Flow<DebtOverview>
 }
 
 /**
@@ -89,6 +100,7 @@ data class SimulatableDebt(
  * Input:  [accounts]; [loans]; [cards]; [prepaySimulator]; [payoffSimulator]; [clock];
  *         [dispatchers]. Output: the repository.
  * Changelog: 2026-09-26 — Created for issue 10.3.
+ *            2026-11-28 — observeOverview; payoff shares simulatePayoff with it.
  */
 @Suppress("LongParameterList") // three sources, two engines and two seams
 internal class LiveSimulatorRepository(
@@ -145,24 +157,39 @@ internal class LiveSimulatorRepository(
                     if (debts.isEmpty()) {
                         Err(AppError.Validation(FIELD_DEBTS))
                     } else {
-                        payoffSimulator.simulate(
-                            PayoffInput(
-                                debts =
-                                    debts.map {
-                                        Debt(
-                                            it.name,
-                                            it.outstanding,
-                                            it.annualRateBps,
-                                            it.minimumPayment,
-                                        )
-                                    },
-                                extraMonthly = extraMonthly,
-                                nowUtcMillis = clock.nowUtcMillis(),
-                            ),
-                        )
+                        simulatePayoff(debts, extraMonthly)
                     }
                 }
         }
+
+    override fun observeOverview(): Flow<DebtOverview> =
+        observeDebts().map { debts ->
+            if (debts.isEmpty()) {
+                DebtOverview.EMPTY
+            } else {
+                // AI-SIM with nothing extra is "minimums only": the engine owns the interest and
+                // the month count, so this repository adds no arithmetic of its own (P-03).
+                val comparison = withContext(dispatchers.io) { simulatePayoff(debts, Money.ZERO) }.getOrNull()
+                DebtOverview.of(debts, comparison?.avalanche, comparison?.provenance)
+            }
+        }
+
+    /**
+     * Result: AI-SIM's comparison over [debts] with [extraMonthly] spare each month.
+     * Input:  [debts] — non-empty; [extraMonthly]. Output: `Result<PayoffComparison, AppError>`.
+     * Changelog: 2026-11-28 — Extracted from [payoff] so [observeOverview] asks the same question.
+     */
+    private fun simulatePayoff(
+        debts: List<SimulatableDebt>,
+        extraMonthly: Money,
+    ): Result<PayoffComparison, AppError> =
+        payoffSimulator.simulate(
+            PayoffInput(
+                debts = debts.map { Debt(it.name, it.outstanding, it.annualRateBps, it.minimumPayment) },
+                extraMonthly = extraMonthly,
+                nowUtcMillis = clock.nowUtcMillis(),
+            ),
+        )
 
     /**
      * Result: every loan with an instalment ahead of it. Input: [named]; [nextInstalments].

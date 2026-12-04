@@ -6,4 +6,13 @@
 -->
 <resources>
     <string name="cfo_amount_hidden">राशि छिपाई गई है</string>
+    <string name="cfo_back">वापस</string>
+    <string name="cfo_close">बंद करें</string>
+    <string name="cfo_pin_delete">आख़िरी अंक मिटाएँ</string>
+    <plurals name="cfo_pin_entered">
+        <item quantity="one">%2$d में से %1$d अंक डाला गया</item>
+        <item quantity="other">%2$d में से %1$d अंक डाले गए</item>
+    </plurals>
+    <string name="cfo_show_working">यह कैसे निकला?</string>
+    <string name="cfo_hide_working">हिसाब छिपाएँ</string>
 </resources>

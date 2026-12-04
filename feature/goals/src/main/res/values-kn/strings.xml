@@ -7,7 +7,7 @@
 <resources>
     <string name="goals_title">ನಿಮ್ಮ ಗುರಿಗಳು</string>
     <string name="goals_add">ಗುರಿ ಸೇರಿಸಿ</string>
-    <string name="goals_empty">ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ನೀವು ಯಾವುದಕ್ಕಾಗಿ ಉಳಿಸುತ್ತಿದ್ದೀರೋ ಅದನ್ನು ಸೇರಿಸಿ; ತಿಂಗಳಿಗೆ ಎಷ್ಟು ಬೇಕು ಎಂದು ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕುತ್ತದೆ — ಮತ್ತು ನಿಮ್ಮ ಯೋಜನೆ ಅಲ್ಲಿಗೆ ತಲುಪುತ್ತದೆಯೇ ಎಂದು ಹೇಳುತ್ತದೆ.</string>
+    <string name="goals_empty">ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ನೀವು ಯಾವುದಕ್ಕಾಗಿ ಉಳಿಸುತ್ತಿದ್ದೀರೋ ಅದನ್ನು ಸೇರಿಸಿ; ತಿಂಗಳಿಗೆ ಎಷ್ಟು ಬೇಕು ಎಂದು ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕುತ್ತದೆ.</string>
     <string name="goals_error">ನಿಮ್ಮ ಗುರಿಗಳನ್ನು ಓದುವಾಗ ಏನೋ ತಪ್ಪಾಯಿತು.</string>
     <string name="goals_dismiss_error">ಮುಚ್ಚಿ</string>
     <string name="goals_required_monthly">ತಿಂಗಳಿಗೆ %1$s</string>
@@ -34,6 +34,7 @@
     <string name="goals_editor_planned">ಪ್ರತಿ ತಿಂಗಳು ಎಷ್ಟು ಪಕ್ಕಕ್ಕಿಡಲು ಯೋಚಿಸಿದ್ದೀರಿ</string>
     <string name="goals_editor_planned_help">ನಿರ್ಧರಿಸದಿದ್ದರೆ ಖಾಲಿ ಬಿಡಿ. ಎಷ್ಟು ಬೇಕಾಗುತ್ತದೆ ಎಂದು ಆ್ಯಪ್ ಆಗಲೂ ಹೇಳುತ್ತದೆ.</string>
     <string name="goals_edit">ಬದಲಿಸಿ</string>
+    <string name="goals_more">%1$s ಗೆ ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
     <string name="goals_editor_save">ಉಳಿಸಿ</string>
     <string name="goals_editor_cancel">ರದ್ದುಗೊಳಿಸಿ</string>
     <string name="goals_editor_delete">ಅಳಿಸಿ</string>
@@ -61,7 +62,7 @@
     <string name="goals_reorder_hint">ಎಳೆಯಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ, ಅಥವಾ ಈ ಗುರಿಯನ್ನು ಸರಿಸಲು ಕ್ರಿಯೆಗಳನ್ನು ಬಳಸಿ.</string>
     <string name="goals_move_up">ಮೇಲಕ್ಕೆ ಸರಿಸಿ</string>
     <string name="goals_move_down">ಕೆಳಕ್ಕೆ ಸರಿಸಿ</string>
-    <string name="goals_disclaimer">ಈ ಅಂಕಿಗಳು ನೀವು ನಮೂದಿಸಿದ್ದರಿಂದಲೇ ಲೆಕ್ಕ ಹಾಕಲಾಗಿವೆ — ಗುರಿ, ದಿನಾಂಕ ಮತ್ತು ಉಳಿಸಿದ್ದು. ಇವು ಒಂದು ಯೋಜನೆ, ಯಾವುದೇ ನಿರ್ದಿಷ್ಟ ಹೂಡಿಕೆಯ ಸಲಹೆ ಅಲ್ಲ.</string>
+    <string name="goals_disclaimer">ಈ ಅಂಕಿಗಳು ಗುರಿ, ದಿನಾಂಕ ಮತ್ತು ಉಳಿಸಿದ್ದರಿಂದ ಲೆಕ್ಕ ಹಾಕಲಾಗಿವೆ. ಇವು ಒಂದು ಯೋಜನೆ, ಯಾವುದೇ ನಿರ್ದಿಷ್ಟ ಹೂಡಿಕೆಯ ಸಲಹೆ ಅಲ್ಲ.</string>
     <string name="goals_open_detail">ಈ ಅಂಕಿಯ ಹಿಂದೆ ಏನಿದೆ</string>
     <string name="goals_ghost_note">ಇದರಲ್ಲಿ %1$s ನಿಮ್ಮದೇ ಹೇಳಿಕೆ, ಅದರ ಹಿಂದೆ ಏನೂ ಜೋಡಿಸಿಲ್ಲ.</string>
     <string name="goal_detail_title">ಗುರಿ</string>
@@ -89,4 +90,7 @@
     <string name="goal_detail_release">ಈ ಖಾತೆಯನ್ನು ಎಣಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ</string>
     <string name="goal_detail_pay_first">ನಿಮ್ಮ ಆದಾಯ ತಿಂಗಳ %1$d ನೇ ದಿನ ಬರುತ್ತದೆ. ತಿಂಗಳ ಕೊನೆಗಲ್ಲ, ಆಗಲೇ ಹಾಕಿ.</string>
     <string name="goal_detail_pay_first_rule">RULE-PAY-FIRST v1.0</string>
+    <string name="goal_detail_saved_label">ಉಳಿಸಿದ್ದು</string>
+    <string name="goal_detail_target_line">ಗುರಿ %1$s</string>
+    <string name="goal_detail_to_go">%1$s ಬಾಕಿ, %2$s ರೊಳಗೆ</string>
 </resources>

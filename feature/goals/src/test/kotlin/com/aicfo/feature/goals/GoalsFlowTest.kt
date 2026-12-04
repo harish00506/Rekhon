@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -70,7 +71,7 @@ class GoalsFlowTest {
 
         compose.onNodeWithText(string(R.string.goals_saved_of_target, "₹1,00,000.00", "₹5,00,000.00"))
             .performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.goals_target_date, "2028-04-30")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.goals_target_date, "30 Apr 2028")).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(string(R.string.goals_rule)).performScrollTo().assertIsDisplayed()
     }
 
@@ -107,7 +108,7 @@ class GoalsFlowTest {
         setContent(state(goals = listOf(fundedGoal())))
 
         compose.onNodeWithText(string(R.string.goals_eta_reached)).performScrollTo().assertIsDisplayed()
-        compose.onAllNodesWithText(string(R.string.goals_eta, "₹0.00", "2026-08-30")).assertCountEquals(0)
+        compose.onAllNodesWithText(string(R.string.goals_eta, "₹0.00", "30 Aug 2026")).assertCountEquals(0)
     }
 
     @Test
@@ -117,7 +118,9 @@ class GoalsFlowTest {
         val events = mutableListOf<GoalsEvent>()
         setContent(state(goals = listOf(behindGoal())), onEvent = events::add)
 
-        compose.onNodeWithText(string(R.string.goals_edit)).performScrollTo().performClick()
+        // In the card's ⋮ menu since 2026-12-04.
+        compose.onNodeWithContentDescription("More actions for", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText(string(R.string.goals_edit)).performClick()
 
         assertEquals(GoalsEvent.EditGoal("g1"), events.single())
     }

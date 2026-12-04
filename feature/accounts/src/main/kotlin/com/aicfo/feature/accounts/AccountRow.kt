@@ -2,13 +2,13 @@ package com.aicfo.feature.accounts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -16,9 +16,12 @@ import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
+import com.aicfo.core.designsystem.component.CfoMenuItem
+import com.aicfo.core.designsystem.component.CfoOverflowMenu
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.DateFormatter
@@ -31,11 +34,11 @@ import com.aicfo.domain.engines.loan.AmortisationRow
  * Why:    the balance shown is the **derived** one (DB-001), and the opening balance is relegated to
  *         the supporting line — those are two different facts and a row that showed only one would
  *         make the other unverifiable (P-02).
- * Result: a tappable row with its archive and delete actions.
- * Input:  [account]; [onEdit]; [onEvent]. Output: the composition.
+ * Result: a row with its balance and a ⋮ menu of actions.
+ * Input:  [account]; [figures]; [actions]; [onEvent]. Output: the composition.
  * Changelog: 2026-07-28 — Created for issue 2.5.
+ *            2026-12-04 — Actions in a ⋮ menu; Holdings stays a button.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AccountRow(
     account: Account,
@@ -48,7 +51,9 @@ internal fun AccountRow(
             CfoListRow(
                 title = account.rowTitle(),
                 supporting = account.rowSupporting(),
-                trailing = { CfoAmountText(amount = account.balance) },
+                // Rekhon redesign (ADR-0083): the account kind's icon tile.
+                leadingIcon = account.type.icon(),
+                trailing = { AccountRowTrailing(account = account, actions = actions, onEvent = onEvent) },
             )
             // Issue 6.1: only a credit card has a limit to be a share of.
             if (account.type == AccountType.CREDIT_CARD) {
@@ -62,63 +67,58 @@ internal fun AccountRow(
             if (account.type in INVESTABLE_TYPES) {
                 InvestmentSummary(figures.holdings)
             }
-            AccountRowActions(account = account, actions = actions, onEvent = onEvent)
+            // Issue 6.3: Holdings is navigation, not an action on the row, so it stays a button.
+            if (account.type in INVESTABLE_TYPES) {
+                CfoSecondaryButton(
+                    text = stringResource(R.string.accounts_investments_open),
+                    onClick = { actions.onOpenHoldings(account.id) },
+                )
+            }
         }
     }
 }
 
 /**
- * The actions on one account row.
- * Why:    split out of [AccountRow] when issue 6.3's Holdings button made that function too long
- *         (§21.6). The seam is a real one: everything above it describes the account, everything
- *         here is something the user can do to it.
- * Result: the button row. Input: [account]; [actions]; [onEvent]. Output: none.
- * Changelog: 2026-08-24 — Created for issue 6.3.
+ * The balance and the row's ⋮ menu: Edit, Reconcile, Close or Reopen, Delete.
+ * Why:    four full-width buttons on every account, Delete as large as Edit, made the list a wall of
+ *         buttons (screen review 2026-12-04; Von Restorff, Hick). Transactions and Categories already
+ *         keep row actions in a ⋮ menu. The balance loses its "+": an account holds money, it did
+ *         not just receive it (Cognitive Bias). A liability keeps its minus and its red.
+ * Result: the balance, then the menu. Input: [account]; [actions]; [onEvent]. Output: none.
+ * Changelog: 2026-08-24 — Created as `AccountRowActions` for issue 6.3.
+ *            2026-12-04 — The buttons moved into a ⋮ menu beside the balance.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AccountRowActions(
+private fun AccountRowTrailing(
     account: Account,
     actions: AccountsActions,
     onEvent: (AccountsEvent) -> Unit,
 ) {
-    // FlowRow, not Row: three buttons do not fit one line once the archive action reads
-    // "Reopen account" rather than "Close account", and a plain Row pushes Delete off the
-    // right edge with nothing to scroll. Found on a device, not in a test — at 200% font
-    // even the shorter labels wrap. Issue 2.7's Reconcile makes it four, so the wrapping
-    // this already did is now load-bearing rather than a precaution.
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
-    ) {
-        CfoSecondaryButton(
-            text = stringResource(R.string.account_editor_title_edit),
-            onClick = { actions.onEditAccount(account.id) },
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CfoAmountText(
+            amount = account.balance,
+            showSign = false,
+            color = if (account.balance < Money.ZERO) CfoTheme.extendedColors.negative else null,
         )
-        // Issue 6.3: offered only where there is something to hold, so the row does not
-        // grow a fifth button on every savings account.
-        if (account.type in INVESTABLE_TYPES) {
-            CfoSecondaryButton(
-                text = stringResource(R.string.accounts_investments_open),
-                onClick = { actions.onOpenHoldings(account.id) },
-            )
-        }
-        CfoSecondaryButton(
-            // Offered on a closed account too: recording its final statement balance is
-            // exactly when a user reaches for this (FR-ACC-006 with FR-ACC-007).
-            text = stringResource(R.string.accounts_reconcile),
-            onClick = { onEvent(AccountsEvent.OpenReconcile(account.id)) },
-        )
-        CfoSecondaryButton(
-            text =
-                stringResource(
-                    if (account.isArchived) R.string.accounts_unarchive else R.string.accounts_archive,
+        CfoOverflowMenu(
+            items =
+                listOf(
+                    CfoMenuItem(
+                        stringResource(R.string.account_editor_title_edit),
+                    ) { actions.onEditAccount(account.id) },
+                    // Offered on a closed account too: recording its final statement balance is
+                    // exactly when a user reaches for this (FR-ACC-006 with FR-ACC-007).
+                    CfoMenuItem(stringResource(R.string.accounts_reconcile)) {
+                        onEvent(AccountsEvent.OpenReconcile(account.id))
+                    },
+                    CfoMenuItem(
+                        stringResource(
+                            if (account.isArchived) R.string.accounts_unarchive else R.string.accounts_archive,
+                        ),
+                    ) { onEvent(AccountsEvent.SetArchived(account.id, !account.isArchived)) },
+                    CfoMenuItem(stringResource(R.string.accounts_delete)) { onEvent(AccountsEvent.Delete(account.id)) },
                 ),
-            onClick = { onEvent(AccountsEvent.SetArchived(account.id, !account.isArchived)) },
-        )
-        CfoSecondaryButton(
-            text = stringResource(R.string.accounts_delete),
-            onClick = { onEvent(AccountsEvent.Delete(account.id)) },
+            contentDescription = stringResource(R.string.accounts_more, account.name),
         )
     }
 }
@@ -127,7 +127,7 @@ private fun AccountRowActions(
 @Composable
 private fun Account.rowTitle(): String =
     if (isArchived) {
-        "$name · ${stringResource(R.string.accounts_archived_label)}"
+        "$name (${stringResource(R.string.accounts_archived_label)})"
     } else {
         name
     }
@@ -141,9 +141,9 @@ private fun Account.rowSupporting(): String {
     val typeLabel = stringResource(AccountLabels.typeLabel(type))
     val opened = maskedAmount(openingBalance)
     return if (institution.isNullOrBlank()) {
-        "$typeLabel · ${stringResource(R.string.accounts_row_supporting_no_institution, opened)}"
+        "$typeLabel, ${stringResource(R.string.accounts_row_supporting_no_institution, opened)}"
     } else {
-        "$typeLabel · ${stringResource(R.string.accounts_row_supporting, institution!!, opened)}"
+        "$typeLabel, ${stringResource(R.string.accounts_row_supporting, institution!!, opened)}"
     }
 }
 
@@ -198,7 +198,7 @@ private fun CardUtilisation(card: CardStatus?) {
         )
         Text(
             text =
-                stringResource(R.string.accounts_card_utilisation_percent, percent) + " · " +
+                stringResource(R.string.accounts_card_utilisation_percent, percent) + ", " +
                     stringResource(R.string.accounts_card_utilisation, used, limit),
             style = MaterialTheme.typography.bodySmall,
         )

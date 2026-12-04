@@ -15,12 +15,15 @@ import com.aicfo.core.model.AuditEvent
 import com.aicfo.core.model.AuditMethod
 import com.aicfo.data.repository.AuditEntry
 import com.aicfo.data.repository.AuditLogRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -115,6 +118,34 @@ class AppLockViewModelTest {
 
             assertEquals(LockStatus.UNLOCKED, model.uiState.first().status)
             assertTrue(sessionLock.isUnlocked.value)
+        }
+
+    /**
+     * Input:  the lock switched off, with the ViewModel's own `init` read of the settings held back
+     *         while the screen's read gets through — the ordering a slow DataStore produced on a
+     *         device, where it crashed the app on 2 of 12 fresh-install launches.
+     * Output: asserts the screen stays `CHECKING` (draws nothing) while the session is still shut,
+     *         and turns `UNLOCKED` only once `init` has opened it. Content shown first would compose
+     *         a ViewModel that injects the database, and `CoreModule.provideDatabase`'s SEC-002
+     *         `check` would throw.
+     * Changelog: 2026-11-28 — Added: the launch crash found by the persona test run.
+     */
+    @Test
+    fun `a disabled lock shows nothing until the session is actually open`() =
+        runTest(dispatcher) {
+            store.set(AppLockSettings(enabled = false))
+            val gated = FirstReadGatedStore(store)
+            val model = AppLockViewModel(gated, verifier, sessionLock, auditLog, clock)
+
+            model.uiState.test {
+                assertFalse(sessionLock.isUnlocked.value)
+                assertEquals(LockStatus.CHECKING, expectMostRecentItem().status)
+
+                gated.release()
+
+                assertEquals(LockStatus.UNLOCKED, awaitItem().status)
+                assertTrue(sessionLock.isUnlocked.value)
+            }
         }
 
     /**
@@ -564,6 +595,34 @@ private class FakeAppLockStore : AppLockStore {
         state.value = Ok(transform(current.value))
         return Ok(Unit)
     }
+}
+
+/**
+ * An [AppLockStore] whose first read waits for [release]; every later read answers at once.
+ * Why:    the launch crash needed the ViewModel's `init` read (the first one, made in the
+ *         constructor) to finish after the screen's read. On a device that ordering is a matter of
+ *         luck; holding back exactly the first read makes it happen every time.
+ * Result: a store that opens the race window deterministically.
+ * Input:  [delegate] — the store that actually answers.
+ * Output: the delegate's flow, delayed for the first collector only.
+ * Changelog: 2026-11-28 — Created for the SEC-002 launch-crash regression test.
+ */
+private class FirstReadGatedStore(
+    private val delegate: FakeAppLockStore,
+) : AppLockStore by delegate {
+    private val gate = CompletableDeferred<Unit>()
+    private var reads = 0
+
+    /** Input: none. Output: lets the held-back first read through. */
+    fun release() {
+        gate.complete(Unit)
+    }
+
+    override fun observe(): Flow<Result<AppLockSettings, AppError>> =
+        flow {
+            if (reads++ == 0) gate.await()
+            emitAll(delegate.observe())
+        }
 }
 
 /**

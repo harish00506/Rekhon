@@ -257,7 +257,7 @@ internal fun Clock.timeOfDay(): LocalTime = Instant.ofEpochMilli(nowUtcMillis())
  * Result: midnight UTC on this date. Input: the receiver. Output: [Long] epoch millis.
  * Changelog: 2026-08-03 — Created for issue 3.4.
  */
-private fun LocalDate.utcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+internal fun LocalDate.utcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
 /**
  * The inverse of [utcMillis].
@@ -265,4 +265,4 @@ private fun LocalDate.utcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant
  * Output: [LocalDate].
  * Changelog: 2026-08-03 — Created for issue 3.4.
  */
-private fun Long.toUtcLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
+internal fun Long.toUtcLocalDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()

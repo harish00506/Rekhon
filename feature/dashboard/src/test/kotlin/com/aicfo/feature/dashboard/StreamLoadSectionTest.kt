@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.domain.engines.stream.StreamProfile
 import org.junit.Assert.assertEquals
@@ -13,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The fixed / semi-fixed / flexible line, rendered (issue 9.1; §8.2, P-02, P-03).
@@ -25,6 +28,9 @@ import org.robolectric.RobolectricTestRunner
  * Changelog: 2026-09-19 — Created for issue 9.1.
  */
 @RunWith(RobolectricTestRunner::class)
+// Tall enough for the whole section, now taller with its grouped spacing (UI audit 2026-12-03). On the
+// Reports tab it scrolls; this harness does not, so a short window put the last lines off-screen.
+@Config(qualifiers = "w400dp-h1600dp")
 class StreamLoadSectionTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -71,6 +77,7 @@ class StreamLoadSectionTest {
 
     private fun render(profile: StreamProfile?) {
         compose.setContent { CfoTheme { Column { StreamLoadSection(profile) } } }
+        openWorking()
     }
 
     private fun count(value: String): Int = compose.onAllNodes(hasText(value)).fetchSemanticsNodes().size
@@ -79,4 +86,19 @@ class StreamLoadSectionTest {
         id: Int,
         vararg args: Any,
     ): String = if (args.isEmpty()) compose.activity.getString(id) else compose.activity.getString(id, *args)
+
+    /**
+     * Opens every "How is this worked out?" fold on screen.
+     * Why:    the working is folded behind a tap since the UI audit (2026-12-03); these tests check
+     *         what the working says, so they open it first. Each tap renames that button, so the
+     *         first match is always the next closed one.
+     * Result: every fold open. Input: none. Output: none.
+     */
+    private fun openWorking() {
+        repeat(compose.onAllNodesWithText(SHOW_WORKING).fetchSemanticsNodes().size) {
+            compose.onAllNodesWithText(SHOW_WORKING)[0].performClick()
+        }
+    }
 }
+
+private const val SHOW_WORKING = "How is this worked out?"

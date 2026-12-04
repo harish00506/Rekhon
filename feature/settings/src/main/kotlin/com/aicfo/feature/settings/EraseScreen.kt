@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoPinField
+import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 
@@ -75,7 +76,7 @@ internal fun EraseContent(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(stringResource(R.string.erase_title), style = MaterialTheme.typography.headlineSmall)
+        CfoScreenHeader(title = stringResource(R.string.erase_title))
         if (uiState.isErased) {
             ErasedCard(onErased)
         } else {

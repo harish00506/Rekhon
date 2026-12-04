@@ -13,9 +13,10 @@
     <string name="budgets_section_unplanned">बिना बजट वाला खर्च</string>
     <string name="budgets_section_suggested">आपके लिए सुझाव</string>
     <string name="budgets_empty_title">अभी कोई योजना नहीं</string>
-    <string name="budgets_empty_body">बजट यानी किसी श्रेणी के लिए आपका चुना हुआ आँकड़ा, और ऐप बताता है कि महीना उसके मुकाबले कैसा जा रहा है। कुछ लेन-देन दर्ज करें, तो आपके असली खर्च से यह खुद सुझाव दे सकेगा।</string>
+    <string name="budgets_empty_body">बजट आपके खर्च से शुरू होता है। एक खर्च दर्ज करें, उसकी श्रेणी यहाँ दिखेगी और आप महीने की सीमा तय कर सकेंगे।</string>
+    <string name="budgets_empty_action">खर्च दर्ज करें</string>
     <string name="budgets_planned_supporting">इस महीने खर्च</string>
-    <string name="budgets_planned_with_rollover">इस महीने खर्च · %1$s पिछले महीने से आया</string>
+    <string name="budgets_planned_with_rollover">इस महीने खर्च, %1$s पिछले महीने से आया</string>
     <string name="budgets_remaining">%2$s में से %1$s बचे</string>
     <string name="budgets_pace_within">रफ़्तार ठीक है — बराबर खर्च होता तो आज तक %1$s होता</string>
     <string name="budgets_pace_ahead">रफ़्तार से आगे — बराबर खर्च होता तो आज तक %1$s होता</string>
@@ -71,4 +72,11 @@
     <string name="budgets_error_storage">हम आपके सहेजे हुए बजट तक नहीं पहुँच पाए। फिर कोशिश करें।</string>
     <string name="budgets_error_not_found">वह बजट अब मौजूद नहीं है।</string>
     <string name="budgets_error_generic">कुछ गड़बड़ हो गई। फिर कोशिश करें।</string>
+    <string name="budgets_progress_description">%2$s में से %1$s खर्च</string>
+    <string name="plan_more_label">और योजना</string>
+    <string name="plan_goals">लक्ष्य</string>
+    <string name="plan_emergency_fund">आपातकालीन फ़ंड</string>
+    <string name="plan_tax">पुरानी या नई टैक्स व्यवस्था?</string>
+    <string name="plan_calculator">लोन और कर्ज़ कैलकुलेटर</string>
+    <string name="plan_opportunity">क्या आज निवेश का अच्छा दिन है?</string>
 </resources>

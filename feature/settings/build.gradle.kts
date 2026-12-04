@@ -8,6 +8,9 @@
 // back to all three.
 plugins {
     alias(libs.plugins.cfo.android.feature)
+    // ADR-0082: deliberately not in the feature convention plugin (ADR-0066 §2) — this module's
+    // screens get the light/dark/200% renders §21.5 asks for, so it pays the renderer's cost.
+    alias(libs.plugins.paparazzi)
 }
 
 android {
@@ -30,6 +33,8 @@ tasks.withType<Test>()
         exclude("**/ConsentsScreenTest.class")
         // Issue 11.4: the erase screen's rendered test, for the same reason.
         exclude("**/EraseScreenTest.class")
+        // Compose, debug variant only — the accent picker (ADR-0083/0085).
+        exclude("**/AppearanceSectionTest.class")
     }
 
 dependencies {

@@ -3,10 +3,13 @@ package com.aicfo.app.lock
 import androidx.activity.compose.LocalActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -15,6 +18,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.app.BottomSystemInset
 import com.aicfo.app.R
 
 /**
@@ -29,6 +33,7 @@ import com.aicfo.app.R
  *       from the host's lifecycle.
  * Result: the single place the app decides whether to draw anything at all.
  * Changelog: 2026-07-26 — Created for issue 2.2.
+ *            2026-12-03 — UI audit: the lock screen pads the bottom system inset itself.
  *
  * **`BiometricPrompt` lives here because it needs a `FragmentActivity`.** That is also why
  * `AppLockViewModel` never touches it: the platform decides, and the ViewModel only records the
@@ -55,12 +60,15 @@ fun AppLockGate(content: @Composable () -> Unit) {
     when {
         uiState.showsContent -> content()
 
+        // The activity no longer pads the bottom edge (UI audit 2026-12-03), so the PIN pad does.
         uiState.status == LockStatus.LOCKED ->
-            LockScreen(
-                uiState = uiState,
-                onEvent = viewModel::onEvent,
-                onBiometricRequested = { activity?.let { showBiometricPrompt(it, viewModel) } },
-            )
+            Box(modifier = Modifier.windowInsetsPadding(BottomSystemInset)) {
+                LockScreen(
+                    uiState = uiState,
+                    onEvent = viewModel::onEvent,
+                    onBiometricRequested = { activity?.let { showBiometricPrompt(it, viewModel) } },
+                )
+            }
 
         // CHECKING: draw nothing at all. See the class note.
         else -> Unit

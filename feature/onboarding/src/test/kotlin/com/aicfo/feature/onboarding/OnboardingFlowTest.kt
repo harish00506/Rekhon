@@ -166,7 +166,7 @@ class OnboardingFlowTest {
         clickNext()
 
         node(text(R.string.onboarding_profile_name_label)).performTextInput("Harish")
-        node("Asia/Dubai").performClick()
+        node("Dubai").performClick()
         clickNext()
 
         // SECURITY (issue 2.2): left off, so the step must not block Next.

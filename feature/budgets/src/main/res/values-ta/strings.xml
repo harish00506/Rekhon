@@ -13,9 +13,10 @@
     <string name="budgets_section_unplanned">பட்ஜெட் இல்லாத செலவு</string>
     <string name="budgets_section_suggested">உங்களுக்கான பரிந்துரை</string>
     <string name="budgets_empty_title">இன்னும் எந்தத் திட்டமும் இல்லை</string>
-    <string name="budgets_empty_body">பட்ஜெட் என்பது ஒரு வகைக்கு நீங்கள் தேர்வு செய்யும் எண்; அதற்கு எதிராக மாதம் எப்படிச் செல்கிறது என ஆப் சொல்லும். சில பரிவர்த்தனைகளைப் பதிந்தால், நீங்கள் உண்மையில் செலவழிப்பதிலிருந்தே அது ஒன்றைப் பரிந்துரைக்கும்.</string>
+    <string name="budgets_empty_body">பட்ஜெட் உங்கள் செலவிலிருந்து தொடங்குகிறது. ஒரு செலவைப் பதிந்தால் அதன் வகை இங்கே தோன்றும், மாத வரம்பு வைக்கலாம்.</string>
+    <string name="budgets_empty_action">செலவைப் பதி</string>
     <string name="budgets_planned_supporting">இந்த மாதம் செலவானது</string>
-    <string name="budgets_planned_with_rollover">இந்த மாதம் செலவானது · %1$s முந்தைய மாதத்திலிருந்து</string>
+    <string name="budgets_planned_with_rollover">இந்த மாதம் செலவானது, %1$s முந்தைய மாதத்திலிருந்து</string>
     <string name="budgets_remaining">%2$s இல் %1$s மீதம்</string>
     <string name="budgets_pace_within">வேகம் சரியாக உள்ளது — சமமாகச் செலவழித்திருந்தால் இன்றுவரை %1$s ஆகியிருக்கும்</string>
     <string name="budgets_pace_ahead">வேகத்தைவிட முன்னே — சமமாகச் செலவழித்திருந்தால் இன்றுவரை %1$s ஆகியிருக்கும்</string>
@@ -71,4 +72,11 @@
     <string name="budgets_error_storage">உங்கள் சேமித்த பட்ஜெட்டுகளை அணுக முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
     <string name="budgets_error_not_found">அந்தப் பட்ஜெட் இப்போது இல்லை.</string>
     <string name="budgets_error_generic">ஏதோ தவறு நடந்தது. மீண்டும் முயலுங்கள்.</string>
+    <string name="budgets_progress_description">%2$s இல் %1$s செலவானது</string>
+    <string name="plan_more_label">மேலும் திட்டமிடல்</string>
+    <string name="plan_goals">இலக்குகள்</string>
+    <string name="plan_emergency_fund">அவசர நிதி</string>
+    <string name="plan_tax">பழைய அல்லது புதிய வரி முறை?</string>
+    <string name="plan_calculator">கடன் கணிப்பான்</string>
+    <string name="plan_opportunity">இன்று முதலீட்டுக்கு நல்ல நாளா?</string>
 </resources>

@@ -8,6 +8,9 @@
 // use it.
 plugins {
     alias(libs.plugins.cfo.android.feature)
+    // ADR-0082: deliberately not in the feature convention plugin (ADR-0066 §2) — this module's
+    // screens get the light/dark/200% renders §21.5 asks for, so it pays the renderer's cost.
+    alias(libs.plugins.paparazzi)
 }
 
 android {
@@ -26,7 +29,13 @@ android {
 // runs every other test in this module.
 tasks.withType<Test>()
     .matching { it.name.contains("Release") }
-    .configureEach { exclude("**/BudgetsFlowTest.class") }
+    .configureEach {
+        exclude("**/BudgetsFlowTest.class")
+        // ADR-0085: Compose, debug variant only, like the flow test above.
+        exclude("**/PlanLinksTest.class")
+        // 2026-12-04: the empty state's Record a spend button (Robolectric Compose).
+        exclude("**/BudgetsEmptyStateTest.class")
+    }
 
 dependencies {
     // Money and MoneyFormatter — the amount the user types, parsed and rendered (MNY-001).

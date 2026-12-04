@@ -6,4 +6,13 @@
 -->
 <resources>
     <string name="cfo_amount_hidden">ಮೊತ್ತವನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ</string>
+    <string name="cfo_back">ಹಿಂದೆ</string>
+    <string name="cfo_close">ಮುಚ್ಚಿ</string>
+    <string name="cfo_pin_delete">ಕೊನೆಯ ಅಂಕಿ ಅಳಿಸಿ</string>
+    <plurals name="cfo_pin_entered">
+        <item quantity="one">%2$d ರಲ್ಲಿ %1$d ಅಂಕಿ ನಮೂದಾಗಿದೆ</item>
+        <item quantity="other">%2$d ರಲ್ಲಿ %1$d ಅಂಕಿಗಳು ನಮೂದಾಗಿವೆ</item>
+    </plurals>
+    <string name="cfo_show_working">ಇದನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಯಿತು?</string>
+    <string name="cfo_hide_working">ಲೆಕ್ಕ ಮರೆಮಾಡಿ</string>
 </resources>

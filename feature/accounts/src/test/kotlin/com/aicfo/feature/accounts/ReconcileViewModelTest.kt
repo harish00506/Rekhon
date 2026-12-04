@@ -46,7 +46,13 @@ class ReconcileViewModelTest {
      * Changelog: 2026-08-24 — Created for issue 6.3.
      */
     private fun viewModel(loans: FakeLoanRepository = FakeLoanRepository()) =
-        AccountsViewModel(repository, FakeCreditCardRepository(), loans, FakeInvestmentRepository())
+        AccountsViewModel(
+            repository,
+            FakeCreditCardRepository(),
+            loans,
+            FakeInvestmentRepository(),
+            FakeNetWorthRepository(),
+        )
 
     /** Input: none. Output: pins `viewModelScope` to a test dispatcher so writes run inline. */
     @Before

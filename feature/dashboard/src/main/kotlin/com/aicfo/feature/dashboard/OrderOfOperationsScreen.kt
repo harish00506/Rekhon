@@ -16,8 +16,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTimelineStep
+import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -75,8 +78,13 @@ internal fun OrderOfOperationsContent(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(text = stringResource(R.string.foo_title), style = MaterialTheme.typography.headlineSmall)
-        Text(text = stringResource(R.string.foo_intro), style = MaterialTheme.typography.bodyMedium)
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the Back button at the foot.
+        CfoTopBar(title = stringResource(R.string.foo_title), onBack = actions.onDone)
+        Text(
+            text = stringResource(R.string.foo_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         uiState.errorCode?.let {
             Text(text = stringResource(R.string.foo_error), color = CfoTheme.extendedColors.negative)
             CfoSecondaryButton(
@@ -86,8 +94,7 @@ internal fun OrderOfOperationsContent(
         }
         if (uiState.isLoading) Text(text = stringResource(R.string.foo_loading))
         uiState.ranking?.let { ranking -> Ranking(ranking, actions) }
-        CfoSecondaryButton(text = stringResource(R.string.foo_back), onClick = actions.onDone)
-        Text(text = stringResource(R.string.foo_disclaimer), style = MaterialTheme.typography.bodySmall)
+        CfoFootnote(stringResource(R.string.foo_disclaimer))
     }
 }
 
@@ -101,9 +108,24 @@ private fun Ranking(
     actions: OrderOfOperationsActions,
 ) {
     SurplusBasisLine(ranking)
-    ranking.stages.forEach { stage -> StageCard(stage, actions) }
+    ranking.stages.forEachIndexed { i, stage -> StageCard(stage, actions, isLast = i == ranking.stages.lastIndex) }
     if (ranking.unallocated > Money.ZERO) {
         Text(text = stringResource(R.string.foo_left_over, maskedAmount(ranking.unallocated)))
+    }
+    // Every other step's rules, folded: one tap shows them all, step by step.
+    CfoWorking {
+        ranking.stages.filter { it.status != StageStatus.ACTION }.forEach { stage ->
+            Text(
+                text =
+                    stringResource(
+                        R.string.foo_step,
+                        stage.stage.ordinal + 1,
+                        stringResource(OrderOfOperationsLabels.stage(stage.stage)),
+                    ),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            RulesLine(stage)
+        }
     }
 }
 
@@ -128,14 +150,19 @@ private fun SurplusBasisLine(ranking: OrderOfOperations) {
 
 /**
  * One stage: its name and step number, status, reason, figures, debts, the way to act, the rules.
- * Result: the card. Input: [stage]; [actions]. Output: none.
+ * Result: the step. Input: [stage]; [actions]; [isLast] — drops the connector. Output: none.
+ * Changelog: 2026-11-25 — Rekhon redesign: a timeline step (was a card).
+ *            2026-12-03 — UI audit: only the step that asks for money cites its rules inline.
  */
 @Composable
 private fun StageCard(
     stage: StageOutcome,
     actions: OrderOfOperationsActions,
+    isLast: Boolean,
 ) {
-    CfoCard(modifier = Modifier.fillMaxWidth()) {
+    // Rekhon redesign (ADR-0083): the design's roadmap — each stage a step on one line, because
+    // the order is the point: a stage is filled before the next one starts.
+    CfoTimelineStep(status = stage.status.stepStatus(), isLast = isLast) {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
             Text(
                 text =
@@ -159,7 +186,10 @@ private fun StageCard(
             )
             StageFigures(stage)
             StageAction(stage, actions)
-            RulesLine(stage)
+            // Only the step that asks for money cites its rules here; the rest are in the working
+            // at the foot of the list. Eight "Rules:" lines made the roadmap mostly small print
+            // (UI audit 2026-12-03: "text heavy"; P-02 keeps every citation one tap away).
+            if (stage.status == StageStatus.ACTION) RulesLine(stage)
         }
     }
 }

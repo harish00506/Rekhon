@@ -6,11 +6,10 @@
 -->
 <resources>
     <string name="settings_title">सेटिंग्स</string>
-    <string name="settings_done">हो गया</string>
     <string name="settings_error">कुछ सहेजा नहीं गया। कुछ भी नहीं बदला।</string>
     <string name="settings_dismiss">बंद करें</string>
     <string name="settings_money_title">आपका मासिक पैसा</string>
-    <string name="settings_money_body">हम इसे ज़रूरतों, शौक और बचत में बाँटते हैं, और इसी से निकालते हैं कि खर्च करने के लिए कितना सुरक्षित है। जब भी यह बदले, आप इसे बदल सकते हैं।</string>
+    <string name="settings_money_body">इसी से ज़रूरतों, शौक और बचत का बँटवारा और सुरक्षित खर्च तय होता है।</string>
     <string name="settings_monthly_income">मासिक आमदनी</string>
     <string name="settings_rent_or_emi">किराया या EMI (वैकल्पिक)</string>
     <string name="settings_typical_savings">आप आम तौर पर कितना बचाते हैं (वैकल्पिक)</string>
@@ -18,7 +17,7 @@
     <string name="settings_money_saved">सहेज लिया। आपका डैशबोर्ड अपडेट हो गया है।</string>
     <string name="settings_income_required">अपनी मासिक आमदनी अंकों में लिखें, जैसे 95000।</string>
     <string name="settings_consents_title">ऐप क्या-क्या इस्तेमाल कर सकता है</string>
-    <string name="settings_consents_body">इनमें से हर एक तब तक बंद है जब तक आप चालू न करें, और किसी को भी आप यहीं से कभी भी बंद कर सकते हैं। जब तक इनमें से कोई चालू न हो, आपके पैसे की कोई बात इस डिवाइस से बाहर नहीं जाती।</string>
+    <string name="settings_consents_body">जब तक आप चालू न करें, सब बंद हैं। जब तक इनमें से कोई चालू न हो, आपके पैसे की कोई बात इस डिवाइस से बाहर नहीं जाती।</string>
     <string name="consent_sms_parsing">इस फ़ोन के बैंक संदेश पढ़ें</string>
     <string name="consent_market_data">सोना, क्रिप्टो और फंड के भाव लाएँ</string>
     <string name="consent_cloud_llm">क्लाउड सहायक से पूछें</string>
@@ -29,7 +28,7 @@
     <string name="settings_pin">नया PIN (कम से कम 4 अंक)</string>
     <string name="settings_pin_required">लॉक चालू करने से पहले कम से कम 4 अंक लिखें।</string>
     <string name="settings_backup_title">एन्क्रिप्टेड बैकअप</string>
-    <string name="settings_backup_body">ऐप की हर चीज़ की एक कॉपी, ऐसे पासफ़्रेज़ से बंद जो सिर्फ़ आप जानते हैं। इसे कहीं भी सहेजें — मेमोरी कार्ड, कंप्यूटर, क्लाउड ड्राइव। पासफ़्रेज़ के बिना इसे कोई नहीं पढ़ सकता।</string>
+    <string name="settings_backup_body">हर चीज़ की एक कॉपी, ऐसे पासफ़्रेज़ से बंद जो सिर्फ़ आप जानते हैं। इसे कहीं भी सहेजें; पासफ़्रेज़ के बिना इसे कोई नहीं पढ़ सकता।</string>
     <string name="settings_backup_passphrase">बैकअप पासफ़्रेज़ (कम से कम 12 अक्षर)</string>
     <string name="settings_backup_confirmation">पासफ़्रेज़ दोबारा लिखें</string>
     <string name="settings_backup_irrecoverable">मैं समझता हूँ कि अगर मैं यह पासफ़्रेज़ भूल गया, तो यह बैकअप कभी नहीं खुलेगा — न मुझसे, न ऐप से। इसे रीसेट करने का कोई तरीका नहीं है।</string>
@@ -72,7 +71,7 @@
     <string name="consents_nothing_leaves">जब तक इनमें से कोई चालू न हो, आपके पैसे की कोई बात इस डिवाइस से बाहर नहीं जाती।</string>
     <string name="consents_in_use_since">%1$s से इस्तेमाल में</string>
     <string name="consents_never_given">कभी नहीं दी गई</string>
-    <string name="consents_withdrawn_on">%1$s को वापस ली · आपने %2$s को दी थी</string>
+    <string name="consents_withdrawn_on">%1$s को वापस ली, आपने %2$s को दी थी</string>
     <string name="consents_withdraw">वापस लें</string>
     <string name="consents_allow">अनुमति दें</string>
     <string name="consents_error">यह सहेजा नहीं गया, इसलिए कुछ नहीं बदला। अनुमति जैसी थी वैसी ही है।</string>
@@ -110,4 +109,23 @@
     <string name="consent_account_aggregator">अपने बैंक से स्टेटमेंट लाएँ</string>
     <string name="consent_account_aggregator_purpose">आपके बैंक को भारत के अकाउंट एग्रीगेटर के ज़रिए आपके स्टेटमेंट सीधे इस ऐप में भेजने देगा, ताकि लेन-देन टाइप न करने पड़ें। अभी बना नहीं है — इसे चालू करने से आज कुछ नहीं होता।</string>
     <string name="consent_account_aggregator_withdrawn">ऐप आपके बैंक से कुछ भी माँगना बंद कर देता है। पहले लाए गए स्टेटमेंट तब तक इसी फ़ोन पर रहते हैं जब तक आप उन्हें हटा न दें।</string>
+    <string name="settings_appearance_title">रूप-रंग</string>
+    <string name="settings_appearance_body">लाइट या डार्क चुनें, और वह एक्सेंट रंग जो Rekhon हाइलाइट के लिए इस्तेमाल करता है।</string>
+    <string name="settings_theme_system">फ़ोन के अनुसार</string>
+    <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_dark">डार्क</string>
+    <string name="settings_accent_title">एक्सेंट रंग</string>
+    <string name="settings_accent_body">कोई रंग चुनें या कोई भी हेक्स कोड लिखें, जैसे #2DD4BF। Rekhon टेक्स्ट के शेड ख़ुद ठीक करता है ताकि सब पढ़ने में आसान रहे।</string>
+    <string name="settings_accent_field_label">हेक्स कोड</string>
+    <string name="settings_accent_apply">रंग लागू करें</string>
+    <string name="settings_accent_reset">मिंट पर वापस जाएँ</string>
+    <string name="settings_accent_error_empty">हेक्स कोड लिखें, जैसे #2DD4BF।</string>
+    <string name="settings_accent_error_length"># के बाद 3 या 6 अक्षर लिखें।</string>
+    <string name="settings_accent_error_character">केवल 0–9 और A–F का उपयोग करें।</string>
+    <string name="settings_accent_preview_sample">सही है</string>
+    <string name="settings_accent_preset_description">रंग %1$s इस्तेमाल करें</string>
+    <string name="settings_accent_current">अभी: %1$s</string>
+    <string name="settings_accent_sample_glyph">अ</string>
+    <string name="settings_data_export">अपना डेटा निर्यात या आयात करें</string>
+    <string name="settings_accent_custom">अपना रंग…</string>
 </resources>

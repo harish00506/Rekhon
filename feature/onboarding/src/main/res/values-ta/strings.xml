@@ -14,22 +14,23 @@
     <string name="onboarding_error">உங்கள் அமைப்பைச் சேமிக்க முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
     <string name="onboarding_error_dismiss">மூடு</string>
     <string name="onboarding_welcome_title">உங்கள் பணம், உங்கள் ஃபோனில்</string>
-    <string name="onboarding_welcome_body">உங்கள் நிதிக்கு முழுநேர CFO — கணக்கு வைக்கிறது, முன்கணிக்கிறது, ஆலோசனை சொல்கிறது, எப்போதும் தன் கணக்கைக் காட்டுகிறது.</string>
+    <string name="onboarding_welcome_body">கணக்கு வைக்கிறது, திட்டமிடுகிறது, ஆலோசனை தருகிறது — ஒவ்வொரு எண்ணின் கணக்கையும் காட்டுகிறது.</string>
     <string name="onboarding_welcome_pledge_title">எங்கள் தனியுரிமை உறுதி</string>
-    <string name="onboarding_welcome_pledge">அனைத்தும் இந்தச் சாதனத்திலேயே மறைகுறியாக்கப்பட்டு சேமிக்கப்படுகிறது. நீங்களே ஒரு வசதியை இயக்கும் வரை உங்கள் பணம் பற்றிய எதுவும் எங்கும் அனுப்பப்படுவதில்லை, அதை எப்போது வேண்டுமானாலும் அணைக்கலாம். ஆப் முழுமையாக இணையம் இல்லாமல் இயங்கும்.</string>
+    <string name="onboarding_welcome_pledge">இந்த போனிலேயே மறையாக்கமாகச் சேமிக்கப்படும். நீங்கள் இயக்காவிட்டால் எதுவும் எங்கும் அனுப்பப்படாது, மீண்டும் அணைக்கலாம். முழுவதும் ஆஃப்லைனில் இயங்கும்.</string>
     <string name="onboarding_demo_title">முதலில் பார்க்க மட்டும் விரும்புகிறீர்களா?</string>
-    <string name="onboarding_demo_body">ஒரு மாதிரிக் குடும்பத்தின் நிதியில் ஆப் முழுவதையும் சுற்றிப் பாருங்கள் — அமைப்பு எதுவும் இல்லை, உங்களுடையது எதுவும் பதிவாகாது. பார்க்கும்போது மாதிரித் தரவு தெளிவாகக் குறிக்கப்பட்டிருக்கும், டெமோவிலிருந்து வெளியேறினால் அதன் ஒவ்வொரு துளியும் அழிந்துவிடும்.</string>
+    <string name="onboarding_demo_body">மாதிரிக் குடும்பத்தின் தரவில் முழு ஆப்பையும் முயற்சிக்கவும். உங்களுடையது எதுவும் உள்ளிடப்படாது, டெமோவை விட்டால் எல்லாம் அழிக்கப்படும்.</string>
     <string name="onboarding_demo_action">மாதிரித் தரவுடன் பார்</string>
     <string name="onboarding_consent_title">வங்கிச் செய்திகளைப் படிக்கவா?</string>
     <string name="onboarding_consent_body">இதை இயக்கினால், வங்கிகள் மற்றும் UPI ஆப்களின் பரிவர்த்தனை அறிவிப்புகளைப் படித்து உங்கள் செலவை ஆப் தானாக நிரப்பும்.</string>
     <string name="onboarding_consent_what_is_read">என்ன படிக்கிறது: தொகை, கடை, தேதி, கணக்கு — வங்கிகளும் கட்டண ஆப்களும் அனுப்பிய செய்திகளிலிருந்து மட்டுமே. தனிப்பட்ட செய்திகளை அது ஒருபோதும் படிப்பதில்லை.</string>
     <string name="onboarding_consent_on_device">இவை அனைத்தும் இந்தச் சாதனத்திலேயே நடக்கின்றன. எந்தச் செய்தியும் உங்கள் ஃபோனை விட்டு வெளியே செல்லாது.</string>
     <string name="onboarding_consent_toggle">பரிவர்த்தனைச் செய்திகளைப் படி</string>
-    <string name="onboarding_consent_optional">இது விருப்பத்தேர்வு; நீங்கள் இயக்கும் வரை எதுவும் படிக்கப்படாது. இப்போதே தேர்ந்தெடுங்கள் — இதைப் பிறகு மாற்ற இந்தப் பதிப்பில் அமைப்புகள் திரை இல்லை.</string>
+    <string name="onboarding_consent_optional">இது விருப்பத்தேர்வு; நீங்கள் இயக்கும் வரை எதுவும் படிக்கப்படாது. இதைப் பிறகு அமைப்புகள் › ஆப் எதைப் பயன்படுத்தலாம் இல் மாற்றலாம்.</string>
     <string name="onboarding_profile_title">உங்களைப் பற்றி</string>
     <string name="onboarding_profile_body">இந்தச் சாதனத்தில் மட்டுமே வைக்கப்படுகிறது.</string>
     <string name="onboarding_profile_name_label">உங்களை எப்படி அழைக்கலாம்?</string>
     <string name="onboarding_profile_currency_label">நாணயம்</string>
+    <string name="onboarding_profile_currency_only">தொகைகள் %1$s இல் உள்ளன.</string>
     <string name="onboarding_profile_time_zone_label">நேர மண்டலம்</string>
     <string name="onboarding_profile_time_zone_help">உங்கள் நாளும் மாதமும் எப்போது மாறுகின்றன என்பதை இது தீர்மானிக்கிறது; அதனால் பட்ஜெட்டுகளும் கெடு தேதிகளும் உங்கள் ஃபோனுக்கல்ல, உங்கள் வாழ்க்கைக்கே பொருந்தும்.</string>
     <string name="onboarding_profile_selected">தேர்ந்தெடுக்கப்பட்டது</string>
@@ -39,7 +40,7 @@
     <string name="onboarding_quick_setup_rent_label">மாதம் வாடகை அல்லது EMI</string>
     <string name="onboarding_quick_setup_savings_label">மாதம் வழக்கமான சேமிப்பு</string>
     <string name="onboarding_account_title">உங்கள் முதல் கணக்கு</string>
-    <string name="onboarding_account_body">நீங்கள் அதிகம் பயன்படுத்தும் கணக்கைச் சேருங்கள். மீதியை பிறகு சேர்க்கலாம்; பெயரைக் காலியாக விட்டு இதை முற்றிலும் தவிர்க்கவும் முடியும்.</string>
+    <string name="onboarding_account_body">நீங்கள் அதிகம் பயன்படுத்தும் கணக்கைச் சேருங்கள். மீதியை பிறகு சேர்க்கலாம்.</string>
     <string name="onboarding_account_name_label">கணக்கின் பெயர்</string>
     <string name="onboarding_account_balance_label">தொடக்க இருப்பு (விருப்பத்தேர்வு)</string>
     <string name="onboarding_account_balance_help">இப்போது அதில் எவ்வளவு உள்ளது. கிரெடிட் கார்டுக்கு, நீங்கள் செலுத்த வேண்டியதை எதிர்மறைத் தொகையாக உள்ளிடுங்கள்.</string>
@@ -71,7 +72,7 @@
     <string name="onboarding_security_pin_label">ஒரு PIN-ஐத் தேர்ந்தெடுங்கள்</string>
     <string name="onboarding_security_pin_confirm_label">அதை மீண்டும் உள்ளிடுங்கள்</string>
     <string name="onboarding_security_pin_help">4 முதல் 6 இலக்கங்கள். அதை மீட்க வழி இல்லை, எனவே நினைவில் நிற்பதையே தேர்ந்தெடுங்கள்.</string>
-    <string name="onboarding_security_optional">இப்போதே தேர்ந்தெடுங்கள் — இதைப் பிறகு இயக்க இந்தப் பதிப்பில் அமைப்புகள் திரை இல்லை.</string>
+    <string name="onboarding_security_optional">விருப்பத்தேர்வு. பிறகு அமைப்புகளில் இயக்கலாம் அல்லது நிறுத்தலாம்.</string>
     <string name="onboarding_security_error_pin_short">PIN-இல் 4 முதல் 6 இலக்கங்கள் இருக்க வேண்டும்.</string>
     <string name="onboarding_security_error_pin_mismatch">அந்த இரு PIN-களும் வேறுவேறு.</string>
 </resources>

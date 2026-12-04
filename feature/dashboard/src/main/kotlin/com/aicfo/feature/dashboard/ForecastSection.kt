@@ -1,11 +1,16 @@
 package com.aicfo.feature.dashboard
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
+import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.domain.engines.forecast.CashFlowForecast
@@ -29,6 +34,9 @@ import com.aicfo.domain.engines.forecast.ScheduledItem
  * Changelog: 2026-09-19 — Created for issue 9.2.
  *            2026-09-19 — Issue 9.3: the seasonal term beside the components, and a line per
  *            month it moves ([SeasonalLines]).
+ *            2026-12-03 — UI audit: renders as one tightly spaced group; everything after the crunch
+ *            line folds behind "How is this worked out?".
+ *            2026-12-03 — UI audit: the 90 days drawn as a band chart against the buffer.
  *
  * Input:  [forecast] — or `null`. Output: the composition.
  */
@@ -36,23 +44,32 @@ import com.aicfo.domain.engines.forecast.ScheduledItem
 internal fun ForecastSection(forecast: CashFlowForecast?) {
     val lowest = forecast?.lowest ?: return
 
-    Text(text = stringResource(R.string.dashboard_forecast_label))
-    Text(
-        text =
-            stringResource(
-                R.string.dashboard_forecast_lowest,
-                maskedAmount(lowest.p50),
-                DateFormatter.day(lowest.date.toString()),
-                maskedAmount(lowest.p10),
-                maskedAmount(lowest.p90),
-            ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    CrunchLine(forecast)
-    ComponentsLine(forecast)
-    SeasonalLines(forecast)
-    forecast.scheduled.take(NEXT_ITEMS).forEach { item -> ScheduledLine(item) }
-    ProvenanceNotes(forecast)
+    // A tight group, so a section's header sits with its own lines; the Reports column puts the
+    // wide gap between sections. Spacing, not a card: these are facts, not items (UI audit 2026-12-03).
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
+        CfoSectionHeader(title = stringResource(R.string.dashboard_forecast_label))
+        ForecastChart(forecast)
+        Text(
+            text =
+                stringResource(
+                    R.string.dashboard_forecast_lowest,
+                    maskedAmount(lowest.p50),
+                    DateFormatter.day(lowest.date.toString()),
+                    maskedAmount(lowest.p10),
+                    maskedAmount(lowest.p90),
+                ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        CrunchLine(forecast)
+        // The lowest point and the crunch stay in view; the components, the seasonal terms, the next
+        // items and the provenance fold behind a tap (UI audit 2026-12-03: "text heavy").
+        CfoWorking {
+            ComponentsLine(forecast)
+            SeasonalLines(forecast)
+            forecast.scheduled.take(NEXT_ITEMS).forEach { item -> ScheduledLine(item) }
+            ProvenanceNotes(forecast)
+        }
+    }
 }
 
 /**

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -44,7 +45,8 @@ class InsightFeedSectionTest {
                 R.plurals.dashboard_insights_crunch,
                 3,
                 3,
-                "Oct 11, 2026",
+                // Indian order since 2026-12-04, whatever the phone region.
+                "11 Oct 2026",
                 "₹1,200.00",
                 "₹5,000.00",
             ),
@@ -117,10 +119,26 @@ class InsightFeedSectionTest {
                 }
             }
         }
+        openWorking()
     }
 
     private fun text(
         id: Int,
         vararg args: Any,
     ): String = if (args.isEmpty()) compose.activity.getString(id) else compose.activity.getString(id, *args)
+
+    /**
+     * Opens every "How is this worked out?" fold on screen.
+     * Why:    the working is folded behind a tap since the UI audit (2026-12-03); these tests check
+     *         what the working says, so they open it first. Each tap renames that button, so the
+     *         first match is always the next closed one.
+     * Result: every fold open. Input: none. Output: none.
+     */
+    private fun openWorking() {
+        repeat(compose.onAllNodesWithText(SHOW_WORKING).fetchSemanticsNodes().size) {
+            compose.onAllNodesWithText(SHOW_WORKING)[0].performClick()
+        }
+    }
 }
+
+private const val SHOW_WORKING = "How is this worked out?"

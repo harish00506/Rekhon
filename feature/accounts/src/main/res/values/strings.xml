@@ -17,10 +17,11 @@
     <string name="accounts_archive">Close account</string>
     <string name="accounts_unarchive">Reopen account</string>
     <string name="accounts_delete">Delete</string>
+    <string name="accounts_more">More actions for %1$s</string>
     <string name="accounts_archived_label">Closed</string>
     <!-- The list row\'s second line: the institution when there is one, then what it opened with. -->
-    <string name="accounts_row_supporting">%1$s · opened with %2$s</string>
-    <string name="accounts_row_supporting_no_institution">Opened with %1$s</string>
+    <string name="accounts_row_supporting">%1$s, opened with %2$s</string>
+    <string name="accounts_row_supporting_no_institution">opened with %1$s</string>
     <string name="accounts_error_dismiss">Dismiss</string>
     <string name="accounts_error_storage">We couldn\'t reach your saved accounts. Try again.</string>
     <string name="accounts_error_not_found">That account is no longer there.</string>
@@ -59,15 +60,17 @@
         negative amount.</string>
     <!-- Issue 2.6 (FR-ACC-005): the opt-out, for an account that is open but not yours to count. -->
     <string name="account_editor_include_in_networth">Count towards net worth</string>
-    <string name="account_editor_include_in_networth_help">Turn this off for an account you use but
-        do not own — a company card, or one you hold for someone else. It stays in your list either
-        way.</string>
+    <string name="account_editor_include_in_networth_help">Turn this off for an account you use but do not own, like a company card. It stays in your list.</string>
     <string name="account_editor_save">Save</string>
     <string name="account_editor_cancel">Cancel</string>
     <string name="account_editor_error_validation">Check what you entered - the name, the amounts, and any
         dates or days.</string>
 
     <!-- FR-ACC-001\'s eleven types. The stored codes live in AccountType; these are only labels. -->
+    <string name="account_type_group_everyday">Everyday</string>
+    <string name="account_type_group_borrowing">Borrowing</string>
+    <string name="account_type_group_investments">Investments</string>
+    <string name="account_type_group_other">Property and other</string>
     <string name="account_type_bank">Bank account</string>
     <string name="account_type_cash">Cash</string>
     <string name="account_type_credit_card">Credit card</string>
@@ -92,11 +95,7 @@
     <!-- Card APR follow-up to 7.5: the order-of-operations screen ranks a card by this rate, and
          treats a card without one as high-interest. Percent, as the card's statement quotes it. -->
     <string name="account_editor_card_apr">Annual interest rate (%)</string>
-    <string name="account_editor_card_help">The limit and both days are needed together — without
-        all three the app cannot work out your billing cycle, and nothing else in this section can be
-        saved. The statement amount and minimum are optional; add them and you\'ll get a reminder
-        before the payment is due. The interest rate is optional too; without it, the card is treated
-        as high-interest when the app suggests what to pay off first.</string>
+    <string name="account_editor_card_help">The limit and both days are needed together. Add the statement amount and minimum to get a reminder before the due date. Without an interest rate, the card counts as high-interest.</string>
 
     <!-- Issue 6.1: the utilisation bar on a credit-card row. The figure shown is the LIVE one -
          everything currently owed - and it says so, because the app also holds a statement figure
@@ -119,14 +118,12 @@
     <string name="account_editor_loan_tenure">Tenure (months)</string>
     <string name="account_editor_loan_first_emi">First EMI date (YYYY-MM-DD)</string>
     <string name="account_editor_loan_emi_override">Your bank\'s EMI (optional)</string>
-    <string name="account_editor_loan_help">The amount, rate, tenure and first EMI date are needed
-        together - without all four there is no schedule to work out. Leave the EMI blank and the app
-        calculates it; enter your bank\'s own figure if it differs and the app will use that instead.</string>
+    <string name="account_editor_loan_help">Amount, rate, tenure and first EMI date are needed together. Leave the EMI blank to have it calculated, or enter the figure from your bank.</string>
 
     <!-- Issue 6.2: the next instalment on a loan row. Both halves of the split are shown and they
          sum to the EMI above them, so the reader can check the line rather than trust it (P-02). -->
     <string name="accounts_loan_next_emi">Next EMI %1$s on %2$s</string>
-    <string name="accounts_loan_split">%1$s principal · %2$s interest</string>
+    <string name="accounts_loan_split">%1$s principal, %2$s interest</string>
     <string name="accounts_loan_next_emi_description">Next EMI %1$s, due %2$s. %3$s goes to
         principal and %4$s to interest.</string>
     <string name="accounts_loan_no_terms">Add this loan\'s amount, rate and tenure</string>
@@ -143,8 +140,7 @@
     <string name="accounts_investments_open">Holdings</string>
 
     <string name="holdings_title">Holdings</string>
-    <string name="holdings_empty">Nothing here yet. Add a fund, a stock or a deposit and the app can
-        work out what it is worth and what it has returned.</string>
+    <string name="holdings_empty">Nothing here yet. Add a fund, stock or deposit to see what it is worth and what it has returned.</string>
     <string name="holdings_add">Add a holding</string>
     <string name="holdings_add_lot">Add a purchase or sale</string>
     <string name="holdings_delete">Delete</string>
@@ -253,4 +249,9 @@
         does not recommend specific securities or funds, and it is not SEBI-registered investment
         advice. Every figure here is computed from what you entered - tap a number to see its
         inputs.</string>
+    <string name="accounts_net_worth_label">Total net worth</string>
+    <string name="accounts_own">Own</string>
+    <string name="accounts_owe">Owe</string>
+    <string name="accounts_debts_link">Your debts</string>
+    <string name="accounts_vehicles_link">Vehicles</string>
 </resources>

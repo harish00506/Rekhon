@@ -42,6 +42,7 @@ import java.util.Locale
  * What: provides a locale-configured `Context`, `Configuration` and layout direction to [content].
  * Result: every `stringResource` below this point resolves in the chosen language.
  * Changelog: 2026-09-28 — Created for issue 10.8.
+ *            2026-12-04 — Also sets the JVM default locale, so `DateFormatter` follows the choice.
  *
  * Input:  [language] — the stored choice; [LanguageSetting.SYSTEM] leaves the composition alone.
  *         [content] — the app.
@@ -53,6 +54,9 @@ internal fun LocalisedContent(
     content: @Composable () -> Unit,
 ) {
     val tag = language.tag
+    // Before anything below composes: dates and other `Locale.getDefault()` reads must follow the
+    // choice too, not only `stringResource` (screen review 2026-12-04).
+    remember(tag) { mirrorDefaultLocale(tag) }
     if (tag == null) {
         SystemLanguageMirror(tag = null)
         content()
@@ -106,6 +110,23 @@ private fun Context.speaking(
 
         override fun getAssets(): AssetManager = configured.assets
     }
+}
+
+/**
+ * Makes `Locale.getDefault()` speak the chosen language.
+ * Why:    the composition's resources follow the choice, but `DateFormatter.day` reads the JVM
+ *         default, which below Android 13 stays the phone's. A Hindi screen then said "11 Oct 2026"
+ *         in the middle of a Hindi sentence (screen review 2026-12-04). Money formatting is
+ *         unaffected: `MoneyFormatter` hardcodes Indian grouping and Latin digits, and
+ *         `LocaleFormattingTest` pins that for every shipped language.
+ * Result: the default locale is [tag]'s, or the phone's own when [tag] is `null`.
+ * Input:  [tag] — BCP-47, or `null` to follow the phone. Output: the locale now in force.
+ * Changelog: 2026-12-04 — Created.
+ */
+internal fun mirrorDefaultLocale(tag: String?): Locale {
+    val wanted = tag?.let(Locale::forLanguageTag) ?: Resources.getSystem().configuration.locales[0]
+    Locale.setDefault(wanted)
+    return wanted
 }
 
 /**

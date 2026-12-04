@@ -2,7 +2,6 @@ package com.aicfo.feature.advisor
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -24,6 +23,7 @@ import org.robolectric.RobolectricTestRunner
  *       degenerate case where the strategies agree, the evidence line, and the empty states.
  * Result: the working is on screen, in the app's own words.
  * Changelog: 2026-09-26 — Created for issue 10.3.
+ *            2026-12-04 — Each answer's inputs line (Laws of UX review, Working Memory).
  */
 @RunWith(RobolectricTestRunner::class)
 class SimulatorsScreenTest {
@@ -72,10 +72,52 @@ class SimulatorsScreenTest {
     }
 
     @Test
+    fun `the prepay answer opens with the inputs that produced it`() {
+        show(
+            SimulatorsUiState(
+                debts = FakeSimulatorRepository.DEBTS,
+                selectedAccountId = "account:loan",
+                lumpSumRupees = "500000",
+                prepay = FakeSimulatorRepository.PREPAY,
+            ),
+        )
+
+        composeRule.onNodeWithText("For ₹5,00,000.00 against Home loan, at 12% return and 30% tax:")
+            .performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `without a loan or a sum the prepay answer restates nothing`() {
+        show(SimulatorsUiState(debts = FakeSimulatorRepository.DEBTS, prepay = FakeSimulatorRepository.PREPAY))
+
+        composeRule.onNodeWithText("For ", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the payoff answer opens with the spare money it assumed`() {
+        show(
+            SimulatorsUiState(
+                debts = FakeSimulatorRepository.DEBTS,
+                extraMonthlyRupees = "5000",
+                payoff = FakeSimulatorRepository.PAYOFF,
+            ),
+        )
+
+        composeRule.onNodeWithText("With ₹5,000.00 extra a month:").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a payoff with no spare money says so rather than showing zero`() {
+        show(SimulatorsUiState(debts = FakeSimulatorRepository.DEBTS, payoff = FakeSimulatorRepository.PAYOFF))
+
+        composeRule.onNodeWithText("With no extra each month:").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
     fun `each answer says which engine and rule produced it`() {
         show(SimulatorsUiState(debts = FakeSimulatorRepository.DEBTS, prepay = FakeSimulatorRepository.PREPAY))
 
-        composeRule.onNodeWithText("From AI-SIM v1.0 · RULE-PREPAY-VS-INVEST").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("From AI-SIM v1.0, RULE-PREPAY-VS-INVEST").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -88,12 +130,14 @@ class SimulatorsScreenTest {
     }
 
     @Test
-    fun `with no loans there is nothing to prepay, and the button is dead`() {
+    fun `with no loans there is nothing to prepay, and no dead button`() {
         show(SimulatorsUiState(debts = emptyList()))
 
         composeRule.onNodeWithText("No loans on file, so there is nothing to prepay.")
             .performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Compare them").performScrollTo().assertIsNotEnabled()
+        // Since the UI audit (2026-12-03) the card says why and stops: no fields, no disabled button.
+        composeRule.onNodeWithText("Compare them").assertDoesNotExist()
+        composeRule.onNodeWithText("Compare the two ways").assertDoesNotExist()
         composeRule.onNodeWithText("Nothing is owed, so there is nothing to plan.")
             .performScrollTo().assertIsDisplayed()
     }

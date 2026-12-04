@@ -13,6 +13,8 @@ import org.gradle.kotlin.dsl.dependencies
  *       shared feature dependencies (navigation, lifecycle, coroutines, test doubles).
  * Result: a feature module ready for a StateFlow-driven screen + ViewModel tests.
  * Changelog: 2026-07-19 — Created for issue 1.1.
+ *            2026-11-22 — Installs the ARC-001 / ARC-005 guard, so "stops feature-to-feature coupling
+ *            from creeping in" is enforced instead of hoped for.
  */
 class CfoAndroidFeatureConventionPlugin : Plugin<Project> {
     /**
@@ -25,6 +27,8 @@ class CfoAndroidFeatureConventionPlugin : Plugin<Project> {
                 apply("cfo.android.compose")
                 apply("cfo.hilt")
             }
+            // ARC-001 / ARC-005: a feature depends on no other feature and never on :core:database.
+            enforceModuleBoundaries()
             dependencies {
                 add("implementation", libs.findLibrary("androidx-navigation-compose").get())
                 add("implementation", libs.findLibrary("hilt-navigation-compose").get())

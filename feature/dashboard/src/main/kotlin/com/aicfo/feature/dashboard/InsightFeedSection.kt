@@ -8,6 +8,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
@@ -59,7 +61,7 @@ internal fun InsightFeedSection(
     onSnooze: (String) -> Unit,
 ) {
     if (insights.isEmpty()) return
-    Text(text = stringResource(R.string.dashboard_insights_label))
+    CfoSectionHeader(title = stringResource(R.string.dashboard_insights_label))
     insights.forEach { card ->
         InsightCard(card = card, onDismiss = onDismiss, onSnooze = onSnooze)
     }
@@ -72,6 +74,7 @@ internal fun InsightFeedSection(
  *         (§14's anti-anxiety tone, applied to the feed).
  * Result: the composition. Input: [card]; [onDismiss]; [onSnooze]. Output: none.
  * Changelog: 2026-09-20 — Created for issue 9.5.
+ *            2026-12-03 — UI audit: the source line folds behind "How is this worked out?".
  */
 @Composable
 private fun InsightCard(
@@ -94,17 +97,20 @@ private fun InsightCard(
         text = stringResource(insight.type.action()),
         style = MaterialTheme.typography.bodySmall,
     )
-    Text(
-        text =
-            stringResource(
-                R.string.dashboard_insights_evidence,
-                insight.sourceEngineId,
-                insight.sourceEngineVersion,
-                insight.citations.joinToString(", ") { "${it.ruleId} v${it.ruleVersion}" },
-            ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    // The source folds behind a tap; the finding and what to do stay in view (UI audit 2026-12-03).
+    CfoWorking {
+        Text(
+            text =
+                stringResource(
+                    R.string.dashboard_insights_evidence,
+                    insight.sourceEngineId,
+                    insight.sourceEngineVersion,
+                    insight.citations.joinToString(", ") { "${it.ruleId} v${it.ruleVersion}" },
+                ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     Row {
         TextButton(onClick = { onSnooze(card.id) }) { Text(stringResource(R.string.dashboard_insights_later)) }
         TextButton(onClick = { onDismiss(card.id) }) { Text(stringResource(R.string.dashboard_insights_dismiss)) }

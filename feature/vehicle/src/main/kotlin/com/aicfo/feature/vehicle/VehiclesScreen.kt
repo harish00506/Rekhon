@@ -14,7 +14,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -22,7 +26,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.vehicle.VehicleClass
 
@@ -65,8 +71,13 @@ internal fun VehiclesContent(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(stringResource(R.string.vehicles_title), style = MaterialTheme.typography.headlineSmall)
-        Text(stringResource(R.string.vehicles_intro), style = MaterialTheme.typography.bodyMedium)
+        // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
+        CfoTopBar(title = stringResource(R.string.vehicles_title), onBack = onDone)
+        Text(
+            stringResource(R.string.vehicles_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (uiState.errorCode != null) {
             Text(stringResource(R.string.vehicles_error), style = MaterialTheme.typography.bodyMedium)
         }
@@ -76,9 +87,31 @@ internal fun VehiclesContent(
         uiState.vehicles.forEach { entry ->
             VehicleCard(entry = entry, uiState = uiState, onEvent = onEvent)
         }
+        AddVehicleSection(uiState, onEvent)
+        CfoFootnote(stringResource(R.string.vehicles_nothing_booked))
+    }
+}
+
+/**
+ * The add form, or a button that opens it once a vehicle exists.
+ * Why:    the form sat open under every list of vehicles, so a household with a car always had a
+ *         second, empty card asking for another (screen review 2026-12-04; Hick, Selective
+ *         Attention). With no vehicle the form is the screen's whole point and stays open; it also
+ *         stays open while a name is half typed, so nothing typed is hidden.
+ * Result: the form, or "Add another vehicle". It closes again once a vehicle is added.
+ * Input:  [uiState]; [onEvent]. Output: none. Changelog: 2026-12-04 — Created.
+ */
+@Composable
+private fun AddVehicleSection(
+    uiState: VehiclesUiState,
+    onEvent: (VehiclesEvent) -> Unit,
+) {
+    var adding by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(uiState.vehicles.size) { adding = false }
+    if (uiState.vehicles.isEmpty() || adding || uiState.newLabel.isNotBlank()) {
         AddVehicleCard(uiState, onEvent)
-        Text(stringResource(R.string.vehicles_nothing_booked), style = MaterialTheme.typography.labelSmall)
-        CfoSecondaryButton(text = stringResource(R.string.vehicles_back), onClick = onDone)
+    } else {
+        CfoSecondaryButton(text = stringResource(R.string.vehicles_add_another), onClick = { adding = true })
     }
 }
 

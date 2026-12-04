@@ -1,5 +1,6 @@
 package com.aicfo.core.designsystem.component
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -8,11 +9,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import com.aicfo.core.designsystem.R
 import com.aicfo.core.designsystem.theme.CfoAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
+import com.aicfo.core.model.MoneyFormatter
 
 /**
  * Renders a monetary amount — the one component every screen in this app will use.
@@ -35,6 +38,9 @@ import com.aicfo.core.model.Money
  * formatted amount, which is terse but never wrong.
  *
  * Changelog: 2026-08-16 — Issue 5.3: honours [LocalPrivacyBlur].
+ *            2026-11-25 — Rekhon redesign: optional [style] for hero figures.
+ *            2026-12-03 — Rendering shared with [CfoHeadlineAmountText] via `AmountLine` (ADR-0085).
+ *            2026-12-04 — `showSign = false` also drops the sign colour; the text colour is used.
  *
  * **The privacy blur is read here, not passed in** (issue 5.3). Fourteen call sites render an
  * amount through this component and none of them has to know the feature exists — which is the
@@ -45,9 +51,13 @@ import com.aicfo.core.model.Money
  *
  * Input:  [amount] — the value, `Long` paise; [modifier]; [contentDescription] — localised
  *         wording from the caller, used only when the blur is off; [showSign] — false only where a
- *         sign would be noise, such as a column that is already labelled "spending"; [textAlign].
+ *         sign would be noise, such as a column that is already labelled "spending"; [textAlign];
+ *         [style] — `CfoAmountTextStyle` by default, `CfoHeroAmountTextStyle` on a hero card;
+ *         [color] — `null` keeps the sign colour (the text colour when [showSign] is false), a
+ *         hero card passes its on-accent colour.
  * Output: the rendered amount, or its mask.
  */
+@Suppress("LongParameterList") // A Compose component: every parameter after `amount` is an optional, defaulted slot.
 @Composable
 fun CfoAmountText(
     amount: Money,
@@ -55,6 +65,8 @@ fun CfoAmountText(
     contentDescription: String? = null,
     showSign: Boolean = true,
     textAlign: TextAlign? = null,
+    style: TextStyle = CfoAmountTextStyle,
+    color: Color? = null,
 ) {
     val blurred = LocalPrivacyBlur.current
     val formatted = maskedAmount(amount)
@@ -68,11 +80,72 @@ fun CfoAmountText(
             // A negative amount already carries its own minus from the formatter.
             else -> formatted
         }
-    val announced = if (blurred) stringResource(R.string.cfo_amount_hidden) else contentDescription ?: text
+    // No sign, no sign colour: colour only reinforces the sign (above), so an unsigned figure (a
+    // debt, a tax total, a budget, a transfer's size) takes the text colour. Green on "you owe
+    // ₹80,000" read as good news (screen review 2026-12-04).
+    val ink = color ?: if (showSign) null else LocalContentColor.current
+    AmountLine(amount, text, modifier, contentDescription, textAlign, style, ink)
+}
+
+/**
+ * A headline figure — a hero card's one number — to the nearest rupee (ADR-0085).
+ *
+ * Why:  the laws-of-UX review found two paise digits competing with the one number a hero card
+ *       exists for. This shows it to the nearest rupee (`MoneyFormatter.formatWhole`, half-even),
+ *       for display only: the [Money] is untouched, and the working beneath a hero keeps paise so it
+ *       still sums exactly (P-02). Never signed with "+": a headline is a balance, not an inflow; a
+ *       negative keeps its minus. A separate component rather than a flag on [CfoAmountText], so
+ *       neither takes more parameters than a reader can hold, and the privacy blur applies the same.
+ * Result: the rounded figure, or the same mask any amount gets.
+ * Input:  [amount]; [modifier]; [contentDescription] — the caller's wording, dropped while blurred;
+ *         [style] — usually `CfoHeroAmountTextStyle`; [color] — the hero's on-colour, or `null`.
+ * Output: the rendered figure.
+ * Changelog: 2026-12-03 — Created (ADR-0085).
+ */
+@Composable
+fun CfoHeadlineAmountText(
+    amount: Money,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+    style: TextStyle = CfoAmountTextStyle,
+    color: Color? = null,
+) {
+    val text = if (LocalPrivacyBlur.current) maskedAmount(amount) else MoneyFormatter.formatWhole(amount)
+    AmountLine(amount, text, modifier, contentDescription, textAlign = null, style = style, color = color)
+}
+
+/**
+ * The one-line rendering both amount components share.
+ * Why:    the no-wrap rule, the blur-aware announcement and the sign colour are stated once, so a
+ *         headline and an ordinary amount cannot drift apart on any of them.
+ * Result: the text, never wrapped. Input: [amount] — for colour; [text] — already formatted or
+ *         masked; [modifier]; [contentDescription]; [textAlign]; [style]; [color].
+ * Output: none.
+ * Changelog: 2026-12-03 — Extracted from CfoAmountText when CfoHeadlineAmountText arrived (ADR-0085).
+ */
+@Suppress("LongParameterList") // The shared body of two components; every argument is one of their slots.
+@Composable
+private fun AmountLine(
+    amount: Money,
+    text: String,
+    modifier: Modifier,
+    contentDescription: String?,
+    textAlign: TextAlign?,
+    style: TextStyle,
+    color: Color?,
+) {
+    val announced =
+        if (LocalPrivacyBlur.current) {
+            stringResource(
+                R.string.cfo_amount_hidden,
+            )
+        } else {
+            contentDescription ?: text
+        }
     Text(
         text = text,
-        style = CfoAmountTextStyle,
-        color = amountColor(amount),
+        style = style,
+        color = color ?: amountColor(amount),
         textAlign = textAlign,
         // An amount must never wrap. At 200% font the screenshot test caught "-₹2,450.0" breaking
         // with the final "0" on the next line — which reads as a completely different number.

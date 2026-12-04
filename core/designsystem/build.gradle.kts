@@ -12,4 +12,6 @@ android {
 dependencies {
     // Money + MoneyFormatter (issue 1.2): amounts are formatted in one place, never re-implemented.
     implementation(project(":core:model"))
+    // Rekhon redesign: the icon set behind CfoIcons. Features never import it directly.
+    implementation(libs.androidx.compose.material.icons.extended)
 }

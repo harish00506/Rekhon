@@ -16,6 +16,7 @@ import java.math.BigInteger
  *       three digits, then twos — so the rule is written down rather than delegated.
  * Result: one canonical amount string, identical on every JVM and device, safe to assert on.
  * Changelog: 2026-07-25 — Created for issue 1.2 (AC3).
+ *            2026-12-03 — formatWhole, for headline figures (ADR-0085).
  *
  * Lives in `:core:model` rather than the UI layer because this uses only Kotlin/JVM stdlib — no
  * Android import, so ARC-002 holds and engines can format for logs and exports too.
@@ -58,6 +59,46 @@ object MoneyFormatter {
         val paise = digits.takeLast(PAISE_DIGITS)
         val sign = if (amount.minor < 0L) "-" else ""
         return "$sign$RUPEE_SIGN$rupees.$paise"
+    }
+
+    /**
+     * Formats an amount to the nearest whole rupee, for a headline figure (ADR-0085).
+     *
+     * Why:  the laws-of-UX review found that `₹34,600.00` on a hero card spends two digits on paise
+     *       nobody budgets in, on the one number the screen exists for. This drops them **for display
+     *       only** — the [Money] itself is untouched, every calculation still runs in paise (MNY-001),
+     *       and the line-by-line working beneath a hero keeps [format]'s exact form so the sum can
+     *       still be checked to the paisa (P-02).
+     * What:   the magnitude as an exact [BigInteger] (as in [format], so `Long.MIN_VALUE` cannot
+     *         overflow), rounded to rupees **half-even** — CLAUDE.md §3's rounding rule — then
+     *         grouped 2,2,3 with the minus before the ₹. A negative amount that rounds to nothing
+     *         shows as `₹0`, not `-₹0`: a sign on zero would claim a direction that is not there.
+     * Result: e.g. `₹34,600`; `-₹1,23,457` for −₹1,23,456.78; `₹0` for −₹0.40.
+     * Input:  [amount] — any [Money].
+     * Output: the display string, with no decimal point.
+     * Changelog: 2026-12-03 — Created for the laws-of-UX review's headline figures (ADR-0085).
+     */
+    fun formatWhole(amount: Money): String {
+        val parts = BigInteger.valueOf(amount.minor).abs().divideAndRemainder(PAISE_PER_RUPEE)
+        val rupees = parts[0] + roundUpUnit(parts[0], parts[1])
+        val sign = if (amount.minor < 0L && rupees.signum() > 0) "-" else ""
+        return "$sign$RUPEE_SIGN${groupIndian(rupees.toString())}"
+    }
+
+    /**
+     * Result: `1` when half-even rounding takes [rupees] up for a remainder of [paise], else `0`.
+     * Input:  [rupees] — the whole part, non-negative; [paise] — the remainder, `0..99`.
+     * Output: [BigInteger] `0` or `1`.
+     * Changelog: 2026-12-03 — Created with [formatWhole].
+     */
+    private fun roundUpUnit(
+        rupees: BigInteger,
+        paise: BigInteger,
+    ): BigInteger {
+        val half = BigInteger.valueOf(PAISE_IN_A_RUPEE / 2)
+        val comparison = paise.compareTo(half)
+        val up = comparison > 0 || (comparison == 0 && rupees.testBit(0))
+        return if (up) BigInteger.ONE else BigInteger.ZERO
     }
 
     /**

@@ -6,7 +6,7 @@
 -->
 <resources>
     <string name="market_title">ಇಂದು ಹೂಡಿಕೆಗೆ ಒಳ್ಳೆಯ ದಿನವೇ?</string>
-    <string name="market_intro">ನಿಜವಾಗಿ ಅಳೆಯಲು ಸಾಧ್ಯವಾದುದರಲ್ಲಿ ಒಂದು ಅಂಕ — ಈ ಆ್ಯಪ್ ಈಗಾಗಲೇ ಉಳಿಸಿಕೊಂಡ ಬೆಲೆಗಳಿಂದಲೇ. ಇದೇ ತೀರ್ಪಿನ ನಂತರ ಎಷ್ಟು ಬಾರಿ ಬೆಲೆ ಏರಿತು ಎಂಬುದರೊಂದಿಗೆ ತೋರಿಸಲಾಗಿದೆ — ಮತ್ತು ಇದು ಏನನ್ನೂ ಖರೀದಿಸುವುದಿಲ್ಲ.</string>
+    <string name="market_intro">ಈ ಆ್ಯಪ್ ಈಗಾಗಲೇ ಉಳಿಸಿಕೊಂಡ ಬೆಲೆಗಳಿಂದ ಒಂದು ಅಂಕ, ಇದೇ ತೀರ್ಪಿನ ನಂತರ ಎಷ್ಟು ಬಾರಿ ಬೆಲೆ ಏರಿತು ಎಂಬುದರೊಂದಿಗೆ.</string>
     <string name="market_empty">ಅಂಕ ನೀಡಲು ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ಬೆಲೆ-ಕೀಲಿ ಇರುವ ಹೂಡಿಕೆಯೊಂದನ್ನು ಸೇರಿಸಿ; ಬೆಲೆಗಳು ಬರುತ್ತಿದ್ದಂತೆ ಇತಿಹಾಸ ಬೆಳೆಯುತ್ತದೆ.</string>
     <string name="market_verdict_strong">ಇಂದು ಹೂಡಿಕೆಗೆ ಬಲವಾದ ದಿನದಂತೆ ಕಾಣುತ್ತದೆ.</string>
     <string name="market_verdict_good">ಇಂದು ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಉತ್ತಮವಾಗಿದೆ.</string>
@@ -47,7 +47,7 @@
         <item quantity="other">%d ದಿನಗಳ ಹಿಂದಿನ ಬೆಲೆ.</item>
     </plurals>
     <string name="market_as_of_today">ಇಂದಿನ ಬೆಲೆ.</string>
-    <string name="market_evidence">%1$s v%2$s ಇಂದ · %3$s</string>
+    <string name="market_evidence">%1$s v%2$s ಇಂದ, %3$s</string>
     <string name="market_nothing_bought">ಈ ಪರದೆ ಏನನ್ನೂ ಖರೀದಿಸುವುದಿಲ್ಲ. ಅದು ಅಂಕ ನೀಡುತ್ತದೆ, ತನ್ನ ಲೆಕ್ಕ ತೋರಿಸುತ್ತದೆ, ನಿರ್ಧಾರ ನಿಮ್ಮದು.</string>
     <string name="market_back">ಹಿಂದೆ</string>
 </resources>

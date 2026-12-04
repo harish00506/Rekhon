@@ -146,6 +146,35 @@ class SettingsStoreTest {
         }
 
     /**
+     * Input:  a fresh store (Rekhon redesign, ADR-0083).
+     * Output: asserts no accent is stored, so the app opens in the design's default mint.
+     */
+    @Test
+    fun `a new install has no accent and so uses the default`() =
+        scope.runTest {
+            open()
+
+            assertNull(store.observe().first().getOrNull()!!.accentHex)
+        }
+
+    /**
+     * Input:  an accent written, then cleared with `null`.
+     * Output: asserts the hex round-trips exactly, and that clearing returns to "no accent" — the
+     *         reset button in settings depends on both.
+     */
+    @Test
+    fun `an accent round-trips and can be cleared`() =
+        scope.runTest {
+            open()
+            assertWritten(store.setAccentHex("#6D28D9"))
+            assertEquals("#6D28D9", store.observe().first().getOrNull()!!.accentHex)
+
+            assertWritten(store.setAccentHex(null))
+
+            assertNull(store.observe().first().getOrNull()!!.accentHex)
+        }
+
+    /**
      * Input:  a zone that is set and then cleared to the empty string.
      * Output: asserts an empty value reads back as `null`, i.e. "unset". proto3 has no null, so
      *         without this mapping the Clock would be handed `""` as a zone id and throw.

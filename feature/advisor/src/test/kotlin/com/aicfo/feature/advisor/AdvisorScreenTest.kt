@@ -45,7 +45,7 @@ class AdvisorScreenTest {
         show(AdvisorUiState(card = FakePurchaseAdvisorRepository.card(Verdict.STRETCH)))
 
         composeRule.onNodeWithText("A stretch").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Headphones · ₹30,000.00").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Headphones, ₹30,000.00").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(
             "You can do this, with something to accept below.",
         ).performScrollTo().assertIsDisplayed()
@@ -55,7 +55,7 @@ class AdvisorScreenTest {
     fun `each gate shows what it concluded and the figures behind it`() {
         show(AdvisorUiState(card = FakePurchaseAdvisorRepository.card()))
 
-        composeRule.onNodeWithText("Money available · Fine").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Money available: Fine").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Money available now: ₹1,00,000.00").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Left afterwards: ₹70,000.00").performScrollTo().assertIsDisplayed()
         // A ratio is shown as a percentage, never as the basis points the engine speaks (MNY-002).
@@ -86,7 +86,7 @@ class AdvisorScreenTest {
     fun `the card says which engine and rules decided it`() {
         show(AdvisorUiState(card = FakePurchaseAdvisorRepository.card()))
 
-        composeRule.onNodeWithText("From AI-PA v1.0 · RULE-PA-GATES").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("From AI-PA v1.0, RULE-PA-GATES").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -110,7 +110,7 @@ class AdvisorScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Fridge · Not now").performScrollTo().performClick()
+        composeRule.onNodeWithText("Fridge: Not now").performScrollTo().performClick()
 
         assertEquals("purchase:1", opened)
     }
@@ -121,8 +121,8 @@ class AdvisorScreenTest {
         // seven would be the friction it exists to prevent (§13.3.1).
         show(AdvisorUiState(buyList = listOf(FakeBuyListRepository.entry())))
 
-        composeRule.onNodeWithText("Standing desk · ₹8,000.00").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Want score 50 · Parked for now").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Standing desk, ₹8,000.00").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Want score 50: Parked for now").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Worth a few questions").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Is this a need or a want?").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("How often would you use it?").assertDoesNotExist()
@@ -172,7 +172,7 @@ class AdvisorScreenTest {
             ),
         )
 
-        composeRule.onNodeWithText("Want score 25 · Maybe drop this one").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Want score 25: Maybe drop this one").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Because you said:").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(
             "you already own something that does this (-20)",

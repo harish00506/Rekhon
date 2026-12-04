@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +21,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -69,6 +72,7 @@ fun OnboardingScreen(
  * Result: the rendered step plus its actions.
  * Input:  [uiState]; [onEvent] — events up (ARC-004); [modifier]. Output: the composition.
  * Changelog: 2026-07-25 — Created for issue 2.1.
+ *            2026-12-04 — Each step opens scrolled to its top.
  */
 @Composable
 fun OnboardingContent(
@@ -76,20 +80,24 @@ fun OnboardingContent(
     onEvent: (OnboardingEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scroll = rememberScrollState()
+    // Each step opens at its top. One scroll state served every step, so step 6 opened where
+    // step 5 had been scrolled to, below its own title (onboarding walk 2026-12-04).
+    LaunchedEffect(uiState.step) { scroll.scrollTo(0) }
     Column(
         // Scrollable on purpose: at a 200% font setting the quick-setup step is taller than a
         // phone, and a step whose Next button cannot be reached is a dead end.
         modifier =
             modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(
-            text = stringResource(R.string.onboarding_step_of, uiState.stepNumber, uiState.stepCount),
-            style = MaterialTheme.typography.labelLarge,
-        )
+        // Laws-of-UX review (ADR-0085, goal-gradient): progress is drawn, not only written.
+        val stepText = stringResource(R.string.onboarding_step_of, uiState.stepNumber, uiState.stepCount)
+        Text(text = stepText, style = MaterialTheme.typography.labelLarge)
+        CfoProgressBar(fraction = uiState.stepNumber.toFloat() / uiState.stepCount, contentDescription = stepText)
         uiState.errorCode?.let { code -> ErrorBanner(code = code, onEvent = onEvent) }
         when (uiState.step) {
             OnboardingStep.WELCOME -> WelcomeStep(uiState = uiState, onEvent = onEvent)
@@ -145,6 +153,7 @@ private fun ErrorBanner(
  *         second Finish tap would attempt a second write.
  * Result: the action row. Input: [uiState], [onEvent]. Output: the composition.
  * Changelog: 2026-07-25 — Created for issue 2.1.
+ *            2026-11-29 — Next fills the row; Skip became a text link (ADR-0085).
  */
 @Composable
 private fun StepActions(
@@ -154,7 +163,9 @@ private fun StepActions(
     if (uiState.isSaving) {
         Text(text = stringResource(R.string.onboarding_saving))
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+    // Laws-of-UX review (ADR-0085, Fitts + Hick): Next fills the row so it is the obvious, easy
+    // target; Back stays small beside it; Skip drops to a text link below.
+    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm), modifier = Modifier.fillMaxWidth()) {
         if (uiState.canGoBack) {
             CfoSecondaryButton(
                 text = stringResource(R.string.onboarding_back),
@@ -165,17 +176,16 @@ private fun StepActions(
             text = stringResource(if (uiState.step.isLast) R.string.onboarding_finish else R.string.onboarding_next),
             onClick = { onEvent(OnboardingEvent.Next) },
             enabled = !uiState.isSaving,
+            modifier = Modifier.weight(1f),
         )
     }
     // Both optional steps offer it (issue 2.5). Before 2.5 quick setup *was* the last step, so
     // `isLast` happened to name the only skippable one; it no longer does, and using it here would
     // have silently moved Skip off quick setup and onto the account step.
     if (uiState.step.isSkippable) {
-        CfoSecondaryButton(
-            text = stringResource(R.string.onboarding_skip),
-            onClick = { onEvent(OnboardingEvent.SkipQuickSetup) },
-            enabled = !uiState.isSaving,
-        )
+        TextButton(onClick = { onEvent(OnboardingEvent.SkipQuickSetup) }, enabled = !uiState.isSaving) {
+            Text(stringResource(R.string.onboarding_skip))
+        }
     }
 }
 

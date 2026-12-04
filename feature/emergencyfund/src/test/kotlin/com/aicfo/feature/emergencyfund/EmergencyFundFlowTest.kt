@@ -146,12 +146,12 @@ class EmergencyFundFlowTest {
     fun `the screen names its rules and frames itself as advice`() {
         setContent(FakeEmergencyFundRepository.plan())
 
+        // The rules sit inside the working since the UI audit (2026-12-03): one tap shows them.
+        compose.onNodeWithText("Show the working").performScrollTo().performClick()
         compose.onNodeWithText("Rules RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(
-            "These figures are worked out from what you have recorded — what you spend on essentials " +
-                "and what is in your savings and cash. They are a guide, not advice about a particular " +
-                "product.",
-        ).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Worked out from what you have recorded. A guide, not advice about a product.")
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     /** Result: renders the screen's body around [plan]. Input: [plan]. Output: none. */

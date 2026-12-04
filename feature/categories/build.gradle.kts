@@ -9,6 +9,9 @@
 // unpicking a feature-to-feature dependency ARC-001 forbids.
 plugins {
     alias(libs.plugins.cfo.android.feature)
+    // ADR-0082: deliberately not in the feature convention plugin (ADR-0066 §2) — this module's
+    // screens get the light/dark/200% renders §21.5 asks for, so it pays the renderer's cost.
+    alias(libs.plugins.paparazzi)
 }
 
 android {

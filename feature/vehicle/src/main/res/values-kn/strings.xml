@@ -6,11 +6,12 @@
 -->
 <resources>
     <string name="vehicles_title">ನಿಮ್ಮ ವಾಹನಗಳು</string>
-    <string name="vehicles_intro">ಆಗಾಗ ಓಡೋಮೀಟರ್ ದಾಖಲಿಸಿ, ಮತ್ತು ಪ್ರತಿ ಸರ್ವಿಸ್‌ಗೆ ಎಷ್ಟು ಖರ್ಚಾಯಿತು ಎಂಬುದನ್ನೂ. ಮುಂದಿನದು ಯಾವಾಗ ಮತ್ತು ಸರಿಸುಮಾರು ಎಷ್ಟು ಎಂದು ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕಿ ನಿಮ್ಮ 90-ದಿನಗಳ ನೋಟದಲ್ಲಿ ಇರಿಸುತ್ತದೆ.</string>
+    <string name="vehicles_intro">ಓಡೋಮೀಟರ್ ಮತ್ತು ಪ್ರತಿ ಸರ್ವಿಸ್‌ನ ಖರ್ಚು ದಾಖಲಿಸಿ. ಮುಂದಿನದು ಯಾವಾಗ ಮತ್ತು ಸರಿಸುಮಾರು ಎಷ್ಟು ಎಂದು ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕುತ್ತದೆ.</string>
     <string name="vehicles_empty">ಇನ್ನೂ ವಾಹನವಿಲ್ಲ. ಒಂದನ್ನು ಸೇರಿಸಿ; ಮೊದಲ ಓದಿನಿಂದಲೇ ಆ್ಯಪ್ ಊಹಿಸಲು ಆರಂಭಿಸುತ್ತದೆ.</string>
     <string name="vehicles_add_label">ಇದನ್ನು ಏನೆಂದು ಕರೆಯುತ್ತೀರಿ?</string>
     <string name="vehicles_add_class">ಇದು ಯಾವ ಬಗೆಯದು?</string>
     <string name="vehicles_add_action">ವಾಹನ ಸೇರಿಸಿ</string>
+    <string name="vehicles_add_another">ಇನ್ನೊಂದು ವಾಹನ ಸೇರಿಸಿ</string>
     <string name="vehicles_class_two_wheeler">ದ್ವಿಚಕ್ರ ವಾಹನ</string>
     <string name="vehicles_class_hatchback">ಹ್ಯಾಚ್‌ಬ್ಯಾಕ್</string>
     <string name="vehicles_class_sedan">ಸೆಡಾನ್</string>
@@ -52,7 +53,7 @@
         <item quantity="one">%d ಸರ್ವಿಸ್</item>
         <item quantity="other">%d ಸರ್ವಿಸ್‌ಗಳು</item>
     </plurals>
-    <string name="vehicles_evidence">%1$s v%2$s ಇಂದ · %3$s</string>
+    <string name="vehicles_evidence">%1$s v%2$s ಇಂದ, %3$s</string>
     <string name="vehicles_nothing_booked">ಏನನ್ನೂ ಬುಕ್ ಮಾಡಿಲ್ಲ, ಪಾವತಿಸಿಯೂ ಇಲ್ಲ — ಇವು ಊಹೆಗಳು.</string>
     <string name="vehicles_back">ಹಿಂದೆ</string>
     <string name="vehicles_error">ಅದು ಉಳಿಯಲಿಲ್ಲ. ನೀವು ಬರೆದದ್ದನ್ನು ಪರಿಶೀಲಿಸಿ.</string>

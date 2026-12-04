@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /*
@@ -76,11 +77,8 @@ internal fun LazyListScope.scheduledSection(
 private fun SectionHeader(
     @StringRes textId: Int,
 ) {
-    Text(
-        text = stringResource(textId),
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.fillMaxWidth().padding(top = CfoDimens.spaceMd),
-    )
+    // Rekhon redesign (ADR-0083): the shared section heading.
+    CfoSectionHeader(title = stringResource(textId))
 }
 
 /**

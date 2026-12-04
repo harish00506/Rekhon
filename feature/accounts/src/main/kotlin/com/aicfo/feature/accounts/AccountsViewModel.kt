@@ -11,6 +11,7 @@ import com.aicfo.data.repository.AccountRepository
 import com.aicfo.data.repository.CreditCardRepository
 import com.aicfo.data.repository.InvestmentRepository
 import com.aicfo.data.repository.LoanRepository
+import com.aicfo.data.repository.NetWorthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +52,7 @@ class AccountsViewModel
         private val cards: CreditCardRepository,
         private val loans: LoanRepository,
         private val investments: InvestmentRepository,
+        private val netWorthRepository: NetWorthRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(AccountsUiState())
 
@@ -66,6 +68,23 @@ class AccountsViewModel
             observeCards()
             observeLoans()
             observeInvestments()
+            observeNetWorth()
+        }
+
+        /**
+         * Keeps the Money tab's net-worth hero current (Rekhon redesign; ADR-0083).
+         * Why:    the design leads the Money tab with net worth, own and owe. The figure is the
+         *         net-worth engine's, read from the same repository the dashboard reads, so the two
+         *         screens cannot disagree. A read failure leaves the hero out rather than raising a
+         *         banner over an accounts list that is fine.
+         * Result: `netWorth` follows every snapshot. Input: none. Output: none.
+         * Changelog: 2026-11-25 — Created.
+         */
+        private fun observeNetWorth() {
+            netWorthRepository.observeCurrent()
+                .onEach { current -> _uiState.update { it.copy(netWorth = current) } }
+                .catch { _uiState.update { it.copy(netWorth = null) } }
+                .launchIn(viewModelScope)
         }
 
         /**

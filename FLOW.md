@@ -35,7 +35,8 @@
     2026-10-09 — Issue 13.4: no call path either. AI-TAX is pure, has no entity and no
         repository, and `TaxMode.IS_ENABLED` is false. Three Epic 13 engines now exist that
         nothing reaches — which is what "design-for" means here, and is recorded so the
-        absence reads as deliberate rather than missed (ADR-0072).
+        absence reads as deliberate rather than missed (ADR-0072). **Superseded 2026-11-29:**
+        `TaxMode` is on and the tax screen reaches AI-TAX — §2.34 (ADR-0084).
     2026-10-09 — Issue 13.5 changed no call path either, and built no engine: its AC is "ADR
         only in v1". Worth one line here for what it *found* about an existing path — the
         receipt flow extracts a GST figure, `ReceiptReviewScreen` shows it, and
@@ -165,6 +166,23 @@ process start
 for the database before unlocking takes the process down — which is why workers check the lock
 before they inject (see shape B).
 
+**The gate opens on the session flag, never ahead of it.** `AppLockViewModel.toUiState` reports
+`UNLOCKED` only when `sessionLock.isUnlocked` is true. With the lock switched off, `init` calls
+`sessionLock.unlock()` in its own coroutine, so the gate stays `CHECKING` (draws nothing) for the
+frame between reading the setting and that call:
+
+```
+AppLockGate ─ uiState
+├─ stored == null                          → LOCKED     (unreadable store fails closed)
+├─ sessionLock.isUnlocked                  → UNLOCKED   → content() → ViewModels may inject the DB
+├─ !stored.enabled  (session not yet open) → CHECKING   → nothing; init's unlock() follows
+└─ else                                    → LOCKED     → LockScreen
+```
+
+Until 2026-11-28 the lock-off branch returned `UNLOCKED` directly and raced `init`; when it won, the
+launch crashed in `provideDatabase` (2 of 12 fresh installs on the emulator — session
+`2026-11-28-persona-test-run-and-the-launch-race.md`).
+
 > **Known limitation, recorded in [ADR-0003](docs/adr/0003-app-lock-gate-and-deferred-user-auth-key.md).**
 > Hilt caches that provider per `@Singleton`, so the check runs on the **first** resolution, not on
 > every later access. It proves "no financial data was read before the first unlock" — the property
@@ -271,12 +289,17 @@ MainViewModel.isPrivacyBlurred : StateFlow<Boolean>
 MainActivity.AppContent
 ├─ (the capture guard used to hang here, armed only while the blur was on — issue 11.2 made it
 │   always-on and moved it to onCreate; see §2.21. The blur now masks text and nothing else.)
-├─ CfoPrivacyBlurToggle(blurred, onToggle)    app chrome, top-end — one tap from ANY screen
+├─ headerAction = { CfoPrivacyBlurToggle(blurred, onToggle) }   null on Onboarding / AddTransaction
 │   ⇡  onToggle → MainViewModel.setPrivacyBlur(enabled)
 │       └─ SettingsStore.setPrivacyBlurEnabled()   persists, then re-emits above
-└─ CompositionLocalProvider(LocalPrivacyBlur provides isBlurred) {
+└─ CompositionLocalProvider(LocalPrivacyBlur provides isBlurred,
+                            LocalHeaderAction provides headerAction) {
        CfoNavHost(...)                        every destination, existing or added later
+         └─ CfoScreenHeader / CfoTopBar      render LocalHeaderAction at the trailing edge
+                                              (CfoTopBar only when the screen passes no action)
    }
+   (UI audit 2026-12-03: the toggle used to float over the graph at top-end; scrolled content
+    slid under it. In the header it scrolls away with the title.)
         ⇣  read at exactly two places, in :core:designsystem
         ├─ CfoAmountText(amount)              14 call sites — the component path
         └─ maskedAmount(amount)               ~24 call sites — the `stringResource("%1$s of %2$s")` path
@@ -779,24 +802,43 @@ the toggle a no-op and watching the test fail. A socket-reachability check was b
 and then **deleted**: on the CI emulator it can never fail, because that image has no route to the
 internet even with the radio on (ADR-0067).
 
-### 2.29 · What the UI actually looks like (issue 12.3)
+### 2.29 · What the UI actually looks like (issue 12.3, then ADR-0082)
 
 **There is no emulator in this project**, so this path is the only one that produces a picture of the
 app before it ships.
 
 ```
 ./gradlew verifyPaparazziDebug          inside unitTests ⇒ a visual diff BLOCKS a merge
-├─ :core:designsystem      3 baselines  every component + both charts, as one gallery
-├─ :feature:dashboard      8            loaded · empty · blurred · hi/kn/ta
-├─ :feature:onboarding     5  ← 12.3    welcome (the privacy pledge) · quick setup
-├─ :feature:transactions   5  ← 12.3    add-transaction empty · filled
-└─ :feature:advisor        5  ← 12.3    stretch · not-now · comfortable
+├─ :app                    4  ← 0082    the lock screen · locked out
+├─ :core:designsystem      3            every component + both charts, as one gallery
+├─ :feature:dashboard     12  ← 0082    dashboard loaded·empty·blurred·hi/kn/ta + order of operations
+├─ :feature:transactions  17  ← 0082    add-txn + ledger + receipt review + bank-alert drafts
+├─ :feature:accounts      17  ← 0082    accounts · editor · holdings · allocation
+├─ :feature:settings      12  ← 0082    settings · consents · erase
+├─ :feature:advisor       10  ← 0082    three verdicts + both simulators
+├─ :feature:goals          8  ← 0082    goals + one goal's evidenced progress
+├─ :feature:budgets        5  ← 0082    planned · suggested · empty
+├─ :feature:chat           5  ← 0082    answered · refused · opening
+├─ :feature:emergencyfund  5  ← 0082    part-funded · evidence open · essentials unknown
+├─ :feature:onboarding     5            welcome (the privacy pledge) · quick setup
+├─ :feature:categories     4  ← 0082    the taxonomy · the editor sheet
+├─ :feature:market         4  ← 0082    a scored instrument · nothing to assess
+└─ :feature:vehicle        4  ← 0082    predictions · empty
+                         ───
+                         115 baselines, 15 modules, every screen in the app
 
 each test renders the STATELESS *Content:
    no wrapping Column, no padding of its own   ⇣ the content already applies both; wrapping it
                                                  renders a screen the app never draws (issue 5.1)
    theme pinned                                ⇣ or baselines move under an unrelated SDK update
    light · dark · fontScale = 2.0f
+
+:app forks a JVM per test class (forkEvery = 1)
+   ⇣ Robolectric and layoutlib each bring an android.* runtime; in a shared JVM the first one in
+     wins, and with 148 tests that was never Paparazzi — "Failed to init Bridge" (ADR-0082)
+
+the same 115 PNGs are what docs/screens/SCREENS.md embeds
+   ⇣ so the screens document cannot go stale without this gate going red
 
 ./gradlew :feature:<m>:recordPaparazziDebug     deliberately MANUAL, never in CI
    ⇣ it makes ANY diff disappear, including one nobody intended — a flag that refreshed baselines
@@ -1139,6 +1181,52 @@ SettingsScreen → "Language" → SettingsEvent.LanguageChosen → SettingsStore
 Amounts do **not** travel this path: `MoneyFormatter` writes the 2,2,3 grouping and ASCII digits
 itself in every locale (ADR-0056 §4). Dates do: `DateFormatter` asks the platform, which is the half
 of §3.5 that is meant to change.
+
+### 2.33 · How the app is coloured, and how the tabs move (ADR-0083)
+
+**Above the lock, like the language.** The light/dark choice and the user's accent hex are read
+from settings alone, so the lock screen is drawn in the user's colours and nothing that opens the
+encrypted database is composed first.
+
+```
+MainActivity.setContent
+└─ AppThemeViewModel.appearance          SettingsStore → theme (field 4) + accent_hex (field 19, "" = mint)
+   └─ AppAppearance.from(snapshot)       a damaged hex falls back to mint on its own; a read failure → defaults
+      └─ CfoTheme(darkTheme, accent)
+         └─ cfoLight/DarkColorScheme(accent)
+            └─ AccentPalette.derive(accent, RekhonPalette.*Pages, INK|WHITE)
+                 fill → primaryContainer · onFill → onPrimaryContainer
+                 readable → primary · soft → secondaryContainer      every pair ≥ 4.5:1
+
+SettingsScreen → AppearanceSection
+├─ ThemeChosen          → AppearanceActions → SettingsStore.setTheme
+├─ AccentInputChanged   → the field only — typing never recolours the app
+├─ ApplyAccent          → HexColor.parse ─ Valid → setAccentHex("#RRGGBB") ─┐
+│                                        └ Invalid → accentError (words)    │ mint stores null
+├─ AccentPresetChosen   → setAccentHex(...)                                  │
+└─ ResetAccent          → setAccentHex(null)                                 ┘
+   ⇣ AppThemeViewModel observes the same store: the whole app redraws on Apply
+
+AppContent
+├─ TopLevelTab.of(currentDestination)   Dashboard · Accounts · Budgets · Reports   (four tabs, UI audit 2026-12-03)
+├─ headerActionFor(entry) → LocalHeaderAction
+│     Dashboard → Row { CfoYouButton → navigate(CfoRoute.Settings) ; CfoPrivacyBlurToggle }
+│     other     → CfoPrivacyBlurToggle         Onboarding / AddTransaction → null
+│   Settings is pushed on top of Home and leaves by CfoTopBar's back arrow (onDone → popBackStack).
+├─ CfoAddTransactionFab only when tab == null && showsFloatingAdd(): Transactions, Holdings
+│   (an allow-list since the 2026-12-03 flow review; elsewhere it covered the screen's own controls —
+│    every tab root has the bar's round add, so FR-TXN-002's one tap holds from any tab)
+├─ bottom inset: tab != null → CfoBottomBar's NavigationBar fills the gesture area itself
+│                tab == null → AppContent's Column pads WindowInsets.navigationBars (bottom)
+│                locked      → AppLockGate pads the LockScreen the same way
+│   (UI audit 2026-12-03: the activity Scaffold now pads top and sides only; padding the bottom
+│    there as well inset the bar twice and left a grey strip under it.)
+└─ CfoTabChrome(tab)                    nothing off the five roots (the FAB stays there)
+   ├─ tab tap      → navigateToTab: popUpTo<Dashboard>{saveState} · singleTop · restoreState
+   ├─ + tap        → CfoRoute.AddTransaction           FR-TXN-002: one tap
+   └─ + long-press → QuickActionsSheet → AddTransaction | ReceiptReview | AccountEditor() | Goals | Chat
+                     (also a TalkBack custom action — a long-press is invisible by ear)
+```
 
 ### 2.1 · The dashboard's headline figure (issue 5.2)
 
@@ -1751,6 +1839,58 @@ repository, never from the engine's own mirror (ADR-0035, ADR-0037).
 **Known divergence, recorded.** Past the gate this path gives the emergency fund its monthly pace
 before the goals; §2.6's waterfall gives it nothing. Re-pointing §2.6 at what this path leaves after
 Stage 3 is ADR-0037's first follow-up.
+
+---
+
+### 2.34 · Debts, tax, and where each tab leads (ADR-0084, ADR-0085)
+
+**Two new screens, each one repository away from an engine.** Neither writes anything (P-07).
+
+```
+CfoRoute.Debts → DebtOverviewScreen → DebtOverviewViewModel
+└─ SimulatorRepository.observeOverview()       re-emits as loans/cards change
+   ├─ observeDebts()                           loans' next instalment + cards with APR, statement, minimum
+   ├─ DebtPayoffSimulator.simulate(extra = 0)  AI-SIM: months + interest at minimums only
+   └─ DebtOverview.of(debts, plan, provenance) sort by rate, sum owed and minimums (paise)
+   "Plan a faster payoff" → CfoRoute.Simulators
+
+CfoRoute.Tax → TaxScreen → TaxViewModel        rupees typed → paise (TaxInputParser); any edit clears the estimate
+└─ TaxRepository.estimate(salary, deductions)
+   └─ TaxEngine.estimate(TaxInput(todayIsoDate = clock.today() in the profile zone, …))
+      → verdict · limitations (above the working) · totals · break-even · both regimes' slabs
+```
+
+**Where each tab and screen is reached from (ADR-0085).**
+
+```
+Home (Dashboard)  SetupChecklist(SetupProgress.of(state)) → AddTransaction | Budgets
+                  hero → PurchaseAdvisor | Chat;  empty hero → no button (the checklist's income
+                  row is the action, 2026-12-04)
+                  NextBestRupeeCard → OrderOfOperations;  InsightFeed
+                  This month → Budgets (empty) | AddTransaction (empty) | Transactions ("See all")
+                  Explore → Debts · Tax (only if TaxMode.IS_ENABLED) · Goals · EmergencyFund
+                  pull down → DashboardEvent.Refresh
+Money (Accounts)  → AccountEditor · Holdings · Allocation · Debts · Vehicles
+Plan (Budgets)    PlanLinks → Goals · EmergencyFund · Tax (if on) · Simulators · Opportunity
+                  empty state → onRecordSpend → AddTransaction (2026-12-04: budgets start from a
+                  category being spent in, so the empty screen leads to a spend)
+Reports           ReportsScreen (DashboardViewModel) → cash flow, plan vs outcome, streams,
+                  forecast, health;  "Manage categories" → Categories (with back)
+You (Settings)    … → Consents · Erase · DataExport (ArchiveHost + ArchiveSection, unchanged)
+AddTransaction    save Ok → RecentSaves.announce(UndoableSave(rowId | null for a transfer)) → back
+                  capture row → ReceiptReview | SmsDrafts
+SmsDrafts         consent off → "Turn it on" → Consents (never the system dialog directly)
+```
+
+**Saved · Undo (ADR-0085), across the screen boundary.**
+
+```
+AddTransactionViewModel.save ─ Ok ─→ RecentSaves.announce           (:data:repository, no replay)
+MainActivity.AppContent → UndoSnackbar → UndoSaveViewModel.saved.collect
+   └─ showSnackbar("Saved ₹…", action = "Undo" only when rowId != null)
+        └─ ActionPerformed → UndoSaveViewModel.undo → TransactionRepository.delete(rowId)   soft, DB-002
+             └─ "Removed. Nothing else changed." | "Could not undo — …"
+```
 
 ---
 

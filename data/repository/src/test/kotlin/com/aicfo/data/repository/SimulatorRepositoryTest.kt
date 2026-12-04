@@ -44,6 +44,7 @@ import java.time.ZoneId
  *       are deliberately left out, and the refusals.
  * Result: a what-if that is about this household.
  * Changelog: 2026-09-26 — Created for issue 10.3.
+ *            2026-11-28 — The debt overview: order, totals, the minimums-only plan, the empty case.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SimulatorRepositoryTest {
@@ -135,6 +136,51 @@ class SimulatorRepositoryTest {
             val result = repository().payoff(extraMonthly = Money(5_000_00L))
 
             assertEquals(AppError.Validation("simulator.debts"), (result as Err).error)
+        }
+
+    @Test
+    fun `the overview lists the costliest debt first and sums both totals exactly`() =
+        runTest(dispatcher) {
+            val overview = repository().observeOverview().first()
+
+            assertEquals(listOf("Credit card", "Home loan"), overview.debts.map { it.name })
+            assertEquals(NEXT_INSTALMENT.openingBalance + Money(80_000_00L), overview.totalOwed)
+            assertEquals(NEXT_INSTALMENT.amount + Money(4_000_00L), overview.totalMinimum)
+        }
+
+    @Test
+    fun `the minimums-only figures are the engine's plan with nothing extra`() =
+        runTest(dispatcher) {
+            val repository = repository()
+            val expected = repository.payoff(extraMonthly = Money.ZERO).expectOk()
+
+            val overview = repository.observeOverview().first()
+
+            assertEquals(expected.avalanche, overview.minimumsOnly)
+            assertEquals(expected.provenance, overview.provenance)
+        }
+
+    @Test
+    fun `a household with nothing owed gets the empty overview`() =
+        runTest(dispatcher) {
+            instalments.value = emptyMap()
+            cards.value = emptyMap()
+
+            val overview = repository().observeOverview().first()
+
+            assertEquals(DebtOverview.EMPTY, overview)
+            assertTrue(overview.isDebtFree)
+        }
+
+    @Test
+    fun `the overview follows the balances as they change`() =
+        runTest(dispatcher) {
+            val repository = repository()
+            assertEquals(2, repository.observeOverview().first().debts.size)
+
+            cards.value = emptyMap()
+
+            assertEquals(listOf("Home loan"), repository.observeOverview().first().debts.map { it.name })
         }
 
     // --- fixtures ---------------------------------------------------------------------------------

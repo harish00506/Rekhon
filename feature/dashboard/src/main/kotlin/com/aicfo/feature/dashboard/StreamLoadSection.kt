@@ -1,10 +1,15 @@
 package com.aicfo.feature.dashboard
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
+import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.stream.StreamProfile
 
 /**
@@ -23,6 +28,9 @@ import com.aicfo.domain.engines.stream.StreamProfile
  * Result: nothing before the first classification or for a profile with no expense history —
  *       "Fixed ₹0.00" would be a claim about commitments nobody has recorded (P-03).
  * Changelog: 2026-09-19 — Created for issue 9.1.
+ *            2026-12-03 — UI audit: renders as one tightly spaced group; the estimate note and the
+ *            rules fold behind "How is this worked out?".
+ *            2026-12-03 — UI audit: the three loads drawn as one bar with a legend.
  *
  * Input:  [profile] — the stream classification, or `null`. Output: the composition.
  */
@@ -30,31 +38,39 @@ import com.aicfo.domain.engines.stream.StreamProfile
 internal fun StreamLoadSection(profile: StreamProfile?) {
     if (profile == null || profile.streams.isEmpty()) return
 
-    Text(text = stringResource(R.string.dashboard_streams_label))
-    Text(
-        text =
-            stringResource(
-                R.string.dashboard_streams_values,
-                maskedAmount(profile.fixedLoad),
-                maskedAmount(profile.semiFixedExpected),
-                maskedAmount(profile.variableBudgetable),
-            ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    if (profile.hasEstimates) {
+    // A tight group, so a section's header sits with its own lines; the Reports column puts the
+    // wide gap between sections. Spacing, not a card: these are facts, not items (UI audit 2026-12-03).
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
+        CfoSectionHeader(title = stringResource(R.string.dashboard_streams_label))
         Text(
-            text = stringResource(R.string.dashboard_streams_estimate),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text =
+                stringResource(
+                    R.string.dashboard_streams_values,
+                    maskedAmount(profile.fixedLoad),
+                    maskedAmount(profile.semiFixedExpected),
+                    maskedAmount(profile.variableBudgetable),
+                ),
+            style = MaterialTheme.typography.bodyMedium,
         )
+        StreamsBar(profile)
+        // The estimate note and the rules fold behind a tap (UI audit 2026-12-03: "text heavy").
+        CfoWorking {
+            if (profile.hasEstimates) {
+                Text(
+                    text = stringResource(R.string.dashboard_streams_estimate),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                text =
+                    stringResource(
+                        R.string.dashboard_streams_rules,
+                        profile.provenance.evidence.joinToString(", ") { "${it.ruleId} v${it.ruleVersion}" },
+                    ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
-    Text(
-        text =
-            stringResource(
-                R.string.dashboard_streams_rules,
-                profile.provenance.evidence.joinToString(", ") { "${it.ruleId} v${it.ruleVersion}" },
-            ),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }

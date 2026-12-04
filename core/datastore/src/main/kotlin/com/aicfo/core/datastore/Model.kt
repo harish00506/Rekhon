@@ -118,6 +118,9 @@ enum class LanguageSetting(
  *         has been. Reset to `0` when the SMS consent is revoked, so a re-grant starts clean.
  *         [language] — issue 10.8: which of the shipped languages the app speaks, or
  *         [LanguageSetting.SYSTEM] to follow the phone.
+ *         [accentHex] — the user's accent colour as stored (`#RRGGBB`), `null` for the default
+ *         mint. Validated by the settings screen before it is written; the theme still falls back
+ *         to mint if what it reads does not parse (2026-11-25, ADR-0083).
  * Output: an immutable value.
  */
 data class SettingsSnapshot(
@@ -131,6 +134,7 @@ data class SettingsSnapshot(
     val demoModeActive: Boolean = false,
     val smsScanCursorId: Long = 0L,
     val language: LanguageSetting = LanguageSetting.SYSTEM,
+    val accentHex: String? = null,
 ) {
     /**
      * Whether first-run onboarding has been completed.

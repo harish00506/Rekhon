@@ -192,6 +192,7 @@ SONAR_TOKEN=… SONAR_HOST_URL=… ./gradlew sonarAnalysis
 
 ```
 docs/init/*.pdf         the SRS (master blueprint, source of truth)
+docs/project-blueprint/ the as-built blueprint — 12 linked docs, 5 diagrams, a validator
 docs/templates/         ENGINE.md and other doc templates
 docs/adr/               Architecture Decision Records
 DECISIONS.md            project-wide decision index — why this approach, why this library (§10)

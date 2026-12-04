@@ -60,6 +60,8 @@ internal class FakeAppSettingsStore(
 
     override suspend fun setLanguage(language: LanguageSetting): Result<Unit, AppError> = Ok(Unit)
 
+    override suspend fun setAccentHex(hex: String?): Result<Unit, AppError> = Ok(Unit)
+
     /**
      * The FR-SET-001 setter. Result: records the seeds so a reader sees what the screen wrote.
      * Input: [seeds]. Output: `Ok(Unit)`.

@@ -34,11 +34,31 @@ object CfoDimens {
     /** 32dp — above a screen's primary action. */
     val spaceXl: Dp = 32.dp
 
-    /** Card and sheet corners. */
-    val radiusMd: Dp = 12.dp
+    // Radii follow the Rekhon design (2026-11-25): soft 12–32dp corners. Previously 8/12dp.
 
-    /** Buttons and chips. */
-    val radiusSm: Dp = 8.dp
+    /** Small badges and the inside of a progress track. */
+    val radiusXs: Dp = 8.dp
+
+    /** Inputs, chips and small icon buttons (the design's `rounded-xl`). */
+    val radiusSm: Dp = 12.dp
+
+    /** Buttons and icon tiles (the design's `rounded-2xl`). */
+    val radiusMd: Dp = 16.dp
+
+    /** Cards and sheets (the design's `rounded-3xl`). */
+    val radiusLg: Dp = 24.dp
+
+    /** Hero cards — the one big figure that leads a tab (the design's `rounded-[32px]`). */
+    val radiusXl: Dp = 32.dp
+
+    /** The square tile behind a list row's icon. */
+    val iconTile: Dp = 48.dp
+
+    /** Padding inside a hero card. */
+    val heroPadding: Dp = 28.dp
+
+    /** Hairline border on cards. */
+    val hairline: Dp = 1.dp
 
     /**
      * The smallest a tappable thing may be.

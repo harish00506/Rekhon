@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- :feature:tax — §38 regime comparison (ADR-0084). -->
+<resources>
+    <string name="tax_title">பழைய அல்லது புதிய வரி முறை?</string>
+    <string name="tax_intro">உங்கள் சம்பளத்தையும் நீங்கள் உண்மையில் பயன்படுத்தும் கழிவுகளையும் உள்ளிடுங்கள். இரண்டு முறைகளும் ஸ்லாப் வாரியாகக் கணக்கிடப்படும், ஒவ்வொரு வரியையும் சரிபார்க்கலாம்.</string>
+    <string name="tax_error">இதை மதிப்பிட முடியவில்லை. எந்தக் கழிவும் உங்கள் சம்பளத்தை விட அதிகமில்லை என்று பாருங்கள்.</string>
+    <string name="tax_error_dismiss">மூடு</string>
+    <string name="tax_form_label">உங்கள் ஆண்டு</string>
+    <string name="tax_form_hint">அதிகபட்ச வரம்பு அல்ல, நீங்கள் உண்மையில் பெறும் கழிவுகளை உள்ளிடுங்கள்.</string>
+    <string name="tax_field_salary">ஆண்டின் மொத்த சம்பளம் (₹)</string>
+    <string name="tax_field_80c">80C — PPF, ELSS, EPF, ஆயுள் காப்பீடு (₹)</string>
+    <string name="tax_field_80ccd1b">80CCD(1B) — உங்கள் சொந்த NPS (₹)</string>
+    <string name="tax_field_80d">80D — மருத்துவக் காப்பீடு (₹)</string>
+    <string name="tax_field_home_loan">வீட்டுக் கடன் வட்டி (₹)</string>
+    <string name="tax_field_hra">HRA விலக்கு (₹)</string>
+    <string name="tax_estimate_run">இரண்டு முறைகளையும் ஒப்பிடு</string>
+    <string name="tax_estimating">கணக்கிடுகிறது…</string>
+    <string name="tax_nothing_filed">எதுவும் தாக்கல் செய்யப்படவில்லை, முதலாளிக்கு அனுப்பப்படவில்லை — இது ஒரு மதிப்பீடு.</string>
+    <string name="tax_evidence">%1$s v%2$s இலிருந்து, வரி விதிகள் FY %3$s</string>
+    <string name="tax_verdict_label">இந்த ஆண்டு குறைந்த வரி</string>
+    <string name="tax_verdict_tie">இரண்டு முறைகளிலும் வரி ஒன்றே</string>
+    <string name="tax_verdict_winner">%1$s குறைவு</string>
+    <string name="tax_verdict_margin">%1$s அளவு</string>
+    <string name="tax_limits_label">இந்த மதிப்பீடு எதைச் சேர்க்கவில்லை</string>
+    <string name="tax_limit_salary_only">சம்பளம் மட்டும். வட்டி, வாடகை, தொழில் வருமானம், மூலதன ஆதாயம் சேர்க்கப்படவில்லை.</string>
+    <string name="tax_limit_not_advice">தேர்வு செய்ய உதவும் மதிப்பீடு, தாக்கல் ஆலோசனை அல்ல. இறுதி முடிவு உங்கள் பேரோல் குழு அல்லது CA உடையது.</string>
+    <string name="tax_limit_surcharge">உங்கள் வருமானம் சர்சார்ஜ் வரம்பை மீறுகிறது. சர்சார்ஜ் சேர்க்கப்படவில்லை, அதனால் உண்மையான வரி காட்டியதை விட அதிகம்.</string>
+    <string name="tax_limit_property">சொத்து ஆதாயம் மதிப்பிடப்படவில்லை. வரி நிபுணரைக் கேளுங்கள்.</string>
+    <string name="tax_limit_hra">உங்கள் HRA விலக்கு நீங்கள் உள்ளிட்டபடியே எடுக்கப்பட்டது; வாடகையிலிருந்து கணக்கிடப்படவில்லை.</string>
+    <string name="tax_old_total">பழைய முறை மொத்தம்</string>
+    <string name="tax_new_total">புதிய முறை மொத்தம்</string>
+    <string name="tax_breakeven_old_ahead">நீங்கள் உள்ளிட்ட கழிவுகளுடன் பழைய முறை முன்னிலையில் உள்ளது.</string>
+    <string name="tax_breakeven_none">இந்தச் சம்பளத்தில் பழைய முறை முன்னிலைக்கு வராது.</string>
+    <string name="tax_breakeven_more">நீங்கள் உள்ளிட்டதை விட %1$s கூடுதல் கழிவு இருந்தால் மட்டுமே பழைய முறை வெல்லும்.</string>
+    <string name="tax_regime_old">பழைய முறை</string>
+    <string name="tax_regime_new">புதிய முறை</string>
+    <string name="tax_line_gross">மொத்த சம்பளம்</string>
+    <string name="tax_line_deductions">அனுமதிக்கப்பட்ட கழிவு</string>
+    <string name="tax_line_taxable">வரி விதிக்கப்படும் வருமானம்</string>
+    <string name="tax_line_before_rebate">ஸ்லாப் வரி</string>
+    <string name="tax_line_rebate">ரிபேட் (87A)</string>
+    <string name="tax_line_cess">சுகாதார மற்றும் கல்வி செஸ்</string>
+    <string name="tax_line_total">மொத்த வரி</string>
+    <string name="tax_band">%1$s – %2$s க்கு %3$s%%</string>
+    <string name="tax_band_top">%1$s க்கு மேல் %2$s%%</string>
+    <string name="tax_bullet">• %1$s</string>
+</resources>

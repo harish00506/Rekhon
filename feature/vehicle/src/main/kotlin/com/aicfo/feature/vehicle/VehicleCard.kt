@@ -11,6 +11,7 @@ import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.VehicleEntry
 import com.aicfo.domain.engines.vehicle.DueBasis
@@ -54,7 +55,7 @@ internal fun VehicleCard(
                     R.string.vehicles_evidence,
                     prediction.provenance.engineId,
                     prediction.provenance.engineVersion,
-                    prediction.provenance.evidence.joinToString(" · ") { it.ruleId },
+                    prediction.provenance.evidence.joinToString(", ") { it.ruleId },
                 ),
                 style = MaterialTheme.typography.labelSmall,
             )
@@ -152,9 +153,14 @@ private fun dueSentence(entry: VehicleEntry): String {
     val odometer = next.dueOdometerKm
     return when {
         next.basis == DueBasis.DISTANCE && odometer != null ->
-            stringResource(R.string.vehicles_due_distance, next.dueIsoDate, odometer.toString())
-        odometer != null -> stringResource(R.string.vehicles_due_time, next.dueIsoDate, odometer.toString())
-        else -> stringResource(R.string.vehicles_due_odometer_unknown, next.dueIsoDate)
+            stringResource(R.string.vehicles_due_distance, DateFormatter.day(next.dueIsoDate), odometer.toString())
+        odometer != null ->
+            stringResource(
+                R.string.vehicles_due_time,
+                DateFormatter.day(next.dueIsoDate),
+                odometer.toString(),
+            )
+        else -> stringResource(R.string.vehicles_due_odometer_unknown, DateFormatter.day(next.dueIsoDate))
     }
 }
 

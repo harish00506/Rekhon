@@ -7,6 +7,9 @@ plugins {
     // Type-safe navigation routes are @Serializable objects (issue 1.10), so a destination cannot
     // be reached with a mistyped string.
     alias(libs.plugins.kotlin.serialization)
+    // ADR-0082: the lock screen is a screen, and every screen gets the light/dark/200% renders
+    // §21.5 asks for. Paparazzi stays per-module (ADR-0066 §2); this is the only one :app needs.
+    alias(libs.plugins.paparazzi)
 }
 
 android {
@@ -63,6 +66,16 @@ android {
     }
 }
 
+// ADR-0082: one test class per JVM in this module, which is what lets Paparazzi render here at
+// all. Robolectric and layoutlib both bring their own `android.*` runtime, and in a shared JVM
+// whichever loads first wins — with 148 tests in :app a Robolectric class always got there first
+// and the lock screen's render died with "Failed to init Bridge". The feature modules are smaller
+// and happen not to collide; this module cannot rely on that. The cost is a JVM start per class,
+// paid only here.
+tasks.withType<Test>().configureEach {
+    forkEvery = 1
+}
+
 // `TranslationCoverageTest` reads every module's `strings.xml`, so they are declared test inputs:
 // editing a translation alone must re-run the gate rather than leave it UP-TO-DATE. Issue 10.4's
 // lesson — an undeclared input is how a check passes without ever running (ADR-0017).
@@ -89,6 +102,13 @@ tasks.withType<Test>()
         exclude("**/AppLanguageTest.class")
         // Issue 11.2: it launches a ComponentActivity to read the window's flags back.
         exclude("**/SecureWindowTest.class")
+        // Compose, debug variant only — the bottom bar and its quick-actions sheet (ADR-0083).
+        exclude("**/CfoBottomBarTest.class")
+        // UI audit 2026-12-03: the header slot, the privacy toggle and the list-row layout.
+        exclude("**/HeaderActionTest.class")
+        exclude("**/ListRowLayoutTest.class")
+        // Onboarding walk 2026-12-04: the lock keypad must not move when an error comes and goes.
+        exclude("**/LockScreenLayoutTest.class")
     }
 
 dependencies {
@@ -100,6 +120,8 @@ dependencies {
     implementation(project(":feature:chat"))
     // Issue 10.7: §30's opportunity screen.
     implementation(project(":feature:market"))
+    // ADR-0084: §38 regime comparison.
+    implementation(project(":feature:tax"))
     implementation(project(":ml:llm"))
     implementation(project(":feature:accounts"))
     implementation(project(":feature:budgets"))
@@ -151,6 +173,8 @@ dependencies {
     implementation(project(":domain:engines:guardrail"))
     implementation(project(":domain:engines:purchase"))
     implementation(project(":domain:engines:simulator"))
+    // ADR-0084: AI-TAX — TaxMode gates the tax entry points, and the engine is provided here.
+    implementation(project(":domain:engines:tax"))
     implementation(project(":domain:engines:receipt"))
 
     // Issue 5.5: the home-screen widget. This edge is what makes the widget ship at all — its

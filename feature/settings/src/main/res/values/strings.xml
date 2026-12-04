@@ -8,15 +8,13 @@
 -->
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_done">Done</string>
     <string name="settings_error">Something did not save. Nothing was changed.</string>
     <string name="settings_dismiss">Dismiss</string>
 
     <!-- The money plan. These three seeds are what the quick-setup engine splits into the
          needs/wants/savings envelopes the dashboard and Safe-to-Spend read. -->
     <string name="settings_money_title">Your monthly money</string>
-    <string name="settings_money_body">We split this into needs, wants and savings, and use it to
-        work out what is safe to spend. You can change it whenever it changes.</string>
+    <string name="settings_money_body">Sets your needs, wants and savings split, and what is safe to spend.</string>
     <string name="settings_monthly_income">Monthly income</string>
     <string name="settings_rent_or_emi">Rent or EMI (optional)</string>
     <string name="settings_typical_savings">What you usually save (optional)</string>
@@ -27,9 +25,7 @@
 
     <!-- Consents. P-01: explicit, revocable, per feature. -->
     <string name="settings_consents_title">What the app may use</string>
-    <string name="settings_consents_body">Each of these is off until you turn it on, and you can
-        turn any of them back off here at any time. Nothing about your money leaves this device
-        unless one of these is on.</string>
+    <string name="settings_consents_body">All off until you turn them on. Nothing about your money leaves this device unless one is on.</string>
     <string name="consent_sms_parsing">Read bank messages on this device</string>
     <string name="consent_market_data">Fetch gold, crypto and fund prices</string>
     <string name="consent_cloud_llm">Ask a cloud assistant</string>
@@ -48,9 +44,7 @@
     <!-- The encrypted backup (issue 8.1; SEC-005). The irrecoverability sentence is the one
          SEC-005 requires the screen to make explicit: there is no reset, by design. -->
     <string name="settings_backup_title">Encrypted backup</string>
-    <string name="settings_backup_body">A copy of everything in the app, locked with a passphrase
-        only you know. Save it anywhere - a memory card, a computer, a cloud drive. Without the
-        passphrase it cannot be read, by anyone.</string>
+    <string name="settings_backup_body">A copy of everything, locked with a passphrase only you know. Save it anywhere; without the passphrase no one can read it.</string>
     <string name="settings_backup_passphrase">Backup passphrase (at least 12 characters)</string>
     <string name="settings_backup_confirmation">Type the passphrase again</string>
     <string name="settings_backup_irrecoverable">I understand that if I forget this passphrase, this
@@ -122,7 +116,7 @@
     <string name="consents_nothing_leaves">Nothing about your money leaves this device unless one of these is on.</string>
     <string name="consents_in_use_since">In use since %1$s</string>
     <string name="consents_never_given">Never given</string>
-    <string name="consents_withdrawn_on">Withdrawn on %1$s · you gave it on %2$s</string>
+    <string name="consents_withdrawn_on">Withdrawn on %1$s (you gave it on %2$s)</string>
     <string name="consents_withdraw">Withdraw</string>
     <string name="consents_allow">Allow</string>
     <string name="consents_error">That did not save, so nothing has changed. The consent is still as it was.</string>
@@ -160,4 +154,23 @@
     <string name="erase_done_detail">Your data is gone and cannot be recovered. Close the app now; it will start fresh the next time you open it.</string>
     <string name="erase_close_app">Close the app</string>
     <string name="settings_erase_body">Delete every bit of data this app holds about you, on this phone, for good.</string>
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_appearance_body">Choose light or dark, and the accent colour Rekhon uses for highlights.</string>
+    <string name="settings_theme_system">Follow the phone</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_accent_title">Accent colour</string>
+    <string name="settings_accent_body">Pick a swatch or type any hex code, like #2DD4BF. Rekhon adjusts text shades so everything stays readable.</string>
+    <string name="settings_accent_field_label">Hex code</string>
+    <string name="settings_accent_apply">Apply colour</string>
+    <string name="settings_accent_reset">Back to mint</string>
+    <string name="settings_accent_error_empty">Type a hex code, like #2DD4BF.</string>
+    <string name="settings_accent_error_length">Use 3 or 6 characters after the #.</string>
+    <string name="settings_accent_error_character">Use only 0–9 and A–F.</string>
+    <string name="settings_accent_preview_sample">Looks right</string>
+    <string name="settings_accent_preset_description">Use colour %1$s</string>
+    <string name="settings_accent_current">In use: %1$s</string>
+    <string name="settings_accent_sample_glyph">Aa</string>
+    <string name="settings_data_export">Export or import your data</string>
+    <string name="settings_accent_custom">Custom colour…</string>
 </resources>

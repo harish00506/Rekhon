@@ -6,11 +6,10 @@
 -->
 <resources>
     <string name="settings_title">ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
-    <string name="settings_done">ಮುಗಿಯಿತು</string>
     <string name="settings_error">ಏನೋ ಉಳಿಯಲಿಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ.</string>
     <string name="settings_dismiss">ಮುಚ್ಚಿ</string>
     <string name="settings_money_title">ನಿಮ್ಮ ಮಾಸಿಕ ಹಣ</string>
-    <string name="settings_money_body">ಇದನ್ನು ಅಗತ್ಯಗಳು, ಬಯಕೆಗಳು ಮತ್ತು ಉಳಿತಾಯ ಎಂದು ಹಂಚುತ್ತೇವೆ, ಮತ್ತು ಖರ್ಚಿಗೆ ಎಷ್ಟು ಸುರಕ್ಷಿತ ಎಂಬುದನ್ನು ಇದರಿಂದಲೇ ಲೆಕ್ಕ ಹಾಕುತ್ತೇವೆ. ಬದಲಾದಾಗೆಲ್ಲ ನೀವು ಇದನ್ನು ಬದಲಿಸಬಹುದು.</string>
+    <string name="settings_money_body">ಇದರಿಂದಲೇ ಅಗತ್ಯಗಳು, ಬಯಕೆಗಳು ಮತ್ತು ಉಳಿತಾಯದ ಹಂಚಿಕೆ ಹಾಗೂ ಖರ್ಚಿಗೆ ಸುರಕ್ಷಿತ ಮೊತ್ತ ನಿರ್ಧಾರವಾಗುತ್ತದೆ.</string>
     <string name="settings_monthly_income">ಮಾಸಿಕ ಆದಾಯ</string>
     <string name="settings_rent_or_emi">ಬಾಡಿಗೆ ಅಥವಾ EMI (ಐಚ್ಛಿಕ)</string>
     <string name="settings_typical_savings">ಸಾಮಾನ್ಯವಾಗಿ ಎಷ್ಟು ಉಳಿಸುತ್ತೀರಿ (ಐಚ್ಛಿಕ)</string>
@@ -18,7 +17,7 @@
     <string name="settings_money_saved">ಉಳಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ನವೀಕರಿಸಲಾಗಿದೆ.</string>
     <string name="settings_income_required">ನಿಮ್ಮ ಮಾಸಿಕ ಆದಾಯವನ್ನು ಸಂಖ್ಯೆಯಾಗಿ ಬರೆಯಿರಿ, ಉದಾಹರಣೆಗೆ 95000.</string>
     <string name="settings_consents_title">ಆ್ಯಪ್ ಏನನ್ನು ಬಳಸಬಹುದು</string>
-    <string name="settings_consents_body">ಇವುಗಳಲ್ಲಿ ಪ್ರತಿಯೊಂದೂ ನೀವು ಆನ್ ಮಾಡುವವರೆಗೆ ಆಫ್ ಇರುತ್ತದೆ, ಮತ್ತು ಯಾವುದನ್ನಾದರೂ ಇಲ್ಲಿಂದಲೇ ಯಾವಾಗ ಬೇಕಾದರೂ ಮತ್ತೆ ಆಫ್ ಮಾಡಬಹುದು. ಇವುಗಳಲ್ಲಿ ಒಂದೂ ಆನ್ ಆಗಿಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮ ಹಣದ ಯಾವ ಮಾಹಿತಿಯೂ ಈ ಸಾಧನದಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ.</string>
+    <string name="settings_consents_body">ನೀವು ಆನ್ ಮಾಡುವವರೆಗೆ ಎಲ್ಲವೂ ಆಫ್. ಇವುಗಳಲ್ಲಿ ಒಂದೂ ಆನ್ ಆಗಿಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮ ಹಣದ ಯಾವ ಮಾಹಿತಿಯೂ ಈ ಸಾಧನದಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ.</string>
     <string name="consent_sms_parsing">ಈ ಸಾಧನದ ಬ್ಯಾಂಕ್ ಸಂದೇಶಗಳನ್ನು ಓದಿ</string>
     <string name="consent_market_data">ಚಿನ್ನ, ಕ್ರಿಪ್ಟೊ ಮತ್ತು ಫಂಡ್ ಬೆಲೆಗಳನ್ನು ತನ್ನಿ</string>
     <string name="consent_cloud_llm">ಕ್ಲೌಡ್ ಸಹಾಯಕನನ್ನು ಕೇಳಿ</string>
@@ -29,7 +28,7 @@
     <string name="settings_pin">ಹೊಸ PIN (ಕನಿಷ್ಠ 4 ಅಂಕಿ)</string>
     <string name="settings_pin_required">ಲಾಕ್ ಆನ್ ಮಾಡುವ ಮೊದಲು ಕನಿಷ್ಠ 4 ಅಂಕಿ ಬರೆಯಿರಿ.</string>
     <string name="settings_backup_title">ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಬ್ಯಾಕಪ್</string>
-    <string name="settings_backup_body">ಆ್ಯಪ್‌ನಲ್ಲಿರುವ ಎಲ್ಲದರ ಪ್ರತಿ, ನಿಮಗೆ ಮಾತ್ರ ಗೊತ್ತಿರುವ ಪಾಸ್‌ಫ್ರೇಸ್‌ನಿಂದ ಬಂಧಿತ. ಎಲ್ಲಿ ಬೇಕಾದರೂ ಉಳಿಸಿ — ಮೆಮೊರಿ ಕಾರ್ಡ್, ಕಂಪ್ಯೂಟರ್, ಕ್ಲೌಡ್ ಡ್ರೈವ್. ಪಾಸ್‌ಫ್ರೇಸ್ ಇಲ್ಲದೆ ಅದನ್ನು ಯಾರೂ ಓದಲಾಗದು.</string>
+    <string name="settings_backup_body">ಎಲ್ಲದರ ಪ್ರತಿ, ನಿಮಗೆ ಮಾತ್ರ ಗೊತ್ತಿರುವ ಪಾಸ್‌ಫ್ರೇಸ್‌ನಿಂದ ಬಂಧಿತ. ಎಲ್ಲಿ ಬೇಕಾದರೂ ಉಳಿಸಿ; ಪಾಸ್‌ಫ್ರೇಸ್ ಇಲ್ಲದೆ ಅದನ್ನು ಯಾರೂ ಓದಲಾಗದು.</string>
     <string name="settings_backup_passphrase">ಬ್ಯಾಕಪ್ ಪಾಸ್‌ಫ್ರೇಸ್ (ಕನಿಷ್ಠ 12 ಅಕ್ಷರ)</string>
     <string name="settings_backup_confirmation">ಪಾಸ್‌ಫ್ರೇಸ್ ಅನ್ನು ಮತ್ತೊಮ್ಮೆ ಬರೆಯಿರಿ</string>
     <string name="settings_backup_irrecoverable">ಈ ಪಾಸ್‌ಫ್ರೇಸ್ ಮರೆತರೆ ಈ ಬ್ಯಾಕಪ್ ಎಂದಿಗೂ ತೆರೆಯುವುದಿಲ್ಲ — ನನಗೂ ಅಲ್ಲ, ಆ್ಯಪ್‌ಗೂ ಅಲ್ಲ ಎಂಬುದು ನನಗೆ ಅರ್ಥವಾಗಿದೆ. ಮರುಹೊಂದಿಸುವ ದಾರಿ ಇಲ್ಲ.</string>
@@ -72,7 +71,7 @@
     <string name="consents_nothing_leaves">ಇವುಗಳಲ್ಲಿ ಒಂದೂ ಆನ್ ಆಗಿಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮ ಹಣದ ಯಾವ ಮಾಹಿತಿಯೂ ಈ ಸಾಧನದಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ.</string>
     <string name="consents_in_use_since">%1$s ರಿಂದ ಬಳಕೆಯಲ್ಲಿದೆ</string>
     <string name="consents_never_given">ಎಂದಿಗೂ ನೀಡಿಲ್ಲ</string>
-    <string name="consents_withdrawn_on">%1$s ರಂದು ಹಿಂಪಡೆಯಲಾಗಿದೆ · ನೀವು %2$s ರಂದು ನೀಡಿದ್ದಿರಿ</string>
+    <string name="consents_withdrawn_on">%1$s ರಂದು ಹಿಂಪಡೆಯಲಾಗಿದೆ, ನೀವು %2$s ರಂದು ನೀಡಿದ್ದಿರಿ</string>
     <string name="consents_withdraw">ಹಿಂಪಡೆಯಿರಿ</string>
     <string name="consents_allow">ಅನುಮತಿಸಿ</string>
     <string name="consents_error">ಅದು ಉಳಿಯಲಿಲ್ಲ, ಹಾಗಾಗಿ ಏನೂ ಬದಲಾಗಿಲ್ಲ. ಅನುಮತಿ ಹಿಂದಿನಂತೆಯೇ ಇದೆ.</string>
@@ -110,4 +109,23 @@
     <string name="consent_account_aggregator">ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ನಿಂದ ಸ್ಟೇಟ್‌ಮೆಂಟ್ ತರಿಸಿ</string>
     <string name="consent_account_aggregator_purpose">ಭಾರತದ ಅಕೌಂಟ್ ಅಗ್ರಿಗೇಟರ್ ಮೂಲಕ ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ನೇರವಾಗಿ ಈ ಆ್ಯಪ್‌ಗೆ ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಕಳುಹಿಸಲು ಅವಕಾಶ ನೀಡುತ್ತದೆ, ಇದರಿಂದ ವಹಿವಾಟುಗಳನ್ನು ಟೈಪ್ ಮಾಡಬೇಕಾಗಿಲ್ಲ. ಇನ್ನೂ ನಿರ್ಮಿಸಿಲ್ಲ — ಇದನ್ನು ಆನ್ ಮಾಡಿದರೆ ಇಂದು ಏನೂ ಆಗುವುದಿಲ್ಲ.</string>
     <string name="consent_account_aggregator_withdrawn">ಆ್ಯಪ್ ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ನಿಂದ ಏನನ್ನೂ ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ. ಈಗಾಗಲೇ ತರಿಸಿದ ಸ್ಟೇಟ್‌ಮೆಂಟ್‌ಗಳು ನೀವು ಅಳಿಸುವವರೆಗೂ ಈ ಸಾಧನದಲ್ಲಿಯೇ ಇರುತ್ತವೆ.</string>
+    <string name="settings_appearance_title">ಗೋಚರತೆ</string>
+    <string name="settings_appearance_body">ಲೈಟ್ ಅಥವಾ ಡಾರ್ಕ್ ಆಯ್ಕೆಮಾಡಿ, ಮತ್ತು Rekhon ಮುಖ್ಯಾಂಶಗಳಿಗೆ ಬಳಸುವ ಆಕ್ಸೆಂಟ್ ಬಣ್ಣವನ್ನು ಆಯ್ಕೆಮಾಡಿ.</string>
+    <string name="settings_theme_system">ಫೋನ್ ಅನುಸರಿಸಿ</string>
+    <string name="settings_theme_light">ಲೈಟ್</string>
+    <string name="settings_theme_dark">ಡಾರ್ಕ್</string>
+    <string name="settings_accent_title">ಆಕ್ಸೆಂಟ್ ಬಣ್ಣ</string>
+    <string name="settings_accent_body">ಒಂದು ಬಣ್ಣ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಯಾವುದೇ ಹೆಕ್ಸ್ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ, ಉದಾ. #2DD4BF. ಎಲ್ಲವೂ ಓದಲು ಸುಲಭವಾಗಿರಲು Rekhon ಪಠ್ಯದ ಛಾಯೆಗಳನ್ನು ಹೊಂದಿಸುತ್ತದೆ.</string>
+    <string name="settings_accent_field_label">ಹೆಕ್ಸ್ ಕೋಡ್</string>
+    <string name="settings_accent_apply">ಬಣ್ಣ ಅನ್ವಯಿಸಿ</string>
+    <string name="settings_accent_reset">ಮಿಂಟ್‌ಗೆ ಹಿಂತಿರುಗಿ</string>
+    <string name="settings_accent_error_empty">ಹೆಕ್ಸ್ ಕೋಡ್ ಟೈಪ್ ಮಾಡಿ, ಉದಾ. #2DD4BF.</string>
+    <string name="settings_accent_error_length"># ನಂತರ 3 ಅಥವಾ 6 ಅಕ್ಷರಗಳನ್ನು ಬಳಸಿ.</string>
+    <string name="settings_accent_error_character">0–9 ಮತ್ತು A–F ಮಾತ್ರ ಬಳಸಿ.</string>
+    <string name="settings_accent_preview_sample">ಸರಿಯಾಗಿದೆ</string>
+    <string name="settings_accent_preset_description">%1$s ಬಣ್ಣ ಬಳಸಿ</string>
+    <string name="settings_accent_current">ಈಗ: %1$s</string>
+    <string name="settings_accent_sample_glyph">ಅ</string>
+    <string name="settings_data_export">ನಿಮ್ಮ ಮಾಹಿತಿ ರಫ್ತು ಅಥವಾ ಆಮದು</string>
+    <string name="settings_accent_custom">ನಿಮ್ಮದೇ ಬಣ್ಣ…</string>
 </resources>

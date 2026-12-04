@@ -56,13 +56,16 @@ object TaxEngineFactory {
  *       **a number labelled "tax" is read as authoritative**, and this one deliberately omits
  *       surcharge and property gains. The label and the limitations have to be designed into the
  *       screen before the number appears on one, or the omissions become invisible.
- * What: one constant.
- * Result: v1 behaves exactly as it did.
+ *       ADR-0084 turned it on once `:feature:tax` rendered the limitations directly under the
+ *       verdict, above the slab maths, scoped to salary and deductions only.
+ * What: one constant. `:app` reads it to decide whether the dashboard offers the tax screen.
+ * Result: the regime comparison is reachable.
  * Changelog: 2026-10-09 — Created for issue 13.4.
+ *            2026-11-28 — Turned on for the salary-only regime screen (ADR-0084).
  */
 object TaxMode {
-    /** False in v1. ADR-0072 lists what must be true before it changes. */
-    const val IS_ENABLED: Boolean = false
+    /** True since ADR-0084; setting it false hides the dashboard's tax entry again. */
+    const val IS_ENABLED: Boolean = true
 }
 
 /** Which of §38.1's two regimes a figure belongs to. */

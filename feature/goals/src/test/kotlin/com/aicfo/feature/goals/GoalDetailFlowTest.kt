@@ -94,7 +94,7 @@ class GoalDetailFlowTest {
             onEvent = events::add,
         )
 
-        compose.onNodeWithText("SIP — ₹50,000.00 on 2026-08-01").performScrollTo()
+        compose.onNodeWithText("SIP — ₹50,000.00 on 1 Aug 2026").performScrollTo()
         compose.onNodeWithText("Unlink").performScrollTo().performClick()
 
         assertEquals(listOf(GoalDetailEvent.Unlink("t1")), events)
@@ -125,8 +125,8 @@ class GoalDetailFlowTest {
         compose.onNodeWithText("Pick a movement").performScrollTo()
         // Signed, exactly as the ledger holds it: the picker shows the movement, the
         // contributions list below shows what it gives the goal.
-        compose.onAllNodesWithText("SIP — -₹5,000.00 on 2026-08-01").assertCountEquals(2)
-        compose.onAllNodesWithText("SIP — -₹5,000.00 on 2026-08-01")[0].performScrollTo().performClick()
+        compose.onAllNodesWithText("SIP — -₹5,000.00 on 1 Aug 2026").assertCountEquals(2)
+        compose.onAllNodesWithText("SIP — -₹5,000.00 on 1 Aug 2026")[0].performScrollTo().performClick()
 
         assertEquals(listOf(GoalDetailEvent.Link("t1")), events)
     }
@@ -157,7 +157,7 @@ class GoalDetailFlowTest {
             ),
         )
 
-        compose.onNodeWithText("Savings acct:1, counting from 2026-08-30").performScrollTo()
+        compose.onNodeWithText("Savings acct:1, counting from 30 Aug 2026").performScrollTo()
     }
 
     @Test

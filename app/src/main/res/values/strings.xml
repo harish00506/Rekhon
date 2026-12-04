@@ -35,7 +35,6 @@
     <!-- App lock (issue 2.2, SEC-002) -->
     <string name="lock_title">Locked</string>
     <string name="lock_body">Enter your PIN to open your finances.</string>
-    <string name="lock_pin_label">PIN</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_use_biometric">Use fingerprint or face</string>
     <string name="lock_biometric_prompt_title">Unlock AI Personal CFO</string>
@@ -48,7 +47,6 @@
     -->
     <string name="lock_error_wrong_pin">That PIN is not right.</string>
     <string name="lock_error_biometric">Couldn\'t verify you. Try your PIN.</string>
-    <string name="lock_error_dismiss">Dismiss</string>
 
     <!--
       Budget alerts (issue 4.5, FR-BUD-004). Every figure in these is a placeholder filled from an
@@ -143,4 +141,21 @@
         <item quantity="one">Too many attempts. Try again in %1$d second.</item>
         <item quantity="other">Too many attempts. Try again in %1$d seconds.</item>
     </plurals>
+    <string name="tab_home">Home</string>
+    <string name="tab_money">Money</string>
+    <string name="tab_plan">Plan</string>
+    <string name="tab_reports">Reports</string>
+    <string name="tab_you">You</string>
+    <string name="quick_add_description">Add transaction. Long-press for more actions.</string>
+    <string name="quick_more_actions">More actions</string>
+    <string name="quick_actions_title">What would you like to do?</string>
+    <string name="quick_scan_receipt">Scan receipt</string>
+    <string name="quick_new_account">New account</string>
+    <string name="quick_set_goal">Set a goal</string>
+    <string name="quick_ask_assistant">Ask the Rekhon assistant</string>
+    <string name="lock_all_local">Everything stays on this phone.</string>
+    <string name="undo_saved">Saved ₹%1$s</string>
+    <string name="undo_action">Undo</string>
+    <string name="undo_done">Removed. Nothing else changed.</string>
+    <string name="undo_failed">Could not undo — it may already be gone. Check Transactions.</string>
 </resources>

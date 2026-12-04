@@ -13,8 +13,9 @@
     <string name="accounts_archive">ಖಾತೆ ಮುಚ್ಚಿ</string>
     <string name="accounts_unarchive">ಖಾತೆ ಮತ್ತೆ ತೆರೆಯಿರಿ</string>
     <string name="accounts_delete">ಅಳಿಸಿ</string>
+    <string name="accounts_more">%1$s ಗೆ ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
     <string name="accounts_archived_label">ಮುಚ್ಚಲಾಗಿದೆ</string>
-    <string name="accounts_row_supporting">%1$s · %2$s ರಿಂದ ಆರಂಭ</string>
+    <string name="accounts_row_supporting">%1$s, %2$s ರಿಂದ ಆರಂಭ</string>
     <string name="accounts_row_supporting_no_institution">%1$s ರಿಂದ ಆರಂಭ</string>
     <string name="accounts_error_dismiss">ಮುಚ್ಚಿ</string>
     <string name="accounts_error_storage">ನಿಮ್ಮ ಉಳಿಸಿದ ಖಾತೆಗಳನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
@@ -41,10 +42,14 @@
     <string name="account_editor_opening_balance_help">ನೀವು ಲೆಕ್ಕ ಇಡಲು ಶುರುಮಾಡಿದಾಗ ಅದರಲ್ಲಿ ಎಷ್ಟಿತ್ತು. ಈಗಿನ ಬಾಕಿಯನ್ನು ನಿಮ್ಮ ವಹಿವಾಟುಗಳಿಂದ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತದೆ.</string>
     <string name="account_editor_liability_help">ಕಾರ್ಡ್ ಅಥವಾ ಸಾಲಕ್ಕೆ, ನೀವು ಕೊಡಬೇಕಾದದ್ದನ್ನು ಋಣಾತ್ಮಕ ಮೊತ್ತವಾಗಿ ಬರೆಯಿರಿ.</string>
     <string name="account_editor_include_in_networth">ನಿವ್ವಳ ಆಸ್ತಿಯಲ್ಲಿ ಎಣಿಸಿ</string>
-    <string name="account_editor_include_in_networth_help">ನೀವು ಬಳಸುತ್ತೀರಾದರೂ ನಿಮ್ಮದಲ್ಲದ ಖಾತೆಗೆ ಇದನ್ನು ಆಫ್ ಮಾಡಿ — ಕಂಪನಿಯ ಕಾರ್ಡ್, ಅಥವಾ ಬೇರೊಬ್ಬರಿಗಾಗಿ ಇಟ್ಟಿರುವ ಖಾತೆ. ಎರಡೂ ಸಂದರ್ಭದಲ್ಲಿ ಅದು ನಿಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.</string>
+    <string name="account_editor_include_in_networth_help">ನೀವು ಬಳಸುವ ಆದರೆ ನಿಮ್ಮದಲ್ಲದ ಖಾತೆಗೆ ಇದನ್ನು ಆಫ್ ಮಾಡಿ, ಉದಾ. ಕಂಪನಿಯ ಕಾರ್ಡ್. ಅದು ನಿಮ್ಮ ಪಟ್ಟಿಯಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.</string>
     <string name="account_editor_save">ಉಳಿಸಿ</string>
     <string name="account_editor_cancel">ರದ್ದುಗೊಳಿಸಿ</string>
     <string name="account_editor_error_validation">ನೀವು ನಮೂದಿಸಿದ್ದನ್ನು ಪರಿಶೀಲಿಸಿ — ಹೆಸರು, ಮೊತ್ತಗಳು, ಮತ್ತು ಯಾವುದೇ ದಿನಾಂಕ ಅಥವಾ ದಿನ.</string>
+    <string name="account_type_group_everyday">ದಿನನಿತ್ಯ</string>
+    <string name="account_type_group_borrowing">ಸಾಲ</string>
+    <string name="account_type_group_investments">ಹೂಡಿಕೆಗಳು</string>
+    <string name="account_type_group_other">ಆಸ್ತಿ ಮತ್ತು ಇತರೆ</string>
     <string name="account_type_bank">ಬ್ಯಾಂಕ್ ಖಾತೆ</string>
     <string name="account_type_cash">ನಗದು</string>
     <string name="account_type_credit_card">ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್</string>
@@ -63,7 +68,7 @@
     <string name="account_editor_card_last_statement">ಕಳೆದ ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಮೊತ್ತ</string>
     <string name="account_editor_card_minimum_due">ಕನಿಷ್ಠ ಬಾಕಿ</string>
     <string name="account_editor_card_apr">ವಾರ್ಷಿಕ ಬಡ್ಡಿ ದರ (%)</string>
-    <string name="account_editor_card_help">ಮಿತಿ ಮತ್ತು ಎರಡೂ ದಿನಗಳು ಒಟ್ಟಿಗೆ ಬೇಕು — ಮೂರೂ ಇಲ್ಲದೆ ಆ್ಯಪ್ ನಿಮ್ಮ ಬಿಲ್ಲಿಂಗ್ ಚಕ್ರವನ್ನು ಲೆಕ್ಕ ಹಾಕಲಾರದು, ಮತ್ತು ಈ ವಿಭಾಗದ ಬೇರೇನನ್ನೂ ಉಳಿಸಲಾಗದು. ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಮೊತ್ತ ಮತ್ತು ಕನಿಷ್ಠ ಬಾಕಿ ಐಚ್ಛಿಕ; ಅವನ್ನು ಸೇರಿಸಿದರೆ ಪಾವತಿಗೆ ಮೊದಲು ನೆನಪೋಲೆ ಸಿಗುತ್ತದೆ. ಬಡ್ಡಿ ದರವೂ ಐಚ್ಛಿಕ; ಅದಿಲ್ಲದಿದ್ದರೆ, ಮೊದಲು ಏನನ್ನು ತೀರಿಸಬೇಕೆಂದು ಸೂಚಿಸುವಾಗ ಕಾರ್ಡ್ ಅನ್ನು ದುಬಾರಿ ಸಾಲವೆಂದೇ ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="account_editor_card_help">ಮಿತಿ ಮತ್ತು ಎರಡೂ ದಿನಗಳು ಒಟ್ಟಿಗೆ ಬೇಕು. ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಮೊತ್ತ ಮತ್ತು ಕನಿಷ್ಠ ಬಾಕಿ ಸೇರಿಸಿದರೆ ಪಾವತಿಗೆ ಮೊದಲು ನೆನಪೋಲೆ ಸಿಗುತ್ತದೆ. ಬಡ್ಡಿ ದರವಿಲ್ಲದಿದ್ದರೆ ಕಾರ್ಡ್ ಅನ್ನು ದುಬಾರಿ ಸಾಲವೆಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="accounts_card_utilisation">ಈಗ %2$s ರಲ್ಲಿ %1$s ಬಳಕೆ</string>
     <string name="accounts_card_utilisation_percent">%1$d%%</string>
     <string name="accounts_card_utilisation_description">ಈ ಕಾರ್ಡ್‌ನ ಮಿತಿಯ %1$d%% ಈಗ ಬಳಕೆಯಾಗುತ್ತಿದೆ. %3$s ರಲ್ಲಿ %2$s.</string>
@@ -75,9 +80,9 @@
     <string name="account_editor_loan_tenure">ಅವಧಿ (ತಿಂಗಳು)</string>
     <string name="account_editor_loan_first_emi">ಮೊದಲ EMI ದಿನಾಂಕ (YYYY-MM-DD)</string>
     <string name="account_editor_loan_emi_override">ನಿಮ್ಮ ಬ್ಯಾಂಕಿನ EMI (ಐಚ್ಛಿಕ)</string>
-    <string name="account_editor_loan_help">ಮೊತ್ತ, ದರ, ಅವಧಿ ಮತ್ತು ಮೊದಲ EMI ದಿನಾಂಕ ಒಟ್ಟಿಗೆ ಬೇಕು — ನಾಲ್ಕೂ ಇಲ್ಲದೆ ಲೆಕ್ಕ ಹಾಕಲು ಯಾವ ವೇಳಾಪಟ್ಟಿಯೂ ಇಲ್ಲ. EMI ಖಾಲಿ ಬಿಟ್ಟರೆ ಆ್ಯಪ್ ಅದನ್ನು ಲೆಕ್ಕ ಹಾಕುತ್ತದೆ; ನಿಮ್ಮ ಬ್ಯಾಂಕಿನ ಅಂಕಿ ಬೇರೆಯಾದರೆ ಅದನ್ನು ನಮೂದಿಸಿ, ಆ್ಯಪ್ ಅದನ್ನೇ ಬಳಸುತ್ತದೆ.</string>
+    <string name="account_editor_loan_help">ಮೊತ್ತ, ದರ, ಅವಧಿ ಮತ್ತು ಮೊದಲ EMI ದಿನಾಂಕ ಒಟ್ಟಿಗೆ ಬೇಕು. EMI ಖಾಲಿ ಬಿಟ್ಟರೆ ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕುತ್ತದೆ, ಅಥವಾ ನಿಮ್ಮ ಬ್ಯಾಂಕಿನ ಅಂಕಿಯನ್ನು ನಮೂದಿಸಿ.</string>
     <string name="accounts_loan_next_emi">ಮುಂದಿನ EMI %1$s, %2$s ರಂದು</string>
-    <string name="accounts_loan_split">%1$s ಅಸಲು · %2$s ಬಡ್ಡಿ</string>
+    <string name="accounts_loan_split">%1$s ಅಸಲು, %2$s ಬಡ್ಡಿ</string>
     <string name="accounts_loan_next_emi_description">ಮುಂದಿನ EMI %1$s, ಬಾಕಿ %2$s. %3$s ಅಸಲಿಗೆ ಮತ್ತು %4$s ಬಡ್ಡಿಗೆ ಹೋಗುತ್ತದೆ.</string>
     <string name="accounts_loan_no_terms">ಈ ಸಾಲದ ಮೊತ್ತ, ದರ ಮತ್ತು ಅವಧಿಯನ್ನು ಸೇರಿಸಿ</string>
     <string name="accounts_investments_value">%2$s ರಲ್ಲಿ ಹಂಚಿಕೊಂಡ %1$s</string>
@@ -88,7 +93,7 @@
     <string name="accounts_investments_none">ಈ ಖಾತೆಯಲ್ಲಿ ಏನಿದೆ ಎಂದು ಸೇರಿಸಿ</string>
     <string name="accounts_investments_open">ಹೂಡಿಕೆಗಳು</string>
     <string name="holdings_title">ಹೂಡಿಕೆಗಳು</string>
-    <string name="holdings_empty">ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ಫಂಡ್, ಷೇರು ಅಥವಾ ಠೇವಣಿಯನ್ನು ಸೇರಿಸಿ; ಅದರ ಮೌಲ್ಯ ಎಷ್ಟು ಮತ್ತು ಅದು ಏನು ತಂದಿದೆ ಎಂದು ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕಬಲ್ಲದು.</string>
+    <string name="holdings_empty">ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ಫಂಡ್, ಷೇರು ಅಥವಾ ಠೇವಣಿ ಸೇರಿಸಿ; ಅದರ ಮೌಲ್ಯ ಮತ್ತು ಗಳಿಕೆ ಕಾಣುತ್ತದೆ.</string>
     <string name="holdings_add">ಹೂಡಿಕೆ ಸೇರಿಸಿ</string>
     <string name="holdings_add_lot">ಖರೀದಿ ಅಥವಾ ಮಾರಾಟ ಸೇರಿಸಿ</string>
     <string name="holdings_delete">ಅಳಿಸಿ</string>
@@ -160,4 +165,9 @@
     <string name="lot_kind_sell">ಮಾರಿದ್ದು</string>
     <string name="lot_kind_income">ಲಾಭಾಂಶ ಅಥವಾ ಬಡ್ಡಿ</string>
     <string name="holdings_disclaimer">ಈ ಪರದೆ ನಿಮ್ಮ ಬಳಿ ಈಗಾಗಲೇ ಇರುವುದನ್ನೇ ವಿಶ್ಲೇಷಿಸಿ ವಿವರಿಸುತ್ತದೆ. ಇದು ಯಾವುದೇ ನಿರ್ದಿಷ್ಟ ಷೇರು ಅಥವಾ ಫಂಡ್ ಅನ್ನು ಶಿಫಾರಸು ಮಾಡುವುದಿಲ್ಲ, ಮತ್ತು ಇದು SEBI-ನೋಂದಾಯಿತ ಹೂಡಿಕೆ ಸಲಹೆಯಲ್ಲ. ಇಲ್ಲಿನ ಪ್ರತಿ ಅಂಕಿಯೂ ನೀವು ನಮೂದಿಸಿದ್ದರಿಂದಲೇ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ — ಒಂದು ಅಂಕಿಯನ್ನು ಒತ್ತಿ ಅದರ ಆಧಾರಗಳನ್ನು ನೋಡಿ.</string>
+    <string name="accounts_net_worth_label">ಒಟ್ಟು ನಿವ್ವಳ ಆಸ್ತಿ</string>
+    <string name="accounts_own">ನಿಮ್ಮದು</string>
+    <string name="accounts_owe">ಕೊಡಬೇಕಾದ್ದು</string>
+    <string name="accounts_debts_link">ನಿಮ್ಮ ಸಾಲಗಳು</string>
+    <string name="accounts_vehicles_link">ವಾಹನಗಳು</string>
 </resources>

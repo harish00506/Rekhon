@@ -21,15 +21,27 @@ Verify everything with `./gradlew verifyPaparazziDebug`. It is part of `unitTest
 
 | Module | Baselines | What it renders |
 |---|---|---|
-| `:core:designsystem` | 3 | every component and both charts, as one gallery — light, dark, 200% |
-| `:feature:dashboard` | 8 | loaded, empty, blurred — light, dark, 200%, and Hindi/Kannada/Tamil |
-| `:feature:onboarding` | 5 | the welcome step (the privacy pledge) and quick setup — light, dark, 200% |
-| `:feature:transactions` | 5 | add-transaction empty and filled — light, dark, 200% |
-| `:feature:advisor` | 5 | the purchase advisor's three verdicts — light, dark, 200% |
+| `:app` | 4 | the app lock — locked, locked out |
+| `:core:designsystem` | 3 | every component and both charts, as one gallery |
+| `:feature:accounts` | 17 | accounts, account editor, holdings, allocation |
+| `:feature:advisor` | 10 | the purchase advisor's three verdicts; both simulators |
+| `:feature:budgets` | 5 | a planned month, suggestions, empty |
+| `:feature:categories` | 4 | the taxonomy, the editor sheet |
+| `:feature:chat` | 5 | an answered turn, a refusal, the opening |
+| `:feature:dashboard` | 12 | loaded, empty, blurred, Hindi/Kannada/Tamil; the full order of operations |
+| `:feature:emergencyfund` | 5 | part-funded, evidence open, essentials unknown |
+| `:feature:goals` | 8 | the goals list with its waterfall; one goal's evidenced progress |
+| `:feature:market` | 4 | a scored instrument, nothing to assess |
+| `:feature:onboarding` | 5 | the welcome step (the privacy pledge) and quick setup |
+| `:feature:settings` | 12 | settings, consents, erase |
+| `:feature:transactions` | 17 | add-transaction, the ledger, receipt review, bank-alert drafts |
+| `:feature:vehicle` | 4 | a vehicle's predictions, empty |
 
-**26 committed baselines.** The three feature modules besides the dashboard were added by issue 12.3,
-which is what `CLAUDE.md` §4's "critical flows" — add a transaction, onboarding, the purchase advisor —
-actually means in pictures.
+**115 committed baselines across 15 modules — every screen in the app.** Issue 12.3 took the three
+critical flows `CLAUDE.md` §4 names (add a transaction, onboarding, the purchase advisor);
+ADR-0082 took the remaining twenty screens and the lock screen, which ADR-0066 had deferred. The
+pictures are also what `docs/screens/SCREENS.md` is built from, so the screens document cannot go
+stale without this gate going red.
 
 Every screen gets **light, dark and 200% font**, because each catches something different:
 
@@ -86,6 +98,16 @@ review.
    nobody caused and nobody can review.
 5. Cover light, dark and `fontScale = 2.0f`.
 6. `recordPaparazziDebug`, **look at the images**, and commit them with the test.
+
+### If the render dies with "Failed to init Bridge"
+
+Robolectric and layoutlib each bring their own `android.*` runtime, and in a shared test JVM
+whichever initialises first wins. A module with enough Robolectric tests will always get there
+first, and Paparazzi's session then fails to start — followed by `UninitializedPropertyAccessException`
+on every later snapshot in the class, which is the symptom rather than the cause.
+
+`:app` hits this and sets `forkEvery = 1` so each test class gets its own JVM (ADR-0082 §4). It costs
+that module about a minute. The feature modules are smaller and do not collide — today.
 
 ## 4 · What this has actually caught
 

@@ -12,6 +12,38 @@
              W10–W14. Voice lowered from manifesto to someone a few years in, posting their work
              for the first time: em dashes cut from 47 to a handful, aphorisms kept only in the
              last third, and the process (what I got wrong, what I am unsure of) added early.
+             2026-10-18 — W02 rewritten after W01's comments said it was hard to follow for
+             non-engineers: same facts, no vocabulary (Long, HALF_EVEN, value class, property test,
+             lint detector all moved to the first comment), 183 words, no em dashes, and the
+             name-heuristic trade-off from ADR-0001 closes its [what did you try first?] placeholder.
+             2026-10-18 — W02's asset became a poster in W01's drawing (build_w02_money.py), for the
+             same reason the copy changed; the lint-error terminal shot is kept for replies.
+             2026-10-28 — W03's poster, row 2: reworded to the constraint in plain words, "the
+             AI explains the number, it mustn't change it" over "only listed renderings pass".
+             2026-10-27 — W03 written as a story and given its poster (build_w03_lakh.py): the
+             half-hour job the standard library could not do, the larger question behind it, then
+             the rule. Its drafted asset (a side-by-side screenshot of the two groupings) became a
+             reply, for the same reason W02's terminal shot did. The stated 190-word ceiling for
+             W02-W03 was corrected to the ~225 both actually are.
+             2026-10-19 — W02 reshaped as a story: the callback opening was cut (it broke the
+             stands-alone rule), the body now escalates add → divide → enforce → the hole that is
+             still open, and the poster's headline and rows were redrawn to match beat for beat.
+             2026-11-05 — W04 rewritten as a story for a non-technical reader and given its poster
+             (build_w04_rules.py). Fact-check corrected the draft's "six lint rules enforce the
+             seven": two guard other things, and rules 1 and 2 are guarded by tests. Rules reordered
+             so the four guarded ones come first.
+             2026-11-07 — W04 copy replaced with a hand-written edit, and its poster given two headline
+             options (w04-before, w04-principles) in place of "Seven rules. Four have a guard."
+             2026-11-07 — W05 rewritten and given its poster (build_w05_checks.py). Fact-check found
+             both main claims in the old draft false; see the section. Hashtags changed after research.
+             Same day: post and poster rows made word-for-word the same, in the same order.
+             2026-11-07 — Week list added from LinkedIn's export. W05 is now the SIP post with a
+             corrected claim and its own poster (build_w05_sip.py); the checks post moved to W07
+             (build_w07_checks.py); later dates moved one week. W14 and W16 corrected against the repo.
+             2026-11-09 — W05 rewritten for a reader new to investing, with its poster; newcomer check added.
+             2026-11-11 — W06 rewritten under the newcomer check as one idea, the hidden location in a
+             receipt photo, with its poster (build_w06_receipt.py). Old title dropped: ML Kit's usage logger
+             means "never leaves your phone" overclaims.
 -->
 
 # The sixteen posts, in full
@@ -61,8 +93,10 @@ the architecture. W01–W04: the problem, then the two rules a non-specialist ca
 rulebook. W05–W09: what went wrong, and what the app does for a person. W10–W14: the AI subsystem,
 in increasing depth. W15–W16: the licence argument and the ask.
 
-**Length follows the arc.** W01 is 140 words and W02–W03 stay under 190, with no jargon and no
-em dashes. W04–W09 sit around 215–235. W10–W16 may use the full 250. The point is that the posts
+**Length follows the arc.** W01 is 140 words. W02–W03 were planned at under 190 and both came out
+at ~225 once they were written as stories rather than lists: the wrong turn each one has to record
+(the W01–W05 voice rule) costs a paragraph that a list does not pay for. They keep the other half
+of the rule, which is the part that matters — no jargon in the body, and no em dashes. W04–W09 sit around 215–235. W10–W16 may use the full 250. The point is that the posts
 get denser as the run goes on, not that any week hits a number.
 
 **Voice.** Write as what I am: a few years into the job, building something large alone, posting it
@@ -83,12 +117,41 @@ I have never posted here before. Three consequences that apply to all sixteen:
    tens of impressions, not thousands. Judge the first four posts on whether they are true and
    clear, not on numbers, and treat distribution as the separate job it is (plan §2.6).
 
+**Newcomer check before posting (added 2026-11-09, the second time a reader said they could not follow).**
+Could someone outside tech and finance retell the post after one read? So: lead with the surprise, not
+the product. One idea and one worked example. Explain every term the first time it appears. Technical
+names go in the first comment. Show it to one such person before it goes out.
+
 **Voice check before posting:** would an engineer who has built something hard read this and think
 *"yes, that is how it goes"*? If it reads like a brochure, cut the adjectives and add a number.
 
 ---
 
-## W01 · Tue 13 Oct 2026 · Why I started building a finance app for one person
+## The week list
+
+Dates moved one week on 2026-11-07: LinkedIn's export shows no post after 28 Oct, so W04 is still to go.
+Figures are from that export, dated 7 Nov, so W01 had two more weeks than W03 to collect views.
+
+| Week | Date | Post | Status and evidence |
+|---|---|---|---|
+| W01 | Wed 14 Oct | Why I started | Posted. 497 impressions, 10 reactions, 6 profile viewers |
+| W02 | Wed 21 Oct | Money as whole paise | Posted. 394 impressions, 9 reactions, 5 profile viewers, 1 follower |
+| W03 | Wed 28 Oct | ₹1,23,456.78 | Posted. 183 impressions, 5 reactions, 2 profile viewers |
+| W04 | Tue 10 Nov | Seven rules | To post. Two claims open, see its section |
+| W05 | Tue 17 Nov | Your money grew 12%. The screen says 6%. | Rewritten for newcomers. Moved up from W07, figures recomputed |
+| W06 | Tue 24 Nov | A receipt photo can save where you were standing | Rewritten for newcomers 2026-11-11. Claims checked: EXIF strip, bundled ML Kit, encrypted store. Old title dropped, see section |
+| W07 | Tue 01 Dec | The check that never passed | Ready. Moved from W05. GitHub Actions: 85 runs, none passed |
+| W08 | Tue 08 Dec | Every verdict names its rule | Not re-checked on 2026-11-07 |
+| W09 | Tue 15 Dec | Erase destroys the key | Claims checked: ADR-0060 |
+| W10 | Tue 22 Dec | Numbers from math | Two-tool limit checked: ADR-0053 §4, `FLOW.md`. Rest not re-checked |
+| W11 | Tue 29 Dec | A real LLM on the phone | Figures checked: ADR-0079. Still needs a run on real hardware |
+| W12 | Tue 05 Jan | A truncated download | Figures checked: ADR-0079 |
+| W13 | Tue 12 Jan | Stricter check than gate | Claim checked: ADR-0080 |
+| W14 | Tue 19 Jan | Testing sentences | 46 cases checked. Corrected "four defects" to two, per ADR-0080 §4 |
+| W15 | Wed 27 Jan | Open source as proof | Licence files checked. Moved off Republic Day |
+| W16 | Tue 02 Feb | What I am looking for | Two false claims removed. Update its numbers on the day |
+
+## W01 · Posted Wed 14 Oct 2026 · Why I started building a finance app for one person
 
 **Pillar:** Product · **Job of this post:** give the reader the problem before any of the
 engineering. Also the first thing I have ever posted on LinkedIn, so it says so once and then
@@ -150,240 +213,1071 @@ that explains all the others to a first-time visitor.
 
 ---
 
-## W02 · Tue 20 Oct 2026 · Money is a `Long`, and `Double` fails my build
+## W02 · Posted Wed 21 Oct 2026 · Money is a `Long`, and `Double` fails my build
 
 **Pillar:** Discipline · **Job:** the most relatable rule to any engineer who has touched money.
 Second post, so it has to be understandable cold.
 
+**Written for the reader who did not follow W01.** The comments on W01 said it was hard to follow
+for people who are not engineers, so this draft states the same facts without the vocabulary: no
+`Long`, no `HALF_EVEN`, no "value class", no "property test", no "lint detector", and not even
+"binary floating-point arithmetic" — the number 0.30000000000000004 on screen is the explanation.
+Each rule keeps its real name in the first comment, where the engineers who want it will look.
+Nothing was softened to get there, and the numbers are the measured ones (200 seeded amounts,
+every part count up to 97).
+
+**It is written as a story, not a list of rules.** One problem that keeps opening: adding breaks,
+so does dividing, so the rule became a build failure, and the build failure is still leaky.
+"Adding was the easy half" is the hinge, and the hole at the end is W02's required process line.
+It does **not** open on W01 ("last week I shared…"): nobody has read W01, and the stands-alone
+rule above exists for exactly that. 221 words, no em dashes, hook inside 210 characters, three
+hashtags.
+
 ```
-0.1 + 0.2 != 0.3. In a finance app that is not a curiosity, it is a bug you ship and
-hear about from a user angrier than the amount involved.
+0.1 plus 0.2 on a computer is not 0.3. You get 0.30000000000000004.
 
-So money in my app is a Long. Integer paise everywhere: the database column, the
-engine, the screen, the export. Wrapped in a Money value class, never a bare number.
+In most apps nobody notices. In a finance app it is the bug your user finds before you do.
 
-Division is where it got interesting. Splitting ₹1,000.00 across three categories is not
-₹333.3333. It is HALF_EVEN rounding plus explicit remainder distribution, so the parts
-always sum back to the whole. A property test runs that over hundreds of random splits,
-which is the only reason I trust it.
+So in Rekhon, the personal-finance app I have been building for three months, money is
+never a decimal. Every figure is a whole number of paise, and the whole thing runs on the
+phone. No account, no server.
 
-And the rule is enforced rather than documented. I wrote a custom Android Lint detector:
-declare a Double or Float with a monetary name (amount, total, balance, paise) and the
-build fails with the reason. The word list lives in a decision record, not in my head.
+Adding was the easy half.
 
-What rule in your codebase should be a build failure and currently isn't?
+Split 1,000 rupees three ways and one paisa is left over. It goes to the share that
+rounding shortchanged most, and a test checks that across 200 random amounts, split every
+way up to 97 parts. No paise invented, none lost. That test is the only reason I trust the
+code.
+
+Then I made the rule a build failure. Name a variable amount or balance, give it a decimal
+type, and the build stops and tells you why.
+
+It still has a hole. The check reads names, so money hiding under a name I did not think
+of walks straight past it. Making it stricter would flag the animation maths that is meant
+to be fractional, and I have not solved that.
+
+Three months in, the decisions I spend longest on are the ones nobody will ever see.
+
+What simple-sounding problem turned out to be much harder once you started building?
 ```
 
-**Asset:** terminal screenshot of the lint error. The real message, red, with the file and line.
-**First comment:** "The detector and its tests: <repo link>. Six of these now guard money, time,
-coroutine scopes, PII in logs, hardcoded strings and hand-rolled crypto."
+**Asset:** `docs/design/posters/w02-money-dark.png` (or `w02-money.png` on the light ground) —
+1200x1280, W01's sheet in the same two grounds, regenerated by
+`python3 docs/design/posters/build_w02_money.py` and screenshotted in headless Chrome at
+1200x1280, `--force-device-scale-factor=2`.
+
+Same drawing as W01 down to the type scale and the wash, because a series has to look like one by
+its second week. The headline is the post's hinge — "Adding money was the easy half of getting the
+paise right" — so the sheet sets the rows up instead of pre-stating their conclusion, and the three
+rows are the post's three beats in the post's order: the computer that cannot add 0.1 and 0.2, the
+paisa left over by a three-way split, and the rule nothing was checking. Row 3 ends on the hole the
+post ends on, so the image is as honest as the copy. No rupee signs on row 1: 0.1 + 0.2 is the
+universal version of that failure and needs no currency. Post the **dark** one, which cuts against
+the feed.
+
+The drafted asset was a terminal screenshot of the lint error, and that is now a **reply**: when an
+engineer asks in the comments what the failure looks like, send the real red message with its file
+and line, with the seeded violation named `totalAmount` or `balance` so the screenshot shows the
+sentence in the post happening. It is the wrong lead image for a post whose whole job this week is
+being readable by people who do not read terminals.
+**First comment:** "The names behind the plain English: money is a `Long` of paise in a `Money`
+value class, splits use largest-remainder distribution with `HALF_EVEN`, and the build-failing
+check is a custom Android Lint detector over `Double`, `Float` and `BigDecimal`. Detector, word
+list and the seeded property test: <repo link>. Six of these now guard money, time, coroutine
+scopes, PII in logs, hardcoded strings and hand-rolled crypto."
 **Hashtags:** `#Kotlin #AndroidDev #SoftwareEngineering`
-**Proof:** ADR-0001, `:lint`, `Money.allocate`
-**Watch out:** if there is a real first attempt worth naming here (the detector that caught too
-much, the split that failed), one sentence of it belongs after the property-test line:
-`[what did you try first?]`. Leave it out rather than invent it.
+**Proof:** ADR-0001 (`MONEY_WORDS`, and why detection is by name), `:lint/MoneyDoubleDetector`,
+`Money.allocate`, `MoneySplitPropertyTest` (`SEED = 20_260_725`, `SAMPLES = 200`, `MAX_PARTS = 97`)
+**The process line (W01–W05 rule), and it is on record:** the last two sentences are ADR-0001's own
+trade-off, not a rhetorical flourish. Detecting money by type alone (flag every `Double`) was
+considered and rejected there, because animation fractions, ratios and progress legitimately need
+floating point, and the stated cost is that the name heuristic misses money in a badly named
+variable. That resolves the old `[what did you try first?]` placeholder, so do not invent a
+different wrong turn on top of it.
+**Watch out:** the body says "one Money type" and never "value class", on purpose. If an engineer
+asks in the comments, answer with the real names from the first comment rather than editing the
+post. Say **six** lint rules, not five: ADR-0001 was written when there were five, and
+`HandRolledCryptoDetector` landed after it.
 
----
-
-## W03 · Tue 27 Oct 2026 · ₹1,23,456.78 is not a formatting detail
+## W03 · Posted Wed 28 Oct 2026 · ₹1,23,456.78 is not a formatting detail
 
 **Pillar:** Product · **Job:** show that India-first is a design stance, not a locale file. Readable
 by someone who does not write code.
 
-```
-Most apps show me ₹123,456.78. I read it three times before it means anything, because
-nobody in India writes a number that way.
+**It is written as a story, not a rule.** The shape is the one that actually happened: a half-hour
+job that the standard library could not do, then a second, larger question hiding behind it, then
+the rule that came out of answering it. "Then the harder question turned up" is the hinge, the two
+failed attempts at grouping are W03's required process line, and the closing line is the title of
+the poster rather than a moral. It does **not** open on W02 or assume anyone read it. 227 words,
+no em dashes, hook inside 210 characters (124), three hashtags.
 
-Mine writes ₹1,23,456.78. Which sounds like a preference until the question underneath
-it: when the app says a figure in words, which other ways of writing the same number
+```
+Most apps show me ₹123,456.78. Nobody in India writes a number that way, so I read it
+three times before it means anything.
+
+Rekhon writes ₹1,23,456.78. It is a personal-finance app that runs entirely on the
+phone, and I thought this part would take half an hour.
+
+The standard formatter takes one grouping size, so ask it for the Indian one and it
+quietly gives back the Western one. The locale-aware one is correct, then changes with
+the device, so my tests would pass or fail by phone. So I wrote the rule out by hand.
+Last three digits, then twos.
+
+Then the harder question turned up. There is a language model in the app, writing
+sentences about figures the maths already decided. Which other ways of writing a number
 count as the same number?
 
-So I wrote that down as a rule the code checks. Rounding stops at the rupee: ₹1,23,456.78
-may be shown as ₹1,23,457, which hides less than a rupee. Lakh wording is allowed only
-where it is exact: ₹1,50,000 may be called ₹1.5 lakh, but ₹1.5 lakh may never become
-"about ₹2 lakh", because that is a third of the figure gone and the reader cannot see it
-go. Western grouping my app does not produce at all, so if ₹123,456.78 turns up in text,
-something upstream rewrote a number.
+That list is in the code now. ₹1,23,457 is allowed, because hiding less than a rupee is
+reading, not lying. ₹1.5 lakh is allowed for ₹1,50,000, because it is exactly that.
+"About ₹2 lakh" for ₹1.5 lakh is refused: a third of the figure gone, and the reader
+cannot see it go. ₹123,456.78 is not on the list at all, so if it appears in a
+sentence, something rewrote a number.
 
-A formatter turned out to be a safety rule, because there is a language model in the
-app, and a model that regroups an amount will eventually round a lakh.
+A formatter was the last place I expected a safety rule.
 
 What does your app do with ₹1,50,000, and who decided?
 ```
 
-**Asset:** side-by-side of the two groupings on the real dashboard (demo data).
-**First comment:** "The allowlist of 'ways to write the same figure' is one class, driven by a
-versioned rule row: <repo link>"
+**Asset:** `docs/design/posters/w03-lakh-dark.png` (or `w03-lakh.png` on the light ground) —
+1200x1280, W01's sheet in the same two grounds, regenerated by
+`python3 docs/design/posters/build_w03_lakh.py` and screenshotted in headless Chrome at
+1200x1280, `--force-device-scale-factor=2`.
+
+The drafted asset was "a side-by-side of the two groupings on a real screen", and it was replaced
+because it is a picture of the smallest claim in the post. The argument is not that ₹1,23,456.78
+looks better than ₹123,456.78; it is that deciding which ways of writing a number count as the
+*same* number turned a formatter into a safety rule. A screenshot cannot say that. So the sheet
+carries the post's three beats in the post's order: no standard formatter will write the Indian
+grouping, the AI explains the number and must not change it, and "about ₹2 lakh" for ₹1.5 lakh is
+a third of the figure gone. Row 2 says "only verified number formats are allowed" rather than
+"only listed renderings pass" (reworded 2026-10-28): the sheet has to be readable by someone who
+has never met the word *rendering*, and the row's subject is the constraint on the AI, not the
+existence of the AI. The headline is the post's closing line, which works as a setup on
+the sheet and as a landing in the copy. Post the **dark** one, which cuts against the feed.
+
+The side-by-side screenshot is kept for **replies**: when someone asks what the difference looks
+like on a real screen, send the dashboard in both groupings (demo data).
+**First comment:** "The plain English, with the real names: Indian grouping is 2,2,3 and no stdlib
+class does it (`DecimalFormat` takes a single grouping size and silently degrades to 1,23,456 →
+123,456; `NumberFormat(en-IN)` is correct but moves with the platform's locale data), so
+`MoneyFormatter` writes it out and `:core:model` keeps it Android-free. The 'same number' list is
+`AllowedRenderings` in the guardrail engine, driven by a versioned rule row, `RULE-GRD-TRANSFORMS`.
+Because it is an allowlist and not a tolerance, arithmetic fails by construction: ₹500 × 12 is not
+a rendering of either number. <repo link>"
 **Hashtags:** `#AndroidDev #Fintech #India`
-**Proof:** `MoneyFormatter`, `AllowedRenderings`
+**Proof:** `MoneyFormatter` (its own doc comment records both failed approaches), `AllowedRenderings`,
+ADR-0048 §2–§4, `RULE-GRD-TRANSFORMS` in `ai/rules/rulebook.md`
+**The process line (W01–W05 rule), and it is on record:** the two wrong turns in paragraph three
+are not rhetorical. `MoneyFormatter`'s doc comment names them: `DecimalFormat` supports only one
+grouping size so `#,##,##0.00` degrades to Western grouping ("verified, not assumed", it says), and
+`NumberFormat.getCurrencyInstance(en-IN)` hands output to platform locale data that differs between
+JDK versions and Android releases. Do not invent a different wrong turn on top of these.
+**Watch out:** the body says "a list the code checks" and never "allowlist", "guardrail" or
+"rendering". Those names live in the first comment. Say **refused**, not "blocked": the guardrail's
+verdicts are pass, regenerate and refuse, and refuse is the one that matches. And "₹1.5 lakh is
+allowed for ₹1,50,000" is only true *because it is exact* — never soften that into "lakh wording is
+allowed", which is the opposite of what the rule says.
 
 ---
 
-## W04 · Tue 03 Nov 2026 · Seven rules I wrote before I wrote any code
+## W04 · Tue 10 Nov 2026 · Seven rules I wrote before I wrote any code
 
 **Pillar:** Product · **Job:** plant the position, now that three posts have earned it. This is the
-post W05–W16 are evidence for.
+post W05–W16 are evidence for. Readable by someone who has never written code.
+
+**This copy is a hand-written edit supplied on 2026-11-07 and overrides the earlier draft.** 372 words, over the
+standing 250-word limit, with a callback opening and `**` markers, all kept as written. Open points
+are under "Watch out".
 
 ```
-Before I wrote any code, I wrote seven rules my personal-finance app is not allowed to
-break. It runs entirely on the phone: Android, Kotlin, no server. Six custom lint rules
-now fail the build when code breaks one of the seven.
+Over the last few weeks, I've shared some problems I ran into while building Rekhon.
 
-1. Numbers come from math, words come from AI. An LLM never computes an amount.
-2. Privacy first. Nothing about your money leaves the device without explicit,
-   per-feature, revocable consent. Default: fully offline.
-3. Offline first. Every core feature works in airplane mode. No server.
-4. Advice, never orders. It recommends and simulates. It never moves money.
-5. Show the work. Every recommendation shows its inputs and the rule that fired.
-6. Deterministic and testable. Fixed input, fixed output. Randomness is injected.
-7. Exact money. Rupees are integer paise end to end. No floating point, ever.
+First, making sure money calculations don't lose a paisa. Then, making sure numbers are displayed correctly and AI-generated explanations don't change their meaning.
 
-Rules like these are easy to write and easy to abandon in week six, when one of them is
-the only thing standing between me and a feature I want. So four of the seven are
-enforced by tooling instead of by memory. Type a Double with a monetary name and the
-build fails. Read the system clock in a domain module and the build fails.
+Both taught me something: **fixing a problem once doesn't mean it can't happen again.**
 
-The other three I still have to hold myself to, and that is the part I am least sure
-about.
+So before adding more features, I stepped back and wrote down seven rules I wanted Rekhon to follow.
+1. The AI explains calculations. It never does the maths.
+2. The app must work without an internet connection.
+3. The same question should produce the same answer.
+4. Money is always stored in whole paise.
+5. Financial details stay on the phone unless the user explicitly agrees otherwise.
+6. The app can suggest what to do, but the user always decides. It never moves money.
+7. Every suggestion should come with an explanation.
 
-Which of these seven would you have dropped first?
+Writing these rules took less time than figuring out how to enforce them.
+
+Because a rule written in a document is only as reliable as the person remembering to follow it. And eventually, I'll probably write code that breaks one of my own rules without realising it.
+
+So I started moving those rules into the build and test process.
+
+The first four have automated checks:
+- Use decimal types for money, and the build fails.
+- Turn on airplane mode, and a test walks through the app to check that it still works.
+- Run the same question repeatedly, and the result is checked for consistency.
+- Money calculations are tested using whole paise.
+
+The remaining three are harder.
+
+Rule 5 has a partial safeguard. A check keeps financial details out of the app's own logs, but it doesn't prevent me from introducing a feature that sends those details elsewhere.
+
+Rules 6 and 7 are tested feature by feature. That means a new screen could accidentally introduce an action without the right user control or leave out an explanation.
+
+**And that's the gap I'm still trying to close.**
+
+I've learned that building a feature correctly is one challenge. Making sure every future feature continues to follow the same principles is another.
+
+How do you make sure the rules your team agrees on actually survive as a product grows?
 ```
 
-**Asset:** the seven rules as one clean image (dark background, mono font, numbered). A screenshot
-of a markdown preview is fine.
-**First comment:** "The rules live in the repo's own contributor file, so they are binding on me and
-on any AI agent that touches the code: <repo link>"
+**Asset:** two headline options, one to be chosen: `docs/design/posters/w04-before-dark.png` ("Before
+the code, came seven rules. Four have a guard.") or `w04-principles-dark.png` ("Seven principles.
+One ongoing engineering challenge."), each also on the light ground without `-dark`. 1200x1280,
+regenerated by running `python3 build_w04_rules.py` from `docs/design/posters/` and screenshotting
+in headless Chrome at 1200x1280, `--force-device-scale-factor=2`.
+
+The sheet shows who checks each rule: solid marker for guarded, tinted for half guarded, hollow for
+mostly me. **Deliberate departure from the frame:** seven one-line rows instead of three blocks, so
+row padding is 27px rather than 32px. The type scale is unchanged. Post the **dark** one.
+**First comment:** "The plain English, with the real names. Rule 1: every figure the LLM writes must
+pass a numeric guardrail, and `guardrailEval` runs in CI. Rule 2: `offlineSmoke` runs in airplane
+mode on an emulator, on the release path. Rule 3: golden-file tests, plus a lint rule against reading
+the wall clock in domain code. Rule 4: a custom lint rule fails the build on a `Double` or `Float`
+with a monetary name. Rule 5: another fails it on money or personal data in a log line. The rules
+are in the repo's contributor file, binding on me and on any AI agent that touches the code: <repo
+link>"
 **Hashtags:** `#AndroidDev #Kotlin #BuildInPublic`
-**Proof:** `CLAUDE.md` §1 · **Watch out:** say *six lint rules*, and *four rules enforced by
-tooling*. Both are true as written; do not round up to "all seven". The first-post framing has
-moved to W01, so this post does not mention being new here.
+**Proof:** `CLAUDE.md` §1 and §3 (both in the first commit, `2fdefe1`, 2026-07-18, which has no
+Kotlin in it) · `.github/workflows/ci.yml` (`guardrailEval`, `offlineSmoke`) · ADR-0064, ADR-0067 ·
+`:lint/MoneyDoubleDetector`, `DomainClockDetector`, `PiiLoggingDetector`
+**The process line (W01–W05 rule), and it is on record:** no build check catches a new network call
+(rule 5). Rules 6 and 7 have per-feature tests such as `ReceiptRepositoryTest` and
+`BudgetRepositoryTest`, but no app-wide check.
+**Watch out:** (1) the four check bullets do not match the first four rules: two cover money and
+none covers rule 1, whose guard is `guardrailEval`. (2) "before adding more features" conflicts with
+the record, since the rules are in the first commit, before any code, and with the "Before the code"
+headline. (3) The opening breaks the stands-alone rule and the post never says what Rekhon is.
+(4) LinkedIn does not render `**`, so those markers would show as literal asterisks. (5) "Run the same question
+repeatedly" should stay close to what the golden and seeded-determinism tests do. Never say six lint
+rules enforce the seven: two guard other things, and rules 1 and 2 are guarded by tests.
 
 ---
 
-## W05 · Tue 10 Nov 2026 · The gate that never ran
+## W05 · Tue 17 Nov 2026 · Your money grew 12% a year. The screen says 6%.
 
-**Pillar:** War story · **Job:** the post most likely to be shared. Do not soften it. Straight
-narrative, no bullets, no em dashes.
+**Pillar:** Product · **Job:** the one a non-engineer can act on, and the easiest so far to comment on.
+Chosen for this slot from the first three posts' analytics (see the week list). 224 words, no em dashes, hook 110 characters, three hashtags.
+
+**Rewritten 2026-11-09 after a friend could not follow it.** The new shape: the surprise first, one
+example, every term explained where it first appears, the app only at the end.
+
+**Replaced 2026-11-11 with the author's own edit, formatted for LinkedIn** (no markdown: LinkedIn shows
+`**` and `*` as literal characters, so the bold and italics became plain lines; dashes became • bullets).
+One word changed from the author's text: "end of every month" became "start of every month", because
+the figures are for money invested at the start. At the end of the month they would be about 5%, 19%,
+34% and 85%. Known breaks from the series rules, kept on purpose by the author: 365 words (rule: under
+250), five hashtags (rule: three). The poster rows read "After 1 year, total gain shows 6%" while the
+post says "After 1 year: Total gain is about 6%", so `build_w05_sip.py` needs updating to match.
 
 ```
-My CI was green for weeks. Then I looked at what it was actually running.
+Imagine your investments are growing at 12% a year. But when you open your investment app after a year, it shows a total gain of only 6%.
 
-The coverage gate had no rules in it. Kover was applied, koverVerify ran, CI went green,
-and it would have passed at 0% coverage, because nobody had configured a minimum. I had
-been reading that green tick as a coverage number the whole time.
+Did something go wrong? Not necessarily. The app might just be answering a different question.
 
-Then the test command. Everything in the project said "run testDebugUnitTest", which is
-an Android variant task, so it does not exist on pure-Kotlin modules. That is exactly
-where the money math and all 30 engines live. It also never reached the custom lint
-module, whose tests cover the detectors that enforce those rules.
+Let's take a simple example.
 
-Then the screenshot baselines, which were verified by nothing. Paparazzi only compares
-against recorded images when its verify task is in the graph. A UI change shipped against
-a stale baseline and every gate stayed green.
+Say you invest ₹10,000 every month in a mutual fund. That's a Systematic Investment Plan (SIP). The first ₹10,000 has been invested for almost a year. The ₹10,000 you invested last month has barely had any time to grow. So when you look at the total amount invested versus its current value, the overall gain looks smaller.
 
-And one I found this week, fix still in progress: CI runs lintDebug. On a pure-Kotlin
-module the task is lintJvm. So the detectors that enforce "money is integer paise" and
-"no wall clock in domain code" had never once run against the domain modules they exist
-to police.
+Now, assuming a steady 12% annualised return and investing ₹10,000 at the start of every month, here's how that can look over time:
 
-The shape is the same every time. Something asserts that the pipeline passed, and nothing
-asserts what it measured.
+• After 1 year: Total gain is about 6%.
+• After 3 years: Total gain is about 20%.
+• After 5 years: Total gain is about 35%.
+• After 10 years: Total gain is about 87%.
 
-Go and check one gate in your pipeline. I'll wait.
+But in all four cases, the XIRR is 12%.
+
+So what is XIRR?
+
+It's the annualised rate of return that accounts for when each individual investment was made and how long it was invested.
+
+Neither number is wrong. They just tell you different things.
+
+Total gain tells you how much your investment has grown overall, relative to what you put in.
+
+XIRR tells you the annualised rate at which your money has grown, accounting for the timing of your investments.
+
+I came across this while building Rekhon. I realised that showing just one percentage could leave people with the wrong impression of how their investments are performing.
+
+So Rekhon shows the total gain in rupees alongside XIRR.
+
+But there's still something I'm thinking about: when a SIP is only a few weeks old, even a small change in value can translate into a surprisingly large annualised XIRR. How do I make sure that number doesn't mislead someone?
+
+That's another small detail I'm learning to pay attention to while building a finance app.
+
+This is an illustrative example assuming consistent returns, not an actual investment projection or financial advice. Real market returns vary.
+
+Does your investment app show total gain, XIRR, or both?
 ```
 
-**Asset:** the two CI lines side by side (`lintDebug` vs the module's actual `lintJvm` task), or the
-coverage config with zero rules.
-**First comment:** "Each of these is written up in a session record in the repo, including the fix:
-<repo link>"
-**Hashtags:** `#CI #SoftwareEngineering #Testing`
-**Proof:** `docs/sessions/`, issue 2.6, `ProjectExtensions.configureCoverage`
-**Watch out:** the `lintJvm` finding is still open at the time of this post. Say so. "Found this
-week, fix in progress" is more credible than implying it is done.
+**Asset:** `docs/design/posters/w05-sip-dark.png` (or `w05-sip.png` on the light ground) — 1200x1280,
+W04's sheet in the same two grounds, regenerated by running `python3 build_w05_sip.py` from
+`docs/design/posters/` and screenshotting in headless Chrome at 1200x1280,
+`--force-device-scale-factor=2`. Post the **dark** one.
+
+**The image and the post say the same thing.** The headline is the post's first sentences, shortened.
+Each row, read across, is a line of the post, and the note under the rows is its definition word for
+word. Dots replace the numbered markers, because a 1 beside "After 3 years" reads as part of the sum.
+**First comment:** "A real case from the engine's test file: twelve monthly instalments, where gain
+over invested says 8.3% and XIRR says 15.67%. The figures in the post are an example I calculated:
+₹10,000 at the start of each month, 12% a year on actual days, 6.4%, 19.7%, 35.2% and 86.8%, XIRR
+12.00% each time. Not advice, and no fund is named on purpose. <repo link>"
+**Hashtags:** `#PersonalFinance #India #Fintech #BuildInPublic #BuildingAnApp`
+**Proof:** `domain/engines/investment/ENGINE.md`, `golden/investment.txt` (`sip-12`, `expect_bps=1567`),
+`HoldingsScreen`, `holdings_return_over`
+**The process line (W01–W05 rule), and it is on record:** the app has no minimum period for XIRR. It
+shows the day count beside the rate and leaves it there, which is the open question in the post.
+**Watch out:** the old title, "roughly double what your app shows", was only true near year one: by
+year 2 the two numbers are about equal and after that gain over invested is the larger. Never bring
+that title back, and never say apps get this wrong in general, because many show XIRR. No fund, stock
+or product named, and no suggestion to buy or sell. The card, loan and budget material from the old
+draft is cut so the post holds one idea; it is free for a later post.
 
 ---
 
-## W06 · Tue 17 Nov 2026 · Your receipts never leave your phone
+## W06 · Tue 24 Nov 2026 · A receipt photo can save where you were standing
 
-**Pillar:** Privacy · **Job:** the one that travels beyond engineers.
+**Pillar:** Privacy · **Job:** the one that travels beyond engineers, with a tip any reader can use today.
+Rewritten 2026-11-11 under the newcomer check. 222 words, no em dashes, hook 142 characters, three hashtags.
+One idea: the hidden location in a photo, and what the app does before it keeps one.
 
 ```
-A receipt says where you were, when, and what you bought. It is the most personal
-document a finance app will ever hold. Mine never leaves the device, and the reason is
-structural rather than a promise.
+When you take a photo of a receipt, your phone may also save where you were standing. It's hidden inside the photo file, so you never see it.
 
-The receipt OCR uses ML Kit's bundled text recogniser, not the thin client. The thin one
-is smaller and downloads its model from Play Services on first use, which would put a
-network fetch on a core path and leave the scanner broken in airplane mode. The bundled
-one ships the model inside the APK. That choice costs megabytes and buys the guarantee.
+This is called a location tag. Many phone cameras add one when the setting is on.
 
-Bank-SMS reading is opt-in, default off, and revocable. The consent record keeps the
-grant and the revoke timestamp, so the dashboard can show you what you allowed and when
-you took it back. A switch on its own tells you the state, not the history.
+A receipt already says what you bought, where and when. Add the exact spot, and one photo tells a stranger a lot about your day.
 
-Conversations with the assistant are stored on the device, excluded from backups, and
-hard-deleted. No tombstone row: when you ask for a turn to be gone, keeping your words
-and the app's answer in the table would not be gone.
+I'm building Rekhon, a money app that runs on your phone. You take a photo of a receipt, and it fills in the amount and the date for you.
 
-And "works offline" is not a claim in a README. A test turns airplane mode on and drives
-the app.
+Before Rekhon keeps a receipt photo, it does three things:
 
-Which of the apps on your phone right now would survive airplane mode?
+• It removes the hidden location.
+• It reads the receipt on the phone, not on a server.
+• It locks the photo with encryption, so only Rekhon can open it.
+
+The location goes away because the app saves a fresh copy that holds only the picture. Everything hidden in the old file is left behind.
+
+One thing is not done yet: a test on a real phone that checks the location is really gone. It should be. But "should be" isn't proof, so that test is next.
+
+You can check your own phone today. Look for "location tags" or "save location" in your camera settings.
+
+Did you know your photos could save where you took them?
 ```
 
-**Asset:** the consents dashboard screen, with switches plus the grant/revoke record.
-**First comment:** "The consent ledger, the dashboard, and the airplane-mode test: <repo link>"
-**Hashtags:** `#Privacy #AndroidDev #Fintech`
-**Proof:** ADR-0059, issue 3.9, `offlineSmoke`
+**Asset:** `docs/design/posters/w06-receipt-dark.png` (or `w06-receipt.png` on the light ground), 1200x1280,
+W05's sheet, regenerated by running `python3 build_w06_receipt.py` from `docs/design/posters/` and
+screenshotting in headless Chrome at 1200x1280, `--force-device-scale-factor=2`. Post the **dark** one.
+
+**v2 asset (2026-11-11):** `w06-receipt-v2.png` (light) and `w06-receipt-v2-dark.png`, from
+`build_w06_receipt_v2.py`: the same words drawn in the Rekhon Design System from UX Pilot (Modern Mint
+#2DD4BF on Slate, Outfit headings, Inter body, rounded cards, a mint hero card). The design system is a
+light one, so the light sheet is its natural ground. Inter and the icons load from Google Fonts and
+cdnjs, so render it online, with `--virtual-time-budget=8000` added to the Chrome command.
+
+**The image and the post say the same thing.** Headline is the hook, shortened. The line above the rows,
+each row, the "Not done yet" label and the tip under the rows are all word for word in the post
+(checked by script). Filled dots are done; the hollow dot is the test that is not.
+**First comment:** "How it works, for the engineers: the photo is decoded to a bitmap and re-encoded as a
+JPEG, and a bitmap holds pixels only, so the EXIF block (GPS included) is not carried over. The reading
+uses ML Kit's bundled text recogniser, which ships its model inside the app instead of downloading it.
+The stored image is encrypted. Not yet done: a device test that asserts the EXIF is gone. <repo link>"
+**Hashtags:** `#Privacy #India #Fintech #BuildInPublic #BuildingAnApp` (2026-11-17: the last two added to match W05). `#AndroidDev` from the old draft moved out: this post is for
+people who use phones, not people who build apps.
+**Proof:** `core/crypto/.../ReceiptImagePrivacy.kt` (decode and re-encode strips EXIF), `ReceiptImageStore.kt`
+(sanitise → encrypt → write), `ml/ocr/build.gradle.kts` (bundled recogniser), `ReceiptCapture.kt` (the
+system camera writes the photo, so the camera app's location setting is what adds the tag).
+**The process line, and it is on record:** no test asserts the EXIF is removed. `ReceiptImagePrivacy`
+says it needs a device and nothing on a device checks it. Writing that test closes the post's open line.
+**Watch out:** never say "your receipts never leave your phone" or "nothing leaves the phone". The
+photo is read on the phone, but ML Kit brings in Google's `datatransport` logger, which can send usage
+statistics (not images) to Google, and the app has the INTERNET permission (`core/network`). Check
+before any post claims more. Also cut from the old draft so the post holds one idea: SMS consent
+(ADR-0059), chat hard-delete and the airplane-mode test. They are free for a later post, and the
+airplane test has never run green in CI (see W07).
 
 ---
 
-## W07 · Tue 24 Nov 2026 · Your SIP's return is roughly double what your app shows
+## W06b · Fri 27 Nov 2026 · A money app is built like a restaurant
 
-**Pillar:** Product · **Job:** the one a non-engineer can act on. Most likely to be shared outside
-your network.
+**Pillar:** Engineering · **Job:** a short technical dive between W06 and W07, explaining the architecture
+to someone who has never seen code, through one comparison. Added 2026-11-22, outside the sixteen-week
+numbering so W07–W16 keep their numbers. **Third draft, not yet approved** (first: "About 60 small parts", replaced because a newcomer
+needed a picture, not a count; second: three layers, replaced because it let a calculator seem to open the
+database, which the code does not do). About 250 words, no em dashes,
+three hashtags. One idea: the app is in four parts, and the part that does the maths holds no phone code.
 
 ```
-If your portfolio screen shows a monthly SIP's return as (value − cost) / cost, it is
-understating what you actually earned, often by about half.
+A money app looks like one big program. Rekhon is built more like a restaurant.
 
-The reason is timing. Money you invested last month has been working for one month; money
-from three years ago has been working for three years. Cost-to-value treats every rupee
-as though it arrived on the same day, and for a staggered investment that is simply the
-wrong question.
+I'm building Rekhon, a money app that runs on your phone. It has four parts, and each one is meant to talk only to the parts next to it.
 
-The right one is a money-weighted return, XIRR, computed over dated lots. Same data, a
-very different number, and the one that answers "did this do better than the FD I didn't
-buy".
+• Screens are the waiters. They show you things and take your taps.
+• The go-between is the runner. It fetches what's needed and passes it along.
+• Storage is the pantry: a locked database on your phone.
+• Calculators are the chefs. There are about 30, and each does one job: a budget, a forecast, a loan.
 
-Three more places I found the same shape of problem while building:
+A waiter never cooks. A chef never serves a table. And a chef never walks into the pantry: the runner brings the ingredients.
 
-A credit card's real billing cycle, not the calendar month. Your statement period,
-utilisation against the limit, and the actual due date.
+Why does this matter? The calculators are plain code with no phone parts in them. Give one the same input and you get the same answer every time. And I can test it in seconds, without a phone.
 
-A loan's EMI split into principal and interest, amortised to the rupee, because "how much
-of this payment is interest" is the question that changes behaviour.
+Every calculator also hands back the rule it used, so a screen can show not just a number, but why.
 
-A budget that tells you the truth mid-month: spent versus planned, but also pace (what
-even spending would have been by today) and a projection of where the month actually
-lands. Alerts at 80% and 100%, once each. An app that pings you about every coffee is one
-you learn to mute.
+The AI sits on top. It writes the sentence. It never picks the number.
 
-What does your portfolio app show you, cost/value or XIRR?
+Two rules are enforced for real: a screen can't reach another screen or the database, and a calculator can't hold phone code or reach a screen or the database. If either happens, the build refuses to compile.
+
+The rest, like the runner being the only one who touches storage, I can describe but haven't proven yet.
+
+If you've built something in layers, which rule was hardest to keep?
 ```
 
-**Asset:** the allocation screen, or the pace-vs-projection chart, on demo data.
-**First comment:** "The investment engine computes XIRR over dated lots; the engine's contract and
-assumptions are written up alongside it: <repo link>"
-**Hashtags:** `#Fintech #PersonalFinance #India`
-**Watch out:** "roughly double" / "about half" is the right register, because it depends on the
-schedule. Do not state a precise multiple. And no fund, stock or product is ever named.
-**Proof:** `:domain:engines:investment`, `:domain:engines:budget`, `:domain:engines:card`,
-`:domain:engines:loan`
+**Asset:** `docs/design/posters/w06b-architecture-dark.png` (or `w06b-architecture.png` on the light
+ground), 1200x1280, regenerated by running `python3 build_w06b_architecture.py` from
+`docs/design/posters/` and screenshotting in headless Chrome at 1200x1280,
+`--force-device-scale-factor=2`. Post the **dark** one. It is a diagram: Screens on top, then the Go-between, then Storage and Calculators side by side, with
+"asks" and "answers" arrows between them, a dashed band for the AI, and the post's claim sentence. Each
+card's line is the post's bullet word for word, in the post's order (the order follows the data: screens,
+go-between, storage, calculators). Only Calculators is solid ("Enforced"); the other three say "Not yet
+proven" because no failing check was found for ARC-001 or ARC-005. Change the poster and the copy together
+if one is found.
+**Animation (2026-11-22):** `docs/design/posters/w06b-asks-answers.mp4` (9 seconds, 1200x1280, no sound;
+post this as the video) and `w06b-asks-answers.gif` (480 px wide, 8 fps, fallback). One question travels
+Screens, then Go-between, then Storage (data comes back), then Calculators (the answer and its rule come
+back), then up to the screen, with a caption per step. Rebuild with
+`python3 build_w06b_animation.py && ./record_w06b_animation.sh` from `docs/design/posters/`; opening
+`w06b-asks-answers.html` in a browser plays it live, and `?t=3.2` shows one moment. It shows no figure,
+only the flow.
+**The poster, the animation and the copy now agree** on four parts: the Go-between talks to Storage and
+Calculators, and they never talk to each other (`FLOW.md` §2 and §4).
+The 3D map (`docs/functional-flow-3d.html`) is better as a reply or a screen recording than as the post
+image, because a newcomer needs four parts, not twenty-three functions.
+**First comment:** "The real names. Screens are the feature modules (`:feature:*`, Compose screens and
+ViewModels). The go-between is the repository layer (`:data:repository`): the only classes that touch
+the Room DAOs, which read storage, build the calculator's input and call it. Calculators are the engine
+modules (`:domain:engines:*`, pure Kotlin). ViewModels see domain models only. `:core:model` and `:domain:*`
+may not apply an Android plugin, and `Arc002` fails the Gradle build if one does. Each engine has one
+public interface plus result types, and every result carries provenance (engine id and version, rule
+citation). <repo link>"
+**Fact-check, 2026-11-22, and what changed because of it:**
+- *The rules held but nothing kept them true.* No `:feature:*` module depended on another feature (ARC-001)
+  or on `:core:database` (ARC-005), and no test asserted it. **A guard now does** (`ModuleBoundaries`,
+  `docs/sessions/2026-11-22-the-layer-rules-held-and-nothing-kept-them-true.md`): a feature depending on
+  another feature or on the database, or an engine on a feature or the database, fails the build. Proved by
+  breaking all four on purpose. That is why Screens and Calculators now say "Enforced" and the claim line
+  says "Two rules".
+- *Still not enforced, and the copy says so:* who else may touch storage. `:app`, `:sync:backup` and
+  `:data:repository` all depend on `:core:database`, so never write "only the go-between touches storage".
+  The Go-between and Storage cards stay "Not yet proven".
+- *One exception to "screens only talk to the go-between".* `FinancialSetupCoordinator` (onboarding) and
+  `MoneyPlanWriter` (settings) inject `QuickSetupEngine` directly. This is why the copy says "is meant to
+  talk only to". Do not tighten it back to "only talks to".
+- *Poster against copy, by script:* the five card sentences and the claim line appear in the copy word for
+  word. No mismatches.
+- *Not checked:* that all 30 `:domain:engines` modules are separate user-facing calculators (so "about 30"
+  stays), and the light poster render, which I did not view.
+**Hashtags:** `#AndroidDev #Kotlin #BuildInPublic`
+**Proof:** `docs/concept-brief.md` §Problem
+**Watch out:** the "I wanted to know whether I could afford something" line is the honest general
+version, taken from the project's own problem statement. If there is a sharper real moment behind
+starting this, swap it in; it will outperform the general version. Do not invent one.
+**First-post housekeeping (W01 only):** the profile must be finished *before* this goes out, or a
+first post sends people to an empty profile (plan §2.4). Say "I have never posted on LinkedIn
+before" exactly once, as above: not "long-time lurker", not an apology for being new, and never
+"I'm not sure anyone will read this", which invites nobody to. Expect single-digit comments; send
+the post to ten people who would genuinely find it interesting rather than hoping the feed does it.
+After posting, pin it to the profile's featured section. For the next sixteen weeks it is the post
+that explains all the others to a first-time visitor.
 
 ---
 
-## W08 · Tue 01 Dec 2026 · Every verdict names the rule that fired
+## W02 · Posted Wed 21 Oct 2026 · Money is a `Long`, and `Double` fails my build
+
+**Pillar:** Discipline · **Job:** the most relatable rule to any engineer who has touched money.
+Second post, so it has to be understandable cold.
+
+**Written for the reader who did not follow W01.** The comments on W01 said it was hard to follow
+for people who are not engineers, so this draft states the same facts without the vocabulary: no
+`Long`, no `HALF_EVEN`, no "value class", no "property test", no "lint detector", and not even
+"binary floating-point arithmetic" — the number 0.30000000000000004 on screen is the explanation.
+Each rule keeps its real name in the first comment, where the engineers who want it will look.
+Nothing was softened to get there, and the numbers are the measured ones (200 seeded amounts,
+every part count up to 97).
+
+**It is written as a story, not a list of rules.** One problem that keeps opening: adding breaks,
+so does dividing, so the rule became a build failure, and the build failure is still leaky.
+"Adding was the easy half" is the hinge, and the hole at the end is W02's required process line.
+It does **not** open on W01 ("last week I shared…"): nobody has read W01, and the stands-alone
+rule above exists for exactly that. 221 words, no em dashes, hook inside 210 characters, three
+hashtags.
+
+```
+0.1 plus 0.2 on a computer is not 0.3. You get 0.30000000000000004.
+
+In most apps nobody notices. In a finance app it is the bug your user finds before you do.
+
+So in Rekhon, the personal-finance app I have been building for three months, money is
+never a decimal. Every figure is a whole number of paise, and the whole thing runs on the
+phone. No account, no server.
+
+Adding was the easy half.
+
+Split 1,000 rupees three ways and one paisa is left over. It goes to the share that
+rounding shortchanged most, and a test checks that across 200 random amounts, split every
+way up to 97 parts. No paise invented, none lost. That test is the only reason I trust the
+code.
+
+Then I made the rule a build failure. Name a variable amount or balance, give it a decimal
+type, and the build stops and tells you why.
+
+It still has a hole. The check reads names, so money hiding under a name I did not think
+of walks straight past it. Making it stricter would flag the animation maths that is meant
+to be fractional, and I have not solved that.
+
+Three months in, the decisions I spend longest on are the ones nobody will ever see.
+
+What simple-sounding problem turned out to be much harder once you started building?
+```
+
+**Asset:** `docs/design/posters/w02-money-dark.png` (or `w02-money.png` on the light ground) —
+1200x1280, W01's sheet in the same two grounds, regenerated by
+`python3 docs/design/posters/build_w02_money.py` and screenshotted in headless Chrome at
+1200x1280, `--force-device-scale-factor=2`.
+
+Same drawing as W01 down to the type scale and the wash, because a series has to look like one by
+its second week. The headline is the post's hinge — "Adding money was the easy half of getting the
+paise right" — so the sheet sets the rows up instead of pre-stating their conclusion, and the three
+rows are the post's three beats in the post's order: the computer that cannot add 0.1 and 0.2, the
+paisa left over by a three-way split, and the rule nothing was checking. Row 3 ends on the hole the
+post ends on, so the image is as honest as the copy. No rupee signs on row 1: 0.1 + 0.2 is the
+universal version of that failure and needs no currency. Post the **dark** one, which cuts against
+the feed.
+
+The drafted asset was a terminal screenshot of the lint error, and that is now a **reply**: when an
+engineer asks in the comments what the failure looks like, send the real red message with its file
+and line, with the seeded violation named `totalAmount` or `balance` so the screenshot shows the
+sentence in the post happening. It is the wrong lead image for a post whose whole job this week is
+being readable by people who do not read terminals.
+**First comment:** "The names behind the plain English: money is a `Long` of paise in a `Money`
+value class, splits use largest-remainder distribution with `HALF_EVEN`, and the build-failing
+check is a custom Android Lint detector over `Double`, `Float` and `BigDecimal`. Detector, word
+list and the seeded property test: <repo link>. Six of these now guard money, time, coroutine
+scopes, PII in logs, hardcoded strings and hand-rolled crypto."
+**Hashtags:** `#Kotlin #AndroidDev #SoftwareEngineering`
+**Proof:** ADR-0001 (`MONEY_WORDS`, and why detection is by name), `:lint/MoneyDoubleDetector`,
+`Money.allocate`, `MoneySplitPropertyTest` (`SEED = 20_260_725`, `SAMPLES = 200`, `MAX_PARTS = 97`)
+**The process line (W01–W05 rule), and it is on record:** the last two sentences are ADR-0001's own
+trade-off, not a rhetorical flourish. Detecting money by type alone (flag every `Double`) was
+considered and rejected there, because animation fractions, ratios and progress legitimately need
+floating point, and the stated cost is that the name heuristic misses money in a badly named
+variable. That resolves the old `[what did you try first?]` placeholder, so do not invent a
+different wrong turn on top of it.
+**Watch out:** the body says "one Money type" and never "value class", on purpose. If an engineer
+asks in the comments, answer with the real names from the first comment rather than editing the
+post. Say **six** lint rules, not five: ADR-0001 was written when there were five, and
+`HandRolledCryptoDetector` landed after it.
+
+## W03 · Posted Wed 28 Oct 2026 · ₹1,23,456.78 is not a formatting detail
+
+**Pillar:** Product · **Job:** show that India-first is a design stance, not a locale file. Readable
+by someone who does not write code.
+
+**It is written as a story, not a rule.** The shape is the one that actually happened: a half-hour
+job that the standard library could not do, then a second, larger question hiding behind it, then
+the rule that came out of answering it. "Then the harder question turned up" is the hinge, the two
+failed attempts at grouping are W03's required process line, and the closing line is the title of
+the poster rather than a moral. It does **not** open on W02 or assume anyone read it. 227 words,
+no em dashes, hook inside 210 characters (124), three hashtags.
+
+```
+Most apps show me ₹123,456.78. Nobody in India writes a number that way, so I read it
+three times before it means anything.
+
+Rekhon writes ₹1,23,456.78. It is a personal-finance app that runs entirely on the
+phone, and I thought this part would take half an hour.
+
+The standard formatter takes one grouping size, so ask it for the Indian one and it
+quietly gives back the Western one. The locale-aware one is correct, then changes with
+the device, so my tests would pass or fail by phone. So I wrote the rule out by hand.
+Last three digits, then twos.
+
+Then the harder question turned up. There is a language model in the app, writing
+sentences about figures the maths already decided. Which other ways of writing a number
+count as the same number?
+
+That list is in the code now. ₹1,23,457 is allowed, because hiding less than a rupee is
+reading, not lying. ₹1.5 lakh is allowed for ₹1,50,000, because it is exactly that.
+"About ₹2 lakh" for ₹1.5 lakh is refused: a third of the figure gone, and the reader
+cannot see it go. ₹123,456.78 is not on the list at all, so if it appears in a
+sentence, something rewrote a number.
+
+A formatter was the last place I expected a safety rule.
+
+What does your app do with ₹1,50,000, and who decided?
+```
+
+**Asset:** `docs/design/posters/w03-lakh-dark.png` (or `w03-lakh.png` on the light ground) —
+1200x1280, W01's sheet in the same two grounds, regenerated by
+`python3 docs/design/posters/build_w03_lakh.py` and screenshotted in headless Chrome at
+1200x1280, `--force-device-scale-factor=2`.
+
+The drafted asset was "a side-by-side of the two groupings on a real screen", and it was replaced
+because it is a picture of the smallest claim in the post. The argument is not that ₹1,23,456.78
+looks better than ₹123,456.78; it is that deciding which ways of writing a number count as the
+*same* number turned a formatter into a safety rule. A screenshot cannot say that. So the sheet
+carries the post's three beats in the post's order: no standard formatter will write the Indian
+grouping, the AI explains the number and must not change it, and "about ₹2 lakh" for ₹1.5 lakh is
+a third of the figure gone. Row 2 says "only verified number formats are allowed" rather than
+"only listed renderings pass" (reworded 2026-10-28): the sheet has to be readable by someone who
+has never met the word *rendering*, and the row's subject is the constraint on the AI, not the
+existence of the AI. The headline is the post's closing line, which works as a setup on
+the sheet and as a landing in the copy. Post the **dark** one, which cuts against the feed.
+
+The side-by-side screenshot is kept for **replies**: when someone asks what the difference looks
+like on a real screen, send the dashboard in both groupings (demo data).
+**First comment:** "The plain English, with the real names: Indian grouping is 2,2,3 and no stdlib
+class does it (`DecimalFormat` takes a single grouping size and silently degrades to 1,23,456 →
+123,456; `NumberFormat(en-IN)` is correct but moves with the platform's locale data), so
+`MoneyFormatter` writes it out and `:core:model` keeps it Android-free. The 'same number' list is
+`AllowedRenderings` in the guardrail engine, driven by a versioned rule row, `RULE-GRD-TRANSFORMS`.
+Because it is an allowlist and not a tolerance, arithmetic fails by construction: ₹500 × 12 is not
+a rendering of either number. <repo link>"
+**Hashtags:** `#AndroidDev #Fintech #India`
+**Proof:** `MoneyFormatter` (its own doc comment records both failed approaches), `AllowedRenderings`,
+ADR-0048 §2–§4, `RULE-GRD-TRANSFORMS` in `ai/rules/rulebook.md`
+**The process line (W01–W05 rule), and it is on record:** the two wrong turns in paragraph three
+are not rhetorical. `MoneyFormatter`'s doc comment names them: `DecimalFormat` supports only one
+grouping size so `#,##,##0.00` degrades to Western grouping ("verified, not assumed", it says), and
+`NumberFormat.getCurrencyInstance(en-IN)` hands output to platform locale data that differs between
+JDK versions and Android releases. Do not invent a different wrong turn on top of these.
+**Watch out:** the body says "a list the code checks" and never "allowlist", "guardrail" or
+"rendering". Those names live in the first comment. Say **refused**, not "blocked": the guardrail's
+verdicts are pass, regenerate and refuse, and refuse is the one that matches. And "₹1.5 lakh is
+allowed for ₹1,50,000" is only true *because it is exact* — never soften that into "lakh wording is
+allowed", which is the opposite of what the rule says.
+
+---
+
+## W04 · Tue 10 Nov 2026 · Seven rules I wrote before I wrote any code
+
+**Pillar:** Product · **Job:** plant the position, now that three posts have earned it. This is the
+post W05–W16 are evidence for. Readable by someone who has never written code.
+
+**This copy is a hand-written edit supplied on 2026-11-07 and overrides the earlier draft.** 372 words, over the
+standing 250-word limit, with a callback opening and `**` markers, all kept as written. Open points
+are under "Watch out".
+
+```
+Over the last few weeks, I've shared some problems I ran into while building Rekhon.
+
+First, making sure money calculations don't lose a paisa. Then, making sure numbers are displayed correctly and AI-generated explanations don't change their meaning.
+
+Both taught me something: **fixing a problem once doesn't mean it can't happen again.**
+
+So before adding more features, I stepped back and wrote down seven rules I wanted Rekhon to follow.
+1. The AI explains calculations. It never does the maths.
+2. The app must work without an internet connection.
+3. The same question should produce the same answer.
+4. Money is always stored in whole paise.
+5. Financial details stay on the phone unless the user explicitly agrees otherwise.
+6. The app can suggest what to do, but the user always decides. It never moves money.
+7. Every suggestion should come with an explanation.
+
+Writing these rules took less time than figuring out how to enforce them.
+
+Because a rule written in a document is only as reliable as the person remembering to follow it. And eventually, I'll probably write code that breaks one of my own rules without realising it.
+
+So I started moving those rules into the build and test process.
+
+The first four have automated checks:
+- Use decimal types for money, and the build fails.
+- Turn on airplane mode, and a test walks through the app to check that it still works.
+- Run the same question repeatedly, and the result is checked for consistency.
+- Money calculations are tested using whole paise.
+
+The remaining three are harder.
+
+Rule 5 has a partial safeguard. A check keeps financial details out of the app's own logs, but it doesn't prevent me from introducing a feature that sends those details elsewhere.
+
+Rules 6 and 7 are tested feature by feature. That means a new screen could accidentally introduce an action without the right user control or leave out an explanation.
+
+**And that's the gap I'm still trying to close.**
+
+I've learned that building a feature correctly is one challenge. Making sure every future feature continues to follow the same principles is another.
+
+How do you make sure the rules your team agrees on actually survive as a product grows?
+```
+
+**Asset:** two headline options, one to be chosen: `docs/design/posters/w04-before-dark.png` ("Before
+the code, came seven rules. Four have a guard.") or `w04-principles-dark.png` ("Seven principles.
+One ongoing engineering challenge."), each also on the light ground without `-dark`. 1200x1280,
+regenerated by running `python3 build_w04_rules.py` from `docs/design/posters/` and screenshotting
+in headless Chrome at 1200x1280, `--force-device-scale-factor=2`.
+
+The sheet shows who checks each rule: solid marker for guarded, tinted for half guarded, hollow for
+mostly me. **Deliberate departure from the frame:** seven one-line rows instead of three blocks, so
+row padding is 27px rather than 32px. The type scale is unchanged. Post the **dark** one.
+**First comment:** "The plain English, with the real names. Rule 1: every figure the LLM writes must
+pass a numeric guardrail, and `guardrailEval` runs in CI. Rule 2: `offlineSmoke` runs in airplane
+mode on an emulator, on the release path. Rule 3: golden-file tests, plus a lint rule against reading
+the wall clock in domain code. Rule 4: a custom lint rule fails the build on a `Double` or `Float`
+with a monetary name. Rule 5: another fails it on money or personal data in a log line. The rules
+are in the repo's contributor file, binding on me and on any AI agent that touches the code: <repo
+link>"
+**Hashtags:** `#AndroidDev #Kotlin #BuildInPublic`
+**Proof:** `CLAUDE.md` §1 and §3 (both in the first commit, `2fdefe1`, 2026-07-18, which has no
+Kotlin in it) · `.github/workflows/ci.yml` (`guardrailEval`, `offlineSmoke`) · ADR-0064, ADR-0067 ·
+`:lint/MoneyDoubleDetector`, `DomainClockDetector`, `PiiLoggingDetector`
+**The process line (W01–W05 rule), and it is on record:** no build check catches a new network call
+(rule 5). Rules 6 and 7 have per-feature tests such as `ReceiptRepositoryTest` and
+`BudgetRepositoryTest`, but no app-wide check.
+**Watch out:** (1) the four check bullets do not match the first four rules: two cover money and
+none covers rule 1, whose guard is `guardrailEval`. (2) "before adding more features" conflicts with
+the record, since the rules are in the first commit, before any code, and with the "Before the code"
+headline. (3) The opening breaks the stands-alone rule and the post never says what Rekhon is.
+(4) LinkedIn does not render `**`, so those markers would show as literal asterisks. (5) "Run the same question
+repeatedly" should stay close to what the golden and seeded-determinism tests do. Never say six lint
+rules enforce the seven: two guard other things, and rules 1 and 2 are guarded by tests.
+
+---
+
+## W05 · Tue 17 Nov 2026 · Your money grew 12% a year. The screen says 6%.
+
+**Pillar:** Product · **Job:** the one a non-engineer can act on, and the easiest so far to comment on.
+Chosen for this slot from the first three posts' analytics (see the week list). 224 words, no em dashes, hook 110 characters, three hashtags.
+
+**Rewritten 2026-11-09 after a friend could not follow it.** The new shape: the surprise first, one
+example, every term explained where it first appears, the app only at the end.
+
+**Replaced 2026-11-11 with the author's own edit, formatted for LinkedIn** (no markdown: LinkedIn shows
+`**` and `*` as literal characters, so the bold and italics became plain lines; dashes became • bullets).
+One word changed from the author's text: "end of every month" became "start of every month", because
+the figures are for money invested at the start. At the end of the month they would be about 5%, 19%,
+34% and 85%. Known breaks from the series rules, kept on purpose by the author: 365 words (rule: under
+250), five hashtags (rule: three). The poster rows read "After 1 year, total gain shows 6%" while the
+post says "After 1 year: Total gain is about 6%", so `build_w05_sip.py` needs updating to match.
+
+```
+Imagine your investments are growing at 12% a year. But when you open your investment app after a year, it shows a total gain of only 6%.
+
+Did something go wrong? Not necessarily. The app might just be answering a different question.
+
+Let's take a simple example.
+
+Say you invest ₹10,000 every month in a mutual fund. That's a Systematic Investment Plan (SIP). The first ₹10,000 has been invested for almost a year. The ₹10,000 you invested last month has barely had any time to grow. So when you look at the total amount invested versus its current value, the overall gain looks smaller.
+
+Now, assuming a steady 12% annualised return and investing ₹10,000 at the start of every month, here's how that can look over time:
+
+• After 1 year: Total gain is about 6%.
+• After 3 years: Total gain is about 20%.
+• After 5 years: Total gain is about 35%.
+• After 10 years: Total gain is about 87%.
+
+But in all four cases, the XIRR is 12%.
+
+So what is XIRR?
+
+It's the annualised rate of return that accounts for when each individual investment was made and how long it was invested.
+
+Neither number is wrong. They just tell you different things.
+
+Total gain tells you how much your investment has grown overall, relative to what you put in.
+
+XIRR tells you the annualised rate at which your money has grown, accounting for the timing of your investments.
+
+I came across this while building Rekhon. I realised that showing just one percentage could leave people with the wrong impression of how their investments are performing.
+
+So Rekhon shows the total gain in rupees alongside XIRR.
+
+But there's still something I'm thinking about: when a SIP is only a few weeks old, even a small change in value can translate into a surprisingly large annualised XIRR. How do I make sure that number doesn't mislead someone?
+
+That's another small detail I'm learning to pay attention to while building a finance app.
+
+This is an illustrative example assuming consistent returns, not an actual investment projection or financial advice. Real market returns vary.
+
+Does your investment app show total gain, XIRR, or both?
+```
+
+**Asset:** `docs/design/posters/w05-sip-dark.png` (or `w05-sip.png` on the light ground) — 1200x1280,
+W04's sheet in the same two grounds, regenerated by running `python3 build_w05_sip.py` from
+`docs/design/posters/` and screenshotting in headless Chrome at 1200x1280,
+`--force-device-scale-factor=2`. Post the **dark** one.
+
+**The image and the post say the same thing.** The headline is the post's first sentences, shortened.
+Each row, read across, is a line of the post, and the note under the rows is its definition word for
+word. Dots replace the numbered markers, because a 1 beside "After 3 years" reads as part of the sum.
+**First comment:** "A real case from the engine's test file: twelve monthly instalments, where gain
+over invested says 8.3% and XIRR says 15.67%. The figures in the post are an example I calculated:
+₹10,000 at the start of each month, 12% a year on actual days, 6.4%, 19.7%, 35.2% and 86.8%, XIRR
+12.00% each time. Not advice, and no fund is named on purpose. <repo link>"
+**Hashtags:** `#PersonalFinance #India #Fintech #BuildInPublic #BuildingAnApp`
+**Proof:** `domain/engines/investment/ENGINE.md`, `golden/investment.txt` (`sip-12`, `expect_bps=1567`),
+`HoldingsScreen`, `holdings_return_over`
+**The process line (W01–W05 rule), and it is on record:** the app has no minimum period for XIRR. It
+shows the day count beside the rate and leaves it there, which is the open question in the post.
+**Watch out:** the old title, "roughly double what your app shows", was only true near year one: by
+year 2 the two numbers are about equal and after that gain over invested is the larger. Never bring
+that title back, and never say apps get this wrong in general, because many show XIRR. No fund, stock
+or product named, and no suggestion to buy or sell. The card, loan and budget material from the old
+draft is cut so the post holds one idea; it is free for a later post.
+
+---
+
+## W06 · Tue 24 Nov 2026 · A receipt photo can save where you were standing
+
+**Pillar:** Privacy · **Job:** the one that travels beyond engineers, with a tip any reader can use today.
+Rewritten 2026-11-11 under the newcomer check. 222 words, no em dashes, hook 142 characters, three hashtags.
+One idea: the hidden location in a photo, and what the app does before it keeps one.
+
+```
+When you take a photo of a receipt, your phone may also save where you were standing. It's hidden inside the photo file, so you never see it.
+
+This is called a location tag. Many phone cameras add one when the setting is on.
+
+A receipt already says what you bought, where and when. Add the exact spot, and one photo tells a stranger a lot about your day.
+
+I'm building Rekhon, a money app that runs on your phone. You take a photo of a receipt, and it fills in the amount and the date for you.
+
+Before Rekhon keeps a receipt photo, it does three things:
+
+• It removes the hidden location.
+• It reads the receipt on the phone, not on a server.
+• It locks the photo with encryption, so only Rekhon can open it.
+
+The location goes away because the app saves a fresh copy that holds only the picture. Everything hidden in the old file is left behind.
+
+One thing is not done yet: a test on a real phone that checks the location is really gone. It should be. But "should be" isn't proof, so that test is next.
+
+You can check your own phone today. Look for "location tags" or "save location" in your camera settings.
+
+Did you know your photos could save where you took them?
+```
+
+**Asset:** `docs/design/posters/w06-receipt-dark.png` (or `w06-receipt.png` on the light ground), 1200x1280,
+W05's sheet, regenerated by running `python3 build_w06_receipt.py` from `docs/design/posters/` and
+screenshotting in headless Chrome at 1200x1280, `--force-device-scale-factor=2`. Post the **dark** one.
+
+**v2 asset (2026-11-11):** `w06-receipt-v2.png` (light) and `w06-receipt-v2-dark.png`, from
+`build_w06_receipt_v2.py`: the same words drawn in the Rekhon Design System from UX Pilot (Modern Mint
+#2DD4BF on Slate, Outfit headings, Inter body, rounded cards, a mint hero card). The design system is a
+light one, so the light sheet is its natural ground. Inter and the icons load from Google Fonts and
+cdnjs, so render it online, with `--virtual-time-budget=8000` added to the Chrome command.
+
+**The image and the post say the same thing.** Headline is the hook, shortened. The line above the rows,
+each row, the "Not done yet" label and the tip under the rows are all word for word in the post
+(checked by script). Filled dots are done; the hollow dot is the test that is not.
+**First comment:** "How it works, for the engineers: the photo is decoded to a bitmap and re-encoded as a
+JPEG, and a bitmap holds pixels only, so the EXIF block (GPS included) is not carried over. The reading
+uses ML Kit's bundled text recogniser, which ships its model inside the app instead of downloading it.
+The stored image is encrypted. Not yet done: a device test that asserts the EXIF is gone. <repo link>"
+**Hashtags:** `#Privacy #India #Fintech #BuildInPublic #BuildingAnApp` (2026-11-17: the last two added to match W05). `#AndroidDev` from the old draft moved out: this post is for
+people who use phones, not people who build apps.
+**Proof:** `core/crypto/.../ReceiptImagePrivacy.kt` (decode and re-encode strips EXIF), `ReceiptImageStore.kt`
+(sanitise → encrypt → write), `ml/ocr/build.gradle.kts` (bundled recogniser), `ReceiptCapture.kt` (the
+system camera writes the photo, so the camera app's location setting is what adds the tag).
+**The process line, and it is on record:** no test asserts the EXIF is removed. `ReceiptImagePrivacy`
+says it needs a device and nothing on a device checks it. Writing that test closes the post's open line.
+**Watch out:** never say "your receipts never leave your phone" or "nothing leaves the phone". The
+photo is read on the phone, but ML Kit brings in Google's `datatransport` logger, which can send usage
+statistics (not images) to Google, and the app has the INTERNET permission (`core/network`). Check
+before any post claims more. Also cut from the old draft so the post holds one idea: SMS consent
+(ADR-0059), chat hard-delete and the airplane-mode test. They are free for a later post, and the
+airplane test has never run green in CI (see W07).
+
+---
+
+## W06b · Fri 27 Nov 2026 · A money app is built like a restaurant
+
+**Pillar:** Engineering · **Job:** a short technical dive between W06 and W07, explaining the architecture
+to someone who has never seen code, through one comparison. Added 2026-11-22, outside the sixteen-week
+numbering so W07–W16 keep their numbers. **Third draft, not yet approved** (first: "About 60 small parts", replaced because a newcomer
+needed a picture, not a count; second: three layers, replaced because it let a calculator seem to open the
+database, which the code does not do). About 250 words, no em dashes,
+three hashtags. One idea: the app is in four parts, and the part that does the maths holds no phone code.
+
+```
+A money app looks like one big program. Rekhon is built more like a restaurant.
+
+I'm building Rekhon, a money app that runs on your phone. It has four parts, and each one is meant to talk only to the parts next to it.
+
+• Screens are the waiters. They show you things and take your taps.
+• The go-between is the runner. It fetches what's needed and passes it along.
+• Storage is the pantry: a locked database on your phone.
+• Calculators are the chefs. There are about 30, and each does one job: a budget, a forecast, a loan.
+
+A waiter never cooks. A chef never serves a table. And a chef never walks into the pantry: the runner brings the ingredients.
+
+Why does this matter? The calculators are plain code with no phone parts in them. Give one the same input and you get the same answer every time. And I can test it in seconds, without a phone.
+
+Every calculator also hands back the rule it used, so a screen can show not just a number, but why.
+
+The AI sits on top. It writes the sentence. It never picks the number.
+
+Two rules are enforced for real: a screen can't reach another screen or the database, and a calculator can't hold phone code or reach a screen or the database. If either happens, the build refuses to compile.
+
+The rest, like the runner being the only one who touches storage, I can describe but haven't proven yet.
+
+If you've built something in layers, which rule was hardest to keep?
+```
+
+**Asset:** `docs/design/posters/w06b-architecture-dark.png` (or `w06b-architecture.png` on the light
+ground), 1200x1280, regenerated by running `python3 build_w06b_architecture.py` from
+`docs/design/posters/` and screenshotting in headless Chrome at 1200x1280,
+`--force-device-scale-factor=2`. Post the **dark** one. It is a diagram: Screens on top, then the Go-between, then Storage and Calculators side by side, with
+"asks" and "answers" arrows between them, a dashed band for the AI, and the post's claim sentence. Each
+card's line is the post's bullet word for word, in the post's order (the order follows the data: screens,
+go-between, storage, calculators). Only Calculators is solid ("Enforced"); the other three say "Not yet
+proven" because no failing check was found for ARC-001 or ARC-005. Change the poster and the copy together
+if one is found.
+**Animation (2026-11-22):** `docs/design/posters/w06b-asks-answers.mp4` (9 seconds, 1200x1280, no sound;
+post this as the video) and `w06b-asks-answers.gif` (480 px wide, 8 fps, fallback). One question travels
+Screens, then Go-between, then Storage (data comes back), then Calculators (the answer and its rule come
+back), then up to the screen, with a caption per step. Rebuild with
+`python3 build_w06b_animation.py && ./record_w06b_animation.sh` from `docs/design/posters/`; opening
+`w06b-asks-answers.html` in a browser plays it live, and `?t=3.2` shows one moment. It shows no figure,
+only the flow.
+**The poster, the animation and the copy now agree** on four parts: the Go-between talks to Storage and
+Calculators, and they never talk to each other (`FLOW.md` §2 and §4).
+The 3D map (`docs/functional-flow-3d.html`) is better as a reply or a screen recording than as the post
+image, because a newcomer needs four parts, not twenty-three functions.
+**First comment:** "The real names. Screens are the feature modules (`:feature:*`, Compose screens and
+ViewModels). The go-between is the repository layer (`:data:repository`): the only classes that touch
+the Room DAOs, which read storage, build the calculator's input and call it. Calculators are the engine
+modules (`:domain:engines:*`, pure Kotlin). ViewModels see domain models only. `:core:model` and `:domain:*`
+may not apply an Android plugin, and `Arc002` fails the Gradle build if one does. Each engine has one
+public interface plus result types, and every result carries provenance (engine id and version, rule
+citation). <repo link>"
+**Fact-check, 2026-11-22 (read-only, against the repo):**
+- *Holds today, but no check keeps it true.* No `:feature:*` module declares a dependency on another
+  feature (ARC-001), and no feature depends on `:core:database` (ARC-005): only `:app` and
+  `:data:repository` do, and Room is exposed through that module. Nothing in `build-logic` or any test
+  asserts either, so adding the dependency would compile. That is why the poster says "Not yet proven",
+  and it is accurate: the rule is true, the guard is missing.
+- *One exception to "screens only talk to the go-between".* `FinancialSetupCoordinator` (onboarding)
+  and `MoneyPlanWriter` (settings) inject `QuickSetupEngine` directly. Other features depend on engine
+  modules but import result types, not the engine. This is why the copy says "is meant to talk only to".
+  Do not tighten it back to "only talks to".
+- *Poster against copy, by script:* the five card sentences and the claim line appear in the copy word for
+  word, and the bullet order matches the poster's card order. No mismatches.
+- *Not checked:* that all 30 `:domain:engines` modules are separate user-facing calculators (so "about
+  30" stays), and the light poster render, which I did not view.
+**Hashtags:** `#AndroidDev #Kotlin #BuildInPublic`
+**Proof:** `settings.gradle.kts` (61 `include` lines, 30 under `:domain:engines`) ·
+`build-logic/convention/src/main/kotlin/Arc002.kt`, `ModuleBoundaries.kt`, `ModuleBoundariesGuard.kt` and their tests · `CLAUDE.md` §2 ·
+`docs/Architecture.md` · `FLOW.md` §2 and §4
+**Watch out:** (1) "About 30" calculators is the 30 `:domain:engines` lines. I have not checked that each
+is a separate user-facing calculator, so keep "about". (2) Only ARC-002 (no Android plugin in pure-Kotlin
+modules) has a Gradle guard I have read. The claims that features never depend on each other (ARC-001),
+that only repositories touch DAOs and that ViewModels never see Room types (ARC-005) are stated in
+`CLAUDE.md`, but I have **not** found the check that fails the build for each. "A waiter never cooks" is
+the design, not a proven check; the last paragraph of the copy says so. Prove or soften before posting.
+(3) The go-between is the repository, which owns the clock and the database and hands calculators their
+input. "A chef never walks into the pantry" is the design (engines are pure and receive their input); say
+"never touch data" only as "never fetch it", since they receive it as input. It is not a proven check,
+and the last paragraph of the copy says so. (4) "Every calculator hands back the rule it used" is the provenance type, which cannot be built
+without a rule citation (`FLOW.md` §4). (5) Overlaps W04 rule 1 and W10 on "AI explains, never does the
+maths". Here it is one line, not the idea. (6) "A locked database" means encrypted at rest; do not say
+"nothing leaves the phone" (see W06's watch-out).
+
+---
+
+## W07 · Tue 01 Dec 2026 · The check that never passed
+
+**Pillar:** War story · **Job:** the post most likely to be shared. Do not soften it. Readable by
+someone who has never written code. 212 words, no em dashes, hook inside 210 characters.
+
+**Rewritten after a fact-check on 2026-11-07, because the old draft's two main claims were wrong.**
+"My CI was green for weeks" is false: GitHub Actions shows 85 runs from 2026-08-29 to 2026-10-16, 74
+failed, 11 cancelled, none passed. "The detectors had never once run against the domain modules" is
+also false: a planted `Double` in `:domain:engines:guardrail` failed `lintDebug`, because Android
+modules set `checkDependencies = true`. The true, narrower gap is below.
+
+```
+A smoke alarm that never beeps might mean there's no fire. Or it might mean there's no battery.
+
+My app's automatic checks have run on GitHub 85 times. Not one run passed.
+
+When I started building Rekhon, my personal-finance app, the same checks on my laptop kept saying everything was fine. So I never looked at GitHub.
+
+It isn't the only check that told me nothing. Here are all six.
+
+1. The checks on GitHub never passed. My laptop said pass, so I didn't look.
+
+2. The coverage check had no minimum. It would have passed with no tests at all.
+
+3. The test command skipped the money code. I switched off my money check to prove it, and the tests still passed.
+
+4. Nothing compared the saved screens. One went out of date and nobody noticed.
+
+5. The security scan read old versions. It asked about 59 libraries at versions the app doesn't ship.
+
+6. Three parts of the code went unchecked. Nothing in the app uses them yet, so my money check can't reach them. One had a broken rule in it. Harmless this time.
+
+Numbers 2 to 5 are fixed. Numbers 1 and 6 are still open as I write this.
+
+A pass tells me something ran. It doesn't tell me what it looked at.
+
+When did you last check that one of your checks can actually fail?
+
+#SoftwareTesting #DevOps #Fintech #BuildInPublic #BuildingAnApp
+```
+
+**Revised 2026-11-29 to W06's posted shape:** the smoke-alarm hook added in front, and the Rekhon line
+rewritten as "When I started building…". Every other line is unchanged.
+**The law (Laws of UX shape, 2026-11-29):** **The Law of the Silent Pass**: "A pass tells you
+something ran. It doesn't tell you what it looked at." It is the post's closing line with "me"
+turned into "you", so the poster and the post say the same words. The name sits above the headline,
+the definition in a card under the six rows.
+
+**Asset:** `docs/design/posters/w07-checks-dark.png` (or `w07-checks.png` on the light ground) —
+1200x1280, W04's sheet in the same two grounds, regenerated by running `python3 build_w07_checks.py`
+from `docs/design/posters/` and screenshotting in headless Chrome at 1200x1280,
+`--force-device-scale-factor=2`. Solid marker for fixed, hollow for still open. Post the **dark** one.
+
+**The image and the post say the same thing.** The headline is the post's first line, shortened. Each
+row is word for word the first sentence of the same-numbered item in the post, in the same order.
+Change one and change the other.
+**First comment:** "The plain English, with the real names. CI: GitHub Actions, latest run failing at
+'Set up Android SDK'. Coverage: Kover with zero rules. Test command: `testDebugUnitTest` skips
+pure-Kotlin modules and `:lint`. Screens: Paparazzi only compares when `verifyPaparazziDebug` is in
+the task graph. Scan: OSV was unioning every module's classpath, so 59 of 209 artifacts were reported
+at two or more versions. Open: `lintDebug` reaches a JVM module only through `checkDependencies`, so
+the appliance, insurance and tax engines, which no Android module depends on, are skipped. <repo
+link>"
+**Hashtags:** `#SoftwareTesting #DevOps #Fintech #BuildInPublic #BuildingAnApp` (changed 2026-11-29 to match W06's set as posted; the three-tag reasoning below is superseded)
+**Why these (researched 2026-11-07):** published studies disagree on whether hashtags lift reach at
+all, and most come from vendors selling LinkedIn tools. Treat them as labels, not a reach lever: three
+at most, one broad, the rest specific to the audience. `#CI` and `#Testing` were dropped as too
+ambiguous, which is judgement rather than measured data. The better-supported signals are time spent
+reading and real comments, so replying for the first 24 hours matters more than the tags.
+**Why this shape (researched 2026-11-07):** the first lines decide whether anyone taps "see more", and
+the image's headline can double as the first line. Multi-page posts got more reach than single images
+in Metricool's 673,658-post study, so a carousel is the next thing to test, not yet adopted (the
+series uses one image). Sources are mostly vendors, so check each post's profile views for 48 hours
+and trust that over the studies.
+**Proof:** GitHub Actions API for `harish00506/Rekhon` · `80c969e` · `72f35e7` and the comment in
+`ci.yml` · `docs/sessions/2026-08-29-gold-crypto-valuation-market-api.md` · `7dfeda3` · dry run of
+`lintDebug` · `ApplianceMath.kt:113`
+**The open items, and they are on record:** the two below. The `ApplianceMath`
+hit is a local `BigDecimal` named `paise`, rounded with `HALF_EVEN` into a `Long`, so "harmless" is
+accurate. Those three engines are imported by nothing in `app`, `feature`, `data` or `domain/usecase`.
+**Watch out:** re-check 85 on the day, since any push changes it. If either open item gets fixed
+first, change the post. Moved from W05 on 2026-11-07, which leaves time to fix them. "This week" must still be true when it goes out. Confirm "I wasn't looking"
+is how it went: `ce24d2b` shows the runner problem was known by 2026-10-15.
+
+---
+
+## W08 · Tue 08 Dec 2026 · Every verdict names the rule that fired
 
 **Pillar:** Product · **Job:** the philosophical one. Ties the first four posts together.
 
@@ -419,7 +1313,7 @@ Would you trust a financial health score more if it showed you its inputs?
 
 ---
 
-## W09 · Tue 08 Dec 2026 · "Erase everything" should destroy the key, not the files
+## W09 · Tue 15 Dec 2026 · "Erase everything" should destroy the key, not the files
 
 **Pillar:** Privacy · **Job:** the most quietly impressive engineering in the project.
 
@@ -464,7 +1358,7 @@ Does your delete verify, or does it just call delete?
 
 ---
 
-## W10 · Tue 15 Dec 2026 · Numbers from math, words from AI
+## W10 · Tue 22 Dec 2026 · Numbers from math, words from AI
 
 **Pillar:** AI · **Job:** the architectural idea people will remember you for. First post of the
 deep block, so the register can firm up here.
@@ -506,7 +1400,7 @@ W01, so "Mine cannot" has to carry its own setup, and the second line names what
 
 ---
 
-## W11 · Tue 22 Dec 2026 · I put a real LLM on the phone and gave it no numbers
+## W11 · Tue 29 Dec 2026 · I put a real LLM on the phone and gave it no numbers
 
 **Pillar:** AI · **Job:** the technically impressive one. This is the post a hiring manager
 screenshots.
@@ -548,7 +1442,7 @@ measurement you have not taken.
 
 ---
 
-## W12 · Tue 29 Dec 2026 · A truncated download is not a model
+## W12 · Tue 05 Jan 2027 · A truncated download is not a model
 
 **Pillar:** Discipline · **Job:** the practical, useful one. Shipping an on-device model has
 problems nobody writes about.
@@ -587,7 +1481,7 @@ are in the decision record: <repo link>"
 
 ---
 
-## W13 · Tue 05 Jan 2027 · My safety check was stricter than my safety gate
+## W13 · Tue 12 Jan 2027 · My safety check was stricter than my safety gate
 
 **Pillar:** War story · **Job:** credibility. Anyone can post a win; this is the one that reads as
 real. Narrative, no labelled beats.
@@ -625,7 +1519,7 @@ Have you ever shipped a check that was too strict to notice?
 
 ---
 
-## W14 · Tue 12 Jan 2027 · How do you test a feature that writes sentences?
+## W14 · Tue 19 Jan 2027 · How do you test a feature that writes sentences?
 
 **Pillar:** AI · **Job:** the answer to the question every team with an LLM feature is currently
 asking badly.
@@ -651,7 +1545,7 @@ may be accepted, obviously. But no faithful reply may be refused either, because
 refusal is invisible: the user silently gets the plainer sentence every turn and nothing
 anywhere says the feature is off.
 
-I wrote the set before the code it measures. It caught four real defects, including my
+I wrote the set before the code it measures. It caught two real defects, including my
 favourite: handed a list of figures, the model replied with my own list back. Every figure
 in it was correct, so every figure check passed, and the user would have been shown my
 prompt's scaffolding as an answer.
@@ -668,7 +1562,7 @@ regression blocks the merge: <repo link>"
 
 ---
 
-## W15 · Tue 19 Jan 2027 · Open source as proof, not marketing
+## W15 · Wed 27 Jan 2027 · Open source as proof, not marketing
 
 **Pillar:** Business · **Job:** sets up W16. Shows you think about licensing like an adult.
 
@@ -706,10 +1600,11 @@ AGPL or Apache for a privacy-first app, what would you have picked?
 **First comment:** "Licence, the exception, and third-party attribution: <repo link>"
 **Hashtags:** `#OpenSource #Licensing #Fintech`
 **Proof:** `LICENSE`, `NOTICE`, `CONTRIBUTING.md`
+**Scheduling note:** Tue 26 Jan 2027 is Republic Day, so this one moves to the Wednesday.
 
 ---
 
-## W16 · Tue 26 Jan 2027 · Sixteen weeks in public, and what I am looking for
+## W16 · Tue 02 Feb 2027 · Sixteen weeks in public, and what I am looking for
 
 **Pillar:** Close · **Job:** convert attention into conversations. This is the only post with an ask
 in the body.
@@ -725,12 +1620,12 @@ build. Two frozen AI evaluation sets that block merges. Four languages.
 
 Three things I do differently now:
 
-A standard nobody checks is a standard that lasts until the first deadline. Four of my
-seven rules are enforced by tooling, and those are the four that have never been broken.
+A standard nobody checks is a standard that lasts until the first deadline. Moving my
+rules into the build is the only reason most of them have held.
 
 Assert what the gate measured, not that it passed. I found a coverage gate that would
-have passed at 0%, a test command that skipped whole modules, and a lint step that had
-never run on the modules it exists to police.
+have passed at 0%, a test command that skipped whole modules, and a pipeline that had not
+passed once in 85 runs.
 
 Watch for the invisible failures. The worst bug I shipped in six months was a check that
 was too strict. It silently disabled the feature it was protecting, and nothing anywhere
@@ -748,15 +1643,11 @@ product. My DMs are open.
 <repo link>. Happy to talk about any of it."
 **Hashtags:** `#AndroidDev #FreelanceDeveloper #BuildInPublic`
 **Proof:** the repo
-**Watch out:** update every number the morning you post. If the Play beta has not started, say
+**Watch out:** update every number the morning you post (on 2026-11-07: 60 modules, 30 engines, 81 ADRs; the test count needs a fresh run). If CI passes by then, say when it first did. If the Play beta has not started, say
 "next" and not "launching". Sixteen weeks is not long enough to have an audience, so do not imply
 one: no follower counts, and no "thanks to everyone following along" when it was a handful of
 people. The credible close for a first series is the work plus the ask; the repo link carries the
 rest.
-**Scheduling note:** 26 Jan 2027 is Republic Day. A post with a freelance ask lands badly on a
-national holiday, so Wed 27 Jan 09:30 IST is the better slot if you are willing to break the
-Tuesday grid once, at the end.
-
 ---
 
 # Reusable bits
@@ -765,8 +1656,8 @@ Tuesday grid once, at the end.
 
 | Pattern | Used in | Why it works |
 |---|---|---|
-| A fact that sounds wrong, then the consequence | W02, W07 | `0.1 + 0.2 != 0.3` makes an engineer stop |
-| A confession in the first five words | W01, W05, W13 | "I have never posted on LinkedIn before", "My CI was green for weeks" — both buy the next line |
+| A fact that sounds wrong, then the consequence | W02, W05 | "Add ₹0.10 to ₹0.20 and the answer is not always ₹0.30" stops an engineer and is still legible to everyone else |
+| A confession in the first five words | W01, W07, W13 | "I have never posted on LinkedIn before", "Not one run passed" — both buy the next line |
 | A number nobody expects | W11, W12 | "521 MB", "62 MB to 171 MB" |
 | A definition flipped | W08 | "A score you cannot check is a verdict" |
 | A question the reader also cannot answer | W01 | "I wanted to know whether I could afford something, and I could not answer it" |

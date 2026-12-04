@@ -3,6 +3,7 @@ package com.aicfo.feature.goals
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +16,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -26,9 +28,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoMenuItem
+import com.aicfo.core.designsystem.component.CfoOverflowMenu
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.goals.GoalAllocation
@@ -70,6 +76,7 @@ fun GoalsScreen(
  * Result: the composition. Input: [uiState]; [onEvent]; [onDone]; [onOpenGoal]. Output: none.
  * Changelog: 2026-08-30 — Created for issue 7.1.
  *            2026-09-06 — Issue 7.4: [onOpenGoal], the way to one goal's linked contributions.
+ *            2026-12-03 — UI audit: a back arrow replaces the list's Cancel button.
  */
 @Composable
 internal fun GoalsContent(
@@ -86,7 +93,9 @@ internal fun GoalsContent(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(text = stringResource(R.string.goals_title), style = MaterialTheme.typography.headlineSmall)
+        // A back arrow: Goals is pushed from Plan, and the list used to close with a "Cancel"
+        // button that cancelled nothing (UI audit 2026-12-03).
+        CfoTopBar(title = stringResource(R.string.goals_title), onBack = onDone)
 
         uiState.errorCode?.let {
             Text(text = stringResource(R.string.goals_error), color = CfoTheme.extendedColors.negative)
@@ -103,7 +112,6 @@ internal fun GoalsContent(
             uiState.waterfall?.let { GoalWaterfallCard(waterfall = it) }
             GoalList(uiState = uiState, onEvent = onEvent, onOpenGoal = onOpenGoal)
             CfoSecondaryButton(text = stringResource(R.string.goals_add), onClick = { onEvent(GoalsEvent.AddGoal) })
-            CfoSecondaryButton(text = stringResource(R.string.goals_editor_cancel), onClick = onDone)
         }
 
         Text(
@@ -232,6 +240,7 @@ private fun Modifier.reorderable(
  *            2026-09-06 — Issue 7.4: the ghost-progress line, and the way through to what backs the
  *            figure. The `saved` shown here is now two numbers added together, so a card that said
  *            only the total would be hiding the distinction §15 asks to be shown.
+ *            2026-12-04 — Edit and Delete moved into a ⋮ menu beside the name.
  */
 @Composable
 private fun GoalCard(
@@ -242,8 +251,24 @@ private fun GoalCard(
     onOpenGoal: (String) -> Unit = {},
 ) {
     CfoCard(modifier = modifier) {
-        Text(text = goal.name, style = MaterialTheme.typography.titleMedium)
+        // Edit and Delete in a ⋮ menu beside the name, as on every other list; three stacked
+        // buttons made Delete as prominent as the way into the figure (screen review 2026-12-04).
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(text = goal.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            CfoOverflowMenu(
+                items =
+                    listOf(
+                        CfoMenuItem(stringResource(R.string.goals_edit)) { onEvent(GoalsEvent.EditGoal(goal.goalId)) },
+                        CfoMenuItem(stringResource(R.string.goals_editor_delete)) {
+                            onEvent(GoalsEvent.DeleteGoal(goal.goalId))
+                        },
+                    ),
+                contentDescription = stringResource(R.string.goals_more, goal.name),
+            )
+        }
         Text(text = stringResource(GoalLabels.status(goal.status)))
+        // Rekhon redesign (ADR-0083): the design's progress track, drawn from the engine's figures.
+        GoalProgressBar(goal)
         Text(
             text = stringResource(R.string.goals_required_monthly, MoneyFormatter.format(goal.requiredMonthly)),
             style = MaterialTheme.typography.headlineSmall,
@@ -258,21 +283,13 @@ private fun GoalCard(
         // what the goal needs — and the one the user can act on (7.3, FR-GOAL-003).
         allocation?.let { GoalAllocationLines(line = it) }
         GoalProgressLines(goal)
-        Text(text = stringResource(R.string.goals_target_date, goal.targetDateIso))
+        Text(text = stringResource(R.string.goals_target_date, DateFormatter.day(goal.targetDateIso)))
         GoalEta(goal)
         Text(text = stringResource(GoalLabels.horizon(goal.horizon)), style = MaterialTheme.typography.bodySmall)
         Text(text = stringResource(R.string.goals_rule), style = MaterialTheme.typography.bodySmall)
         CfoSecondaryButton(
             text = stringResource(R.string.goals_open_detail),
             onClick = { onOpenGoal(goal.goalId) },
-        )
-        CfoSecondaryButton(
-            text = stringResource(R.string.goals_edit),
-            onClick = { onEvent(GoalsEvent.EditGoal(goal.goalId)) },
-        )
-        CfoSecondaryButton(
-            text = stringResource(R.string.goals_editor_delete),
-            onClick = { onEvent(GoalsEvent.DeleteGoal(goal.goalId)) },
         )
     }
 }
@@ -328,7 +345,12 @@ private fun GoalEta(goal: GoalProjection) {
         when {
             goal.remaining == Money.ZERO -> stringResource(R.string.goals_eta_reached)
             eta == null -> stringResource(R.string.goals_eta_never)
-            else -> stringResource(R.string.goals_eta, MoneyFormatter.format(goal.plannedMonthly), eta)
+            else ->
+                stringResource(
+                    R.string.goals_eta,
+                    MoneyFormatter.format(goal.plannedMonthly),
+                    DateFormatter.day(eta),
+                )
         }
     Text(text = text, style = MaterialTheme.typography.bodySmall)
 }

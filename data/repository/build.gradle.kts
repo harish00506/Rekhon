@@ -106,6 +106,8 @@ dependencies {
     api(project(":domain:engines:notification"))
     api(project(":domain:engines:purchase"))
     api(project(":domain:engines:simulator"))
+    // ADR-0084: AI-TAX. `api` — TaxEstimate is what TaxRepository returns.
+    api(project(":domain:engines:tax"))
     api(project(":domain:engines:vehicle"))
     api(project(":domain:engines:chat"))
     api(project(":domain:engines:marketsignal"))

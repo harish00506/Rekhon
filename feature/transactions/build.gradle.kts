@@ -25,7 +25,11 @@ android {
 // runs every other test in this module.
 tasks.withType<Test>()
     .matching { it.name.contains("Release") }
-    .configureEach { exclude("**/*FlowTest.class") }
+    .configureEach {
+        exclude("**/*FlowTest.class")
+        // 2026-12-04: the receipt's date field (Robolectric Compose, same reason).
+        exclude("**/ReceiptDateFieldTest.class")
+    }
 
 dependencies {
     // Transaction, Category and Money — the domain types the ViewModels expose (ARC-005).

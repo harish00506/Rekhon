@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- :feature:tax — §38 regime comparison (ADR-0084). -->
+<resources>
+    <string name="tax_title">पुरानी या नई टैक्स व्यवस्था?</string>
+    <string name="tax_intro">अपनी सैलरी और जो छूट आप सच में लेते हैं, वह भरें। दोनों व्यवस्थाओं का हिसाब स्लैब-दर-स्लैब दिखता है, ताकि आप हर लाइन जाँच सकें।</string>
+    <string name="tax_error">इसका अनुमान नहीं लग सका। देखें कि कोई छूट आपकी सैलरी से ज़्यादा तो नहीं।</string>
+    <string name="tax_error_dismiss">हटाएँ</string>
+    <string name="tax_form_label">आपका साल</string>
+    <string name="tax_form_hint">वही छूट भरें जो आप सच में लेते हैं, अधिकतम सीमा नहीं।</string>
+    <string name="tax_field_salary">साल की कुल सैलरी (₹)</string>
+    <string name="tax_field_80c">80C — PPF, ELSS, EPF, जीवन बीमा (₹)</string>
+    <string name="tax_field_80ccd1b">80CCD(1B) — आपका अपना NPS (₹)</string>
+    <string name="tax_field_80d">80D — स्वास्थ्य बीमा (₹)</string>
+    <string name="tax_field_home_loan">होम लोन ब्याज (₹)</string>
+    <string name="tax_field_hra">HRA छूट (₹)</string>
+    <string name="tax_estimate_run">दोनों व्यवस्थाओं की तुलना करें</string>
+    <string name="tax_estimating">हिसाब लगा रहे हैं…</string>
+    <string name="tax_nothing_filed">कुछ भी फ़ाइल नहीं हुआ और न ही नियोक्ता को भेजा गया — यह एक अनुमान है।</string>
+    <string name="tax_evidence">%1$s v%2$s से, टैक्स नियम FY %3$s</string>
+    <string name="tax_verdict_label">इस साल कम टैक्स</string>
+    <string name="tax_verdict_tie">दोनों व्यवस्थाओं में टैक्स बराबर है</string>
+    <string name="tax_verdict_winner">%1$s में टैक्स कम है</string>
+    <string name="tax_verdict_margin">%1$s से</string>
+    <string name="tax_limits_label">यह अनुमान किन बातों को शामिल नहीं करता</string>
+    <string name="tax_limit_salary_only">सिर्फ़ सैलरी। ब्याज, किराया, कारोबार की आय और कैपिटल गेन शामिल नहीं हैं।</string>
+    <string name="tax_limit_not_advice">चुनने में मदद के लिए अनुमान, फ़ाइलिंग सलाह नहीं। अंतिम फ़ैसला आपकी पेरोल टीम या CA का है।</string>
+    <string name="tax_limit_surcharge">आपकी आय सरचार्ज सीमा से ऊपर है। सरचार्ज शामिल नहीं है, इसलिए असली टैक्स दिखाए गए से ज़्यादा है।</string>
+    <string name="tax_limit_property">प्रॉपर्टी गेन का अनुमान नहीं लगाया गया। किसी टैक्स विशेषज्ञ से पूछें।</string>
+    <string name="tax_limit_hra">आपकी HRA छूट वैसी ही ली गई है जैसी आपने भरी; इसे किराए से नहीं निकाला गया।</string>
+    <string name="tax_old_total">पुरानी व्यवस्था कुल</string>
+    <string name="tax_new_total">नई व्यवस्था कुल</string>
+    <string name="tax_breakeven_old_ahead">आपकी भरी छूट के साथ पुरानी व्यवस्था आगे है।</string>
+    <string name="tax_breakeven_none">इस सैलरी पर पुरानी व्यवस्था आगे नहीं निकलती।</string>
+    <string name="tax_breakeven_more">पुरानी व्यवस्था तभी जीतेगी जब आपकी भरी छूट से %1$s ज़्यादा छूट हो।</string>
+    <string name="tax_regime_old">पुरानी व्यवस्था</string>
+    <string name="tax_regime_new">नई व्यवस्था</string>
+    <string name="tax_line_gross">कुल सैलरी</string>
+    <string name="tax_line_deductions">मान्य छूट</string>
+    <string name="tax_line_taxable">टैक्स योग्य आय</string>
+    <string name="tax_line_before_rebate">स्लैब से टैक्स</string>
+    <string name="tax_line_rebate">रिबेट (87A)</string>
+    <string name="tax_line_cess">स्वास्थ्य व शिक्षा सेस</string>
+    <string name="tax_line_total">कुल टैक्स</string>
+    <string name="tax_band">%1$s – %2$s पर %3$s%%</string>
+    <string name="tax_band_top">%1$s से ऊपर %2$s%%</string>
+    <string name="tax_bullet">• %1$s</string>
+</resources>

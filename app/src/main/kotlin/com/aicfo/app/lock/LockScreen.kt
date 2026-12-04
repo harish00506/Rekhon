@@ -15,11 +15,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import com.aicfo.app.R
 import com.aicfo.core.designsystem.component.CfoButton
-import com.aicfo.core.designsystem.component.CfoCard
-import com.aicfo.core.designsystem.component.CfoPinField
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoIconTile
+import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoPinPad
+import com.aicfo.core.designsystem.component.CfoTileButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
@@ -34,6 +39,7 @@ import kotlin.math.ceil
  * What: a pure function of [AppLockUiState] that sends [AppLockEvent]s up.
  * Result: the gate a user actually taps through.
  * Changelog: 2026-07-26 — Created for issue 2.2.
+ *            2026-12-04 — The error sits in a fixed-height line; the keypad no longer moves.
  *
  * Scrollable, because at a 200% font the title, body, field, two buttons and an error message do
  * not fit a small screen — and a lock screen whose Unlock button is below the fold is a lock the
@@ -59,20 +65,20 @@ fun LockScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd, Alignment.CenterVertically),
+        // Rekhon redesign: centred, as the design draws the lock screen.
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text = stringResource(R.string.lock_title), style = MaterialTheme.typography.headlineSmall)
-        Text(text = stringResource(R.string.lock_body))
+        LockHeader()
 
-        uiState.errorCode?.let { code -> ErrorBanner(code = code, onEvent = onEvent) }
+        // Always composed, two lines tall, empty when there is no error: the keypad must not move.
+        // A card that appeared on a wrong PIN and vanished on the next digit shifted every key
+        // mid-entry, so the following taps landed on the wrong digits (onboarding walk 2026-12-04).
+        ErrorLine(uiState.errorCode)
 
-        CfoPinField(
-            value = uiState.pinEntry,
-            onValueChange = { onEvent(AppLockEvent.PinChanged(it)) },
-            label = stringResource(R.string.lock_pin_label),
-            // Disabled during a lockout: the field going inert is what makes the timeout legible,
-            // rather than the user typing into something that silently refuses.
-            enabled = !uiState.isLockedOut && !uiState.isVerifying,
-        )
+        // Rekhon redesign (ADR-0083): the design's dots and keypad instead of a text field — the
+        // digits are never on screen, and no system keyboard (which could be a logging one) opens.
+        // Disabled during a lockout, so the timeout is legible as a pad that will not take input.
+        LockPinPad(uiState, onEvent, onBiometricRequested)
 
         LockoutOrAttempts(uiState)
 
@@ -82,14 +88,6 @@ fun LockScreen(
             enabled = uiState.canSubmitPin,
             modifier = Modifier.fillMaxWidth(),
         )
-
-        if (uiState.canUseBiometric) {
-            CfoSecondaryButton(
-                text = stringResource(R.string.lock_use_biometric),
-                onClick = onBiometricRequested,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
     }
 }
 
@@ -120,9 +118,10 @@ private fun LockoutCountdown(
  * Why:    P-02's spirit on a security screen — the user is told what the rule is and where they
  *         stand in it, rather than being surprised by a lockout. Both use ICU plurals so "1
  *         attempt" never reads as "1 attempts" (§21.6).
- * Result: one line of guidance, or nothing while the count is still full.
+ * Result: one line of guidance, or an empty line while the count is still full.
  * Input:  [uiState]. Output: the composition.
  * Changelog: 2026-07-26 — Created for issue 2.2.
+ *            2026-12-04 — Always one line, so the keypad above it never moves.
  */
 @Composable
 private fun LockoutOrAttempts(uiState: AppLockUiState) {
@@ -139,57 +138,128 @@ private fun LockoutOrAttempts(uiState: AppLockUiState) {
         }
 
         // Only once they have actually got one wrong — warning an untouched screen that it has
-        // five tries left just makes the app feel hostile on launch.
-        uiState.attemptsRemaining < FULL_ATTEMPTS -> {
-            Text(
-                text =
+        // five tries left just makes the app feel hostile on launch. An empty line rather than
+        // nothing, so the first wrong PIN does not shift the centred keypad (2026-12-04).
+        else -> {
+            val text =
+                if (uiState.attemptsRemaining < FULL_ATTEMPTS) {
                     pluralStringResource(
                         R.plurals.lock_attempts_remaining,
                         uiState.attemptsRemaining,
                         uiState.attemptsRemaining,
-                    ),
-                style = MaterialTheme.typography.bodySmall,
-            )
+                    )
+                } else {
+                    ""
+                }
+            Text(text = text, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
 
 /**
- * Shows why the last attempt was refused.
+ * Shows why the last attempt was refused, in a slot that never changes height.
  * Why:    the wording lives in `strings.xml` and is chosen by code, never passed in as text — the
  *         ViewModel deals only in codes so no message can carry a detail that helps an attacker.
- * Result: a dismissible banner.
- * Input:  [code] — an [AppLockUiState] error code; [onEvent]. Output: the composition.
- * Changelog: 2026-07-26 — Created for issue 2.2.
+ *         The slot is always there and reserves two lines, so the keypad below it stays put when
+ *         an error appears and when typing clears it (the ViewModel clears the code on input).
+ * Result: the error in the error colour, or a blank two-line slot.
+ * Input:  [code] — an [AppLockUiState] error code, or `null`. Output: the composition.
+ * Changelog: 2026-07-26 — Created for issue 2.2 as a dismissible card.
+ *            2026-12-04 — A fixed-height line with no Dismiss button: the card shifted the
+ *            keypad mid-entry.
  */
 @Composable
-private fun ErrorBanner(
-    code: String,
-    onEvent: (AppLockEvent) -> Unit,
-) {
-    CfoCard {
-        Text(
-            text =
-                stringResource(
-                    when (code) {
-                        AppLockUiState.BIOMETRIC_FAILED -> R.string.lock_error_biometric
-                        // Everything else — a wrong PIN, an unreadable credential, a storage
-                        // fault — reads as "that PIN is not right". Distinguishing them on screen
-                        // would tell whoever is holding the phone which factor to work on.
-                        else -> R.string.lock_error_wrong_pin
-                    },
-                ),
-            color = MaterialTheme.colorScheme.error,
-        )
-        CfoSecondaryButton(
-            text = stringResource(R.string.lock_error_dismiss),
-            onClick = { onEvent(AppLockEvent.DismissError) },
-        )
-    }
+private fun ErrorLine(code: String?) {
+    val message =
+        when (code) {
+            null -> ""
+            AppLockUiState.BIOMETRIC_FAILED -> stringResource(R.string.lock_error_biometric)
+            // Everything else — a wrong PIN, an unreadable credential, a storage fault — reads as
+            // "that PIN is not right". Distinguishing them on screen would tell whoever is holding
+            // the phone which factor to work on.
+            else -> stringResource(R.string.lock_error_wrong_pin)
+        }
+    Text(
+        text = message,
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+        minLines = ERROR_LINES,
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
+
+/** Lines reserved for the error, so its arrival and departure move nothing. */
+private const val ERROR_LINES = 2
 
 /** The lockout countdown is in millis; the message is in seconds. */
 private const val MILLIS_PER_SECOND = 1_000.0
 
 /** No warning is shown while the user still has every attempt (see [LockoutOrAttempts]). */
 private const val FULL_ATTEMPTS = 5
+
+/**
+ * The lock screen's header (Rekhon redesign; ADR-0083).
+ * Why:    the design's lock header — a tile, a small caps line saying where the data is, then the
+ *         title. The tile takes the accent fill, so the user's colour greets them at the door; its
+ *         glyph takes the on-accent colour, proved readable. Split out of [LockScreen] for the
+ *         40-line limit.
+ * Result: the header. Input: none. Output: the composition.
+ * Changelog: 2026-11-25 — Created.
+ *            2026-12-03 — UI audit: the on-device line moved under the body, in sentence case.
+ */
+@Composable
+private fun LockHeader() {
+    CfoIconTile(
+        icon = CfoIcons.Lock,
+        container = MaterialTheme.colorScheme.primaryContainer,
+        content = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
+    Text(text = stringResource(R.string.lock_title), style = MaterialTheme.typography.headlineMedium)
+    Text(text = stringResource(R.string.lock_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // Under the heading in sentence case, not an uppercase line above it that repeated "Locked"
+    // (UI audit 2026-12-03).
+    Text(
+        text = stringResource(R.string.lock_all_local),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * The lock screen's dots and keypad, with the fingerprint key when biometrics are on.
+ * Why:    split out of [LockScreen] for the 40-line limit. The PIN still lives only in the
+ *         ViewModel's state; each key sends `PinChanged` with the whole new entry.
+ * Result: the pad. Input: [uiState], [onEvent], [onBiometricRequested]. Output: the composition.
+ * Changelog: 2026-11-25 — Created.
+ */
+@Composable
+private fun LockPinPad(
+    uiState: AppLockUiState,
+    onEvent: (AppLockEvent) -> Unit,
+    onBiometricRequested: () -> Unit,
+) {
+    val entry = uiState.pinEntry
+    CfoPinPad(
+        entered = entry.length,
+        length = entry.length.coerceIn(AppLockUiState.MIN_PIN_LENGTH, MAX_PIN_DOTS),
+        onDigit = { digit -> onEvent(AppLockEvent.PinChanged(entry + digit)) },
+        onDelete = { onEvent(AppLockEvent.PinChanged(entry.dropLast(1))) },
+        enabled = !uiState.isLockedOut && !uiState.isVerifying,
+        extraKey =
+            if (uiState.canUseBiometric) {
+                {
+                    CfoTileButton(
+                        icon = CfoIcons.Fingerprint,
+                        label = stringResource(R.string.lock_use_biometric),
+                        onClick = onBiometricRequested,
+                    )
+                }
+            } else {
+                null
+            },
+    )
+}
+
+/** The most dots the pad shows; a longer PIN keeps working, the row just stops growing. */
+private const val MAX_PIN_DOTS = 8

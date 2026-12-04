@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Personal CFO — Functional Flow</title>
+<!--
+  Why:    FLOW.md traces execution as 2,000 lines of arrow chains. This page gives the same story a
+          picture, so a newcomer can follow what the app does, in order, without reading code.
+  What:   A self-contained, offline page (no network, no scripts).
+  Result: The reader knows the pipeline, the four recurring shapes, and the golden rules.
+  Source: FLOW.md, CLAUDE.md §1-§3. If this page and FLOW.md disagree, FLOW.md is right.
+  Changed: 2026-11-22 — created.
+-->
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1b2430; --mute:#5b6675; --line:#dde2ea;
+    --accent:#0f6b5c; --accent-soft:#e1f2ee;
+    --data:#2563eb; --rule:#7c3aed; --engine:#0f6b5c; --llm:#c2410c; --warn:#b45309;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#10151c; --card:#18202a; --ink:#e7ecf2; --mute:#9aa6b6; --line:#2a3544;
+      --accent:#38c3a8; --accent-soft:#12302b; --data:#6ea0ff; --rule:#b494ff; --engine:#38c3a8;
+      --llm:#ff9a5c; --warn:#f2b45a;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:48px 24px 32px;max-width:980px;margin:0 auto}
+  header h1{font-size:2.2rem;margin:0 0 8px;letter-spacing:-.02em}
+  header p{color:var(--mute);margin:0;max-width:62ch}
+  nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+  nav div{max-width:980px;margin:0 auto;padding:10px 24px;display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem}
+  nav a{color:var(--mute);text-decoration:none}
+  nav a:hover{color:var(--accent)}
+  main{max-width:980px;margin:0 auto;padding:0 24px 80px}
+  section{margin-top:56px}
+  h2{font-size:1.5rem;margin:0 0 6px;letter-spacing:-.01em}
+  h2 small{font-weight:400;color:var(--mute);font-size:.9rem;margin-left:8px}
+  .lead{color:var(--mute);margin:0 0 20px;max-width:70ch}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .grid{display:grid;gap:14px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.85em;background:var(--accent-soft);padding:1px 6px;border-radius:5px}
+  .flow{list-style:none;margin:0;padding:0}
+  .flow li{position:relative;padding:0 0 22px 52px}
+  .flow li:before{content:attr(data-n);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;
+    background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+  .flow li:after{content:"";position:absolute;left:16px;top:38px;bottom:4px;width:2px;background:var(--line)}
+  .flow li:last-child:after{display:none}
+  .flow li:last-child{padding-bottom:0}
+  .flow b{display:block}
+  .flow span{color:var(--mute);font-size:.93rem}
+  .layers{display:flex;flex-direction:column-reverse;gap:8px}
+  .layer{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center;padding:12px 16px;
+    border-radius:10px;border:1px solid var(--line);background:var(--card);border-left:6px solid var(--c)}
+  .layer i{font-style:normal;font-weight:800;color:var(--c);font-size:1.1rem}
+  .layer b{display:block}
+  .layer span{color:var(--mute);font-size:.9rem}
+  .layer:nth-child(1),.layer:nth-child(2){--c:var(--data)}
+  .layer:nth-child(3){--c:var(--rule)}
+  .layer:nth-child(4),.layer:nth-child(5){--c:var(--engine)}
+  .layer:nth-child(6){--c:var(--llm)}
+  .note{font-size:.85rem;color:var(--mute);margin-top:10px}
+  .pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  .pipe .box{flex:1 1 130px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:.88rem}
+  .pipe .box b{display:block;font-size:.95rem}
+  .pipe .box.hl{border-color:var(--accent);background:var(--accent-soft)}
+  .pipe .box.bad{border-color:var(--warn)}
+  .pipe .arr{align-self:center;color:var(--mute);font-weight:700}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;
+    background:var(--accent-soft);color:var(--accent);letter-spacing:.03em;text-transform:uppercase}
+  table{border-collapse:collapse;width:100%;font-size:.92rem}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  details{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:8px 0;padding:0 16px}
+  summary{cursor:pointer;padding:12px 0;font-weight:600}
+  details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}
+  details p,details ul{margin:0 0 12px;color:var(--mute);font-size:.93rem}
+  pre{background:#0e141b;color:#d6e2ee;padding:14px 16px;border-radius:10px;overflow:auto;font-size:.82rem;line-height:1.5;margin:10px 0}
+  .callout{border-left:4px solid var(--warn);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-size:.93rem}
+  h3{margin:28px 0 8px}
+  footer{max-width:980px;margin:0 auto;padding:0 24px 48px;color:var(--mute);font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AI Personal CFO — how it works</h1>
+  <p>An Android-first money app for India that classifies, forecasts, advises and explains — on the
+     phone, offline by default. This page follows the app in order, from tapping the icon to getting an answer.</p>
+</header>
+
+<nav><div>
+  <a href="#start">1 · Start-up</a>
+  <a href="#data">2 · Data in</a>
+  <a href="#pipeline">3 · AI pipeline</a>
+  <a href="#screen">4 · A screen</a>
+  <a href="#worker">5 · Background</a>
+  <a href="#chat">6 · Ask your CFO</a>
+  <a href="#rules">7 · Golden rules</a>
+</div></nav>
+
+<main>
+
+<section id="start">
+  <h2>1 · Start-up <small>FLOW.md §1</small></h2>
+  <p class="lead">There are exactly three ways into the app. Everything else is reached from one of them.</p>
+  <div class="grid g3">
+    <div class="card"><span class="tag">Entry 1</span><h3 style="margin-top:8px">CfoApplication</h3>
+      <p>Process start, always first. Builds the dependency graph, starts the time-zone and consent
+         watchers, creates notification channels, and schedules the background workers.</p></div>
+    <div class="card"><span class="tag">Entry 2</span><h3 style="margin-top:8px">MainActivity</h3>
+      <p>Launcher icon, a notification tap, or a widget tap. Draws the UI behind the app lock.</p></div>
+    <div class="card"><span class="tag">Entry 3</span><h3 style="margin-top:8px">Worker.doWork()</h3>
+      <p>WorkManager wakes a job on its own schedule — <b>the app does not need to be open</b>.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <ol class="flow">
+      <li data-n="1"><b>Process starts</b><span><code>CfoApplication.onCreate()</code> wires everything and schedules workers (KEEP policy, so relaunching never resets a job).</span></li>
+      <li data-n="2"><b>Activity opens</b><span><code>MainActivity</code> draws edge-to-edge with the design-system theme.</span></li>
+      <li data-n="3"><b>App lock gate</b><span><code>AppLockGate</code> wraps the whole graph. No deep link or restored back stack reaches a screen without passing it. The encrypted database refuses to open while locked.</span></li>
+      <li data-n="4"><b>Pick the first screen</b><span><code>MainViewModel</code> reads the onboarding flag. Until it is known the screen stays empty, so a returning user never sees a flash of the welcome page.</span></li>
+      <li data-n="5"><b>Navigation graph</b><span><code>CfoNavHost</code> matches a typed <code>CfoRoute</code> to a screen. Feature modules never call each other; they emit a route and the app module resolves it.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="data">
+  <h2>2 · Getting data in <small>transactions, SMS, receipts</small></h2>
+  <p class="lead">Money enters from four places. All end in the same encrypted local database,
+     and all treat money as whole paise — never a decimal.</p>
+  <div class="pipe">
+    <div class="box"><b>Manual entry</b>Add a transaction in ≤ 3 taps</div>
+    <div class="box"><b>SMS scan</b>Only with consent; drafts erased if consent is revoked</div>
+    <div class="box"><b>Receipt scan</b>On-device OCR reads amount, date, GST</div>
+    <div class="box"><b>Import / restore</b>JSON archive or encrypted backup</div>
+    <span class="arr">→</span>
+    <div class="box hl"><b>Repository</b>Validates, then writes. The only layer that touches the database.</div>
+    <span class="arr">→</span>
+    <div class="box hl"><b>Room (encrypted)</b>Everything stays on the device.</div>
+  </div>
+  <p class="note">Import is the one path that can replace everything: it shows a confirm dialog first and checks the archive before touching a row.</p>
+</section>
+
+<section id="pipeline">
+  <h2>3 · The AI is a layered pipeline <small>SRS §7</small></h2>
+  <p class="lead">Not one model. Six layers, each reading only the ones below it. Only the top layer
+     uses a language model, and it is never allowed to invent a number.</p>
+  <div class="layers">
+    <div class="layer"><i>L1</i><div><b>Data</b><span>Transactions, accounts, budgets, goals, loans, holdings.</span></div></div>
+    <div class="layer"><i>L2</i><div><b>Analytics</b><span>Sums, categories, recurring-payment detection, seasonality.</span></div></div>
+    <div class="layer"><i>L3</i><div><b>Rules</b><span>Thresholds and policies as data rows in <code>ai/rules</code> — not hard-coded.</span></div></div>
+    <div class="layer"><i>L4</i><div><b>Predictions</b><span>The 90-day forecast, health score, runway.</span></div></div>
+    <div class="layer"><i>L5</i><div><b>Decisions</b><span>Insights, "can I afford this?", payoff simulations, whether to notify.</span></div></div>
+    <div class="layer"><i>L6</i><div><b>LLM — words only</b><span>Turns finished figures into a sentence. A numeric guardrail checks it before display.</span></div></div>
+  </div>
+  <p class="note">Drawn bottom-up. Every engine result carries provenance — engine id and version, input window, confidence and the rule that fired — so old insights stay reproducible.</p>
+
+  <h3>Inside one engine</h3>
+  <div class="pipe">
+    <div class="box"><b>Repository</b>Owns the clock, database and profile.</div>
+    <span class="arr">→</span>
+    <div class="box"><b>Input object</b>Everything the engine needs, handed over whole.</div>
+    <span class="arr">→</span>
+    <div class="box hl"><b>Engine</b>Pure Kotlin. No clock, no I/O. Same input, same output.</div>
+    <span class="arr">→</span>
+    <div class="box hl"><b>Result + provenance</b>Cannot be built without citing a rule.</div>
+    <span class="arr">→</span>
+    <div class="box bad"><b>Err</b>A typed error, never an exception across layers.</div>
+  </div>
+<pre>BudgetEngine.alert(input)
+  usedBps = spent.minor * 10_000 / budgeted.minor     integer maths only
+  usedBps >= exceeded  -> EXCEEDED
+  usedBps >= warn      -> WARN
+  otherwise            -> no alert (a legitimate answer, not an error)
+  provenance.evidence  = [ RuleCitation("RULE-BUD-ALERT", "1.0") ]</pre>
+</section>
+
+<section id="screen">
+  <h2>4 · What happens on a screen <small>Shape A</small></h2>
+  <p class="lead">Data flows down as one immutable state object. Events flow up as one sealed type.
+     The loop closes through the database, never by hand.</p>
+  <div class="card">
+    <ol class="flow">
+      <li data-n="1"><b>Screen opens</b><span><code>CfoNavHost</code> shows e.g. <code>BudgetsScreen</code>, which gets its ViewModel from Hilt.</span></li>
+      <li data-n="2"><b>ViewModel subscribes</b><span>It observes repositories. A repository reads Room, builds engine input and calls the engine.</span></li>
+      <li data-n="3"><b>State emits</b><span>One <code>StateFlow&lt;UiState&gt;</code>. The ViewModel computes no money — every figure came from an engine.</span></li>
+      <li data-n="4"><b>User taps</b><span>The screen sends an event up (<code>Save</code>, <code>Dismiss</code>…). The ViewModel calls a repository write.</span></li>
+      <li data-n="5"><b>Database changes</b><span>Room invalidates the query, the Flow re-emits, the screen recomposes. There is one path by which the screen learns anything.</span></li>
+    </ol>
+  </div>
+
+  <h3>The privacy blur</h3>
+  <p class="lead">One setting travels down the whole UI tree as a <code>CompositionLocal</code>
+     and is read in the two places where amounts are drawn. Blurred amounts render as a fixed-width
+     mask, so even the length reveals nothing. Notifications read the same setting separately,
+     because a lock-screen notification shows without the app lock.</p>
+</section>
+
+<section id="worker">
+  <h2>5 · What runs when the app is closed <small>Shape B</small></h2>
+  <p class="lead">Budget alerts, card reminders, balance checks, SMS scans, price refresh and the
+     daily insight refresh run as workers. The budget alert is the worked example.</p>
+  <div class="pipe">
+    <div class="box"><b>WorkManager wakes</b>Daily, even if the app is closed.</div>
+    <span class="arr">→</span>
+    <div class="box bad"><b>Locked?</b>Retry later. Checked <em>before</em> the database is injected.</div>
+    <span class="arr">→</span>
+    <div class="box"><b>Read and decide</b>Repository + engine find alerts not yet sent.</div>
+    <span class="arr">→</span>
+    <div class="box"><b>Notification gate</b>Quiet hours, daily and weekly limits, digest.</div>
+    <span class="arr">→</span>
+    <div class="box hl"><b>Claim, then notify</b>A unique DB index claims it first — a crash costs one notification, never a duplicate.</div>
+    <span class="arr">→</span>
+    <div class="box hl"><b>Guardrail</b>Numbers in the text must match the evidence, or nothing is posted.</div>
+  </div>
+
+  <h3>The insight feed: a read that writes</h3>
+  <p class="lead">A daily worker, and the dashboard's first load, run the forecast, health score,
+     emergency fund, budget and goal reads in a fixed order, turn the signals into ranked cards, and save
+     them. The screen reads the saved rows, so a dismissal or a 7-day snooze survives the next recompute.</p>
+  <details>
+    <summary>Notification decision ladder (AI-NTF)</summary>
+    <ul>
+      <li>Already sent: do nothing.</li>
+      <li>Between 22:00 and 08:00 and not critical: wait for quiet hours.</li>
+      <li>2 sent today, or 8 in 7 days, and not critical: fold into a digest.</li>
+      <li>Otherwise: deliver.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>The one worker that can go online</summary>
+    <p>The price refresh (FLOW.md §3.2) is the only path that can open a socket. It degrades to
+       cached data with a staleness label when offline.</p>
+  </details>
+</section>
+
+<section id="chat">
+  <h2>6 · Asking your CFO <small>AI-CHAT, FLOW.md §2.17</small></h2>
+  <p class="lead">The model never chooses a number. It is handed what the tools returned, asked for
+     words, and its words are checked against the same figures before anyone reads them.</p>
+  <div class="card">
+    <ol class="flow">
+      <li data-n="1"><b>You ask</b><span>Type a question or tap a chip. A chip sends the same words a person would type.</span></li>
+      <li data-n="2"><b>Plan</b><span><code>ChatEngine.plan()</code> refuses out-of-scope topics first, reading nothing. Otherwise it picks a few tools by keyword.</span></li>
+      <li data-n="3"><b>Run tools</b><span>The tool list is the complete set of what chat may see: balance, spend, forecast, goals, health score, buy-list review, vehicle status. Each calls a deterministic engine.</span></li>
+      <li data-n="4"><b>Verbalise</b><span>The on-device model gets the intent plus already-formatted figures — no ledger, no merchant list, not even your question. If weights are missing, unverified, non-English, or failed repeatedly, a translated template answers instead.</span></li>
+      <li data-n="5"><b>Sanitise</b><span>The draft must be prose, one sentence, using only its own figures. Otherwise the template answers this turn.</span></li>
+      <li data-n="6"><b>Guardrail</b><span><code>GuardrailEngine.verify()</code> extracts every rupee amount, percentage, date and number and resolves each against the evidence: <b>Pass</b>, <b>Regenerate</b> or <b>Refuse</b>.</span></li>
+      <li data-n="7"><b>Show</b><span>The answer, which model wrote it, and the rules behind its figures. A blocked answer shows no words and no figures.</span></li>
+    </ol>
+  </div>
+  <div class="callout">Chat history stays on the device, is never backed up, and is hard-deleted on request.</div>
+</section>
+
+<section id="rules">
+  <h2>7 · The rules that shape every flow <small>CLAUDE.md §1–§3</small></h2>
+  <table>
+    <tr><th>Rule</th><th>What you see in the flow</th></tr>
+    <tr><td><b>P-03</b> Numbers from math, words from AI</td><td>Engines produce every figure; the LLM only verbalises.</td></tr>
+    <tr><td><b>AI-ARC-004</b> Guardrail every output</td><td>Chat and notifications pass the numeric guardrail before display.</td></tr>
+    <tr><td><b>P-01</b> Privacy first</td><td>No network on a core path. Consent is per-feature and revocable.</td></tr>
+    <tr><td><b>P-07</b> Advice, never orders</td><td>The app recommends and simulates. It never moves money.</td></tr>
+    <tr><td><b>P-04</b> Offline-first</td><td>Every core feature works in airplane mode.</td></tr>
+    <tr><td><b>P-08</b> Deterministic</td><td>Fixed input gives fixed output; randomness only through an injected seed.</td></tr>
+    <tr><td><b>P-02</b> Show the work</td><td>Every result carries its inputs, the rule that fired and a plain-language reason.</td></tr>
+    <tr><td><b>MNY-001</b> Money is paise</td><td>A <code>Long</code> end to end. Floating point on money fails the build.</td></tr>
+    <tr><td><b>TIM-001</b> Injected clock</td><td>Domain code never reads the wall clock; the repository hands time in.</td></tr>
+  </table>
+
+  <h3>Layer boundaries</h3>
+  <div class="pipe">
+    <div class="box"><b>feature</b>Screens + ViewModels</div>
+    <span class="arr">→</span>
+    <div class="box"><b>domain</b>Pure-Kotlin engines</div>
+    <span class="arr">→</span>
+    <div class="box"><b>data / core</b>Repositories, Room, money types</div>
+  </div>
+  <p class="note">Dependencies point one way. Feature modules never import each other, and ViewModels never see Room or Retrofit types.</p>
+</section>
+
+</main>
+
+<footer>
+  Derived from <code>FLOW.md</code> and <code>CLAUDE.md</code> on 2026-11-22. It maps the spine and the
+  four recurring shapes (screen, worker, engine, widget), not every file. For exact call chains, open <code>FLOW.md</code>.
+</footer>
+
+</body>
+</html>

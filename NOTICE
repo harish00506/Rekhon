@@ -85,6 +85,15 @@ Apache License 2.0. Named separately because SEC-003 makes it the only sanctione
 cryptography in this project: no hand-rolled crypto, review-blocking.
 
 --------------------------------------------------------------------------------
+Inter and Outfit typefaces — core/designsystem/src/main/res/font/
+--------------------------------------------------------------------------------
+SIL Open Font License 1.1. Bundled (not downloaded) so the app stays offline
+(P-01, P-04). Inter: Copyright 2020 The Inter Project Authors. Outfit: Copyright
+2021 The Outfit Project Authors. Full texts at licenses/OFL-1.1-Inter.txt and
+licenses/OFL-1.1-Outfit.txt. The fonts are unmodified; the OFL lets them ship
+inside an app under any licence as long as they are not sold on their own.
+
+--------------------------------------------------------------------------------
 Everything else
 --------------------------------------------------------------------------------
 AndroidX (Compose, Room, DataStore, Glance, WorkManager, Navigation, Lifecycle,

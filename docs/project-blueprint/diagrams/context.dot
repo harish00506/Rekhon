@@ -1,0 +1,66 @@
+/*
+ * context.dot — the system context for AI Personal CFO (Rekhon).
+ *
+ * Why:  the product's central claim is a boundary — nothing about the user's money
+ *       leaves the device without an explicit, revocable consent (P-01). A context
+ *       diagram that did not draw that boundary would miss the whole point.
+ * What: the device as one trust boundary, the actors inside it, the platform services
+ *       it uses, and the two outside systems — one unbuilt, one future.
+ * Result: docs/project-blueprint/diagrams/context.png and .pdf
+ * Changelog: 2026-10-23 — Created with the project blueprint.
+ *
+ * Render: dot -Tpng context.dot -o context.png
+ */
+digraph context {
+  rankdir = TB;
+  bgcolor = "white";
+  node  [fontname = "Helvetica", fontsize = 10, shape = box, style = "rounded,filled"];
+  edge  [fontname = "Helvetica", fontsize = 9, color = "#555555"];
+
+  user [label = "The user\n(data principal)", shape = ellipse, fillcolor = "#E8F4F2"];
+
+  subgraph cluster_device {
+    label = "THE DEVICE — the trust boundary (P-01)";
+    fontname = "Helvetica-Bold"; fontsize = 11; color = "#0F766E"; style = "rounded";
+    bgcolor = "#F7FCFB";
+
+    app        [label = "Rekhon\n60 modules, 30 engines", fillcolor = "#CCE8E4"];
+    db         [label = "SQLCipher database\n40 tables, v33", fillcolor = "#FFFFFF"];
+    store      [label = "Proto DataStore\nsettings + consent ledger", fillcolor = "#FFFFFF"];
+    blobs      [label = "Encrypted attachments\n(filesystem, by content hash)", fillcolor = "#FFFFFF"];
+    widget     [label = "Glance widget\n(renders from its own state)", fillcolor = "#FFFFFF"];
+    keystore   [label = "Android Keystore / StrongBox\nthe database key", fillcolor = "#FDF2E9"];
+    biometric  [label = "BiometricPrompt + PIN", fillcolor = "#FDF2E9"];
+    mlkit      [label = "ML Kit Text Recognition v2\n(on-device)", fillcolor = "#FDF2E9"];
+    llm        [label = "On-device LLM\nwords only, never a figure", fillcolor = "#FDF2E9"];
+    sms        [label = "Bank SMS inbox\nopt-in, read on-device", fillcolor = "#FDF2E9"];
+    work       [label = "WorkManager\n9 claim-keyed jobs", fillcolor = "#FDF2E9"];
+    saf        [label = "User-chosen storage (SAF)\nE2EE backup blob", fillcolor = "#FDF2E9"];
+  }
+
+  proxy [label = "Market-data proxy (SRS §22)\nprices · NAV · macro · fuel · FX\nSPECIFIED, NOT BUILT — GAP-001",
+         fillcolor = "#FBE9E7", style = "rounded,filled,dashed"];
+  aa    [label = "Account Aggregator\nDESIGNED, NOT BUILT — OQ-001",
+         fillcolor = "#FBE9E7", style = "rounded,filled,dashed"];
+
+  user -> app        [label = "records, reviews, decides"];
+  user -> biometric  [label = "unlocks"];
+  app  -> db;
+  app  -> store;
+  app  -> blobs;
+  app  -> work;
+  work -> widget     [label = "writes state"];
+  biometric -> keystore [label = "gates the key"];
+  keystore  -> db       [label = "wraps the key"];
+  mlkit -> app  [label = "receipt text"];
+  sms   -> app  [label = "parsed drafts (consent)"];
+  app   -> llm  [label = "rendered words"];
+  llm   -> app  [label = "a sentence, then the guardrail"];
+  app   -> saf  [label = "Argon2id → AES-256-GCM"];
+
+  app -> proxy [label = "the only socket in the app\nconsent-gated, no host configured",
+                style = dashed, color = "#C0392B"];
+  aa  -> app   [label = "statement-grade import (future)", style = dashed, color = "#C0392B"];
+
+  { rank = same; proxy; aa; }
+}

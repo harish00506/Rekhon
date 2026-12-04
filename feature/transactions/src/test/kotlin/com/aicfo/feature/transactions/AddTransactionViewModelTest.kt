@@ -39,6 +39,7 @@ import java.time.Instant
 class AddTransactionViewModelTest {
     private val transactions = FakeTransactionRepository()
     private val accounts = FakeAccountRepository()
+    private val recentSaves = FakeRecentSaves()
     private val clock = FakeClock(initialMillis = Instant.parse("2026-08-02T18:00:00Z").toEpochMilli())
 
     /** Input: none. Output: `viewModelScope` runs on a test dispatcher. */
@@ -282,6 +283,40 @@ class AddTransactionViewModelTest {
                 assertEquals(AppError.NotFound.code, state.errorCode)
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    @Test
+    fun `a successful save is announced for Undo with its row id and amount`() =
+        runTest {
+            val viewModel = savableViewModel(amount = "250")
+
+            viewModel.onEvent(AddTransactionEvent.Save)
+
+            val save = recentSaves.announced.single()
+            // The fake numbers rows from 1, so the first save is "txn:1" — the id delete() takes.
+            assertEquals("txn:1", save.transactionId)
+            assertEquals("250", save.amountText)
+        }
+
+    @Test
+    fun `a refused save announces nothing`() =
+        runTest {
+            transactions.failWith = AppError.NotFound
+            val viewModel = savableViewModel(amount = "250")
+
+            viewModel.onEvent(AddTransactionEvent.Save)
+
+            assertTrue(recentSaves.announced.isEmpty())
+        }
+
+    @Test
+    fun `a transfer is announced without an Undo, because it names no single row`() =
+        runTest {
+            val viewModel = transferViewModel(amount = "5000")
+
+            viewModel.onEvent(AddTransactionEvent.Save)
+
+            assertNull(recentSaves.announced.single().transactionId)
         }
 
     @Test
@@ -771,7 +806,7 @@ class AddTransactionViewModelTest {
      *
      * Input: none. Output: [AddTransactionViewModel].
      */
-    private fun viewModel() = AddTransactionViewModel(transactions, accounts, clock)
+    private fun viewModel() = AddTransactionViewModel(transactions, accounts, clock, recentSaves)
 
     /**
      * Result: a ViewModel with one account, ₹1,000 typed and splitting on — two empty lines.

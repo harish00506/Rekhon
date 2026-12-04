@@ -4,6 +4,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.FormatStyle
+import java.util.Locale
 
 /**
  * Renders a stored ISO date as a person reads it (§21.6, TIM-002).
@@ -31,19 +32,47 @@ import java.time.format.FormatStyle
 object DateFormatter {
     /**
      * Renders one stored day.
-     * Why:    `FormatStyle.MEDIUM` follows the device locale, so an Indian user sees "15 Aug 2026"
-     *         and an American one sees "Aug 15, 2026" without this object hardcoding either (§21.6).
-     * Result: the localised date, or **the input unchanged** when it is not a date this build can
-     *         parse — a row showing the raw value is better than a list that crashes on one bad row.
-     * Input:  [isoDate] — ISO `yyyy-MM-dd` (TIM-002). Output: [String].
+     * Why:    `FormatStyle.MEDIUM` alone follows the whole device locale, so an English phone set to
+     *         the US showed "Mar 3, 2027" — month first, the order an Indian reader misreads (Laws
+     *         of UX review 2026-12-03, Jakob's Law). The app serves India, so the language comes
+     *         from the device and the region is always India. English gets an explicit
+     *         `d MMM yyyy` because the platform's en-IN pattern differs between the JDK
+     *         ("03-Mar-2027") and Android releases; Hindi, Kannada and Tamil keep their own
+     *         localised order with region IN.
+     * Result: "3 Mar 2027" in English, the language's own Indian form otherwise, or **the input
+     *         unchanged** when it is not a date this build can parse — a row showing the raw value
+     *         is better than a list that crashes on one bad row.
+     * Input:  [isoDate] — ISO `yyyy-MM-dd` (TIM-002); [locale] — whose language to write in,
+     *         the device default unless a test pins it. Output: [String].
      * Changelog: 2026-08-16 — Moved here from `TransactionLabels.dayHeader`, behaviour unchanged.
+     *            2026-12-04 — Region fixed to India whatever the phone's region; English pinned to
+     *            `d MMM yyyy`; [locale] parameter added.
      */
-    fun day(isoDate: String): String =
+    fun day(
+        isoDate: String,
+        locale: Locale = Locale.getDefault(),
+    ): String =
         try {
-            LocalDate.parse(isoDate).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
+            LocalDate.parse(isoDate).format(formatterFor(locale))
         } catch (_: DateTimeParseException) {
             isoDate
         }
+
+    /**
+     * Picks the day formatter for a language, always in the Indian region.
+     * Why: [day] needs one decision — explicit English pattern or the language's own — kept out
+     *         of its `try`.
+     * Result: the formatter. Input: [locale] — only its language is used. Output: [DateTimeFormatter].
+     * Changelog: 2026-12-04 — Created.
+     */
+    private fun formatterFor(locale: Locale): DateTimeFormatter {
+        val indian = Locale.Builder().setLanguage(locale.language.ifEmpty { ENGLISH }).setRegion(INDIA).build()
+        return if (indian.language == ENGLISH) {
+            DateTimeFormatter.ofPattern(ENGLISH_DAY, indian)
+        } else {
+            DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(indian)
+        }
+    }
 
     /**
      * Whether a string names a day that exists.
@@ -66,4 +95,8 @@ object DateFormatter {
         } catch (_: DateTimeParseException) {
             false
         }
+
+    private const val ENGLISH = "en"
+    private const val INDIA = "IN"
+    private const val ENGLISH_DAY = "d MMM yyyy"
 }

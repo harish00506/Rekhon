@@ -6,7 +6,7 @@
 -->
 <resources>
     <string name="market_title">क्या आज निवेश के लिए अच्छा दिन है?</string>
-    <string name="market_intro">जो वाकई मापा जा सका, उसमें से एक स्कोर — उन्हीं भावों से जो यह ऐप पहले ही सहेज चुका है। साथ में यह भी कि इसी नतीजे के बाद कितनी बार भाव ऊपर गया — और यह कुछ खरीदता नहीं है।</string>
+    <string name="market_intro">उन्हीं भावों से एक स्कोर जो यह ऐप पहले ही सहेज चुका है, साथ में यह कि इसी नतीजे के बाद कितनी बार भाव ऊपर गया।</string>
     <string name="market_empty">अभी स्कोर देने लायक कुछ नहीं है। भाव-कुंजी वाला कोई निवेश जोड़ें, और भाव आते-आते इतिहास बनता जाएगा।</string>
     <string name="market_verdict_strong">आज लगाने के लिए मज़बूत दिन लग रहा है।</string>
     <string name="market_verdict_good">आज सामान्य से बेहतर दिखता है।</string>
@@ -47,7 +47,7 @@
         <item quantity="other">%d दिन पुराना भाव।</item>
     </plurals>
     <string name="market_as_of_today">आज का भाव।</string>
-    <string name="market_evidence">%1$s v%2$s से · %3$s</string>
+    <string name="market_evidence">%1$s v%2$s से, %3$s</string>
     <string name="market_nothing_bought">यह स्क्रीन कुछ नहीं खरीदती। यह स्कोर देती है, अपना हिसाब दिखाती है, और फ़ैसला आपका होता है।</string>
     <string name="market_back">वापस</string>
 </resources>

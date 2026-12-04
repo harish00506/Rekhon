@@ -11,7 +11,7 @@
     <string name="categories_delete">ಅಳಿಸಿ</string>
     <string name="categories_default_label">ಪೂರ್ವನಿಯೋಜಿತ</string>
     <string name="categories_empty_title">ಇನ್ನೂ ಯಾವ ವರ್ಗವೂ ಇಲ್ಲ</string>
-    <string name="categories_empty_body">ಪಾವತಿ ಯಾವುದಕ್ಕಾಗಿ ಎಂಬುದು ಆ್ಯಪ್‌ಗೆ ತಿಳಿಯುವುದು ವರ್ಗಗಳಿಂದಲೇ. ಒಂದನ್ನು ಸೇರಿಸಿ, ವಹಿವಾಟು ದಾಖಲಿಸುವಾಗ ಅದು ಆಯ್ಕೆಯಾಗಿ ಕಾಣಿಸುತ್ತದೆ.</string>
+    <string name="categories_empty_body">ಪಾವತಿ ಯಾವುದಕ್ಕಾಗಿ ಎಂದು ವರ್ಗಗಳು ಹೇಳುತ್ತವೆ. ಒಂದನ್ನು ಸೇರಿಸಿ, ವಹಿವಾಟು ದಾಖಲಿಸುವಾಗ ಅದನ್ನು ಆರಿಸಬಹುದು.</string>
     <string name="category_editor_title_add">ಹೊಸ ವರ್ಗ</string>
     <string name="category_editor_title_edit">ವರ್ಗ ಬದಲಿಸಿ</string>
     <string name="category_editor_name">ಹೆಸರು</string>
@@ -42,4 +42,5 @@
     <string name="categories_error_storage">ನಿಮ್ಮ ಉಳಿಸಿದ ವರ್ಗಗಳನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="categories_error_not_found">ಆ ವರ್ಗ ಈಗ ಇಲ್ಲ.</string>
     <string name="categories_error_generic">ಏನೋ ತಪ್ಪಾಯಿತು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="categories_more">%1$s ಗೆ ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
 </resources>

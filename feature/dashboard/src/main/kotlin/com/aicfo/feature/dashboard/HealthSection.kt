@@ -1,12 +1,15 @@
 package com.aicfo.feature.dashboard
 
-import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.aicfo.domain.engines.healthscore.HealthBand
+import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.healthscore.HealthScore
 import com.aicfo.domain.engines.healthscore.Pillar
 import com.aicfo.domain.engines.healthscore.PillarScore
@@ -26,34 +29,49 @@ import kotlin.math.absoluteValue
  *       lever; how many pillars it rests on; the rules.
  * Result: nothing before the first emission; a plain sentence for a profile with no data.
  * Changelog: 2026-09-19 — Created for issue 9.4.
+ *            2026-12-03 — UI audit: renders as one tightly spaced group; the pillars and notes fold
+ *            behind "How is this worked out?".
+ *            2026-12-03 — UI audit: the score as a ring and each pillar as a bar.
  *
  * Input:  [health] — or `null`. Output: the composition.
  */
 @Composable
 internal fun HealthSection(health: HealthScore?) {
     health ?: return
-    Text(text = stringResource(R.string.dashboard_health_label))
-    val score = health.score
-    val band = health.band
-    if (score == null || band == null) {
-        Note(stringResource(R.string.dashboard_health_empty))
-        return
+    // A tight group, so a section's header sits with its own lines; the Reports column puts the
+    // wide gap between sections. Spacing, not a card: these are facts, not items (UI audit 2026-12-03).
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
+        CfoSectionHeader(title = stringResource(R.string.dashboard_health_label))
+        val score = health.score
+        val band = health.band
+        if (score == null || band == null) {
+            Note(stringResource(R.string.dashboard_health_empty))
+            return@Column
+        }
+        HealthGraphic(
+            health = health,
+            score = score,
+            band = stringResource(band.label()),
+            description = stringResource(R.string.dashboard_health_score, score, SCALE, stringResource(band.label())),
+        )
+        // The score and the biggest lever stay in view; the pillars, the coverage and the rules fold
+        // behind a tap (UI audit 2026-12-03: "text heavy").
+        Lever(health)
+        CfoWorking {
+            health.pillars.forEach { PillarLines(it) }
+            Notes(health)
+        }
     }
-    Text(
-        text = stringResource(R.string.dashboard_health_score, score, SCALE, stringResource(band.label())),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    health.pillars.forEach { PillarLines(it) }
-    LeverAndNotes(health)
 }
 
 /**
- * The lever, how much of the score has data behind it, and the rules (§14, P-02).
+ * The single change that would raise the score most (§14, P-02).
  * Result: the composition. Input: [health] — already known to have a score. Output: none.
  * Changelog: 2026-09-20 — Split out of [HealthSection] for issue 9.4.
+ *            2026-12-03 — UI audit: the lever alone; the coverage and rules moved to [Notes].
  */
 @Composable
-private fun LeverAndNotes(health: HealthScore) {
+private fun Lever(health: HealthScore) {
     health.lever?.let { lever ->
         Text(
             text =
@@ -66,6 +84,16 @@ private fun LeverAndNotes(health: HealthScore) {
             style = MaterialTheme.typography.bodySmall,
         )
     }
+}
+
+/**
+ * How much of the score has data behind it, and the rules that produced it.
+ * Why:    split from [Lever] so the lever can stay in view while these fold (UI audit 2026-12-03).
+ * Result: the coverage line and the rules citation. Input: [health]. Output: none.
+ * Changelog: 2026-12-03 — Split out of `LeverAndNotes` for the UI audit.
+ */
+@Composable
+private fun Notes(health: HealthScore) {
     val scored = health.pillars.count { it.points != null }
     Note(pluralStringResource(R.plurals.dashboard_health_coverage, Pillar.entries.size, scored, Pillar.entries.size))
     Note(
@@ -146,40 +174,6 @@ private fun tenths(value: Int): String {
 
 /** Months in bps of a month as one decimal — `48000` → `4.8`. Input: [bps]. Output: [String]. */
 private fun months(bps: Int): String = "${bps / BPS}.${bps % BPS / THOUSAND}"
-
-/** Result: the band's word. A `when`, so a new band fails to compile until it has one. */
-@StringRes
-private fun HealthBand.label(): Int =
-    when (this) {
-        HealthBand.EXCELLENT -> R.string.dashboard_health_band_excellent
-        HealthBand.GOOD -> R.string.dashboard_health_band_good
-        HealthBand.FAIR -> R.string.dashboard_health_band_fair
-        HealthBand.NEEDS_ATTENTION -> R.string.dashboard_health_band_attention
-        HealthBand.AT_RISK -> R.string.dashboard_health_band_at_risk
-    }
-
-/** Result: the pillar's name. */
-@StringRes
-private fun Pillar.label(): Int =
-    when (this) {
-        Pillar.LIQUIDITY -> R.string.dashboard_health_pillar_liquidity
-        Pillar.DEBT -> R.string.dashboard_health_pillar_debt
-        Pillar.DISCIPLINE -> R.string.dashboard_health_pillar_discipline
-        Pillar.GOALS -> R.string.dashboard_health_pillar_goals
-        Pillar.PROTECTION -> R.string.dashboard_health_pillar_protection
-    }
-
-/** Result: the signal as the lever line names it. */
-@StringRes
-private fun Signal.leverName(): Int =
-    when (this) {
-        Signal.RUNWAY -> R.string.dashboard_health_lever_runway
-        Signal.OBLIGATIONS -> R.string.dashboard_health_lever_obligations
-        Signal.CARD_UTILISATION -> R.string.dashboard_health_lever_cards
-        Signal.SAVINGS_RATE -> R.string.dashboard_health_lever_savings
-        Signal.BUDGET_ADHERENCE -> R.string.dashboard_health_lever_budgets
-        Signal.GOALS_ON_TRACK -> R.string.dashboard_health_lever_goals
-    }
 
 /** The top of §14's scale, as the screen states it. */
 private const val SCALE = 1_000

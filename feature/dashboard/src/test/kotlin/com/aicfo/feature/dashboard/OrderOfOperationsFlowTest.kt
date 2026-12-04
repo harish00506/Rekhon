@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -56,8 +57,11 @@ class OrderOfOperationsFlowTest {
         var opened = false
         setCard(rank(cardDebtInput())) { opened = true }
 
-        compose.onNodeWithText("Your next best rupee").assertIsDisplayed()
+        // Renamed in plain language by the laws-of-UX review (ADR-0085).
+        compose.onNodeWithText("Where should spare money go?").assertIsDisplayed()
         compose.onNodeWithText("Build a starter buffer").assertIsDisplayed()
+        // The reason and the rule are folded behind a tap since the UI audit (2026-12-03).
+        compose.onNodeWithText("How is this worked out?").performClick()
         compose.onNodeWithText(
             "A small buffer you can reach instantly stops the first surprise bill from landing on a credit card.",
         ).assertIsDisplayed()
@@ -65,7 +69,7 @@ class OrderOfOperationsFlowTest {
         compose.onNodeWithText("Suggested this month: ₹16,000.00").assertIsDisplayed()
         compose.onNodeWithText("Rule FOO.STARTER_BUFFER v1.0").assertIsDisplayed()
 
-        compose.onNodeWithText("See the full order").performClick()
+        compose.onNodeWithText("See all steps").performClick()
         assertTrue("the card's button did not open the full order", opened)
     }
 
@@ -108,14 +112,14 @@ class OrderOfOperationsFlowTest {
         setScreen(rank(cardDebtInput()))
 
         listOf(
-            "Step 1 · Build a starter buffer",
-            "Step 2 · Capture your EPF and VPF",
-            "Step 3 · Pay off high-interest debt",
-            "Step 4 · Complete your emergency fund",
-            "Step 5 · Use your tax-saving limits",
-            "Step 6 · Fund your goals",
-            "Step 7 · Consider paying down mid-rate debt",
-            "Step 8 · Low-rate debt: prepay or invest?",
+            "Step 1: Build a starter buffer",
+            "Step 2: Capture your EPF and VPF",
+            "Step 3: Pay off high-interest debt",
+            "Step 4: Complete your emergency fund",
+            "Step 5: Use your tax-saving limits",
+            "Step 6: Fund your goals",
+            "Step 7: Consider paying down mid-rate debt",
+            "Step 8: Low-rate debt: prepay or invest?",
         ).forEach { step -> compose.onNodeWithText(step).performScrollTo().assertIsDisplayed() }
 
         compose.onAllNodesWithText("Can't check yet").assertCountEquals(2)
@@ -124,7 +128,7 @@ class OrderOfOperationsFlowTest {
                 "compare the two regimes yet.",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Waiting on your emergency fund").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("HDFC Card · ₹65,000.00 owed · 36.00% a year").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("HDFC Card: ₹65,000.00 owed at 36.00% a year").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rules: FOO.FULL_EMERGENCY v1.0, RULE-EMERG-FIRST v1.0").performScrollTo()
             .assertIsDisplayed()
         compose.onNodeWithText("Based on your typical monthly surplus of ₹25,000.00.").assertIsDisplayed()
@@ -143,11 +147,11 @@ class OrderOfOperationsFlowTest {
 
         compose.onNodeWithText("Based on the ₹9,000.00 you told us you save each month.").assertIsDisplayed()
         compose.onNodeWithText("Your call").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Car Loan · ₹7,000.00 owed · 11.50% a year").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Car Loan: ₹7,000.00 owed at 11.50% a year").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Investing is expected to earn about 12.00% a year.").performScrollTo()
             .assertIsDisplayed()
         compose.onNodeWithText("Needs a comparison").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Home Loan · ₹25,00,000.00 owed · 8.50% a year").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Home Loan: ₹25,00,000.00 owed at 8.50% a year").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("₹2,000.00 is left after every step.").performScrollTo().assertIsDisplayed()
     }
 
@@ -181,7 +185,8 @@ class OrderOfOperationsFlowTest {
 
         compose.onNodeWithText("Open your emergency fund").performScrollTo().performClick()
         compose.onNodeWithText("Open your goals").performScrollTo().performClick()
-        compose.onNodeWithText("Back").performScrollTo().performClick()
+        // ADR-0083: the Back button became the top bar's back tile; it still goes back.
+        compose.onNodeWithContentDescription("Back").performClick()
 
         assertEquals(listOf("fund", "goals", "done"), calls)
     }
@@ -201,7 +206,7 @@ class OrderOfOperationsFlowTest {
             actions = noActions().copy(onOpenAccounts = { calls += "accounts" }),
         )
 
-        compose.onNodeWithText("Axis Card · ₹20,000.00 owed · rate not entered").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Axis Card: ₹20,000.00 owed, rate not entered").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(
             "No interest rate is recorded for this card, so it is treated as high-interest, as most cards are. " +
                 "Add the rate in the card's details to be sure.",

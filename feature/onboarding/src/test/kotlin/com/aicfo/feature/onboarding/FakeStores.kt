@@ -77,6 +77,8 @@ internal class FakeSettingsStore(
 
     override suspend fun setLanguage(language: LanguageSetting): Result<Unit, AppError> = write { }
 
+    override suspend fun setAccentHex(hex: String?): Result<Unit, AppError> = write { }
+
     /**
      * Records a demo-flag write (issue 2.4).
      * Why:    the flag is set by `DemoModeRepository`, not by this ViewModel — so what these tests

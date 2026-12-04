@@ -1,0 +1,54 @@
+/*
+ * flow-capture.dot — FLOW-001, capture to insight.
+ *
+ * Why:  this is the path the app is judged on. It also shows the one thing a reader
+ *       most often gets wrong about the product: capture never waits on inference, and
+ *       inference never produces a sentence without the guardrail.
+ * What: the three-tap capture, the classification stages that follow it, and the two
+ *       places the path can end in silence rather than a card.
+ * Result: docs/project-blueprint/diagrams/flow-capture.png and .pdf
+ * Changelog: 2026-10-23 — Created with the project blueprint.
+ *
+ * Render: dot -Tpng flow-capture.dot -o flow-capture.png
+ */
+digraph capture {
+  rankdir = TB;
+  bgcolor = "white";
+  node [fontname = "Helvetica", fontsize = 10, shape = box, style = "rounded,filled", fillcolor = "#FFFFFF"];
+  edge [fontname = "Helvetica", fontsize = 9, color = "#555555"];
+
+  start [label = "The user taps the FAB", shape = ellipse, fillcolor = "#E8F4F2"];
+  amt   [label = "Tap 1 — amount\n(numeric keypad first)"];
+  cat   [label = "Tap 2 — accept the suggested category"];
+  save  [label = "Tap 3 — Save\n(one transaction, one row)", fillcolor = "#CCE8E4"];
+
+  valid [label = "VAL-001…VAL-003\namount > 0, a date, an account", shape = diamond, fillcolor = "#FDF2E9"];
+  reject [label = "Refused, the field flagged.\nThe sheet keeps its values\n(UC-007-E1)", fillcolor = "#FBE9E7"];
+
+  s1 [label = "Stage 1 — merchant → category\nwith a confidence and its evidence"];
+  s2 [label = "Stage 2 — stream\nFIXED / SEMI_FIXED / VARIABLE"];
+  nat [label = "Nature\nNEED / WANT / INVESTMENT / ASSET / LIABILITY"];
+  uncat [label = "Left uncategorised, and shown as such.\nAn invented category is worse than none\n(UC-010-E1)", fillcolor = "#FBE9E7"];
+
+  orch [label = "Orchestrator, debounced\ndeduplicate by fingerprint, then rank"];
+  rules [label = "Budget pace and band rules\nfrom ai/rules, cited by id + version", fillcolor = "#FFFBF5"];
+  gate [label = "Notification policy\ncaps · quiet hours · prior claims", shape = diamond, fillcolor = "#FDF2E9"];
+  card [label = "An insight card:\nfinding · evidence · confidence · ≤ 1 action", fillcolor = "#FAF7FF"];
+  quiet [label = "Nothing. Silence is a valid outcome —\nan app that notifies about every coffee\nis one you learn to mute", fillcolor = "#F3F4F6"];
+
+  start -> amt -> cat -> valid;
+  valid -> reject [label = "invalid"];
+  valid -> save   [label = "valid"];
+  save  -> s1     [label = "capture is already complete"];
+  s1 -> s2 [label = "matched"];
+  s1 -> uncat [label = "no tier matched"];
+  s2 -> nat -> orch;
+  rules -> orch;
+  orch -> gate;
+  gate -> card  [label = "may interrupt"];
+  gate -> quiet [label = "capped, or quiet hours"];
+
+  note [shape = note, fillcolor = "#FEF3C7",
+        label = "Two invariants on this path:\n• Classification failing AFTER the save leaves the\n  transaction intact — capture never depends on inference (UC-007-F2).\n• Every figure on the card came from an engine. If a sentence\n  were composed for it, the guardrail checks every number first (FR-076)."];
+  card -> note [style = invis];
+}

@@ -13,8 +13,9 @@
     <string name="accounts_archive">கணக்கை மூடு</string>
     <string name="accounts_unarchive">கணக்கை மீண்டும் திற</string>
     <string name="accounts_delete">நீக்கு</string>
+    <string name="accounts_more">%1$s க்கான மேலும் செயல்கள்</string>
     <string name="accounts_archived_label">மூடப்பட்டது</string>
-    <string name="accounts_row_supporting">%1$s · %2$s உடன் தொடங்கியது</string>
+    <string name="accounts_row_supporting">%1$s, %2$s உடன் தொடங்கியது</string>
     <string name="accounts_row_supporting_no_institution">%1$s உடன் தொடங்கியது</string>
     <string name="accounts_error_dismiss">மூடு</string>
     <string name="accounts_error_storage">உங்கள் சேமித்த கணக்குகளை அணுக முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
@@ -41,10 +42,14 @@
     <string name="account_editor_opening_balance_help">நீங்கள் கண்காணிக்கத் தொடங்கியபோது அதில் எவ்வளவு இருந்தது. தற்போதைய இருப்பு உங்கள் பரிவர்த்தனைகளிலிருந்து கணக்கிடப்படுகிறது.</string>
     <string name="account_editor_liability_help">கார்டு அல்லது கடனுக்கு, நீங்கள் செலுத்த வேண்டியதை எதிர்மறைத் தொகையாக எழுதுங்கள்.</string>
     <string name="account_editor_include_in_networth">நிகர சொத்தில் சேர்த்துக் கணக்கிடு</string>
-    <string name="account_editor_include_in_networth_help">நீங்கள் பயன்படுத்தினாலும் உங்களுடையதல்லாத கணக்குக்கு இதை அணையுங்கள் — நிறுவனக் கார்டு, அல்லது வேறொருவருக்காக வைத்திருப்பது. இரு வகையிலும் அது உங்கள் பட்டியலில் இருக்கும்.</string>
+    <string name="account_editor_include_in_networth_help">நீங்கள் பயன்படுத்தும் ஆனால் உங்களுடையதல்லாத கணக்குக்கு இதை அணையுங்கள், உதாரணமாக நிறுவனக் கார்டு. அது உங்கள் பட்டியலில் இருக்கும்.</string>
     <string name="account_editor_save">சேமி</string>
     <string name="account_editor_cancel">ரத்து செய்</string>
     <string name="account_editor_error_validation">நீங்கள் உள்ளிட்டதைச் சரிபாருங்கள் — பெயர், தொகைகள், மற்றும் தேதிகள் அல்லது நாட்கள்.</string>
+    <string name="account_type_group_everyday">அன்றாடம்</string>
+    <string name="account_type_group_borrowing">கடன்கள்</string>
+    <string name="account_type_group_investments">முதலீடுகள்</string>
+    <string name="account_type_group_other">சொத்து மற்றும் பிற</string>
     <string name="account_type_bank">வங்கிக் கணக்கு</string>
     <string name="account_type_cash">ரொக்கம்</string>
     <string name="account_type_credit_card">கிரெடிட் கார்டு</string>
@@ -63,7 +68,7 @@
     <string name="account_editor_card_last_statement">கடந்த அறிக்கைத் தொகை</string>
     <string name="account_editor_card_minimum_due">குறைந்தபட்சக் கட்டணம்</string>
     <string name="account_editor_card_apr">ஆண்டு வட்டி விகிதம் (%)</string>
-    <string name="account_editor_card_help">வரம்பும் இரு நாட்களும் சேர்ந்தே தேவை — மூன்றும் இல்லாமல் உங்கள் பில்லிங் சுழற்சியை ஆப் கணிக்க முடியாது, இந்தப் பகுதியில் வேறு எதையும் சேமிக்கவும் முடியாது. அறிக்கைத் தொகையும் குறைந்தபட்சக் கட்டணமும் விருப்பத்தேர்வு; அவற்றைச் சேர்த்தால் கட்டணத்துக்கு முன் நினைவூட்டல் கிடைக்கும். வட்டி விகிதமும் விருப்பத்தேர்வே; அது இல்லாவிட்டால், முதலில் எதை அடைப்பது எனப் பரிந்துரைக்கும்போது கார்டு அதிக வட்டிக் கடனாகவே கருதப்படும்.</string>
+    <string name="account_editor_card_help">வரம்பும் இரு நாட்களும் சேர்ந்தே தேவை. அறிக்கைத் தொகையும் குறைந்தபட்சக் கட்டணமும் சேர்த்தால் கட்டணத்துக்கு முன் நினைவூட்டல் கிடைக்கும். வட்டி விகிதம் இல்லாவிட்டால் கார்டு அதிக வட்டிக் கடனாகக் கருதப்படும்.</string>
     <string name="accounts_card_utilisation">இப்போது %2$s இல் %1$s பயன்பாடு</string>
     <string name="accounts_card_utilisation_percent">%1$d%%</string>
     <string name="accounts_card_utilisation_description">இந்தக் கார்டின் வரம்பில் %1$d%% இப்போது பயன்படுத்தப்படுகிறது. %3$s இல் %2$s.</string>
@@ -75,9 +80,9 @@
     <string name="account_editor_loan_tenure">காலம் (மாதங்கள்)</string>
     <string name="account_editor_loan_first_emi">முதல் EMI தேதி (YYYY-MM-DD)</string>
     <string name="account_editor_loan_emi_override">உங்கள் வங்கியின் EMI (விருப்பத்தேர்வு)</string>
-    <string name="account_editor_loan_help">தொகை, விகிதம், காலம், முதல் EMI தேதி ஆகியவை சேர்ந்தே தேவை — நான்கும் இல்லாமல் கணக்கிட எந்த அட்டவணையும் இல்லை. EMI-ஐக் காலியாக விட்டால் ஆப் கணக்கிடும்; உங்கள் வங்கியின் எண் வேறாக இருந்தால் அதை உள்ளிடுங்கள், ஆப் அதையே பயன்படுத்தும்.</string>
+    <string name="account_editor_loan_help">தொகை, விகிதம், காலம், முதல் EMI தேதி ஆகியவை சேர்ந்தே தேவை. EMI-ஐக் காலியாக விட்டால் ஆப் கணக்கிடும், அல்லது உங்கள் வங்கியின் எண்ணை உள்ளிடுங்கள்.</string>
     <string name="accounts_loan_next_emi">அடுத்த EMI %1$s, %2$s அன்று</string>
-    <string name="accounts_loan_split">%1$s அசல் · %2$s வட்டி</string>
+    <string name="accounts_loan_split">%1$s அசல், %2$s வட்டி</string>
     <string name="accounts_loan_next_emi_description">அடுத்த EMI %1$s, %2$s அன்று செலுத்த வேண்டும். %3$s அசலுக்கும் %4$s வட்டிக்கும் செல்கிறது.</string>
     <string name="accounts_loan_no_terms">இந்தக் கடனின் தொகை, விகிதம், காலத்தைச் சேருங்கள்</string>
     <string name="accounts_investments_value">%2$s இல் பரவியுள்ள %1$s</string>
@@ -88,7 +93,7 @@
     <string name="accounts_investments_none">இந்தக் கணக்கில் என்ன உள்ளது எனச் சேருங்கள்</string>
     <string name="accounts_investments_open">முதலீடுகள்</string>
     <string name="holdings_title">முதலீடுகள்</string>
-    <string name="holdings_empty">இங்கே இன்னும் எதுவும் இல்லை. ஒரு நிதி, பங்கு அல்லது வைப்பைச் சேருங்கள்; அதன் மதிப்பு என்ன, அது என்ன தந்துள்ளது என ஆப் கணக்கிடும்.</string>
+    <string name="holdings_empty">இங்கே இன்னும் எதுவும் இல்லை. ஒரு நிதி, பங்கு அல்லது வைப்பைச் சேருங்கள்; அதன் மதிப்பும் வருமானமும் தெரியும்.</string>
     <string name="holdings_add">முதலீட்டைச் சேர்</string>
     <string name="holdings_add_lot">வாங்கியதையோ விற்றதையோ சேர்</string>
     <string name="holdings_delete">நீக்கு</string>
@@ -160,4 +165,9 @@
     <string name="lot_kind_sell">விற்றது</string>
     <string name="lot_kind_income">ஈவுத்தொகை அல்லது வட்டி</string>
     <string name="holdings_disclaimer">இந்தத் திரை உங்களிடம் ஏற்கெனவே உள்ளதையே ஆராய்ந்து விளக்குகிறது. இது எந்தக் குறிப்பிட்ட பங்கையும் நிதியையும் பரிந்துரைக்கவில்லை, இது SEBI-பதிவு பெற்ற முதலீட்டு ஆலோசனையும் அல்ல. இங்குள்ள ஒவ்வொரு எண்ணும் நீங்கள் உள்ளிட்டதிலிருந்தே கணிக்கப்பட்டது — ஓர் எண்ணைத் தட்டி அதன் அடிப்படைகளைப் பாருங்கள்.</string>
+    <string name="accounts_net_worth_label">மொத்த நிகர மதிப்பு</string>
+    <string name="accounts_own">உங்களிடம்</string>
+    <string name="accounts_owe">கொடுக்க வேண்டியது</string>
+    <string name="accounts_debts_link">உங்கள் கடன்கள்</string>
+    <string name="accounts_vehicles_link">வாகனங்கள்</string>
 </resources>

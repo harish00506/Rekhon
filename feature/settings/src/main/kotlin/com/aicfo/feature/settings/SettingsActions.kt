@@ -12,13 +12,16 @@ package com.aicfo.feature.settings
  * Result: one parameter instead of three, and a compile error if a new destination is added without
  *       being wired.
  * Changelog: 2026-10-01 — Created for issue 11.4.
+ *            2026-11-29 — onNavigateToDataExport (ADR-0085).
  *
  * Input:  [onPickBackup] — opens the system file picker (issue 8.2); [onNavigateToConsents] — the
- *         consents dashboard (issue 11.3); [onNavigateToErase] — erase everything (issue 11.4).
+ *         consents dashboard (issue 11.3); [onNavigateToErase] — erase everything (issue 11.4);
+ *         [onNavigateToDataExport] — the plain-data export, moved from the dashboard (ADR-0085).
  * Output: an immutable value.
  */
 data class SettingsActions(
     val onPickBackup: () -> Unit = {},
     val onNavigateToConsents: () -> Unit = {},
     val onNavigateToErase: () -> Unit = {},
+    val onNavigateToDataExport: () -> Unit = {},
 )

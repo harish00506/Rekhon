@@ -19,6 +19,7 @@ import com.aicfo.core.datastore.LanguageSetting
  * Result: a screen whose every state is assertable without a device.
  * Changelog: 2026-08-29 — Created for FR-SET-001.
  *   2026-09-18 — Issue 8.1 added [backup]; issue 8.2 added [restore].
+ *   2026-11-25 — Rekhon redesign added [appearance] (light/dark and the accent hex).
  *
  * @property monthlyIncomeText the monthly income as typed, in rupees; blank means not supplied.
  * @property rentOrEmiText the rent or EMI as typed; blank means not supplied.
@@ -32,6 +33,7 @@ import com.aicfo.core.datastore.LanguageSetting
  * @property savedAtLeastOnce whether a save has succeeded, so the screen can confirm it.
  * @property backup the encrypted-backup form and where it is (issue 8.1).
  * @property restore the restore flow and where it is (issue 8.2).
+ * @property appearance the light/dark choice and the accent hex being edited (ADR-0083).
  */
 @Immutable
 data class SettingsUiState(
@@ -48,6 +50,7 @@ data class SettingsUiState(
     val backup: BackupUiState = BackupUiState(),
     val restore: RestoreUiState = RestoreUiState(),
     val language: LanguageSetting = LanguageSetting.SYSTEM,
+    val appearance: AppearanceUiState = AppearanceUiState(),
 ) {
     /**
      * Whether the money plan can be saved.

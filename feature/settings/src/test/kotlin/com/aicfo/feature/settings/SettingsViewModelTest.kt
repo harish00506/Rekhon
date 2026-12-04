@@ -18,6 +18,8 @@ import com.aicfo.core.datastore.QuickSetupSeeds
 import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.datastore.ThemeSetting
+import com.aicfo.core.designsystem.theme.accent.HexColor
+import com.aicfo.core.designsystem.theme.accent.HexColorError
 import com.aicfo.data.repository.BackupRepository
 import com.aicfo.data.repository.ImportSummary
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -471,6 +474,113 @@ class SettingsViewModelTest {
             assertEquals(LanguageSetting.HINDI, model.uiState.value.language)
         }
 
+    // --- Appearance (Rekhon redesign, ADR-0083) ---
+
+    @Test
+    fun `a fresh install shows mint in the field and nothing to reset`() =
+        runTest {
+            val model = viewModel()
+
+            val appearance = model.uiState.value.appearance
+            assertEquals("#2DD4BF", appearance.accentInput)
+            assertFalse(appearance.canReset)
+            assertFalse(appearance.canApply)
+        }
+
+    @Test
+    fun `a typed hex is stored in canonical form when applied`() =
+        runTest {
+            val model = viewModel()
+
+            model.onEvent(AppearanceEvent.AccentInputChanged("6d28d9"))
+            model.onEvent(AppearanceEvent.ApplyAccent)
+
+            assertEquals("#6D28D9", settings.observe().first().getOrNull()!!.accentHex)
+            assertEquals("#6D28D9", model.uiState.value.appearance.accentInput)
+            assertTrue(model.uiState.value.appearance.canReset)
+        }
+
+    @Test
+    fun `typing alone does not recolour the app`() =
+        runTest {
+            val model = viewModel()
+
+            model.onEvent(AppearanceEvent.AccentInputChanged("#6D28D9"))
+
+            assertNull(settings.observe().first().getOrNull()!!.accentHex)
+            assertTrue(model.uiState.value.appearance.canApply)
+        }
+
+    @Test
+    fun `a malformed hex is refused with its reason and never stored`() =
+        runTest {
+            val model = viewModel()
+
+            model.onEvent(AppearanceEvent.AccentInputChanged("#12345Z"))
+            model.onEvent(AppearanceEvent.ApplyAccent)
+
+            assertEquals(HexColorError.BAD_CHARACTER, model.uiState.value.appearance.accentError)
+            assertNull(settings.observe().first().getOrNull()!!.accentHex)
+
+            model.onEvent(AppearanceEvent.AccentInputChanged("#1234"))
+            assertNull("the next keystroke clears the error", model.uiState.value.appearance.accentError)
+            model.onEvent(AppearanceEvent.ApplyAccent)
+            assertEquals(HexColorError.BAD_LENGTH, model.uiState.value.appearance.accentError)
+
+            model.onEvent(AppearanceEvent.AccentInputChanged(""))
+            model.onEvent(AppearanceEvent.ApplyAccent)
+            assertEquals(HexColorError.EMPTY, model.uiState.value.appearance.accentError)
+        }
+
+    @Test
+    fun `a swatch applies at once and reset returns to mint as no stored accent`() =
+        runTest {
+            val model = viewModel()
+
+            model.onEvent(AppearanceEvent.AccentPresetChosen(HexColor(0x38BDF8)))
+            assertEquals("#38BDF8", settings.observe().first().getOrNull()!!.accentHex)
+
+            model.onEvent(AppearanceEvent.ResetAccent)
+
+            assertNull(settings.observe().first().getOrNull()!!.accentHex)
+            assertEquals("#2DD4BF", model.uiState.value.appearance.accentInput)
+            assertFalse(model.uiState.value.appearance.canReset)
+        }
+
+    @Test
+    fun `choosing mint as a swatch stores no accent, so a future default reaches the user`() =
+        runTest {
+            settings.setAccentHex("#6D28D9")
+            val model = viewModel()
+
+            model.onEvent(AppearanceEvent.AccentPresetChosen(HexColor(0x2DD4BF)))
+
+            assertNull(settings.observe().first().getOrNull()!!.accentHex)
+        }
+
+    @Test
+    fun `the stored accent and mode are what the card shows`() =
+        runTest {
+            settings.setAccentHex("#F59E0B")
+            settings.setTheme(ThemeSetting.DARK)
+
+            val model = viewModel()
+
+            assertEquals("#F59E0B", model.uiState.value.appearance.accentInput)
+            assertEquals(ThemeSetting.DARK, model.uiState.value.appearance.theme)
+        }
+
+    @Test
+    fun `choosing a mode tells the store`() =
+        runTest {
+            val model = viewModel()
+
+            model.onEvent(AppearanceEvent.ThemeChosen(ThemeSetting.LIGHT))
+
+            assertEquals(ThemeSetting.LIGHT, settings.observe().first().getOrNull()!!.theme)
+            assertEquals(ThemeSetting.LIGHT, model.uiState.value.appearance.theme)
+        }
+
     /**
      * Stands in for the money writer, which none of these tests reaches: the validation path
      * short-circuits before it is called, and its own behaviour is covered by
@@ -496,10 +606,18 @@ class SettingsViewModelTest {
 
         override suspend fun setPrivacyBlurEnabled(enabled: Boolean): Result<Unit, AppError> = Ok(Unit)
 
-        override suspend fun setTheme(theme: ThemeSetting): Result<Unit, AppError> = Ok(Unit)
+        override suspend fun setTheme(theme: ThemeSetting): Result<Unit, AppError> {
+            snapshot.value = snapshot.value.copy(theme = theme)
+            return Ok(Unit)
+        }
 
         override suspend fun setLanguage(language: LanguageSetting): Result<Unit, AppError> {
             snapshot.value = snapshot.value.copy(language = language)
+            return Ok(Unit)
+        }
+
+        override suspend fun setAccentHex(hex: String?): Result<Unit, AppError> {
+            snapshot.value = snapshot.value.copy(accentHex = hex)
             return Ok(Unit)
         }
 

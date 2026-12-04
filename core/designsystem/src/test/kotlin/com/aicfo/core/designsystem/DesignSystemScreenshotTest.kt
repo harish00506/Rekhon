@@ -131,12 +131,12 @@ class DesignSystemScreenshotTest {
         }
         CfoListRow(
             title = "Groceries",
-            supporting = "Big Bazaar · 2 Jan",
+            supporting = "Big Bazaar, 2 Jan",
             trailing = { CfoAmountText(Money(-2_450_00L), contentDescription = "Spent ₹2,450.00") },
         )
         CfoListRow(
             title = "Salary",
-            supporting = "Credited · 1 Jan",
+            supporting = "Credited, 1 Jan",
             trailing = { CfoAmountText(Money(85_000_00L), contentDescription = "Received ₹85,000.00") },
         )
     }

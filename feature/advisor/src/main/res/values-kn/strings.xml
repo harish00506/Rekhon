@@ -26,7 +26,7 @@
     <string name="advisor_verdict_comfortable_summary">ಇದಕ್ಕೆ ಯಾವ ಆಕ್ಷೇಪಣೆಯೂ ಇಲ್ಲ.</string>
     <string name="advisor_verdict_stretch_summary">ಇದನ್ನು ಮಾಡಬಹುದು, ಆದರೆ ಕೆಳಗಿನದನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಬೇಕು.</string>
     <string name="advisor_verdict_not_now_summary">ಇದು ಕೆಳಗಿನ ಒಂದನ್ನು ಮುರಿಯುತ್ತದೆ. ಆದರೂ ನಿರ್ಧಾರ ನಿಮ್ಮದು.</string>
-    <string name="advisor_verdict_for">%1$s · %2$s</string>
+    <string name="advisor_verdict_for">%1$s, %2$s</string>
     <string name="advisor_gates_label">ಏನೇನು ಪರಿಶೀಲಿಸಲಾಯಿತು</string>
     <string name="advisor_gate_affordability">ಲಭ್ಯವಿರುವ ಹಣ</string>
     <string name="advisor_gate_cash_flow">ಮುಂದಿನ 90 ದಿನಗಳು</string>
@@ -76,18 +76,18 @@
     <string name="advisor_alternative_date">%1$s ರಿಂದ ನಿಮ್ಮ ತುರ್ತು ನಿಧಿಯನ್ನು ಮುಟ್ಟದೆ ಇದನ್ನು ಪಾವತಿಸಬಹುದು.</string>
     <string name="advisor_alternative_cooloff">ನಿಮ್ಮ ಆದಾಯಕ್ಕೆ ಹೋಲಿಸಿದರೆ ಇದು ದೊಡ್ಡದು. ಒಂದು ರಾತ್ರಿ ಯೋಚಿಸಿ — ಸಲಹೆಗಾರ ನಾಳೆಯೂ ಇದನ್ನೇ ಹೇಳುತ್ತಾನೆ.</string>
     <string name="advisor_alternative_none">ಕೇವಲ ಕಾಯುವುದರಿಂದ ಈ ಉತ್ತರ ಬದಲಾಗುವುದಿಲ್ಲ.</string>
-    <string name="advisor_evidence">%1$s v%2$s ಇಂದ · %3$s</string>
+    <string name="advisor_evidence">%1$s v%2$s ಇಂದ, %3$s</string>
     <string name="advisor_history_label">ನೀವು ಈ ಹಿಂದೆ ಕೇಳಿದ್ದು</string>
     <string name="advisor_history_empty">ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ಯಾವುದಾದರೂ ಬಗ್ಗೆ ಕೇಳಿ, ಅದು ಇಲ್ಲಿ ಉಳಿಯುತ್ತದೆ.</string>
-    <string name="advisor_history_row">%1$s · %2$s</string>
+    <string name="advisor_history_row">%1$s: %2$s</string>
     <string name="buylist_label">ನಿಮ್ಮ ಖರೀದಿ ಪಟ್ಟಿ</string>
-    <string name="buylist_intro">ಈಗಲೇ ಕೊಳ್ಳುವ ಬದಲು ಆಸೆಯನ್ನು ಇಲ್ಲಿ ಇಡಿ. ಆ್ಯಪ್ ಅದರ ಬಗ್ಗೆ ಸ್ವಲ್ಪ ಕೇಳುತ್ತದೆ — ದೊಡ್ಡವುಗಳಿಗೆ ಹೆಚ್ಚು — ಮತ್ತು ನೀವು ಹೇಳಿದ್ದನ್ನು ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ.</string>
+    <string name="buylist_intro">ಈಗಲೇ ಕೊಳ್ಳುವ ಬದಲು ಆಸೆಯನ್ನು ಇಲ್ಲಿ ಇಡಿ. ಆ್ಯಪ್ ಕೆಲವು ಪ್ರಶ್ನೆ ಕೇಳಿ ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ.</string>
     <string name="buylist_name_label">ನಿಮಗೆ ಏನು ಬೇಕು?</string>
     <string name="buylist_price_label">ಸುಮಾರು ಎಷ್ಟು? (₹)</string>
     <string name="buylist_add">ಪಟ್ಟಿಗೆ ಸೇರಿಸಿ</string>
     <string name="buylist_empty">ಪಟ್ಟಿಯಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ.</string>
-    <string name="buylist_row">%1$s · %2$s</string>
-    <string name="buylist_score">ಬಯಕೆ ಅಂಕ %1$d · %2$s</string>
+    <string name="buylist_row">%1$s, %2$s</string>
+    <string name="buylist_score">ಬಯಕೆ ಅಂಕ %1$d: %2$s</string>
     <string name="buylist_outcome_keep">ಇಟ್ಟುಕೊಳ್ಳಲು ಯೋಗ್ಯ</string>
     <string name="buylist_outcome_park">ಸದ್ಯಕ್ಕೆ ಪಕ್ಕಕ್ಕಿಡಲಾಗಿದೆ</string>
     <string name="buylist_outcome_suggest_remove">ಬಹುಶಃ ಇದನ್ನು ಬಿಟ್ಟುಬಿಡಿ</string>
@@ -135,7 +135,7 @@
     <string name="buylist_reason_goal_delay_refused">ಗುರಿಗಳು ಸಮಯಕ್ಕೆ ಸರಿಯಾಗಿ ಬರಬೇಕೆಂದು ನೀವು ಬಯಸುತ್ತೀರಿ</string>
     <string name="buylist_reason_still_wanted">ಒಂದು ತಿಂಗಳ ನಂತರವೂ ನಿಮಗೆ ಅದು ಬೇಕಿತ್ತು</string>
     <string name="buylist_reason_points">%1$s (%2$d)</string>
-    <string name="sim_title">ಹೀಗೆ ಮಾಡಿದರೆ?</string>
+    <string name="sim_title">ಸಾಲ ಮತ್ತು ಋಣ ಕ್ಯಾಲ್ಕುಲೇಟರ್</string>
     <string name="sim_intro">ನಿಖರ ಉತ್ತರವಿರುವ ಎರಡು ಪ್ರಶ್ನೆಗಳು: ಉಳಿದ ಹಣವನ್ನು ಸಾಲಕ್ಕೆ ಹಾಕಬೇಕೋ ಹೂಡಬೇಕೋ, ಮತ್ತು ಯಾವ ಸಾಲವನ್ನು ಮೊದಲು ತೀರಿಸಬೇಕು.</string>
     <string name="sim_prepay_label">ಸಾಲ ತೀರಿಸಬೇಕೋ, ಹೂಡಬೇಕೋ?</string>
     <string name="sim_prepay_none">ಯಾವ ಸಾಲವೂ ದಾಖಲಾಗಿಲ್ಲ, ಹಾಗಾಗಿ ಮುಂಚಿತವಾಗಿ ತೀರಿಸಲು ಏನೂ ಇಲ್ಲ.</string>
@@ -143,6 +143,9 @@
     <string name="sim_return_label">ನೀವು ನಿರೀಕ್ಷಿಸುವ ಲಾಭ (%)</string>
     <string name="sim_tax_label">ಆ ಲಾಭದ ಮೇಲಿನ ತೆರಿಗೆ (%)</string>
     <string name="sim_prepay_run">ಎರಡನ್ನೂ ಹೋಲಿಸಿ</string>
+    <string name="sim_prepay_inputs">%2$s ಮೇಲೆ %1$s, %3$d%% ಲಾಭ ಮತ್ತು %4$d%% ತೆರಿಗೆಯಲ್ಲಿ:</string>
+    <string name="sim_payoff_inputs">ತಿಂಗಳಿಗೆ %1$s ಹೆಚ್ಚುವರಿಯೊಂದಿಗೆ:</string>
+    <string name="sim_payoff_inputs_none">ತಿಂಗಳಿಗೆ ಹೆಚ್ಚುವರಿ ಇಲ್ಲದೆ:</string>
     <string name="sim_prepay_saved">ಮುಂಚಿತವಾಗಿ ತೀರಿಸಿದರೆ ಬಡ್ಡಿಯಲ್ಲಿ %1$s ಉಳಿಯುತ್ತದೆ ಮತ್ತು ಸಾಲ %2$s ಬೇಗ ಮುಗಿಯುತ್ತದೆ.</string>
     <plurals name="sim_months">
         <item quantity="one">%1$d ತಿಂಗಳು</item>
@@ -162,10 +165,30 @@
     <string name="sim_payoff_saved">ದುಬಾರಿಯದನ್ನು ಮೊದಲು ತೀರಿಸಿದರೆ %1$s ಉಳಿಯುತ್ತದೆ ಮತ್ತು %2$s ಬೇಗ ಮುಗಿಯುತ್ತದೆ.</string>
     <string name="sim_payoff_same">ಇಲ್ಲಿ ಎರಡೂ ದಾರಿಗಳು ಸಮಾನ — ದುಬಾರಿ ಸಾಲವೇ ಚಿಕ್ಕದೂ ಆಗಿದೆ.</string>
     <string name="sim_order">ಕ್ರಮವಾಗಿ: %1$s</string>
-    <string name="sim_evidence">%1$s v%2$s ಇಂದ · %3$s</string>
+    <string name="sim_evidence">%1$s v%2$s ಇಂದ, %3$s</string>
     <string name="sim_simulating">ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…</string>
     <string name="sim_nothing_moved">ಏನನ್ನೂ ಪಾವತಿಸಿಲ್ಲ, ವರ್ಗಾಯಿಸಿಯೂ ಇಲ್ಲ — ಇದು ಕೇವಲ ಲೆಕ್ಕಾಚಾರ.</string>
     <string name="advisor_error">ನಿಮ್ಮ ಮಾಹಿತಿ ಓದುವಾಗ ಏನೋ ತಪ್ಪಾಯಿತು. ಏನೂ ಬದಲಾಗಿಲ್ಲ.</string>
     <string name="advisor_error_dismiss">ಮುಚ್ಚಿ</string>
     <string name="advisor_back">ಹಿಂದೆ</string>
+    <!-- ಸಾಲದ ಸಾರಾಂಶ (gap report 2026-11-28 §3.1) -->
+    <string name="debt_title">ನಿಮ್ಮ ಸಾಲಗಳು</string>
+    <string name="debt_intro">ಸಾಲ ಮತ್ತು ಕಾರ್ಡ್‌ಗಳಲ್ಲಿ ನೀವು ಕೊಡಬೇಕಾದ ಒಟ್ಟು ಮೊತ್ತ, ಮತ್ತು ಕನಿಷ್ಠ ಪಾವತಿ ಮಾತ್ರ ಮಾಡಿದರೆ ಆಗುವ ವೆಚ್ಚ.</string>
+    <string name="debt_loading">ಲೆಕ್ಕ ಹಾಕುತ್ತಿದೆ…</string>
+    <string name="debt_error">ನಿಮ್ಮ ಸಾಲಗಳನ್ನು ಈಗ ಓದಲಾಗಲಿಲ್ಲ. ತೋರಿಸಿರುವುದು ಹಳೆಯದಾಗಿರಬಹುದು.</string>
+    <string name="debt_none">ದಾಖಲಾದ ಯಾವುದೇ ಸಾಲ ಅಥವಾ ಕಾರ್ಡ್‌ನಲ್ಲಿ ಬಾಕಿ ಇಲ್ಲ.</string>
+    <string name="debt_total_label">ಒಟ್ಟು ಬಾಕಿ</string>
+    <plurals name="debt_count">
+        <item quantity="one">%1$d ಸಾಲದಲ್ಲಿ</item>
+        <item quantity="other">%1$d ಸಾಲಗಳಲ್ಲಿ</item>
+    </plurals>
+    <string name="debt_minimum_label">ಪ್ರತಿ ತಿಂಗಳ ಕನಿಷ್ಠ</string>
+    <string name="debt_free_label">ಕನಿಷ್ಠದಲ್ಲಿ ಸಾಲಮುಕ್ತ</string>
+    <string name="debt_unknown_value">ಹೇಳಲಾಗದು</string>
+    <string name="debt_minimums_cost">ಕನಿಷ್ಠ ಪಾವತಿ ಮಾತ್ರ ಮಾಡಿದರೆ ಸಾಲಮುಕ್ತರಾಗುವ ಮೊದಲು %1$s ಬಡ್ಡಿ ಆಗುತ್ತದೆ.</string>
+    <string name="debt_plan_unavailable">ಈ ಸಾಲಗಳಿಂದ ತೀರಿಸುವ ದಿನಾಂಕ ಲೆಕ್ಕ ಹಾಕಲಾಗಲಿಲ್ಲ, ಹಾಗಾಗಿ ಯಾವುದನ್ನೂ ತೋರಿಸಿಲ್ಲ.</string>
+    <string name="debt_list_label">ಹೆಚ್ಚು ದುಬಾರಿ ದರ ಮೊದಲು</string>
+    <string name="debt_row_supporting">ವರ್ಷಕ್ಕೆ %1$s%%, ಕನಿಷ್ಠ %2$s</string>
+    <string name="debt_missing_note">ಕಾರ್ಡ್‌ನ ದರ, ಸ್ಟೇಟ್‌ಮೆಂಟ್ ಬಾಕಿ ಮತ್ತು ಕನಿಷ್ಠ ಬಾಕಿ ದಾಖಲಾಗಿದ್ದರೆ ಮಾತ್ರ ಅದು ಪಟ್ಟಿಯಲ್ಲಿ ಇರುತ್ತದೆ.</string>
+    <string name="debt_plan_action">ಬೇಗ ತೀರಿಸುವ ಯೋಜನೆ</string>
 </resources>

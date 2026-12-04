@@ -24,11 +24,11 @@
     <string name="emf_status_building">ಬೆಳೆಯುತ್ತಿದೆ</string>
     <string name="emf_status_unknown">ಹೇಳುವಷ್ಟು ಮಾಹಿತಿ ಇನ್ನೂ ಇಲ್ಲ</string>
     <string name="emf_status_urgent">ಒಂದು ತಿಂಗಳಿಗಿಂತ ಕಡಿಮೆ ರಕ್ಷಣೆ</string>
-    <string name="emf_coach_surplus">ನೀವು ಗುರಿಯನ್ನು ಚೆನ್ನಾಗಿ ದಾಟಿದ್ದೀರಿ. ಹೆಚ್ಚುವರಿ ಹಣವನ್ನು ಯಾವುದಾದರೂ ಗುರಿಗೆ ತೊಡಗಿಸುವುದನ್ನು ಪರಿಗಣಿಸಬಹುದು — ಇಲ್ಲಿ ಅದು ಸುಮ್ಮನೆ ಬಿದ್ದಿದೆ.</string>
+    <string name="emf_coach_surplus">ನೀವು ಗುರಿಯನ್ನು ಚೆನ್ನಾಗಿ ದಾಟಿದ್ದೀರಿ. ಹೆಚ್ಚುವರಿ ಹಣ ಸುಮ್ಮನೆ ಬಿದ್ದಿರುವ ಬದಲು ಯಾವುದಾದರೂ ಗುರಿಗೆ ಬಳಸಬಹುದು.</string>
     <string name="emf_coach_funded">ನಿಮ್ಮ ತುರ್ತು ನಿಧಿ ಗುರಿಯನ್ನು ತಲುಪಿದೆ. ಇದಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಉಳಿತಾಯ ನಿಮ್ಮ ಗುರಿಗಳತ್ತ ಹೋಗಬಹುದು.</string>
-    <string name="emf_coach_building">ನಿಮಗೆ ನಿಜವಾದ ಆಸರೆ ಇದೆ, ಆದರೆ ಅದು ಇನ್ನೂ ತುಂಬಿಲ್ಲ. ಪ್ರತಿ ತಿಂಗಳು ಉಳಿಯುವುದರಿಂದಲೇ ಅದನ್ನು ಬೆಳೆಸುವುದು ಸಾಮಾನ್ಯವಾಗಿ ಮುಂದಿನ ಹೆಜ್ಜೆ.</string>
+    <string name="emf_coach_building">ನಿಮ್ಮ ಆಸರೆ ಇನ್ನೂ ತುಂಬಿಲ್ಲ. ಪ್ರತಿ ತಿಂಗಳು ಉಳಿಯುವುದನ್ನು ಸೇರಿಸುವುದು ಸಾಮಾನ್ಯವಾಗಿ ಮುಂದಿನ ಹೆಜ್ಜೆ.</string>
     <string name="emf_coach_unknown">ಕೆಲವು ತಿಂಗಳ ಖರ್ಚನ್ನು ದಾಖಲಿಸಿ, ಅಥವಾ ಸೆಟಪ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಮಾಸಿಕ ಅಗತ್ಯಗಳನ್ನು ನಮೂದಿಸಿ; ಆಗ ಆ್ಯಪ್ ಇದರ ಗಾತ್ರವನ್ನು ಲೆಕ್ಕ ಹಾಕಬಲ್ಲದು.</string>
-    <string name="emf_coach_urgent">ಅಗತ್ಯ ಖರ್ಚುಗಳ ಒಂದು ತಿಂಗಳೂ ಪೂರೈಕೆಯಾಗಿಲ್ಲ. ಇದಕ್ಕೆ ಸ್ವಲ್ಪ ಆಳ ಬರುವವರೆಗೆ ಅನಗತ್ಯ ಗುರಿಗಳನ್ನು ನಿಲ್ಲಿಸುವುದು ಸಾಮಾನ್ಯವಾಗಿ ಒಳ್ಳೆಯದು.</string>
+    <string name="emf_coach_urgent">ಅಗತ್ಯ ಖರ್ಚುಗಳ ಒಂದು ತಿಂಗಳೂ ಪೂರೈಕೆಯಾಗಿಲ್ಲ. ಸದ್ಯಕ್ಕೆ ಅನಗತ್ಯ ಗುರಿಗಳನ್ನು ನಿಲ್ಲಿಸುವುದು ಸಾಮಾನ್ಯವಾಗಿ ಒಳ್ಳೆಯದು.</string>
     <string name="emf_evidence_show">ಲೆಕ್ಕ ತೋರಿಸಿ</string>
     <string name="emf_evidence_hide">ಲೆಕ್ಕ ಮರೆಮಾಡಿ</string>
     <string name="emf_evidence_essentials">ಒಂದು ತಿಂಗಳ ಅಗತ್ಯ ಖರ್ಚು: %1$s</string>
@@ -49,5 +49,12 @@
     <string name="emf_evidence_liquid_none">ಇನ್ನೂ ಉಳಿತಾಯ ಅಥವಾ ನಗದು ಖಾತೆ ಇಲ್ಲ</string>
     <string name="emf_evidence_liquid_note">ಸದ್ಯಕ್ಕೆ ಉಳಿತಾಯ ಮತ್ತು ನಗದು ಮಾತ್ರ ಎಣಿಕೆಗೆ ಬರುತ್ತವೆ. ಠೇವಣಿ ಮತ್ತು ಹೂಡಿಕೆಗಳು ಸೇರಿಲ್ಲ, ಹಾಗಾಗಿ ನಿಮ್ಮ ನಿಜವಾದ ರಕ್ಷಣೆ ಇದಕ್ಕಿಂತ ಹೆಚ್ಚು ಇರಬಹುದು.</string>
     <string name="emf_rule">ನಿಯಮಗಳು RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0</string>
-    <string name="emf_disclaimer">ಈ ಅಂಕಿಗಳು ನೀವು ದಾಖಲಿಸಿದ್ದರಿಂದಲೇ ಲೆಕ್ಕ ಹಾಕಲಾಗಿವೆ — ಅಗತ್ಯಗಳಿಗೆ ಎಷ್ಟು ಖರ್ಚಾಗುತ್ತದೆ ಮತ್ತು ಉಳಿತಾಯ ಹಾಗೂ ನಗದಿನಲ್ಲಿ ಎಷ್ಟಿದೆ ಎಂಬುದರಿಂದ. ಇವು ಮಾರ್ಗದರ್ಶನ, ಯಾವುದೇ ನಿರ್ದಿಷ್ಟ ಉತ್ಪನ್ನದ ಸಲಹೆ ಅಲ್ಲ.</string>
+    <string name="emf_disclaimer">ಈ ಅಂಕಿಗಳು ನೀವು ದಾಖಲಿಸಿದ್ದರಿಂದಲೇ ಲೆಕ್ಕ ಹಾಕಲಾಗಿವೆ. ಇವು ಮಾರ್ಗದರ್ಶನ, ಯಾವುದೇ ನಿರ್ದಿಷ್ಟ ಉತ್ಪನ್ನದ ಸಲಹೆ ಅಲ್ಲ.</string>
+    <string name="emf_ready_pct">%1$d%% ಸಿದ್ಧ</string>
+    <string name="emf_ring_description">ತುರ್ತು ನಿಧಿ ಗುರಿಯ %1$d%%</string>
+    <string name="emf_monthly_need">ತಿಂಗಳ ಅಗತ್ಯ</string>
+    <string name="emf_current_runway">ಈಗಿನ ಸಾಕಾಗುವ ಅವಧಿ</string>
+    <string name="emf_unknown_value">ಇನ್ನೂ ತಿಳಿದಿಲ್ಲ</string>
+    <string name="emf_kept_in">ಈ ಉಳಿತಾಯ ಎಲ್ಲಿದೆ</string>
+    <string name="emf_kept_in_row">ತಕ್ಷಣ ಸಿಗುವ ಹಣವಾಗಿ ಎಣಿಸಲಾಗುತ್ತದೆ</string>
 </resources>

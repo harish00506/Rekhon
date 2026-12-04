@@ -9,9 +9,8 @@
         aloud in place of the figure, and "1,23,456" alone tells a non-sighted user nothing.
 -->
 <resources>
-    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_title">Home</string>
     <string name="dashboard_safe_to_spend_label">Safe to spend</string>
-    <string name="dashboard_net_worth_label">Net worth</string>
     <string name="dashboard_spend_split_label">This month</string>
     <!-- Issue 4.4: the way from the nature-level bar above to the category-level plan behind it. -->
     <string name="dashboard_budgets_action">Your budgets</string>
@@ -20,23 +19,16 @@
     <!-- Issue 10.1: §13's Purchase Advisor. -->
     <string name="dashboard_advisor_action">Can I afford this?</string>
     <!-- Issue 10.3: §36 and §40.2's what-if simulators. -->
-    <string name="dashboard_opportunity_action">Good day to invest?</string>
-    <string name="dashboard_chat_action">Ask your CFO</string>
-    <string name="dashboard_vehicles_action">Your vehicles</string>
-    <string name="dashboard_simulators_action">What if?</string>
+    <string name="dashboard_chat_action">Ask Rekhon</string>
     <string name="dashboard_accounts_action">Your accounts</string>
-    <string name="dashboard_transactions_action">View transactions</string>
     <string name="dashboard_settings_action">Settings</string>
-    <string name="dashboard_refresh_action">Refresh</string>
     <string name="dashboard_loading">Working out your position…</string>
     <string name="dashboard_error">Something went wrong. Pull to refresh.</string>
     <string name="dashboard_safe_to_spend_description">Safe to spend this month</string>
-    <string name="dashboard_net_worth_description">Your net worth</string>
     <!-- Issue 2.6: shown before the first daily snapshot has been taken. Never rendered as ₹0. -->
-    <string name="dashboard_net_worth_pending">Not worked out yet — we\'ll have it after your first daily update.</string>
     <string name="dashboard_spend_split_description">Spending split between needs, wants and savings</string>
     <!-- Issue 2.3: shown when the user skipped quick setup, so there is no budget to chart. -->
-    <string name="dashboard_spend_split_empty">No needs/wants/savings plan yet — this one comes from the head start during setup.</string>
+    <string name="dashboard_spend_split_empty">No needs, wants and savings plan yet. It comes from Your monthly money in Settings.</string>
 
     <!--
       Issue 5.2 — the Safe-to-Spend breakdown (§5.2, AI-STS).
@@ -49,7 +41,7 @@
       each names the *reason* money is unavailable rather than the mechanism, because the whole
       point of the breakdown is that someone can check it against their own memory (P-02).
     -->
-    <string name="dashboard_safe_to_spend_pending">Not worked out yet — record this month as income and we will work it out.</string>
+    <string name="dashboard_safe_to_spend_pending">Not worked out yet. Add this month\'s income and it appears here.</string>
     <string name="dashboard_safe_to_spend_line">%1$s %2$s</string>
     <string name="dashboard_sts_income">Income</string>
     <string name="dashboard_sts_buffer">Held back as a buffer</string>
@@ -74,12 +66,12 @@
       told is incomplete is a different thing from one they are not.
     -->
     <string name="dashboard_actual_label">This month, actually</string>
-    <string name="dashboard_actual_values">Needs %1$s · Wants %2$s · Kept %3$s</string>
+    <string name="dashboard_actual_values">Needs %1$s, wants %2$s, kept %3$s</string>
     <string name="dashboard_actual_debt_note">Loan repayments are shown separately and aren\'t counted as spending yet.</string>
     <!-- Issue 9.1 (§8.2, AI-CLS Stage 2): what recurs. "Flexible" rather than "variable" — the word
          a person uses for spending they can cut. -->
     <string name="dashboard_streams_label">Every month, typically</string>
-    <string name="dashboard_streams_values">Fixed %1$s · Semi-fixed %2$s · Flexible %3$s</string>
+    <string name="dashboard_streams_values">Fixed %1$s, semi-fixed %2$s, flexible %3$s</string>
     <string name="dashboard_streams_estimate">Partly an estimate: some of this has less than two
         months of history. It improves as you record more.</string>
     <string name="dashboard_streams_rules">Rules: %1$s</string>
@@ -93,8 +85,8 @@
         <item quantity="one">Below your %2$s buffer on %1$d day, first on %3$s.</item>
         <item quantity="other">Below your %2$s buffer on %1$d days, first on %3$s.</item>
     </plurals>
-    <string name="dashboard_forecast_components">Coming in %1$s · Going out %2$s · Everyday spending %3$s</string>
-    <string name="dashboard_forecast_item">%1$s · %2$s %3$s (%4$s)</string>
+    <string name="dashboard_forecast_components">Coming in %1$s, going out %2$s, everyday spending %3$s</string>
+    <string name="dashboard_forecast_item">%1$s: %2$s %3$s (%4$s)</string>
     <string name="dashboard_forecast_source_rule">repeats</string>
     <string name="dashboard_forecast_source_fixed">fixed each month</string>
     <string name="dashboard_forecast_source_vehicle">predicted from your vehicle</string>
@@ -110,8 +102,8 @@
     <!-- English never selects a plural "zero" form, so no history has its own string. -->
     <string name="dashboard_forecast_no_history">No spending history yet, so everyday spending is not predicted. Income counts only repeats you have confirmed.</string>
     <string name="dashboard_forecast_rules">Rules: %1$s</string>
-    <string name="dashboard_forecast_components_extra">Coming in %1$s · Going out %2$s · Everyday spending %3$s · Seasonal extra %4$s</string>
-    <string name="dashboard_forecast_components_saving">Coming in %1$s · Going out %2$s · Everyday spending %3$s · Seasonal saving %4$s</string>
+    <string name="dashboard_forecast_components_extra">Coming in %1$s, going out %2$s, everyday spending %3$s, seasonal extra %4$s</string>
+    <string name="dashboard_forecast_components_saving">Coming in %1$s, going out %2$s, everyday spending %3$s, seasonal saving %4$s</string>
     <string name="dashboard_forecast_seasonal_up">%1$s: %2$s%% more everyday spending than the last 90 days (%3$s extra) — %4$s</string>
     <string name="dashboard_forecast_seasonal_down">%1$s: %2$s%% less everyday spending than the last 90 days (%3$s less) — %4$s</string>
     <string name="dashboard_season_after">after %1$s</string>
@@ -127,16 +119,16 @@
     <string name="dashboard_season_onam_pongal">Onam and Pongal</string>
     <string name="dashboard_season_akshaya_tritiya">Akshaya Tritiya</string>
     <string name="dashboard_health_label">Financial health</string>
-    <string name="dashboard_health_empty">Not scored yet: no part of the score has a month of data behind it. It builds from your emergency fund, fixed costs, cards, savings, budgets and goals.</string>
-    <string name="dashboard_health_score">%1$d of %2$d · %3$s</string>
+    <string name="dashboard_health_empty">Not scored yet: nothing has a month of data behind it.</string>
+    <string name="dashboard_health_score">%1$d of %2$d (%3$s)</string>
     <string name="dashboard_health_band_excellent">Excellent</string>
     <string name="dashboard_health_band_good">Good</string>
     <string name="dashboard_health_band_fair">Fair</string>
     <string name="dashboard_health_band_attention">Needs attention</string>
     <string name="dashboard_health_band_at_risk">At risk</string>
     <plurals name="dashboard_health_pillar">
-        <item quantity="one">%1$s: %2$s/100 · %3$d point (weight %4$s%%)</item>
-        <item quantity="other">%1$s: %2$s/100 · %3$d points (weight %4$s%%)</item>
+        <item quantity="one">%1$s: %2$s/100, %3$d point (weight %4$s%%)</item>
+        <item quantity="other">%1$s: %2$s/100, %3$d points (weight %4$s%%)</item>
     </plurals>
     <string name="dashboard_health_pillar_missing">%1$s: — not enough data yet (its %2$s%% weight is shared among the others)</string>
     <string name="dashboard_health_pillar_liquidity">Liquidity &amp; emergency</string>
@@ -168,7 +160,7 @@
     <string name="dashboard_insights_label">What needs attention</string>
     <plurals name="dashboard_insights_crunch">
         <item quantity="one">Money runs short on %2$s: about %3$s left, under your %4$s buffer.</item>
-        <item quantity="other">%1$d days ahead fall under your %4$s buffer, the first on %2$s with about %3$s left.</item>
+        <item quantity="other">Your balance dips under your %4$s buffer on %1$d days. The first is %2$s, with about %3$s left.</item>
     </plurals>
     <string name="dashboard_insights_budget">%1$s is over its budget by %2$s this month.</string>
     <string name="dashboard_insights_emergency">Your emergency fund is %1$s short of its target. %2$s a month closes it.</string>
@@ -184,13 +176,13 @@
     <string name="dashboard_insights_action_goal">Raise the monthly amount, or move the date.</string>
     <string name="dashboard_insights_action_seasonal">Set that much aside now, while it is cheap to.</string>
     <string name="dashboard_insights_action_lever">Work on that one thing first.</string>
-    <string name="dashboard_insights_evidence">From %1$s v%2$s · %3$s</string>
+    <string name="dashboard_insights_evidence">From %1$s v%2$s, %3$s</string>
     <string name="dashboard_insights_later">Later</string>
     <string name="dashboard_insights_dismiss">Dismiss</string>
 
     <!-- Issue 5.1 — this month's cash flow, beside the plan/actual pair above it. -->
     <string name="dashboard_cash_flow_label">This month\'s cash flow</string>
-    <string name="dashboard_cash_flow_values">Received %1$s · Spent %2$s</string>
+    <string name="dashboard_cash_flow_values">Received %1$s, spent %2$s</string>
 
     <!--
       Issue 5.1 — the budget summary card. The alert line cites its rule (P-02), matching how
@@ -199,7 +191,7 @@
     -->
     <string name="dashboard_budget_status_label">Your budget this month</string>
     <string name="dashboard_budget_status_values">%1$s of %2$s spent</string>
-    <string name="dashboard_budget_status_empty">No budgets set yet. Set one from Your budgets.</string>
+    <string name="dashboard_budget_status_empty">No budgets set yet.</string>
     <plurals name="dashboard_budget_alerts">
         <item quantity="one">%1$d category needs attention</item>
         <item quantity="other">%1$d categories need attention</item>
@@ -257,15 +249,15 @@
       Advice, not instructions (P-07): every action is phrased as a suggestion, and the screen says in
       as many words that nothing moves unless the user moves it.
     -->
-    <string name="dashboard_foo_title">Your next best rupee</string>
+    <string name="dashboard_foo_title">Where should spare money go?</string>
     <string name="dashboard_foo_pending">Working out where your next rupee should go…</string>
     <string name="dashboard_foo_nothing">Nothing needs your money right now.</string>
     <string name="dashboard_foo_idle">%1$s is free this month.</string>
     <string name="dashboard_foo_amount">Suggested this month: %1$s</string>
     <string name="dashboard_foo_need">Still needed: %1$s</string>
-    <string name="dashboard_foo_open">See the full order</string>
+    <string name="dashboard_foo_open">See all steps</string>
 
-    <string name="foo_title">Where your money should go</string>
+    <string name="foo_title">Spare money plan</string>
     <string name="foo_intro">Each step is filled before the next one. The amounts are suggestions — nothing
         moves unless you move it.</string>
     <string name="foo_loading">Working it out…</string>
@@ -275,11 +267,11 @@
     <string name="foo_basis_observed">Based on your typical monthly surplus of %1$s.</string>
     <string name="foo_basis_declared">Based on the %1$s you told us you save each month.</string>
     <string name="foo_basis_none">We don\'t know your monthly surplus yet, so no amounts are suggested.</string>
-    <string name="foo_step">Step %1$d · %2$s</string>
+    <string name="foo_step">Step %1$d: %2$s</string>
     <string name="foo_this_month">Suggested this month: %1$s</string>
     <string name="foo_needs">Needed: %1$s</string>
-    <string name="foo_debt_rated">%1$s · %2$s owed · %3$s a year</string>
-    <string name="foo_debt_unrated">%1$s · %2$s owed · rate not entered</string>
+    <string name="foo_debt_rated">%1$s: %2$s owed at %3$s a year</string>
+    <string name="foo_debt_unrated">%1$s: %2$s owed, rate not entered</string>
     <string name="foo_compare">Investing is expected to earn about %1$s a year.</string>
     <string name="foo_rate_percent">%1$d.%2$02d%%</string>
     <string name="foo_rules">Rules: %1$s</string>
@@ -342,4 +334,43 @@
     <string name="foo_reason_low_rate_debt">At this rate, prepaying and investing are a genuine toss-up. No
         amount is suggested until the app can compare them for you.</string>
     <string name="foo_reason_no_low_rate_debt">You have no low-rate debt.</string>
+    <string name="dashboard_explore_label">Explore</string>
+    <string name="dashboard_budget_empty_action">Set a budget</string>
+    <string name="dashboard_add_transaction_action">Add a transaction</string>
+    <string name="dashboard_see_all">See all</string>
+    <string name="dashboard_sts_show_working">How is this worked out?</string>
+    <string name="dashboard_sts_hide_working">Hide the working</string>
+    <string name="dashboard_debts_action">Your debts</string>
+    <string name="dashboard_tax_action">Old or new tax regime?</string>
+    <string name="reports_title">Reports</string>
+    <string name="reports_manage_categories">Manage categories</string>
+    <string name="data_export_title">Export or import your data</string>
+    <string name="data_export_intro">A readable copy of your data, to keep or move to another app. It is not encrypted; for a locked copy, use Encrypted backup in Settings.</string>
+    <string name="setup_title">Finish setting up</string>
+    <!-- The quantity is the done count, which Hindi, Kannada and Tamil agree with. English agrees
+         with the total instead ("1 of 3 steps"), and the total is always more than one, so both
+         English forms say "steps" (UI audit 2026-12-03: "1 of 3 step done"). -->
+    <plurals name="setup_progress">
+        <item quantity="one">%1$d of %2$d steps done</item>
+        <item quantity="other">%1$d of %2$d steps done</item>
+    </plurals>
+    <string name="setup_step_income">Add this month\'s income</string>
+    <string name="setup_step_budget">Set your first budget</string>
+    <string name="setup_step_transaction">Record your first spend</string>
+    <!-- Reports charts: legends and screen-reader descriptions (UI audit 2026-12-03). -->
+    <string name="reports_legend_needs">Needs</string>
+    <string name="reports_legend_wants">Wants</string>
+    <string name="reports_legend_savings">Savings</string>
+    <string name="reports_legend_kept">Kept</string>
+    <string name="reports_legend_fixed">Fixed</string>
+    <string name="reports_legend_semi_fixed">Semi-fixed</string>
+    <string name="reports_legend_flexible">Flexible</string>
+    <string name="reports_legend_received">Received</string>
+    <string name="reports_legend_spent">Spent</string>
+    <string name="reports_legend_expected">Expected</string>
+    <string name="reports_legend_range">Likely range</string>
+    <string name="reports_legend_buffer">Buffer</string>
+    <string name="reports_forecast_chart_description">Expected balance over the next 90 days, with its likely range and your buffer</string>
+    <string name="reports_streams_chart_description">How your typical month splits between fixed, semi-fixed and flexible spending</string>
+    <string name="reports_actual_chart_description">How this month\'s spending splits between needs, wants and what you kept</string>
 </resources>
