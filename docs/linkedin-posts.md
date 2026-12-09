@@ -44,6 +44,8 @@
              2026-11-11 — W06 rewritten under the newcomer check as one idea, the hidden location in a
              receipt photo, with its poster (build_w06_receipt.py). Old title dropped: ML Kit's usage logger
              means "never leaves your phone" overclaims.
+             2026-12-06 — W08 rewritten as a story for a newcomer, after a fact-check found the old draft's
+             "thresholds are not in the code" false (ADR-0017's typed mirrors) and "every number" an overclaim.
 -->
 
 # The sixteen posts, in full
@@ -141,7 +143,7 @@ Figures are from that export, dated 7 Nov, so W01 had two more weeks than W03 to
 | W05 | Tue 17 Nov | Your money grew 12%. The screen says 6%. | Rewritten for newcomers. Moved up from W07, figures recomputed |
 | W06 | Tue 24 Nov | A receipt photo can save where you were standing | Rewritten for newcomers 2026-11-11. Claims checked: EXIF strip, bundled ML Kit, encrypted store. Old title dropped, see section |
 | W07 | Tue 01 Dec | The check that never passed | Ready. Moved from W05. GitHub Actions: 85 runs, none passed |
-| W08 | Tue 08 Dec | Every verdict names its rule | Not re-checked on 2026-11-07 |
+| W08 | Tue 08 Dec | A score you can't check is a verdict | Rewritten as a story 2026-12-06. Claims checked; three old claims corrected, see section. Poster built for v1: headline B, light ground, w08-working.png (build_w08_verdict.py). v2, a story version, added 2026-12-06 with its own poster (build_w08_verdict_v2.py) |
 | W09 | Tue 15 Dec | Erase destroys the key | Claims checked: ADR-0060 |
 | W10 | Tue 22 Dec | Numbers from math | Two-tool limit checked: ADR-0053 §4, `FLOW.md`. Rest not re-checked |
 | W11 | Tue 29 Dec | A real LLM on the phone | Figures checked: ADR-0079. Still needs a run on real hardware |
@@ -1277,39 +1279,171 @@ is how it went: `ce24d2b` shows the runner problem was known by 2026-10-15.
 
 ---
 
-## W08 · Tue 08 Dec 2026 · Every verdict names the rule that fired
+## W08 · Tue 08 Dec 2026 · A score you can't check is a verdict
 
-**Pillar:** Product · **Job:** the philosophical one. Ties the first four posts together.
+**Pillar:** Product · **Job:** the philosophical one: why every suggestion shows its working.
+Readable by someone who has never written code. 286 words, about 35 of them the app's own two
+sentences, quoted exactly. Hook inside 210 characters. The one em dash is inside the app's refusal
+string and stays, because the quote is exact.
+
+**Rewritten on 2026-12-06 as a story, after a fact-check.** The old draft made three claims the repo
+does not support: (1) "the thresholds are not in the code" and "changing the app's financial opinion
+is a data edit": false. Every rule's numbers are copied into Kotlin as a typed mirror, and a drift
+test keeps each copy equal to `rules-kb.json`. The app reads the copy, not the file (ADR-0005,
+ADR-0017; CLAUDE.md §6 "strictly, still violated"). (2) "every number in my app carries its own
+paperwork": overclaims. Showing the rule is tested feature by feature, with no app-wide check, as
+W04 already said of rule 7. (3) "results are stored with the engine version that made them":
+true for three tables only (`NetWorthSnapshotEntity`, `SmsDraftEntity`, `PurchaseTraceEntity`).
+Most results are computed live, so "an insight from six months ago stays reproducible" was cut.
+
+**Story shape (storytelling skill):** everyday analogy → the decision it caused ("so") → four
+numbered beats, each one sentence then one concrete example → what is still open → the cost of the
+choice → the law → a question about the reader's product. Every step follows from the one before
+it, nothing is invented, and the only example is a real screen with its real rule id.
 
 ```
-A score you cannot check is a verdict. I did not want to build a verdict machine, so
-every number in my app carries its own paperwork.
+A teacher writes 4/10 on your essay. No comments. You can't learn from that mark, and you can't argue with it.
 
-Every engine result ships with provenance: which engine produced it, which version of
-that engine, the window of data it read, when it was computed, a confidence, and the
-evidence list shown to the user. The version matters more than it sounds. Results are
-stored with the engine version that made them, so an insight from six months ago stays
-reproducible after the algorithm changes.
+When I started building Rekhon, my personal-finance app, I didn't want it to be that teacher. So every suggestion has to show its working.
 
-And the thresholds are not in the code. "Flag a concentration above X", "an EMI burden
-over Y": those live as versioned rows in checked-in data files with ids. Changing the
-app's financial opinion is a data edit, reviewed like any other, and the insight that
-results cites the row id and version that produced it.
+1. A suggestion names the rule behind it. Next to a suggested budget, the screen shows what you usually spend there, and under it, "Rule RULE-BUD-SUGGEST v1.0". That rule is one plain sentence: start from your last three months, and offer it, never apply it.
 
-So the screen can say: here is the figure, here is the rule that fired, here is what it
-measured and what it measured against.
+2. Every rule carries a version number. When I change a rule, its version changes too, so an old answer can't pass for a new one.
 
-It also means the app can give the honest answer. When the guardrail cannot verify a
-figure, it says it could not answer, rather than showing a number it cannot stand behind.
-I would rather ship a refusal than one invented rupee.
+3. Every figure the AI writes is checked. The app's calculators (it calls them engines) do the maths, and the AI only puts it into words. If a reply holds a figure no engine produced, the app hides it and says: "I had an answer, but it contained a figure I could not trace to an engine — so I did not show it."
 
-Would you trust a financial health score more if it showed you its inputs?
+4. The rules live in two places. Each is written once in a list anyone can read, then copied into the code. A test fails if the two disagree, but the app still reads the copy.
+
+Number 4 is still open. So is checking that every new screen shows its rule. I do that by hand.
+
+Showing the working has a cost. Sometimes the honest answer is "I do not have enough recorded yet to answer that honestly." I'd rather ship that than one invented rupee.
+
+A score you can't check isn't advice. It's a verdict.
+
+When your product tells someone "no", can they see why?
+
+#Fintech #ExplainableAI #BuildInPublic #BuildingAnApp
 ```
 
-**Asset:** an evidence card from the app: inputs, rule id, plain-language reason.
-**First comment:** "The rulebook is data, with every row versioned and cited by id: <repo link>"
-**Hashtags:** `#ProductEngineering #Fintech #ExplainableAI`
-**Proof:** `ai/rules/`, AI-ARC-003, AI-ARC-006
+### W08 v2 · the story version (2026-12-06)
+
+**Why a v2:** v1 is an analogy plus a list of features, so the post explains the idea rather than
+telling it. v2 tells one real event from start to end: a number the app made up, why its own check
+let it through, the fix, and the lesson. The lesson is the same idea as v1, now earned by the story.
+272 words, no em dashes. The hook is "a number nobody expects" (W11/W12's pattern), inside 210 characters.
+
+**Story shape (storytelling skill):** surprise (a limit with paise on it) → the scene on the test
+phone → the cause, in one plain chain → the complication (the check passed) → the fix → the lesson →
+how the app shows its working → the honest limit of tests → the law → a question about the reader's
+product. Every event is from the record. Nothing is composed, merged or dramatised.
+
+```
+My app once told me a credit card's limit was ₹2,00,034.82.
+
+The real limit was ₹2,00,000. Nobody had typed that extra ₹34.82. The app made it up.
+
+It happened while I was testing Rekhon, my personal-finance app, on a test phone with a test card. A reminder popped up: "This statement used ₹97,637.00 of ₹2,00,034.82." The accounts screen, on the same phone, at the same moment, said ₹2,00,000.00.
+
+Here is how. The reminder didn't know the limit. It knew the bill, and that the bill was 48.81% of the limit, so it worked the limit out backwards. But that percentage had been cut short. The true figure was 48.8185%, and working backwards from a shortened number can't land on the original.
+
+The worse part: the app checks that every figure in a message comes from its own calculators. That check passed. It was comparing the message against the same rebuilt number, so the wrong figure vouched for itself.
+
+The fix was small. The reminder now carries the real limit from the calculator that worked it out, and nothing rebuilds it later.
+
+The lesson was bigger. A number is only as trustworthy as the trail back to where it came from. That's why suggestions in Rekhon name the rule behind them, and why the app would rather admit it doesn't know than show a figure it can't trace.
+
+I only caught this one because I ran the app and read the message. The tests said everything was fine.
+
+A score you can't check isn't advice. It's a verdict.
+
+When a number in your product looks right, can you trace where it came from?
+
+#Fintech #ExplainableAI #BuildInPublic #BuildingAnApp
+```
+
+**Proof, line by line:** the notification text, ₹2,00,000.00 on the accounts screen "on the same
+device at the same moment", the backwards sum (`amount x 10 000 / ratioBps`), the truncation
+48.8185% → 4,881 bps, and "the wrong figure verified against itself" are all
+`docs/sessions/2026-08-18-credit-card-details-alerts.md` §1.8 (commits `96c10b6`, `e62737d`,
+2026-08-18). The sum recomputed: 9,763,700 x 10,000 / 4,881 = 20,003,482 paise = ₹2,00,034.82, and
+97,637 / 2,00,000 = 48.8185%. The fix in code: `CardAlert.creditLimit` (`CardEngine.kt`), formatted
+by `CardAlertNotifier` and passed to the guardrail's allow-list. "The tests said everything was fine":
+the same session, "a green suite plus a green guardrail still did not close this issue. The app had
+to be run."
+
+**First comment (v2):** "The plain English, with the real names. The reminder carried the bill and
+the utilisation as whole basis points (4,881, truncated from 48.8185%), not the limit, and rebuilt
+the limit as amount x 10,000 / ratio. `NumericGuardrail` was handed that same rebuilt figure as its
+allow-list, so it verified. The fix carries `creditLimit` on `CardAlert` itself. The rule it taught
+is P-03: the engine emits every figure, and the words never re-derive one. Every engine result
+carries an `EngineProvenance`, and the budget card shows its `RuleCitation` as 'Rule RULE-BUD-SUGGEST
+v1.0': <repo link>"
+
+**Watch out (v2):** (1) The amounts are an emulator's test data, not a real card. Keep "test phone
+with a test card", and never name the bank from the session's example account. (2) "Rekhon name the
+rule behind them" says suggestions, not every number, which is the per-screen limit v1 states openly.
+(3) "That's why" points at the rule (in `CLAUDE.md` since the first commit), not at a change made after
+the bug. Never write "so I added". (4) **v2 has its own poster:** `docs/design/posters/w08-verdict-v2-dark.png` (or `w08-verdict-v2.png`),
+built by `build_w08_verdict_v2.py`. The headline is v2's first line shortened to the figure, plus the
+first sentence of its second paragraph: "₹2,00,034.82. The real limit was ₹2,00,000." The rows are
+v2's words in story order: "The reminder didn't know the limit." and "So it worked the limit out
+backwards." (the cause, hollow marker), "The wrong figure vouched for itself." (missed, hollow), and
+"The reminder now carries the real limit." (fixed, solid). Row 2 is a clause given a capital S, and
+rows 3 and 4 are clauses of longer sentences, all word for word. The law card is v2's second-to-last
+line. Change the post and change the poster. Do not pair v2 with v1's poster, or v1 with this one.
+
+**The law (Laws of UX shape, as in W07):** "A score you can't check isn't advice. It's a verdict."
+It is the post's second-to-last line, word for word, so the poster and the post say the same thing.
+
+**Asset:** `docs/design/posters/w08-verdict-dark.png` (or `w08-verdict.png` on the light ground):
+1200x1280, W04's sheet in the same two grounds, regenerated by running `python3 build_w08_verdict.py`
+from `docs/design/posters/` and screenshotting in headless Chrome at 1200x1280,
+`--force-device-scale-factor=2`. The law's name ("The Law of the Unexplained Score") sits above the
+headline. The headline is the post's first line, shortened: "4/10. No comments." The four rows are,
+word for word, the first sentence of items 1 to 4: solid marker and "In the app" for 1 to 3, hollow
+marker and "Still open" for 4. The law's definition sits in a card under the rows. **Deliberate
+departure from the frame:** rows at 38px padding, not 32px, because four rows leave room that six
+did not. **Chosen 2026-12-08: option B, `w08-working.png` on the light ground, which is the one to post**
+(the series' usual dark-ground rule does not apply to W08). **The headline options were:** `w08-verdict` "4/10. No comments.",
+`w08-argue` "4/10. You can't argue with it.", `w08-working` "Every suggestion shows its working.",
+each with a `-dark` pair, all from `build_w08_verdict.py`. Every option is the post's own words
+(paragraph 1 or 2, shortened), so the post needs no change. Post the **dark** one.
+
+**The image and the post say the same thing.** Change a row and change the item, and the reverse.
+
+**Alt text (for `w08-working.png`):** "Poster for Rekhon, a personal-finance app. Headline: Every suggestion shows its working. Four numbered rows, the first three marked In the app: 1. A suggestion names the rule behind it. 2. Every rule carries a version number. 3. Every figure the AI writes is checked. Row 4, marked Still open: The rules live in two places. A card at the bottom reads: A score you can't check isn't advice. It's a verdict."
+Short form, if a field is limited: "Poster: Every suggestion shows its working. Three things in the app: each suggestion names its rule, every rule has a version, every AI figure is checked. Still open: the rules live in two places."
+Both say only what the image says, in its own order: the headline, the four rows with their status,
+then the card. Re-write it if the poster changes.
+
+**First comment:** "The plain English, with the real names. Item 1: every engine result is an
+`EngineProvenance` (engine id, engine version, computed-at, input window, confidence, and a list of
+`RuleCitation`s, each a rule id plus version). Its constructor refuses a blank engine id or
+version. The budget card renders the citation as `budgets_reason_rule`. Item 2: rule rows in
+`ai/rules/rules-kb.json`, 51 of them, each with `rule_id` and `version`. Item 3: the chat guardrail
+re-checks every figure in the model's reply against the tool results, and a failure shows
+`chat_refusal_guardrail` (`ai/chat/guardrail.md`, GRD-005). Item 4: the Kotlin mirrors and their
+drift tests (ADR-0005, ADR-0017). The runtime loader is deferred on purpose: <repo link>"
+
+**Hashtags:** `#Fintech #ExplainableAI #BuildInPublic #BuildingAnApp`. W07's labels-not-levers
+reasoning applies. `#ProductEngineering` was dropped as too broad for a newcomer post.
+
+**Proof:** `core/model/.../EngineProvenance.kt` (the `require` checks) · `feature/budgets/.../BudgetSuggestionCard.kt:118`
+and `budgets_reason_rule` ("Rule %1$s v%2$s") · `RULE-BUD-SUGGEST` v1.0 in `rules-kb.json` ("median of the
+last 3 months … offered, never applied") · `feature/chat/src/main/res/values/strings.xml`
+(`chat_refusal_guardrail`, `chat_refusal_no_data`) · `VerifyingGuardrailEngine.kt` · ADR-0005, ADR-0017.
+
+**The open items, and they are on record:** (1) the rulebook is a test's source of truth, not the
+running app's, by ADR-0017's own wording. (2) No app-wide check that a screen shows its rule: the
+six `:lint` detectors cover none of it, and the tests are per feature (`BudgetRepositoryTest` and
+others).
+
+**Watch out:** (1) "start from your last three months" simplifies the rule, which uses the median,
+needs at least two months, and adds a seasonal adjustment. Keep "start from", never "averages".
+(2) Item 2's "its version changes too" is a convention (ADR-0017 trigger 3), not something the build
+forces. If a reader asks, say so. (3) If the runtime loader lands before 8 Dec, item 4 and the open
+line must change. (4) Do not add a rupee figure to item 1's example. The real card shows the
+user's own amount, and the series never posts one.
 
 ---
 
