@@ -1,0 +1,197 @@
+/*
+  Why:  a case study is read top to bottom by somebody who has never seen the project, so the page
+        needs an editorial rhythm — a band per argument, one headline per band — rather than the
+        document styling the design PDFs use.
+  What: the shell: tokens, the band system, typography, and the page furniture (rail, cover, stats).
+        The components that sit inside a band live in case-study-blocks.css.
+  Result: a long-scroll gallery that reads as one piece in a browser and prints to A4 unbroken.
+  Changelog: 2026-10-24 — Created.
+*/
+
+:root {
+  /* the application's own tokens, unchanged — a comparison between the document and the screens
+     it shows has to be a comparison of layout, not of palette */
+  --canvas: #eef3f2;
+  --surface: #ffffff;
+  --surface-2: #f6faf9;
+  --ink: #0f1f1e;
+  --ink-2: #4e6160;
+  --ink-3: #7b8d8c;
+  --line: #d7e2e0;
+  --accent: #00696e;
+  --accent-wash: #d7eceb;
+  --pos: #146c2e;
+  --neg: #ba1a1a;
+  --warn: #8a5000;
+  --warn-wash: #fbeedd;
+  /* the dark band, taken from the app's dark theme so the two agree */
+  --night: #0b1211;
+  --night-2: #141d1c;
+  --night-ink: #e2ecea;
+  --night-ink-2: #9bb0ae;
+  --night-line: #233230;
+  --night-accent: #4fd8de;
+
+  --display: "Lato", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --body: "Lato", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --mono: "DejaVu Sans Mono", "Roboto Mono", ui-monospace, monospace;
+
+  --col: 1180px;          /* the content column */
+  --gut: 40px;            /* its gutter at full width */
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---- the band: one argument, full bleed, its own ground ---- */
+.band { padding: 104px 0; position: relative; }
+.band > .inner { max-width: var(--col); margin: 0 auto; padding: 0 var(--gut); }
+.band.tint { background: var(--surface); }
+.band.wash { background: linear-gradient(180deg, var(--accent-wash), var(--canvas)); }
+.band.night { background: var(--night); color: var(--night-ink); }
+.band.night h2, .band.night h3, .band.night b, .band.night strong { color: var(--night-ink); }
+.band.night .eyebrow { color: var(--night-accent); }
+.band.night .lead, .band.night p { color: var(--night-ink-2); }
+.band.tight { padding: 72px 0; }
+
+/* ---- the heading stack every band opens with ---- */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.eyebrow::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: .3; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 900; letter-spacing: -.028em; margin: 0; }
+h1 { font-size: clamp(44px, 7vw, 92px); line-height: .98; }
+h2 { font-size: clamp(30px, 4.1vw, 52px); line-height: 1.05; max-width: 20ch; }
+h3 { font-size: 21px; line-height: 1.25; letter-spacing: -.015em; font-weight: 700; }
+
+.lead {
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.56;
+  color: var(--ink-2);
+  max-width: 62ch;
+  margin: 24px 0 0;
+}
+.band > .inner > p { max-width: 68ch; color: var(--ink-2); }
+.band h2 + .lead { margin-top: 26px; }
+b, strong { font-weight: 700; color: var(--ink); }
+i, em { font-style: italic; }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-wash); }
+code, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+code { font-size: .88em; background: var(--accent-wash); padding: 1px 5px; border-radius: 4px; }
+.band.night code { background: var(--night-2); color: var(--night-accent); }
+.hr { height: 1px; background: var(--line); border: 0; margin: 64px 0; }
+.band.night .hr { background: var(--night-line); }
+
+/* ---- the cover ---- */
+.cover {
+  background: var(--night);
+  color: var(--night-ink);
+  padding: 92px 0 0;
+  overflow: hidden;
+  position: relative;
+}
+.cover::before {           /* a quiet ruled line — the ledger the product is named after */
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(var(--night-line) 1px, transparent 1px);
+  background-size: 100% 44px; opacity: .5;
+}
+.cover > .inner { max-width: var(--col); margin: 0 auto; padding: 0 var(--gut); position: relative; }
+.cover .kicker {
+  font-family: var(--mono); font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--night-accent); margin-bottom: 26px;
+}
+.cover h1 { color: #fff; max-width: 17ch; }
+.cover h1 em { font-style: normal; color: var(--night-accent); }
+.cover .sub {
+  font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; color: var(--night-ink-2);
+  max-width: 54ch; margin: 30px 0 0; font-weight: 300;
+}
+.cover .meta {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+  margin-top: 64px; background: var(--night-line);
+  border: 1px solid var(--night-line); border-bottom: 0;
+}
+.cover .meta > div { background: var(--night); padding: 18px 20px; }
+.cover .meta dt {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--night-ink-2); margin: 0 0 6px;
+}
+.cover .meta dd { margin: 0; font-size: 15px; font-weight: 700; color: var(--night-ink); line-height: 1.35; }
+.cover .hero { margin: 0 auto; padding: 0 var(--gut); max-width: var(--col); position: relative; }
+
+/* ---- the statement: one sentence, set large, on its own ---- */
+.statement {
+  font-family: var(--display); font-weight: 300; letter-spacing: -.02em;
+  font-size: clamp(25px, 3.1vw, 40px); line-height: 1.25; max-width: 30ch; margin: 0;
+  color: var(--ink);
+}
+.band.night .statement { color: var(--night-ink); }
+.statement b { font-weight: 900; }
+.attrib {
+  margin-top: 22px; font-family: var(--mono); font-size: 12px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+
+/* ---- the stat strip ---- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px;
+         margin-top: 56px; background: var(--line); border: 1px solid var(--line); }
+.band.night .stats, .band.night .stats { background: var(--night-line); border-color: var(--night-line); }
+.stats > div { background: var(--canvas); padding: 22px 20px 20px; }
+.band.tint .stats > div { background: var(--surface); }
+.band.night .stats > div { background: var(--night); }
+.stats .v {
+  font-family: var(--display); font-weight: 900; font-size: 38px; line-height: 1;
+  letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--accent);
+}
+.band.night .stats .v { color: var(--night-accent); }
+.stats .k { font-size: 13.5px; line-height: 1.35; color: var(--ink-2); margin-top: 8px; }
+.band.night .stats .k { color: var(--night-ink-2); }
+
+/* ---- the reading rail ---- */
+#rail {
+  position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 50;
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--line); border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+#rail a {
+  width: 9px; height: 9px; border-radius: 50%; border: 0; background: var(--line);
+  display: block; margin: 3px 0; transition: background .18s, transform .18s;
+}
+#rail a:hover, #rail a.on { background: var(--accent); transform: scale(1.35); }
+#rail a::after {
+  content: attr(data-t); position: absolute; right: 26px; white-space: nowrap;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  background: var(--ink); color: var(--surface); padding: 4px 9px; border-radius: 4px;
+  opacity: 0; pointer-events: none; transform: translateY(-6px); transition: opacity .18s;
+}
+#rail a:hover::after { opacity: 1; }
+
+@media screen and (max-width: 860px) {
+  .band { padding: 64px 0; }
+  :root { --gut: 22px; }
+  .cover .meta { grid-template-columns: repeat(2, 1fr); }
+  #rail { display: none; }
+}

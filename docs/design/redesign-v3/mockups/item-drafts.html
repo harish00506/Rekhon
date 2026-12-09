@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><title>Item — confirm bank alerts</title>
+<!-- v3 mockup. Colours are v2's, byte for byte; the structure is not. -->
+<link rel="stylesheet" href="../v3-screens.css"></head>
+<body><div class="phone">
+
+<div class="statusbar"><span>9:41</span><span>read on this phone &middot; no upload</span></div>
+<div class="topbar"><span class="back">&#8592;</span><h3>2 alerts to confirm</h3></div>
+<div class="scroll">
+  <div class="bucket"><span>Waiting on you</span><span>neither is in your ledger</span></div>
+  <div class="stream">
+    <div class="item now">
+      <div class="head"><span class="what">SWIGGY</span><span class="amt neg">&#8722;&#8377;1,250.00</span></div>
+      <p class="because">VM-HDFCBK &middot; 7 Aug &middot; card ending 4521 &middot; read as Dining out</p>
+      <div class="acts"><span class="act-chip">Confirm</span><span class="act-chip ghost">Edit</span>
+        <span class="act-chip quiet">Not mine</span></div>
+    </div>
+    <div class="item due">
+      <div class="head"><span class="what">Payee not read</span><span class="amt neg">&#8722;&#8377;4,999.00</span></div>
+      <p class="because">VM-HDFCBK &middot; 7 Aug &middot; <span class="flag warn">less sure &middot; 55%</span>
+         the wording did not match a known bank format</p>
+      <div class="acts"><span class="act-chip ghost">Edit, then confirm</span><span class="act-chip quiet">Not mine</span></div>
+    </div>
+  </div>
+  <div class="bucket"><span>How this works</span></div>
+  <p class="note">Alerts are read once, on this phone, and the text is not kept. Nothing becomes a
+     transaction until you confirm it &mdash; including the one above that the parser is unsure of.</p>
+  <div class="strip-note">Turn this off any time in You &rsaquo; What this app may use. Everything already
+    read is deleted when you do.</div>
+</div>
+
+</div></body></html>

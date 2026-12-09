@@ -1,0 +1,69 @@
+/*
+  Why:  the five design documents should read as one series, so v5 prints with v4's stylesheet.
+  What: v4.html's print styles, copied, plus the five-up row v5 needs to sit beside v1-v4.
+  Result: v5.html links this file; nothing in it changes a screen.
+  Changelog: 2026-10-31 - Created from v4.html's <style>.
+*/
+@page { size: A4; margin: 13mm 13mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10pt; line-height: 1.45; color: #15201d; margin: 0; }
+h1, h2, h3, h4, .sans { font-family: "DejaVu Sans", Helvetica, sans-serif; }
+h1 { font-size: 27pt; color: #00494e; margin: 0 0 8pt; line-height: 1.1; }
+h2 { font-size: 15pt; color: #00494e; margin: 0 0 3pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #00494e; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+h4 { font-size: 9.5pt; margin: 7pt 0 2pt; color: #00494e; break-after: avoid; }
+p { margin: 0 0 6pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 7pt 13pt; padding: 0; }
+li { margin-bottom: 3.5pt; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; background: #eef3f2; padding: 0 2px; }
+b.lead { font-weight: 700; }
+.cover { break-after: page; padding-top: 40mm; }
+.cover .sub { font-size: 12.5pt; color: #37514b; }
+.cover .meta { margin-top: 18mm; font-size: 9pt; color: #4e6160; }
+section { break-before: page; }
+section.flow { break-before: auto; }
+.where { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.5pt; color: #4e6160; margin: 0 0 7pt; }
+.pair { display: flex; gap: 6mm; justify-content: center; margin: 0 0 7pt; break-inside: avoid; }
+.pair figure { margin: 0; text-align: center; }
+.pair img { height: 128mm; border: 0.5pt solid #c8d8d4; background: #fff; }
+.pair.one img { height: 142mm; }
+.pair figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.5pt; color: #4e6160; margin-top: 3pt; max-width: 62mm; }
+.cols { display: flex; gap: 6mm; }
+.cols > div { flex: 1; }
+.cols li { font-size: 9pt; line-height: 1.4; }
+.rule { background: #f3f7f6; border-left: 2pt solid #00696e; padding: 5pt 7pt; font-size: 9pt; margin: 6pt 0; break-inside: avoid; }
+.warnbox { background: #fbeedd; border-left: 2pt solid #8a5000; padding: 5pt 7pt; font-size: 9pt; margin: 6pt 0; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 0 0 8pt; break-inside: avoid; }
+th, td { border: 0.5pt solid #c8d8d4; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: #e7efed; font-family: "DejaVu Sans", Helvetica, sans-serif; }
+.strip { display: flex; gap: 5mm; justify-content: center; margin: 6pt 0 8pt; break-inside: avoid; }
+.strip figure { margin: 0; text-align: center; }
+.strip img { height: 112mm; border: 0.5pt solid #c8d8d4; }
+.strip figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8pt; color: #4e6160; margin-top: 3pt; width: 52mm; }
+
+.quad { display: flex; gap: 3.5mm; justify-content: center; align-items: flex-end; margin: 0 0 6pt; break-inside: avoid; }
+.quad figure { margin: 0; text-align: center; }
+.quad img { border: 0.5pt solid #c8d8d4; background: #fff; }
+.quad img.sm { height: 82mm; }
+.quad img.lg { height: 112mm; }
+.quad figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 7.6pt; color: #4e6160; margin-top: 3pt; width: 40mm; }
+.quad figure.lead figcaption { width: 52mm; font-size: 8.4pt; }
+.deltas { background: #f3f7f6; border-left: 2pt solid #00696e; padding: 5pt 7pt; font-size: 9pt; margin: 0 0 7pt; break-inside: avoid; }
+.deltas div { margin-bottom: 2pt; }
+.deltas b { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.4pt; color: #00494e; }
+.four { display: flex; gap: 3.5mm; justify-content: center; margin: 0 0 7pt; break-inside: avoid; }
+.four figure { margin: 0; text-align: center; }
+.four img { height: 96mm; border: 0.5pt solid #c8d8d4; background: #fff; }
+.four figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 7.8pt; color: #4e6160; margin-top: 3pt; width: 42mm; }
+.fourcols { display: flex; gap: 4mm; }
+.fourcols > div { flex: 1; }
+.fourcols h4 { margin-top: 0; }
+.fourcols p { font-size: 8.4pt; line-height: 1.35; }
+.five { display: flex; gap: 2.5mm; justify-content: center; align-items: flex-end; margin: 0 0 6pt; break-inside: avoid; }
+.five figure { margin: 0; text-align: center; }
+.five img { border: 0.5pt solid #c8d8d4; background: #fff; height: 66mm; }
+.five figure.lead img { height: 112mm; }
+.five figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 7.6pt; color: #4e6160; margin-top: 3pt; }
+.ok { color: #146c2e; font-weight: 700; }
+table.long { break-inside: auto; }
+table.long tr { break-inside: avoid; }

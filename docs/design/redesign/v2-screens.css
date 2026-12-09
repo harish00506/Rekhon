@@ -1,0 +1,189 @@
+/*
+  v2-screens.css — the design-language-v2 components, plus the few this pass had to add.
+
+  Why:  `docs/design/design-language-v2.html` defines v2 on six screens. Extending it to the rest of
+        the app meant re-using its tokens and components verbatim — a second stylesheet with its own
+        values would be the "two copies of a token drift" failure the screen-design skill names. So
+        everything above the ADDITIONS mark is copied from the spec page unchanged.
+  What: tokens, the phone frame, the v2 components, then the additions this pass needed, each with
+        the reason it could not be built from what already existed.
+  Result: every mockup in `mockups/` is the same language as the spec page.
+  Changelog: 2026-10-17 — Created for the full-app redesign pass.
+*/
+
+:root {
+  --canvas: #eef3f2;
+  --surface: #ffffff;
+  --surface-2: #f6faf9;
+  --ink: #0f1f1e;
+  --ink-2: #4e6160;
+  --ink-3: #7b8d8c;
+  --line: #d7e2e0;
+  --accent: #00696e;
+  --accent-ink: #ffffff;
+  --accent-wash: #d7eceb;
+  --pos: #146c2e;
+  --neg: #ba1a1a;
+  --warn: #8a5000;
+  --warn-wash: #fbeedd;
+  --r-card: 20px;
+  --r-chip: 999px;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --app: "Roboto", "DejaVu Sans", system-ui, sans-serif;
+  --mono: "Roboto Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+}
+:root[data-theme="dark"] {
+  --canvas: #0b1211; --surface: #141d1c; --surface-2: #1a2423;
+  --ink: #e2ecea; --ink-2: #9bb0ae; --ink-3: #748987; --line: #233230;
+  --accent: #4fd8de; --accent-ink: #00363a; --accent-wash: #11302f;
+  --pos: #7ddc97; --neg: #ffb4ab; --warn: #ffb86b; --warn-wash: #2c2013;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-family: var(--app); font-size: 15px; line-height: 1.5; }
+
+/* ---- the frame: one screen, filling the window, so each render is exactly a phone ---- */
+.phone { width: 360px; height: 760px; background: var(--canvas); overflow: hidden; display: flex; flex-direction: column; }
+.statusbar { display: flex; justify-content: space-between; align-items: center; padding: 10px 18px 4px; font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
+.screen { flex: 1; overflow: hidden; padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 12px; }
+.appbar { display: flex; align-items: baseline; justify-content: space-between; padding: 6px 4px 0; }
+.appbar h3 { font-family: var(--app); font-size: 20px; font-weight: 500; margin: 0; letter-spacing: -0.01em; }
+.appbar .eye { font-size: 12px; color: var(--ink-2); }
+
+/* ---- v2 app components (copied from the spec page) ---- */
+.card { background: var(--surface); border-radius: var(--r-card); padding: 14px; border: 1px solid var(--line); }
+.card.flat { border-color: transparent; background: var(--surface-2); }
+.answer { background: var(--accent-wash); border: 1px solid transparent; }
+.label { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 2px; }
+.figure { font-size: 34px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin: 0; line-height: 1.1; }
+.figure.sm { font-size: 19px; font-weight: 500; }
+.meaning { font-size: 13px; color: var(--ink-2); margin: 4px 0 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.row + .row { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.row .name { font-size: 14px; }
+.row .note { font-size: 12px; color: var(--ink-2); }
+.amt { font-variant-numeric: tabular-nums; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+.amt.pos { color: var(--pos); }
+.amt.neg { color: var(--neg); }
+.sign { font-family: var(--mono); font-size: 12px; }
+.bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; display: flex; margin-top: 8px; }
+.bar > i { display: block; height: 100%; }
+.bar > i.spent { background: var(--accent); }
+.bar > i.over { background: var(--warn); }
+.pace { position: relative; }
+.pace .tick { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--ink); border-radius: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12.5px; padding: 8px 12px; border-radius: var(--r-chip); border: 1px solid var(--line); color: var(--ink-2); background: var(--surface); white-space: nowrap; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip.ghost { background: none; }
+.tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.04em; padding: 3px 7px; border-radius: 4px; background: var(--accent-wash); color: var(--accent); }
+.tag.warn { background: var(--warn-wash); color: var(--warn); }
+.tag.quiet { background: var(--surface-2); color: var(--ink-2); }
+.btn { display: block; width: 100%; text-align: center; padding: 14px; border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-size: 15.5px; font-weight: 500; border: none; }
+.btn.secondary { background: none; color: var(--accent); border: 1px solid var(--accent); }
+.btn:disabled, .btn.off { background: var(--line); color: var(--ink-3); }
+.why { border: none; background: none; padding: 0; margin-top: 10px; color: var(--accent); font-size: 13px; font-family: var(--app); text-align: left; display: block; }
+.work { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--ink-2); display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
+.work dt { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.work dd { margin: 0; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keypad button { font-family: var(--app); font-size: 20px; padding: 12px 0; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-variant-numeric: tabular-nums; }
+.nav { display: flex; justify-content: space-around; padding: 8px 4px 10px; border-top: 1px solid var(--line); background: var(--surface); }
+.nav span { font-size: 10.5px; color: var(--ink-3); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.nav span.on { color: var(--accent); }
+.nav i { width: 18px; height: 18px; border-radius: 6px; background: currentColor; opacity: .35; display: block; }
+.nav span.on i { opacity: 1; }
+.bubble { max-width: 86%; padding: 10px 12px; border-radius: 16px; font-size: 14px; }
+.bubble.me { margin-left: auto; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 6px; }
+.bubble.app { background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.switch { width: 40px; height: 24px; border-radius: 999px; background: var(--line); position: relative; flex: 0 0 auto; }
+.switch.on { background: var(--accent); }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); }
+.switch.on::after { left: auto; right: 3px; }
+.blurred { filter: blur(6px); }
+
+/* ======== ADDITIONS ========================================================================
+   Each exists because no v2 component covered the job. Anything that could be built from the
+   components above was built from them instead — this list is deliberately short.
+   ======================================================================================== */
+
+/* back + title, for a screen inside a tab's stack. The spec's .appbar is a tab root, which has no
+   back affordance; "a stack per tab" needs one that does. */
+.appbar.sub { align-items: center; gap: 10px; padding-top: 2px; }
+.appbar.sub .back { font-size: 19px; color: var(--ink-2); width: 28px; }
+.appbar.sub h3 { font-size: 18px; flex: 1; }
+
+/* a status word + its tone, for a row whose state is a judgement (gate passed, service overdue,
+   consent granted). .tag is a provenance mark in v2 and reads as metadata; this reads as a verdict. */
+.pill { font-size: 11.5px; font-weight: 500; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.pill.ok { background: #e3f1e7; color: var(--pos); }
+.pill.warn { background: var(--warn-wash); color: var(--warn); }
+.pill.bad { background: #fbe7e6; color: var(--neg); }
+:root[data-theme="dark"] .pill.ok { background: #16311f; }
+:root[data-theme="dark"] .pill.bad { background: #3a1d1b; }
+
+/* two or three exclusive options that are a *property of the thing being created*, not navigation.
+   v2 uses chips for choices; a segmented control is the M3 pattern when the options are opposites
+   and exactly one is always true. */
+.seg { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+.seg > span { flex: 1; text-align: center; padding: 9px 4px; font-size: 13.5px; color: var(--ink-2); }
+.seg > span.on { background: var(--accent-wash); color: var(--accent); font-weight: 500; }
+
+/* an ordered waterfall whose rows carry a state. A plain .row list loses the sequence, and §36's
+   whole claim is that the order is the advice. */
+.stages { display: flex; flex-direction: column; gap: 0; }
+.stage { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.stage:first-child { border-top: none; padding-top: 2px; }
+.stage .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); margin-top: 6px; flex: 0 0 auto; }
+.stage.done .dot { background: var(--pos); }
+.stage.now .dot { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.stage .body { flex: 1; }
+.stage .t { font-size: 13.5px; font-weight: 500; }
+.stage .s { font-size: 12px; color: var(--ink-2); }
+
+/* a leading glyph for a list row, so a ledger can be scanned by shape before it is read. Letters,
+   not an icon font: the mock must not promise an asset the app does not bundle. */
+.ava { width: 34px; height: 34px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+.ava.pos { background: #e3f1e7; color: var(--pos); }
+.ava.neg { background: #fbe7e6; color: var(--neg); }
+:root[data-theme="dark"] .ava.pos { background: #16311f; }
+:root[data-theme="dark"] .ava.neg { background: #3a1d1b; }
+
+/* a day's heading inside a ledger — not a card, because the rows below it are the card. */
+.dayhead { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--ink-2); padding: 2px 4px; }
+
+/* the one-line banner a screen uses to state a condition it is *in* (airplane mode, nothing
+   consented, an action that cannot be undone). A card would make it look like content. */
+.banner { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); color: var(--ink-2); }
+.banner.warn { background: var(--warn-wash); color: var(--warn); }
+.banner.bad { background: #fbe7e6; color: var(--neg); }
+:root[data-theme="dark"] .banner.bad { background: #3a1d1b; }
+
+/* an empty state: a sentence and one action, never a blank screen that reads as a failed read. */
+.empty { text-align: center; padding: 26px 16px; color: var(--ink-2); font-size: 13.5px; }
+.empty b { display: block; color: var(--ink); font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+
+/* the action pinned to the bottom of a form, so the primary action sits where the thumb is and
+   does not move as the form grows. */
+.actions { margin-top: auto; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.actions .alt { text-align: center; color: var(--accent); font-size: 13.5px; }
+
+/* a form field as the app draws it: label above, value large enough to read back. */
+.field { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; }
+.field .k { font-size: 11px; color: var(--ink-2); }
+.field .v { font-size: 15.5px; }
+.field .v.ph { color: var(--ink-3); }
+.field.flag { border-color: var(--warn); }
+.field .warnline { font-size: 11.5px; color: var(--warn); margin-top: 2px; }
+
+/* a donut, drawn with a conic gradient: the allocation screen's one figure is a proportion, and a
+   proportion is the one thing a bar cannot say as fast. */
+.donut { width: 104px; height: 104px; border-radius: 50%; flex: 0 0 auto; }
+.donut::after { content: ""; display: block; width: 62px; height: 62px; margin: 21px; border-radius: 50%; background: var(--surface); }
+.legend { font-size: 12.5px; display: flex; flex-direction: column; gap: 6px; }
+.legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 6px; }
+
+/* sparkline-free trend strip: bars a forecast can be read from without a chart library. */
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 42px; margin-top: 8px; }
+.spark i { flex: 1; background: var(--accent-wash); border-radius: 3px 3px 0 0; }
+.spark i.low { background: var(--warn-wash); }

@@ -1,0 +1,1218 @@
+REKHON (AI PERSONAL CFO): FULL APP DESIGN BRIEF FOR UX PILOT
+=============================================================
+
+Written: 2026-11-14
+Sources: the shipped app (every feature module's strings.xml, the theme files in
+:core:designsystem, and the navigation graph). Also docs/screens/SCREENS.md,
+docs/screens/USER_FLOW.md, the v2 design language and the v6 redesign
+(docs/design/redesign-v6/NOTES.md).
+
+HOW TO USE THIS FILE
+--------------------
+1. Paste PART A (the master context) into UX Pilot first. It covers the product,
+   the design system, the navigation shell and the rules every screen follows.
+2. Then paste one screen prompt from PART C at a time. Each one starts with
+   "Design the ... screen" and lists its layout top to bottom, the exact text to
+   show, and the states the screen needs.
+3. PART B is the sample data. Every screen uses the same invented household, so
+   the figures agree from one screen to the next. Paste it with Part A, or with
+   any screen that shows money.
+4. Labels, buttons, messages and empty states in "double quotes" are the
+   app's real wording from its strings files. Keep them word for word.
+   Screen titles written as questions ("How much can I spend?") come from
+   the v6 redesign. The shipped screen name is given beside each one.
+   Amounts inside quotes are sample data from Part B.
+   Text in [square brackets] is a note to the designer. Do not draw it.
+5. If UX Pilot limits prompt length, paste A1-A6 once, then send each screen
+   prompt with the line "Use the Rekhon design system from before."
+
+
+#####################################################################
+PART A: MASTER CONTEXT (paste this first)
+#####################################################################
+
+A1. WHAT THE APP IS
+-------------------
+App name: Rekhon. [The code also calls it "AI Personal CFO". Use "Rekhon" as
+the brand on every screen.]
+Platform: Android phone app, Material 3, portrait. Design at 360 x 800 (small
+Android) and check at 390 x 844.
+Market: India. Currency is the Indian rupee with Indian digit grouping:
+₹1,23,456.78 (lakh/crore grouping, never ₹123,456).
+Languages: English, Hindi (हिन्दी), Kannada (ಕನ್ನಡ) and Tamil (தமிழ்). Layouts
+must leave room for longer translated text.
+
+What it does: a full-time personal finance officer that lives on the phone. It
+records spending, works out what is safe to spend, forecasts the next 90 days,
+tracks budgets, goals, the emergency fund, accounts, investments, loans, cards
+and vehicles, and answers "can I afford this?". Every answer shows how it was
+worked out.
+
+Who it is for: a working adult in India with a salary, rent or EMIs, a credit
+card and some savings. They open the app with one hand, in under a minute,
+between other things: at a shop counter, on the bus after a salary SMS, or at
+9 pm when a card alert arrives.
+
+A2. THE PROMISES THE DESIGN MUST SHOW (the app's core rules)
+------------------------------------------------------------
+1. Privacy first. Everything is stored encrypted on the phone. Nothing about
+   the user's money leaves the device unless they turn a feature on. The app
+   works fully offline (airplane mode). Show this in the chrome with a small
+   status line such as "offline · all local".
+2. Numbers from math, words from AI. Every figure comes from a calculation
+   engine. The AI assistant only puts figures into sentences. It never invents
+   a number.
+3. Show the work. Every recommendation can show its inputs, the rule that
+   fired (a rule ID and version, e.g. "Rule RULE-EMF-MULT v1.0") and a
+   plain-language reason. Put this one tap away on the same card, as an inline
+   expandable "How do we know?" / "Show the working" section, never on a
+   separate screen.
+4. Advice, never orders. The app recommends and simulates. It never moves,
+   pays or invests money. Screens that could be mistaken for a payment carry a
+   line such as "Nothing has been paid or moved — this is arithmetic."
+5. Absence is a prompt, never a zero. Missing data shows a prompt ("Add this
+   card's limit and dates") or "Not worked out yet", never ₹0 or 0%.
+
+A3. VISUAL DESIGN SYSTEM
+------------------------
+Style: calm, trustworthy and plain. Flat surfaces. NO gradients anywhere. NO
+purple or violet anywhere (no hue between 255° and 320°). No glassmorphism, no
+3D, no stock illustrations of coins or piggy banks. Use one thin hairline
+border instead of drop shadows.
+
+Colours, light theme:
+  Ground (page background) ..... #EEF3F2
+  Surface (cards) .............. #FFFFFF
+  Raised (inner panels) ........ #F6FAF9
+  Border ....................... #D7E2E0
+  Divider rule ................. #E6EEEC
+  Text ......................... #0F1F1E
+  Muted text ................... #4E6160
+  Primary (Trust teal) ......... #00696E, text on it #FFFFFF
+  Status "Fine" / money in ..... #146C2E on #DCF3E2
+  Status "Careful" / warning ... #8A5000 on #FBEEDD
+  Status "Stop" / over / error . #BA1A1A on #FFE4E0
+  Status "Waiting" / neutral ... #4E6160 on #E8EEED
+
+Colours, dark theme:
+  Ground #0B1211 · Surface #141D1C · Raised #1A2423 · Border #2A3836
+  Rule #22302E · Text #E2ECEA · Muted #A9BCBA
+  Primary #4FD8DE, text on it #00363A
+  Fine #7DDC97 on #173022 · Careful #FFB86B on #2C2013
+  Stop #FFB4AB on #3A1714 · Waiting #A9BCBA on #22302E
+
+Chart palette (fixed order; these four colours are the four money buckets):
+  Light: Spend #008F96 · Bills #C45A00 · Safety #2D6FD2 · Dreams #C2306B
+  Dark:  Spend #1A9EA4 · Bills #D9782A · Safety #4F8AE6 · Dreams #DE5A8A
+Green means money in, or "Fine". Nothing else is green.
+A reference line on a chart (plan, even pace, floor) is muted text colour,
+1.5 px, and is named in words beside it.
+
+Typography: Roboto, five sizes only.
+  The answer (one per screen) .. 40 / Bold 700
+  Screen title (a question) .... 22 / SemiBold 600
+  Row value (amounts in rows) .. 17 / Medium 500, tabular figures
+  Body and row title ........... 16 / Regular 400 or Medium 500
+  Secondary line, labels ....... 14 / Regular 400
+  Chart axis only .............. 13 / Regular 400
+Nothing except a chart axis is smaller than 14. Amounts always use tabular
+(monospaced) figures so columns line up.
+
+Spacing and shape:
+  4 dp base grid: 4, 8, 16 (card padding and screen edge), 24 (between
+  sections), 32 (above the main button).
+  Card corner 20 dp · input corner 10 dp · chip corner 8 dp or fully round ·
+  button corner 16 dp.
+  Minimum touch target 48 dp. Chips at least 44 dp tall.
+  No fixed heights: every layout must still work at 200% font size.
+
+A4. THE SEVEN DESIGN MOVES (apply to every screen)
+--------------------------------------------------
+1. One answer per screen. The title is the question the screen answers (e.g.
+   "How much can I spend?"). The single most important figure is the largest
+   thing on the screen (40 Bold).
+2. A meaning line under every figure. Example: "₹28,670" with "About ₹1,690 a
+   day for the 17 days left, after rent, EMIs and planned savings" under it.
+3. The work is one tap away: an inline "How do we know?" disclosure on the
+   card, listing the inputs, the rule ID and version, and when it was worked
+   out.
+4. Pace is drawn, not described. One bar shows spent, an "even pace by today"
+   marker, and any overshoot in the warning colour. The projection stays in
+   words.
+5. One primary action per screen: one filled teal button. Everything else is a
+   text button or outlined button. Use chips instead of dropdowns where they
+   fit.
+6. Trust in the chrome: "offline · all local", consent dates shown, and the
+   erase page saying what it cannot reach.
+7. Calm surfaces: two surface levels, hairline borders, generous white space.
+
+Non-negotiables:
+  - Colour never carries meaning alone. Every status colour comes with a word
+    ("Over budget", "Fine") or a sign (+ / −).
+  - Money in shows "+₹", money out shows "−₹".
+  - Privacy blur: one tap hides every amount on screen and replaces it with a
+    blurred bar (screen-reader label "Amount hidden"). Design every money
+    screen in a blurred state too.
+  - Every screen needs: light, dark, 200% font, empty state, loading state,
+    and error state.
+  - Use only invented demo data (Part B). Never real people or brands.
+
+A5. NAVIGATION SHELL (bottom bar with 5 tabs)
+---------------------------------------------
+[The shipped app today uses one dashboard with 12 equal links stacked on it,
+plus a floating + button. The project's own audit calls that stack its main
+design failure. Design the 5-tab structure from the latest redesign proposal
+(v6, docs/design/redesign-v6) instead. Note: the case study took v4 forward
+(Home · Money · Plan · Reports · You), and v6 was built later from feedback
+on v2-v5. Neither has an ADR yet, so swap the tab names if v4 is the one you
+want.]
+
+Bottom navigation bar, 5 slots:
+  1. Today  - right now: what is safe to spend, what needs attention, the
+              assistant.
+  2. Money  - what happened and what I have: transactions, accounts,
+              investments.
+  3. ＋      - centre slot, a larger round teal button. Opens the "Add" sheet
+              (add a transaction). It holds no screens of its own. After
+              saving, the user returns to the tab they were on. A long press
+              opens "Quick actions".
+  4. Plan   - what I will do: budgets, goals, emergency fund, order of
+              operations, purchase advisor, what-if simulators, investing
+              day, vehicles.
+  5. Me     - settings, categories, privacy and consents, backup, language,
+              erase, help.
+
+Rules:
+  - Each tab keeps its own back stack. Switching tabs keeps the depth of the
+    other tab.
+  - Every screen is at most 3 taps from a tab.
+  - A link hangs off the thing it explains: the spending bar opens Budgets, an
+    account row opens that account, an insight opens the screen that proves
+    it. Never a row of equal-weight link chips.
+  - When a screen was opened from a notification or the home-screen widget,
+    show one small line under the title naming why, e.g. "From your 9 pm card
+    alert".
+  - No bottom bar on: onboarding, the lock screen, full-screen sheets and the
+    erase page.
+
+Top app bar: back arrow (on inner screens), the screen title, and on main tab
+screens an eye icon "Hide amounts" (privacy blur toggle) plus a bell icon for
+Alerts on Today.
+
+Global banner (only in demo mode): a slim full-width banner pinned at the top:
+"Sample data — none of this is yours" with a text button "Exit demo".
+
+A6. RECURRING COMPONENTS
+------------------------
+- Amount text: tabular figures, Indian grouping, + / − sign, blur-able.
+- Status chip: a word on a tinted background (Fine / Worth knowing / Breaks;
+  On track / Behind; Done / Do this / Waiting).
+- Pace bar (bullet bar): a track, a filled spent part, a thin vertical "today
+  / even pace" tick, and an overshoot segment in the warning colour.
+- Segmented proportion bar: one horizontal bar split into coloured parts with
+  a legend that has words and percentages.
+- Line chart against a pace line: one line, today labelled, a muted reference
+  line named in words.
+- "How do we know?" disclosure: a text button on a card that expands an
+  inner raised panel with inputs, the rule ID + version, the engine name, and
+  "worked out 14 Nov, 06:00".
+- Evidence footer line, small muted: "From AI-FCT v1.1 · RULE-FCT-CRUNCH v1.0"
+  [format: From <engine> v<version> · <rules>].
+- Insight card: one sentence of finding, one sentence of suggested action,
+  the evidence line, and two text buttons, "Later" and "Dismiss".
+- Bottom sheet editor: title, fields, primary "Save", text "Cancel".
+- Disclaimer line: small muted text at the bottom of advice screens.
+- PIN field: 4 to 6 digit boxes.
+
+
+#####################################################################
+PART B: SAMPLE DATA (one invented household, used on every screen)
+#####################################################################
+Today's date in the mockups: Saturday 14 November 2026 (day 14 of 30).
+Display name: Priya. Time zone: Asia/Kolkata.
+
+Income: salary ₹95,000 a month, lands on the 1st.
+Rent: ₹22,000 on the 1st. Car loan EMI: ₹9,800 on the 5th.
+Safe-to-spend buffer: 5% of income = ₹4,750 (rule RULE-STS).
+Forecast buffer (the "don't go below" line): ₹5,000 (rule RULE-FCT-CRUNCH).
+Typical monthly surplus: ₹19,000.
+
+Safe to spend this month: ₹28,670
+  Income ₹95,000
+  − Held back as a buffer ₹4,750
+  − Already spent ₹31,180
+  − Scheduled payments ₹4,500
+  − Bills still due ₹6,900
+  − Planned savings ₹19,000
+  = ₹28,670  ("About ₹1,690 a day for the 17 days left")
+
+Accounts:
+  Salary account (Bank account) ............. ₹1,42,350
+  Cash (Cash) ............................... ₹3,200
+  Everyday card (Credit card) ............... −₹8,640 owed; limit ₹1,50,000
+      (6% used); statement day 1, due day 22; minimum due ₹930; rate 36% a year
+  Car loan (Loan) ........................... −₹3,46,000; 9.5% a year;
+      next EMI ₹9,800 on 5 Dec (₹7,060 principal · ₹2,740 interest)
+  Mutual funds (Investment) ................. ₹2,64,000 across 2 holdings
+  Gold (Gold) ............................... ₹88,000
+Net worth: ₹1,42,910
+
+Holdings (inside "Mutual funds"):
+  Nifty 50 index fund (Equity) ... ₹1,98,000 · 812.4 units at ₹243.72 ·
+      ₹1,60,000 invested · ₹38,000 gain
+  Short-term debt fund (Debt) .... ₹66,000 · 1,905.1 units at ₹34.64 ·
+      ₹60,000 invested · ₹6,000 gain
+  Return: "11.8% a year over 912 days, from 6 cash flows"
+  Priced: "As of 13 Nov - 1 day old"
+Allocation (all investable): Equity ₹1,98,000 (56%) · Debt ₹66,000 (19%) ·
+  Gold ₹88,000 (25%) = ₹3,52,000 invested.
+  Flag: "Gold is 25% of your portfolio, above the 10% we flag at".
+
+Budgets for November (planned total ₹27,000, spent ₹20,300):
+  Groceries .... ₹7,900 of ₹12,000 · even pace by today ₹5,600 · Ahead of pace ·
+                 projected about ₹16,900, over budget
+  Eating out ... ₹4,300 of ₹5,000 · 86% used · projected about ₹9,200, over
+  Fuel ......... ₹1,650 of ₹4,000 · On pace · even pace ₹1,870 · projected ₹3,540
+  Shopping ..... ₹6,450 of ₹6,000 · Over budget
+  No budget: Medical ₹1,200
+  Suggested: Mobile & internet ₹1,100 a month ("You usually spend about ₹1,100
+  a month here.")
+
+Emergency fund: a month of essentials ₹38,000 × 6 months = target ₹2,28,000.
+  Set aside ₹1,45,550 (Salary account + Cash). 3.8 months of cover.
+  ₹82,450 still to find. "₹8,250 a month closes it over 10 months".
+  Status: Building up.
+
+Goals:
+  Kerala trip .. target ₹60,000 by 31 Mar 2027 · ₹24,000 saved (₹18,000 backed
+                 by linked transfers, ₹6,000 typed in) · needs ₹8,000 a month ·
+                 plan ₹4,000 a month · Behind · at ₹4,000 a month you get there
+                 in Aug 2027
+  New laptop ... target ₹90,000 by 31 Dec 2027 · ₹15,000 saved · needs
+                 ₹5,800 a month · plan ₹6,000 a month · On track
+
+Next 90 days: lowest point ₹21,400 on 28 Dec (likely between ₹14,900 and
+  ₹27,800). Stays above the ₹5,000 buffer every day.
+  Coming in ₹2,85,000 · Going out ₹1,26,600 · Everyday spending ₹96,000.
+  Upcoming: card bill ₹8,640 on 22 Nov · rent ₹22,000 on 1 Dec · car EMI ₹9,800
+  on 5 Dec · car insurance about ₹14,200 on 18 Dec (predicted from your vehicle).
+
+Financial health: 64 of 100 · Fair. Biggest lever: your emergency runway, up
+  to +9 points.
+
+Vehicles: Family car (Hatchback), odometer 27,850 km, about 1,150 km a month;
+  next service around 20 Jan 2027 at about 30,000 km; expect ₹4,200 to ₹6,800,
+  based on what you have paid before; insurance renewal due in 34 days.
+  Scooter (Two-wheeler): PUC renewal expired 6 days ago.
+
+Recent transactions:
+  14 Nov  Fresh Mart (Groceries) −₹1,240 · From a receipt
+  14 Nov  Corner Café (Eating out) −₹380 · From a bank SMS
+  13 Nov  City Fuels (Fuel) −₹1,650 · Manual
+  13 Nov  Transfer · Salary account → Everyday card ₹5,000
+  12 Nov  Wellness Pharmacy (Medical) −₹1,200 · From a receipt
+  01 Nov  Salary +₹95,000 · Recurring
+
+[All names and figures are invented. Keep them consistent across screens.]
+
+
+#####################################################################
+PART C: SCREEN PROMPTS
+#####################################################################
+Order: C1 getting in · C2 Today tab · C3 Money tab · C4 ＋ add · C5 Plan tab ·
+C6 Me tab · C7 sheets and dialogs · C8 extra screens from the redesign ·
+C9 widget and notifications.
+
+=====================================================================
+C1. GETTING IN
+=====================================================================
+
+---------------------------------------------------------------------
+SCREEN 1: ONBOARDING (6 steps, first launch only, no bottom bar)
+---------------------------------------------------------------------
+Design the Rekhon onboarding flow: 6 full-screen steps with a progress
+indicator "Step 1 of 6" at the top, "Back" (text) bottom-left and "Next"
+(filled teal) bottom-right. The last step's button is "Finish". Optional steps
+show a text button "Skip for now". Each step scrolls so it survives 200% font.
+While saving: "Saving your setup…". Error: "We could not save your setup.
+Please try again." with "Dismiss".
+
+Step 1, Welcome:
+  Title "Your money, on your phone"
+  Body "A full-time CFO for your finances — it tracks, forecasts, advises, and
+  always shows its working."
+  Card "Our privacy pledge" with a shield or lock icon: "Everything is stored
+  encrypted on this device. Nothing about your money is sent anywhere unless
+  you turn a feature on yourself, and you can turn it back off at any time.
+  The app works fully offline."
+  Second card "Just want a look first?": "Explore the whole app on a sample
+  household's finances — no setup, and nothing of yours entered. The sample
+  data is clearly marked while you browse, and leaving the demo erases every
+  bit of it." Outlined button "Explore with sample data" (goes straight to
+  Today with the demo banner).
+
+Step 2, Read bank messages? (optional opt-in):
+  Title "Read bank messages?"
+  Body "If you turn this on, the app reads transaction alerts from banks and
+  UPI apps to fill in your spending automatically."
+  Bullet "What it reads: the amount, the merchant, the date and the account —
+  only from messages sent by banks and payment apps. It never reads personal
+  messages."
+  Bullet "All of this happens on this device. No message ever leaves your
+  phone."
+  Switch "Read transaction messages" (off by default).
+  Footnote: "This is optional, and nothing is read until you turn it on. You
+  can change it later in Me → What the app may use." [The shipped text still
+  says "this build has no settings screen". That is out of date. Use this
+  corrected line.]
+
+Step 3, About you:
+  Title "About you", subtitle "Kept on this device only."
+  Field "What should we call you?" (Priya)
+  Chips "Currency" (₹ INR selected, with "Selected")
+  Field "Time zone" (Asia/Kolkata) with help text "This decides when your day
+  and month roll over, so budgets and due dates line up with your life rather
+  than your phone."
+
+Step 4, Lock the app (optional):
+  Title "Lock the app"
+  Body "Add a lock so that whoever picks up your phone cannot open your
+  finances."
+  Note "Your PIN never leaves this device and is never stored as you typed it.
+  If your phone supports fingerprint or face unlock, you can use that too."
+  Switch "Require a PIN to open the app". When on, show two PIN fields
+  "Choose a PIN" and "Enter it again", with help "4 to 6 digits. There is no
+  way to recover it, so pick something you will remember."
+  Errors: "A PIN needs 4 to 6 digits." / "Those two PINs are different."
+
+Step 5, A head start (optional):
+  Title "A head start (optional)"
+  Body "Three rough figures let the app suggest budgets and an emergency-fund
+  target straight away. Estimates are fine, and you can skip this entirely."
+  Three ₹ fields: "Monthly income" (95,000), "Rent or EMI each month" (31,800),
+  "Typical savings each month" (19,000).
+  Live summary card "What we'll set up": a segmented bar Needs / Wants /
+  Savings with ₹ amounts; "Emergency fund target" with "6 months of your needs
+  budget."; "Rent and EMIs take 33% of your income." + "That is within the
+  guideline." [Other states: "That is above the usual guideline of 40%." and
+  "That is high enough that most lenders would refuse more credit."]
+  Footer "Based on RULE-50-30-20 v1.0" and "You can change any of this later."
+
+Step 6, Your first account:
+  Title "Your first account"
+  Body "Add the account you use most. You can add the rest later, and skip
+  this entirely by leaving the name blank."
+  Chips: "Bank account" · "Cash" · "Credit card" · "Investment"
+  Field "Account name" (Salary account)
+  Field "Opening balance (optional)" with help "What it holds right now. For a
+  credit card, enter what you owe as a negative amount."
+  Button "Finish".
+
+Mood: welcoming, quiet and trustworthy, with lots of white space. The privacy
+pledge is the visual hero of step 1.
+
+---------------------------------------------------------------------
+SCREEN 2: APP LOCK (gate drawn over the app, no bottom bar)
+---------------------------------------------------------------------
+Design the Rekhon lock screen. It must show NOTHING about the user: no
+balance, no name, no figure.
+  Centered lock icon, title "Locked", body "Enter your PIN to open your
+  finances."
+  PIN boxes labelled "PIN" (4-6 digits) with a numeric keypad.
+  Filled button "Unlock". Text button with fingerprint icon "Use fingerprint
+  or face".
+  Error state: "That PIN is not right." plus "2 attempts left before a
+  timeout".
+  Locked-out state: "Too many attempts. Try again in 30 seconds." with the
+  keypad disabled.
+  System biometric prompt (reference only): "Unlock Rekhon" / "Confirm it's
+  you to see your finances." / "Use PIN". [The shipped prompt still says
+  "Unlock AI Personal CFO". Use the Rekhon name.]
+
+=====================================================================
+C2. TODAY TAB
+=====================================================================
+
+---------------------------------------------------------------------
+SCREEN 3: TODAY (the home dashboard)
+---------------------------------------------------------------------
+Design the Rekhon "Today" screen, the home tab. Title: "How much can I
+spend?" Small status line under the app bar: "offline · all local". Top-right:
+eye icon "Hide amounts" and bell icon (Alerts).
+
+Top to bottom:
+1. HERO CARD "Safe to spend"
+   Answer: ₹28,670 (40 Bold).
+   Meaning line: "About ₹1,690 a day for the 17 days left, after rent, EMIs and
+   planned savings."
+   A small line chart of the month: money left by day, today marked, against a
+   muted "even pace" line named in words.
+   Disclosure "How do we know?" expands the breakdown:
+     Income +₹95,000 · Held back as a buffer −₹4,750 · Already spent −₹31,180 ·
+     Scheduled payments −₹4,500 · Bills still due −₹6,900 · Planned savings
+     −₹19,000. [Optional row when overspent: "Beyond the plan".]
+2. "Your next best rupee" card: "Pay off high-interest debt" · "Suggested this
+   month: ₹8,640". Link "See the full order" → Order of operations.
+3. "Your budget this month": a pace bar "₹20,300 of ₹27,000 spent" with a
+   today tick, plus "2 categories need attention". The whole card links to
+   Budgets.
+4. "What needs attention", 1 to 3 insight cards, ranked. Example:
+   "Your emergency fund is ₹82,450 short of its target. ₹8,250 a month closes
+   it." Action: "Set up the monthly top-up." Evidence line "From AI-EMF v1.0 ·
+   RULE-EMF-MULT v1.0". Buttons "Later" / "Dismiss".
+   Other insight types to design: money running short ("Money runs short on 28
+   Dec: about ₹3,900 left, under your ₹5,000 buffer." / "Move money in
+   before that day, or move a payment after it."), category over budget,
+   goal falling behind, seasonal ("Diwali looks dearer…"), health lever.
+5. "The next 90 days": "Lowest point: ₹21,400 on 28 Dec (likely between
+   ₹14,900 and ₹27,800)" + "Stays above your ₹5,000 buffer every day." +
+   "Coming in ₹2,85,000 · Going out ₹1,26,600 · Everyday spending ₹96,000".
+   Links to the "Next 90 days" screen.
+6. "Net worth" ₹1,42,910 with a meaning line, linking to Accounts.
+7. "Financial health": "64 of 100 · Fair" + "Biggest lever: your emergency
+   runway — up to +9 points". Expands to five pillars: Liquidity & emergency ·
+   Debt health · Spending discipline · Goals & future · Protection & growth,
+   each with a score out of 100 and its weight.
+8. "This month, actually": "Needs ₹… · Wants ₹… · Kept ₹…" as a segmented bar.
+9. "Recent activity": 3 latest transactions, linking to Transactions.
+10. An entry card "Ask your CFO" with a text field look-alike → Assistant.
+
+States: loading ("Working out your position…"), error ("Something went wrong.
+Pull to refresh."), first-day empty ("Not worked out yet — record this month as
+income and we will work it out."), privacy blur on (all amounts blurred), demo
+mode (banner at top), and a "money runs short" variant where the 90-day card
+uses the Stop colour and "Below your ₹5,000 buffer on 3 days, first on
+28 Dec." Also design the dark theme.
+
+---------------------------------------------------------------------
+SCREEN 22: ASSISTANT ("Ask your CFO", reached from Today)
+---------------------------------------------------------------------
+Design the Rekhon assistant chat screen. Title "Ask your CFO".
+  Intro line (muted): "Ask about your own money. Every figure comes from an
+  engine in this app — the assistant only puts it into words, and anything it
+  cannot back up is not shown."
+  Empty state: "Nothing asked yet. Try one of these." with suggestion chips:
+  "Where did my money go?" · "What is my balance?" · "Will I run out in 90
+  days?" · "Am I on budget?" · "What am I saving for?" · "Can I afford this?" ·
+  "How am I doing?" · "Prepay or invest?" · "What is on my buy list?" · "When
+  is the service due?"
+  Conversation: the user bubble is labelled "You asked". Answer card example:
+  "No. Your lowest day is 28 Dec at about ₹21,400, still above your ₹5,000
+  buffer." Under it, a muted evidence row: "From AI-FCT v1.1 · on-device
+  model" and "Checked against 3 engine figures", with the figures shown as
+  small chips.
+  Refusal card variants (calm, not an error colour):
+   - "I can't help with that one — no stock tips, tax filing or legal advice.
+     Here is what I can do." + chips
+   - "I do not have enough recorded yet to answer that honestly."
+   - "I had an answer, but it contained a figure I could not trace to an
+     engine — so I did not show it."
+   - "The assistant is not available right now, so I would rather say nothing
+     than guess."
+  Bottom: input "Ask something" + send button "Ask". Overflow menu item
+  "Forget this conversation". Footer line "The assistant reads and explains.
+  It never moves money."
+
+=====================================================================
+C3. MONEY TAB
+=====================================================================
+
+---------------------------------------------------------------------
+SCREEN 6: TRANSACTIONS (Money tab, first screen)
+---------------------------------------------------------------------
+Design the Rekhon transaction ledger. Title "Where did money go?" (screen name
+"Transactions"). Top actions: "Search" field, "Filters" button, "Categories"
+text button.
+  List grouped by day, newest first. Each day header shows the date and "Total
+  for the day" net amount on the right.
+  Row: category icon, merchant name, category name (or "Uncategorised"), source
+  badge (Manual / From a receipt / From a bank SMS / Recurring / Imported /
+  Balance adjustment / Sample data), amount with sign (−₹1,240 in text colour,
+  +₹95,000 in Fine green with +). Transfer rows read "Transfer · Salary account
+  → Everyday card" and do not change the day total. Scheduled rows have a
+  "Scheduled" chip.
+  A suggestion card at the top: "Looks like a repeat" · "Music subscription ·
+  ₹649 · 3 payments · Next due 12 Dec · Monthly" with "Yes, it repeats" /
+  "Not recurring".
+  Filters sheet: Account, Type (Spending / Income / Transfer / Adjustment),
+  Tag, "Filter by source", Min amount, Max amount, "Clear".
+  Selection mode (long-press): app bar "2 selected", actions "Category",
+  "Tags", delete; snackbar "2 deleted" with "Undo"; "Leave selection".
+  Empty: "No transactions yet. Tap + to add your first one."
+  No filter results: "Nothing matches those filters."
+  Tapping a row opens the Transaction detail sheet (C7).
+
+---------------------------------------------------------------------
+SCREEN 10: ACCOUNTS
+---------------------------------------------------------------------
+Design the Rekhon accounts list. Title "What do I have?" (screen name
+"Accounts"). Answer at the top: net worth ₹1,42,910 with a meaning line
+"What you own minus what you owe, across 6 accounts."
+  Rows grouped (Cash & bank · Cards & loans · Investments & assets), each with
+  a type icon, name, "opened with ₹…" muted line, and the current balance
+  (worked out from transactions):
+   - Salary account ₹1,42,350
+   - Cash ₹3,200
+   - Everyday card −₹8,640, with a meter "₹8,640 of ₹1,50,000 used now · 6%"
+     and "Due 22 Nov"
+   - Car loan −₹3,46,000 with "Next EMI ₹9,800 on 5 Dec" and "₹7,060 principal
+     · ₹2,740 interest"
+   - Mutual funds ₹2,64,000 "across 2 holdings" with button "Holdings"
+   - Gold ₹88,000
+  Row overflow: "Edit account", "Reconcile", "Close account", "Delete".
+  Missing-data prompts instead of zeros: a card with no terms shows "Add this
+  card's limit and dates"; a loan with no terms shows "Add this loan's amount,
+  rate and tenure"; an empty investment shows "Add what this account holds".
+  Under the list: "See allocation" (only when something investable exists),
+  toggle "Show closed accounts" (closed rows carry a "Closed" chip).
+  Primary button: "Add account".
+  Empty: "No accounts yet" / "Add a bank account, a card or a loan and the app
+  can start tracking what you actually have."
+  Account types to give icons: Bank account, Cash, Credit card, Loan,
+  Investment, Gold, Crypto, Property, Vehicle, Money owed to you, Money you owe.
+
+---------------------------------------------------------------------
+SCREEN 11: ACCOUNT EDITOR (create and edit share one screen)
+---------------------------------------------------------------------
+Design the Rekhon account editor form. Title "New account" or "Edit account".
+  Field "Name" (hint "What you call it, e.g. Salary account").
+  "Type" as chips (11 types above).
+  "Bank or provider (optional)".
+  "Opening balance" with help "What it held when you started tracking it. The
+  current balance is worked out from your transactions." For a card or loan:
+  "For a card or a loan, enter what you owe as a negative amount."
+  Switch "Count towards net worth" + help "Turn this off for an account you use
+  but do not own — a company card, or one you hold for someone else."
+  When the type is Credit card, show the section "Card details": Credit limit,
+  Statement day, Due day, Last statement amount, Minimum due, "Annual interest
+  rate (%)", with help "The limit and both days are needed together…".
+  When the type is Loan, show the section "Loan details": "Loan amount",
+  "Interest rate (%)", "Tenure (months)", "First EMI date", "Your bank's EMI
+  (optional)", with help "Leave the EMI blank and the app calculates it".
+  Buttons: "Save" (primary), "Cancel".
+  Error: "Check what you entered - the name, the amounts, and any dates or
+  days."
+  Design two variants: a new bank account, and an existing car loan with
+  terms filled in.
+
+---------------------------------------------------------------------
+SCREEN 12: HOLDINGS (inside one investment account)
+---------------------------------------------------------------------
+Design the Rekhon holdings screen for the "Mutual funds" account. Title "Did my
+investments grow?" (screen name "Holdings").
+  Answer: ₹2,64,000 with "₹44,000 gain on ₹2,20,000 invested" and a return
+  line "11.8% a year · over 912 days, from 6 cash flows".
+  Holding rows: name, asset class chip (Equity / Debt / Gold / Crypto / Cash /
+  Property / Other), "812.4 units at ₹243.72", "₹1,60,000 invested", "₹38,000
+  gain" (+ and green), "Priced As of 13 Nov - 1 day old".
+  Unpriced holding variant: "Not valued yet - add a price per unit" (never a
+  loss).
+  Return edge cases: "A return needs at least two dated amounts", "Add a price
+  per unit, or a sale, to see a return".
+  Buttons: "Add a holding" (primary), per row "Add a purchase or sale",
+  "Delete".
+  Disclaimer at the bottom: "This screen analyses and explains what you
+  already own. It does not recommend specific securities or funds, and it is
+  not SEBI-registered investment advice. Every figure here is computed…"
+  Empty: "Nothing here yet. Add a fund, a stock or a deposit and the app can
+  work out what it is worth and what it has returned."
+
+---------------------------------------------------------------------
+SCREEN 13: ALLOCATION
+---------------------------------------------------------------------
+Design the Rekhon allocation screen. Title "Is too much in one place?" (screen
+name "Allocation").
+  Answer: "₹3,52,000 invested".
+  One segmented bar: Equity 56% · Debt 19% · Gold 25% (chart palette colours),
+  with a legend: "Equity, ₹1,98,000, 56% of the portfolio" etc.
+  Coverage line (when needed): "Based on 4 of 5 holdings - one has no price
+  yet".
+  Section "Worth a look": a flag card in the Careful colour: "Gold is 25% of
+  your portfolio, above the 10% we flag at" + "Rule RULE-GOLD-CAP v1.0".
+  When nothing is flagged: "Nothing is over the limits we check."
+  States: "Nothing invested yet" / "Add an investment, gold or crypto account
+  and what it holds, and the split will appear here."; "Nothing is priced
+  yet" / "…We will not guess a value you have not given us."
+  Button "Done".
+
+=====================================================================
+C4. ＋ ADD (centre tab)
+=====================================================================
+
+---------------------------------------------------------------------
+SCREEN 5: ADD TRANSACTION (opened by the centre ＋)
+---------------------------------------------------------------------
+Design the Rekhon add-transaction sheet (full height). Title "What did you
+spend?" (screen name "Add transaction"). Goal: record a common expense in 3
+taps or fewer. The amount field is focused with the number keypad already up.
+  Segmented toggle: "Expense" · "Income" · "Transfer".
+  Big amount field "Amount" (hint 0.00, ₹ prefix, 40 Bold).
+  "Account" chip row (preselected, hidden if only one account). For Transfer:
+  "From" and "To".
+  "Category" chip row with an AI suggestion chip: "Suggested: Groceries · rule
+  CLS-CAT-004" and a small "Not this".
+  "Date" (chip "Today") and time (chip "Now").
+  "Merchant (optional)", "Note (optional)".
+  Expandable "Split into lines": line rows with "Line amount", "Remaining",
+  "Add line", "Split evenly", and error "The lines must add up to the amount."
+  Two quiet entry rows near the top: camera icon "Scan a receipt" and message
+  icon "From your bank messages".
+  Primary button "Save", text "Cancel".
+  States: empty, filled, no account ("Add an account before recording a
+  transaction."), error ("Check the amount and try again.").
+
+---------------------------------------------------------------------
+SCREEN 7: RECEIPT REVIEW
+---------------------------------------------------------------------
+Design the Rekhon receipt review screen. Title "Did you add this already?"
+(screen name "Check the receipt").
+  Step A, capture: "Take a photo of the receipt, or pick one you already
+  have." Buttons "Take photo" (primary) and "Choose photo". Note: "Read on
+  this phone. The photo never leaves it."
+  Step B, scanning: the receipt thumbnail + "Reading the receipt…".
+  Step C, review: the receipt thumbnail at the top, then editable fields
+  "Amount" ₹1,240.00, "Date" 2026-11-14, "Merchant" Fresh Mart, "GST" ₹59.05,
+  "Account". A field the scanner was unsure of gets a red outline and the
+  helper "Check this — we weren't sure".
+  Duplicate variant: a card "Looks like you already have this" showing the
+  matching ledger row (Fresh Mart · 14 Nov · −₹1,240) with buttons "Attach to
+  this one" (primary) and "No, save a new one".
+  Buttons "Save", "Cancel", "Use a different photo".
+
+---------------------------------------------------------------------
+SCREEN 8: BANK-ALERT DRAFTS
+---------------------------------------------------------------------
+Design the Rekhon bank-SMS drafts screen. Title "Are these yours?" (screen
+name "From your bank messages").
+  Note: "Read on this phone. Your messages never leave it, and we only keep
+  what we worked out."
+  Draft cards: sender + time "VK-BANKXX · 14 Nov, 09:12", direction chip
+  "Money out" / "Money in", "Amount" ₹649, "Paid to" Music subscription,
+  "Account ending 4821", "Which account" picker. Low-confidence card:
+  "Check this one — we weren't sure" (Careful colour + word).
+  Per card: "Add it" (filled) and "Not this one" (text). Footer "Done".
+  States:
+   - Consent off: "SMS parsing is off" / "Reading bank alerts is off, so
+     nothing is read." + link "Turn it on in Me → What the app may use".
+     [Shipped copy says there is no settings screen. That is out of date.]
+   - Permission needed: "One more step" / "Android needs to let us read your
+     messages. We only look at bank alerts, and only on this phone." +
+     "Allow".
+   - Empty: "Nothing to review" / "Check your messages for anything we can
+     turn into a transaction." + "Check messages"; after a scan: "No new bank
+     alerts since we last looked."
+
+=====================================================================
+C5. PLAN TAB
+=====================================================================
+
+---------------------------------------------------------------------
+SCREEN 4: ORDER OF OPERATIONS (Plan tab, first screen)
+---------------------------------------------------------------------
+Design the Rekhon order-of-operations screen. Title "Where should spare money
+go?" (screen name "Where your money should go").
+  Intro: "Each step is filled before the next one. The amounts are suggestions
+  — nothing moves unless you move it."
+  Basis line: "Based on your typical monthly surplus of ₹19,000."
+  A segmented bar showing how the ₹19,000 splits across the steps this month.
+  A vertical stepper with 8 steps. Each shows "Step N · <name>", a status chip,
+  a reason, amounts and the rule:
+   1. Build a starter buffer — "Done" — "You already have a starter buffer you
+      can reach instantly."
+   2. Capture your EPF and VPF — "Can't check yet" — "The app can't see your
+      EPF contributions yet, so this step is skipped."
+   3. Pay off high-interest debt — "Do this" — "Everyday card · ₹8,640 owed ·
+      36.00% a year" — "Suggested this month: ₹8,640" — "Paying off debt at
+      this rate is a guaranteed return at that rate. Nothing else reliably
+      beats it."
+   4. Complete your emergency fund — "Do this" — "Suggested this month:
+      ₹10,360" · "Needed: ₹82,450" — link "Open your emergency fund".
+   5. Use your tax-saving limits — "Can't check yet".
+   6. Fund your goals — "Do this" — "Suggested this month: ₹0" · "Needed:
+      ₹13,800" — "Your goals need this much this month to stay on track." —
+      link "Open your goals". [Steps 3 and 4 use the whole ₹19,000 this
+      month. The status "Waiting on your emergency fund" appears only when
+      the fund is below its 3-month minimum.]
+   7. Consider paying down mid-rate debt — "Doesn't apply to you".
+   8. Low-rate debt: prepay or invest? — "Needs a comparison" — "Car loan ·
+      ₹3,46,000 owed · 9.50% a year" — "At this rate, prepaying and investing
+      are a genuine toss-up. No amount is suggested until the app can compare
+      them for you."
+  Status chip set: Do this · Done · Waiting on your emergency fund · Can't
+  check yet · Doesn't apply to you · Your call · Needs a comparison.
+  Variant: a card with no rate entered shows "Everyday card · ₹8,640 owed ·
+  rate not entered" with the link "Add the card's rate in Accounts".
+  Footer: "Rules: …" and disclaimer "Advice, not instructions. The app never
+  moves your money."
+
+---------------------------------------------------------------------
+SCREEN 14: BUDGETS
+---------------------------------------------------------------------
+Design the Rekhon budgets screen. Title "Will my budgets last the month?"
+(screen name "Budgets").
+  Alert banner at the top: "1 category is over budget this month" and "1
+  category has used 80% or more of its budget".
+  Section "This month's plan": one card per budget with a pace bar (spent fill,
+  even-pace tick for today, overshoot in Careful/Stop):
+   Groceries: "₹4,100 left of ₹12,000" · "Ahead of pace — even spending would
+   be ₹5,600 by today" · "At this rate you'll finish around ₹16,900 — over
+   budget".
+   Eating out: band chip "86% used".
+   Fuel: "On pace — even spending would be ₹1,870 by today" · "At this rate
+   you'll finish around ₹3,540".
+   Shopping: band chip "Over budget" (Stop colour + words).
+  Rollover variant line: "Spent this month · ₹600 carried over".
+  Early-month line: "Too early in the month to project an ending".
+  Section "Spending with no budget": Medical ₹1,200 "Spent this month, with
+  nothing planned" + "Set a budget".
+  Section "Suggested for you": "Based on what you've actually spent. Nothing
+  changes until you accept one." Card: Mobile & internet ₹1,100 "You usually
+  spend about ₹1,100 a month here." + "Rule RULE-BUD-SUGGEST v1.0" + button "Use this
+  budget". Seasonal variant: "…plus 15% for Diwali."
+  Card "Last month's review" (dismissible "Got it"): "You planned ₹27,000 and
+  spent ₹29,400 in total." + per-category "₹6,900 spent of ₹6,000 planned — 15%
+  over" + "Suggested for this month: ₹6,500".
+  Row actions "Change", "Remove". Primary button "Set a budget".
+  Empty: "Nothing planned yet" / "A budget is a number you choose for a
+  category, and the app tells you how the month is going against it…"
+
+---------------------------------------------------------------------
+SCREEN 15: GOALS
+---------------------------------------------------------------------
+Design the Rekhon goals screen. Title "What am I saving for?" (screen name
+"Your goals").
+  Card "This month's plan": "Your goals need ₹13,800 a month more than you have
+  spare." + basis "₹19,000 spare a month — the middle of your last 6 closed
+  months" + "₹19,000 of that goes first to your starter buffer, high-interest
+  debt and emergency fund, leaving ₹0 for goals." + "Rule RULE-EMERG-FIRST
+  v1.0". [Feasible variant: "Your goals fit inside what you have spare."]
+  Goal cards, each with a pace bar (saved vs target, a "today" tick for where
+  it should be):
+   Kerala trip — chip "Behind" — "₹24,000 of ₹60,000 saved" — "Needed by 31 Mar
+   2027" — "₹8,000 a month" — "₹4,000 a month more than your own monthly plan"
+   — "At ₹4,000 a month you get there Aug 2027" — horizon "Under 3 years —
+   savings, an FD, or paying down debt" — ghost note "₹6,000 of this is your
+   own claim, with nothing linked to back it." — link "What is behind this
+   figure" → Goal detail.
+   Expandable "Three ways to close the gap": "Push the date out by 5 months" ·
+   "Aim at ₹42,000 instead" · "Find ₹4,000 more a month".
+   New laptop — chip "On track" — "₹15,000 of ₹90,000 saved" — "₹5,800 a month".
+  Status chip set: On track · Behind · Date has passed · Fully funded · No
+  target set yet · Waiting on your emergency fund.
+  Reorder: "Press and hold to drag, or use the actions to move this goal."
+  ("Move up" / "Move down").
+  Primary button "Add a goal". Disclaimer "These figures are worked out from
+  what you entered… They are a plan, not advice about a particular
+  investment."
+  Empty: "Nothing here yet. Add what you are saving for and the app works out
+  what it takes each month — and tells you if your plan gets there."
+
+---------------------------------------------------------------------
+SCREEN 16: GOAL DETAIL
+---------------------------------------------------------------------
+Design the Rekhon goal detail screen for "Kerala trip". Title "When can I go to
+Kerala?" (screen name "Goal").
+  Answer: "₹24,000 of ₹60,000".
+  A split progress bar: the solid part is evidenced (₹18,000), the hatched or
+  outlined part is the typed-in claim (₹6,000). Lines: "₹18,000 of that is
+  backed by movements in your accounts." and "₹6,000 is a figure you typed in.
+  Nothing in your accounts backs it yet." + text button "Clear the typed
+  figure".
+  A small line chart of the saved amount over time against the needed path,
+  with today labelled.
+  Section "Linked movements": rows "Transfer to savings — ₹6,000 on 1 Nov" with
+  "Unlink". Button "Link a movement" opens the picker sheet "Pick a movement"
+  (empty: "There is nothing recent left to link.").
+  Section "Accounts funding this goal": "Salary account, counting from 1 Sep"
+  with "Stop counting this account"; button "Fund this goal from an account".
+  Tip: "Your income lands on day 1 of the month. Contribute then, rather than
+  at month end." + "RULE-PAY-FIRST v1.0".
+  Empty-evidence variant: "Nothing is linked to this goal yet, so all of its
+  progress is a figure you typed."
+
+---------------------------------------------------------------------
+SCREEN 17: EMERGENCY FUND
+---------------------------------------------------------------------
+Design the Rekhon emergency fund screen. Title "If pay stops, how long?"
+(screen name "Emergency fund").
+  Answer: "3.8 months of cover" (40 Bold) + status chip "Building up".
+  Pace bar: ₹1,45,550 of ₹2,28,000 with marks at 3 months (minimum) and 6
+  months (target). Lines: "₹1,45,550 of ₹2,28,000 set aside" · "Target
+  ₹2,28,000" · "₹82,450 still to find" · "₹8,250 a month closes it over 10
+  months".
+  Coach card: "You have a real cushion and it is not full yet. Building it from
+  what you have spare each month is usually the next step."
+  Disclosure "Show the working" / "Hide the working":
+   "A month of essentials: ₹38,000 — the middle month of what you actually
+   spent on needs"
+   "Held for 6 months: 6 to start with, and nothing added — your income has
+   been steady"
+   "Counted as essential: everything you have categorised as a need"
+   "Counted as spendable today: Salary account, Cash"
+   Note: "Only savings and cash count for now. Deposits and investments are
+   not included, so your real cover may be longer than this."
+   "Rules RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0"
+  Status variants with coach text: Under a month of cover (Stop) · Building up ·
+  Fully funded ("Nothing more to put aside") · More than you need · Not enough
+  to go on yet ("We cannot work out your cover yet").
+  Disclaimer at the bottom.
+
+---------------------------------------------------------------------
+SCREEN 18: PURCHASE ADVISOR ("Can I afford this?")
+---------------------------------------------------------------------
+Design the Rekhon purchase advisor. Title "Can I buy headphones?" (screen name
+"Can I afford this?").
+  Intro: "Tell the advisor what you are thinking of buying. It checks seven
+  things and shows its working."
+  Form: "What is it?" (Headphones) · "Price (₹)" 24,990 · "How would you pay?"
+  chips Cash / Card / EMI (EMI adds "Monthly instalment (₹)") · "How soon do
+  you need it?" chips It can wait / Soon / Urgent. Primary "Ask the advisor".
+  Loading: "Working it out…".
+  Result: a verdict card that stays modest in size: "A stretch" + "You can do
+  this, with something to accept below." + "Headphones · ₹24,990".
+  Other verdicts: "Comfortable" / "Nothing objects to this one." (Fine);
+  "Not now" / "This breaks something below. It is still your call." (Stop, but
+  framed as advice, never a blocked button).
+  "What was checked": 7 gate rows, each with an outcome chip (Fine / Worth
+  knowing / Breaks) and its own before → after figures:
+   Money available · The next 90 days · EMIs and rent · Your goals ("Goals
+   arrive 18 days later") · This month's budget ("Left in this category") ·
+   If invested instead ("In 5 years, if invested ₹42,100" · "In 10 years
+   ₹71,000" · "Assumed return 11%") · Timing ("Cheaper in January" · "You
+   would save about ₹3,000").
+  "What this moves": "Money: ₹1,45,550 → ₹1,20,560" · "Runway: 3.8 → 3.2
+  months".
+  "What would change the answer": "At ₹16,000, nothing would object." /
+  "From 1 Feb you could pay for this without touching your emergency fund."
+  Section "What you asked before": history rows "Headphones · A stretch".
+  Section "Your buy list": "Put a wish here instead of buying it now…" with
+  "What do you want?", "About how much? (₹)", "Add to the list". Row example:
+  "Standing desk · ₹18,000" · "Want score 62 · Worth keeping" · weight chip
+  "Worth a few questions" · cool-off "Big enough to sleep on: this one waits
+  48 hours before it can be bought." Small question cards with chip answers
+  ("Is this a need or a want?" A need / A want; "How often would you use it?"
+  Most days / A few times a month / Rarely). Actions "What does the advisor
+  say?", "I bought it", "Remove it". "Because you said: …" reason list.
+
+---------------------------------------------------------------------
+SCREEN 19: SIMULATORS ("What if?")
+---------------------------------------------------------------------
+Design the Rekhon what-if simulators. Title "Prepay the loan, or invest?"
+(screen name "What if?").
+  Intro: "Two questions with exact answers: whether to put spare money against
+  a loan or invest it, and which debt to clear first."
+  Card 1 "Pay off the loan, or invest?": fields "Spare money (₹)" 50,000,
+  "Return you expect (%)" 12, "Tax on that return (%)" 12.5. Button "Compare
+  them". Result: two bars on one axis (Prepay vs Invest) + "Prepaying saves
+  ₹17,600 in interest and ends the loan 7 months sooner." + "Investing the
+  same money would leave you ₹21,000 after tax." + verdict "Investing is
+  ahead, by ₹3,400." + "The answer flips at a return of about 10% a year."
+  Card 2 "Which debt first?": "Spare each month (₹)" + "Compare the two ways".
+  Result for this household: "Both ways come out the same here — the
+  dearest debt is also the smallest." + "In order: Everyday card, Car loan".
+  Also design the usual case, where the two differ: "Dearest first: debt-free
+  in 31 months, ₹48,200 of interest." vs "Smallest first: debt-free in 32
+  months, ₹49,100 of interest." + "Going dearest first saves ₹900 and
+  finishes 1 month sooner."
+  Footer on both: "Nothing has been paid or moved — this is arithmetic." +
+  evidence line.
+  Empty: "No loans on file, so there is nothing to prepay." / "Nothing is
+  owed, so there is nothing to plan."
+  [These simulator figures are illustrative layout values, not engine output.]
+
+---------------------------------------------------------------------
+SCREEN 20: OPPORTUNITY ("Good day to invest?")
+---------------------------------------------------------------------
+Design the Rekhon investing-day screen. Title "Is today a good day to
+invest?". It must never look like a stock tip: NO price line chart.
+  Intro: "A score out of what could actually be measured, from prices this app
+  has already cached… — and it never buys anything."
+  Per instrument card (Nifty 50 index fund): verdict "Today looks ordinary." +
+  "3 points out of a possible 9." + "In this household's own history, this
+  verdict was followed by a higher price 54% of the time." + "Measured over 41
+  comparable days." + "Price from 1 day ago."
+  Signal rows, each "name — x of y" with small dots:
+   How cheap the market is — 1 of 2 · How far below its 52-week high — 1 of 2 ·
+   How frightened the market is — not measured, so it counts for nothing
+   either way · How far below its 200-day average — 0 of 1 · How oversold it
+   is (RSI) — 1 of 2 · How rare this price is this year — 0 of 1 · Days it has
+   fallen in a row — 0 of 1.
+  Capacity gates (shown as failed checks): "Your emergency fund is not at its
+  target yet." → "No deployment is suggested right now."
+  Verdict set: strong day to deploy · better than usual · ordinary · no
+  particular edge · not enough price history · price too old.
+  Footer: "This screen never buys anything. It scores, it shows its working,
+  and you decide."
+  Empty: "Nothing to score yet. Add an investment with a price key…"
+  Consent-off state: explain that market prices need the "Fetch gold, crypto
+  and fund prices" consent, with a link to it.
+
+---------------------------------------------------------------------
+SCREEN 21: VEHICLES
+---------------------------------------------------------------------
+Design the Rekhon vehicles screen. Title "Is my car okay?" (screen name "Your
+vehicles").
+  Intro: "Record the odometer now and then, and what each service cost. The
+  app works out when the next one is due and roughly what to expect — and puts
+  it in your 90-day view."
+  Vehicle card "Family car · Hatchback": "Next service around 20 Jan 2027, at
+  about 30,000 km — you are driving it there." · "Expect ₹4,200 to ₹6,800,
+  based on what you have paid before." · "About 1,150 km a month, from your
+  readings." · alert row "Renewal due in 34 days." (Careful) · "4 readings · 2
+  services recorded."
+  Vehicle card "Scooter · Two-wheeler": alert "Renewal expired 6 days ago."
+  (Stop colour + word "expired").
+  "Record something" expands: "Odometer now (km)", "Read on", "Save reading";
+  "What the service cost (₹)", "Odometer at the service (km)", "Serviced on",
+  "Save service"; quick buttons "Insurance renewed today", "PUC done today".
+  Add form: "What do you call it?", "What kind is it?" chips Two-wheeler /
+  Hatchback / Sedan / SUV / Electric, button "Add vehicle".
+  Footer: "Nothing has been booked or paid — these are predictions."
+  Empty: "No vehicles yet. Add one and the app starts predicting from the
+  first reading."
+
+=====================================================================
+C6. ME TAB
+=====================================================================
+
+---------------------------------------------------------------------
+SCREEN 23: ME (Settings)
+---------------------------------------------------------------------
+Design the Rekhon "Me" tab (settings). Title "Me".
+  Profile header: "Priya" + "offline · all local".
+  Section "Your monthly money": "We split this into needs, wants and savings,
+  and use it to work out what is safe to spend." Fields "Monthly income"
+  (95,000), "Rent or EMI (optional)", "What you usually save (optional)".
+  Button "Save monthly money". Success: "Saved. Your dashboard has been
+  updated."
+  Row "What the app may use" → Consents ("Manage what the app may use"), with a
+  summary "2 of 5 on".
+  Row "Categories" → Categories.
+  Section "Lock the app": "Ask for a PIN or your fingerprint when the app
+  opens." Switch "Require a PIN to open the app", field "New PIN (at least 4
+  digits)".
+  Section "Language": "Which language this app speaks. Your phone's language
+  is used until you choose another." Options: Use my phone's language ·
+  English · हिन्दी · ಕನ್ನಡ · தமிழ்.
+  Section "Encrypted backup": "A copy of everything in the app, locked with a
+  passphrase only you know…" Fields "Backup passphrase (at least 12
+  characters)", "Type the passphrase again", a real checkbox "I understand
+  that if I forget this passphrase, this backup can never be opened - not by
+  me, and not by the app. There is no reset." Button "Create encrypted
+  backup". Disabled state with the reason: "Turn on "Save encrypted backups
+  off this device" above first."
+  Section "Restore from a backup": "Choose a backup file", warning "Restoring
+  replaces everything on this device…", "The backup's passphrase", "Replace
+  everything with this backup" (destructive style), "Cancel".
+  Rows: "Export your data", "Import a backup", "Help". [The shipped app has
+  export and import at the bottom of the dashboard. They move here in the new
+  design.]
+  Bottom, separated, in Stop colour: "Erase everything" + "Delete every bit of
+  data this app holds about you, on this phone, for good."
+
+---------------------------------------------------------------------
+SCREEN 24: CONSENTS
+---------------------------------------------------------------------
+Design the Rekhon consents screen, a ledger rather than a panel of switches.
+Title "What can the app use?" (screen name "What this app may use").
+  Intro: "Each of these is off until you turn it on, and you can take any of
+  them back here. A withdrawal takes effect at once — the feature stops the
+  moment you tap it, not at the next restart."
+  Strong line: "Nothing about your money leaves this device unless one of
+  these is on."
+  Five consent cards. Each has a title, a purpose, "If you withdraw", a dated
+  status line, and one button (Allow or Withdraw):
+   1. "Read bank messages on this device" — "In use since 2 Sep 2026" —
+      Withdraw. Purpose: "Reads transaction alerts from banks and UPI apps to
+      fill in your spending. It happens on this phone; no message is sent
+      anywhere." If withdrawn: "No message is read again, and everything
+      already read from your messages is deleted."
+   2. "Fetch gold, crypto and fund prices" — "Withdrawn on 1 Nov 2026 · you
+      gave it on 10 Sep 2026" — Allow. Purpose: "…Only the price key is sent —
+      never an amount, and never what you own."
+   3. "Ask a cloud assistant" — "Never given" — Allow — note "It is not built
+      yet, so nothing is sent today whatever this says."
+   4. "Save encrypted backups off this device" — "In use since 12 Oct 2026" —
+      Withdraw.
+   5. "Fetch statements from your bank" (Account Aggregator) — "Never given" —
+      "Not built yet — turning this on does nothing today."
+  Error: "That did not save, so nothing has changed. The consent is still as
+  it was." Button "Done".
+  Also design the fresh-install state: all five "Never given".
+
+---------------------------------------------------------------------
+SCREEN 25: ERASE EVERYTHING (own page, no bottom bar, no ＋)
+---------------------------------------------------------------------
+Design the Rekhon erase page, a deliberate and serious page, not a dialog.
+Title "Delete everything?" (screen name "Erase everything").
+  Block "What goes": "This deletes every account, transaction, budget, goal,
+  loan, receipt and conversation on this phone, along with your PIN and your
+  settings."
+  Block in the Stop colour: "This cannot be undone. The key your data is
+  locked with is destroyed, so no one — not you, not us, not anyone holding
+  this phone — can read what is left."
+  Block "What we cannot reach": "A backup file you saved elsewhere is locked
+  with the passphrase you chose, not with this phone's key. We cannot reach
+  it. Delete those files yourself if you want them gone."
+  "Type ERASE below to confirm." field "Confirmation"; when the app lock is on,
+  also "Your PIN".
+  Buttons: "Erase everything now" (filled, Stop red, disabled until ERASE is
+  typed) and "Keep my data" (outlined, visually the safer choice).
+  Errors: "That PIN is not right. Nothing has been erased." / "The erase did
+  not finish, and your data is still here…"
+  Done state: "Everything has been erased" / "Your data is gone and cannot be
+  recovered. Close the app now; it will start fresh the next time you open
+  it." + "Close the app". No way back.
+
+---------------------------------------------------------------------
+SCREEN 9: CATEGORIES (under Me)
+---------------------------------------------------------------------
+Design the Rekhon categories screen. Title "What do I spend on?" (screen name
+"Categories").
+  A ranking chart at the top: horizontal bars of this month's spend per
+  category, largest first.
+  A two-level tree: top-level groups (Food, Transport, Home, Health, Shopping,
+  Savings, Loans) with children indented (Food → Groceries, Eating out). Each
+  row shows a "nature" chip: Need · Want · Investment · Asset · Debt
+  repayment. Built-in rows carry a "Default" tag. Row actions "Edit",
+  "Delete".
+  Primary button "Add category" opens the editor sheet (C7).
+  Delete dialog: "Delete "Eating out"?" + "12 transactions use this category
+  and will read as Uncategorised." + "Delete it" / "Keep it".
+  Errors: "Give it a name you haven't used yet." · "Categories go two levels
+  deep, no further." · "Delete the categories inside this one first."
+  Empty: "No categories yet" / "Categories are how the app knows what a
+  payment was for…"
+
+=====================================================================
+C7. SHEETS AND DIALOGS
+=====================================================================
+
+TRANSACTION DETAIL SHEET (from a ledger row)
+  Title "Transaction". Rows: Amount, Account, Date, Merchant, Note, Split
+  ("2 lines"), Source ("From a receipt"), Receipt thumbnail ("The scanned
+  receipt") with "Delete the photo, keep the transaction".
+  "What this became": a chip (Need / Want / Kept & growing / Turned into
+  something / Debt) + "Decided by rule CLS-NAT-004 — tap to change". Unsure
+  variant: "We're not sure about this one. Your answer is kept."
+  Actions: "Delete transaction", "Close".
+
+CATEGORY EDITOR SHEET
+  Title "New category" / "Edit category". "Name"; "What this money becomes"
+  chips (Need / Want / Investment / Asset / Debt repayment); "Group under"
+  (with "Nothing — keep it top level"). "Save" / "Cancel".
+
+BUDGET EDITOR SHEET
+  Title "Budget for Groceries". "Amount for this month"; switch "Carry over
+  what's left" + "Unspent money is added to next month. Going over is not
+  carried forward." "Save" / "Cancel". Error "Enter an amount of zero or
+  more."
+
+GOAL EDITOR SHEET
+  "What are you saving for?", "Target amount", "Needed by", "Saved so far" (+
+  "Only the part you have not linked to a real movement…"), "You plan to put
+  aside each month" (+ "Leave blank if you have not decided…"). "Save",
+  "Cancel", "Delete".
+
+HOLDING EDITOR SHEET
+  "Name", "Asset class" chips, "Price per unit", "Priced on", "Price key
+  (optional, e.g. gold:inr.gram.24k)" + help. Lot: "Bought, sold or paid out"
+  (Bought / Sold / Dividend or interest), "Date", "Units", "Amount". "Save" /
+  "Cancel".
+
+RECONCILE DIALOG
+  "Reconcile Salary account". "What the app has" ₹1,42,350 · "Balance on your
+  statement" (input) · "Adjustment" (computed) · "Adjustment = statement
+  balance − app balance" · "This adds one adjustment transaction. Nothing
+  already in your history is changed." · "Post adjustment" / "Cancel".
+  In-step variant: "The app already matches your statement. Nothing will be
+  added."
+
+IMPORT CONFIRM DIALOG
+  "Replace everything on this device?" + "Importing replaces every account,
+  transaction, budget and category currently on this device with the contents
+  of the file you picked. What is here now cannot be recovered afterwards…" +
+  "Replace my data" (destructive) / "Cancel".
+
+QUICK ACTIONS SHEET (long-press ＋) [from the redesign, not shipped yet]
+  "What do you want to do?": Add a spend · Scan a receipt · Check bank
+  messages · Can I afford this? · Ask your CFO.
+
+=====================================================================
+C8. EXTRA SCREENS FROM THE REDESIGN (not in the shipped app yet)
+=====================================================================
+[These come from the v3/v4/v6 redesign proposals. Design them only for a
+complete future-state concept.]
+
+- ALERTS (Today, bell icon): "What did the app tell me?" A list of past
+  notifications: budget alerts, card due, money running short, goal behind,
+  and vehicle renewals, each opening its screen.
+- THE NEXT 90 DAYS (Today): "What is coming up?" A cash-flow chart with bars
+  above (money in) and below (money out) a zero line by date, a running
+  balance line, the ₹5,000 buffer as a named reference line, and a list of
+  dated items (rent, EMI, card bill, predicted car insurance with its source:
+  "repeats" / "fixed each month" / "predicted from your vehicle" /
+  "scheduled").
+- NOTHING TO DECIDE (Today, empty state): "Does anything need me?" A calm
+  all-clear state: "Nothing needs a decision today."
+- SNOOZE SHEET: "When should we remind you?" Tomorrow · Next week · After
+  payday.
+- ONE CARD (Money): "Your Everyday card bill". A limit meter (6% used), due
+  date, minimum due, statement amount, and interest at 36%.
+- SPENDING ANALYSIS (Money): "What did I spend most on?" Horizontal bars,
+  largest first, with a month switcher.
+- PORTFOLIO PERFORMANCE (Money): "How did my investments grow?" One value
+  line over time, with invested amount as a reference line.
+- REPORTS (Money): "Where did this year's money go?" A segmented bar of
+  Needs / Wants / Kept for the year, plus a monthly table.
+- SEARCH (Money): one box over transactions, accounts, goals and categories.
+- WATCHLIST (Me): "What shows on Today?" Pick which cards appear on Today.
+- SETTLED (Me): "What did I decide?" Past decisions and dismissed insights.
+- HELP (Me): "How does this app work?" The promises (offline, numbers from
+  math, show the work, advice not orders) and FAQs.
+- HOW DO WE KNOW? (pattern, not a screen): the expanded working panel used on
+  every card.
+
+=====================================================================
+C9. HOME-SCREEN WIDGET AND NOTIFICATIONS
+=====================================================================
+
+WIDGET (Android home screen, 2x2 and 4x1)
+  Title "Rekhon". Two figures: "Safe to spend" ₹28,670 and "Net worth"
+  ₹1,42,910. Pending state: "Not yet worked out". It respects the privacy
+  blur (amounts hidden). Tapping it opens Today, or the figure it shows.
+
+NOTIFICATIONS (Android notification cards). Each has a normal and a blurred
+version. The blurred version hides the amounts.
+  [The figures below are examples from later in the month.]
+  Budget alerts: "Groceries is at 80% of budget" / "You have spent ₹9,600 of
+  ₹12,000 this month." Over: "Shopping is over budget" / "You have spent
+  ₹6,450 of ₹6,000 this month — ₹450 over." Blurred: "Groceries is near its
+  budget" / "Open the app to see where you stand."
+  Card due: "Everyday card payment due in 3 days" / "₹8,640 is due. The
+  minimum is ₹930."
+  Card utilisation: "Everyday card is at 45% of its limit".
+  Money running short: "Money may run short on 28 Dec" / "About ₹3,900 left
+  that day, under your ₹5,000 buffer."
+  Goal behind: "Kerala trip is falling behind" / "It needs ₹4,000 more a month
+  to reach its target by 31 Mar 2027."
+  Channels (for a notification settings screen): Budget alerts · Critical
+  money events · Card & debt · Insights (at most two a day, never between
+  10 pm and 8 am) · Maintenance & renewals · Goals · Daily habits (off unless
+  asked).
+
+
+#####################################################################
+PART D: CHECKLIST FOR EVERY SCREEN (give this to the designer)
+#####################################################################
+[ ] The title is a question, and one answer is the largest thing on screen.
+[ ] Every figure has a meaning line under it.
+[ ] "How do we know?" is one tap away, with a rule ID and version.
+[ ] Exactly one filled primary button.
+[ ] Every status colour also has a word or a sign.
+[ ] Indian digit grouping, tabular figures, + / − on money.
+[ ] Light, dark, 200% font, empty, loading, error and privacy-blur versions.
+[ ] No gradients, no purple, no shadows, only hairline borders.
+[ ] Touch targets 48 dp or more. Works at 360 px wide.
+[ ] Only demo data from Part B. No real people, banks or brands.
+[ ] Advice screens say the app never moves money.

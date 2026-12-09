@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Vehicles - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-slate-bg font-inter text-slate-dark antialiased">
+
+    <!-- Header -->
+    <header id="header" class="px-6 pt-8 pb-6 bg-slate-bg/80 backdrop-blur-md sticky top-0 z-20">
+        <div class="flex justify-between items-center mb-6">
+            <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                <i class="fa-solid fa-arrow-left text-slate-medium text-sm"></i>
+            </button>
+            <h1 class="text-lg font-outfit font-bold">Tax Vehicles</h1>
+            <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                <i class="fa-solid fa-receipt text-mint text-xs"></i>
+            </button>
+        </div>
+
+        <div class="bg-slate-dark p-6 rounded-[32px] text-white shadow-xl shadow-slate-dark/20 relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 opacity-10 text-6xl transform rotate-12">
+                <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <div class="relative z-10">
+                <p class="text-[10px] font-bold text-slate-light uppercase tracking-[0.2em] mb-1 opacity-70">Tax-Optimized Assets</p>
+                <div class="flex items-baseline gap-2 mb-4">
+                    <span class="text-3xl font-outfit font-bold tracking-tight">₹8,42,000</span>
+                    <span class="text-xs font-bold text-mint">80C Compliant</span>
+                </div>
+                <div class="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-mint w-[94%]" title="80C Limit: ₹1.5L"></div>
+                </div>
+                <p class="text-[8px] font-bold text-slate-light uppercase tracking-widest mt-2 opacity-60">₹1,41,000 / ₹1,50,000 utilized this FY</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="px-6 py-6 space-y-6 pb-32">
+
+        <!-- Vehicle List -->
+        <section class="space-y-4">
+            <!-- EPF -->
+            <div class="bg-white p-5 rounded-[32px] border border-slate-light/20 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark">
+                        <i class="fa-solid fa-landmark-dome text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold">EPF</p>
+                        <p class="text-[10px] text-slate-medium font-medium">Employee Provident Fund</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-bold">₹4,12,000</p>
+                    <p class="text-[9px] text-mint font-bold uppercase tracking-tighter">8.15% ROI</p>
+                </div>
+            </div>
+
+            <!-- PPF -->
+            <div class="bg-white p-5 rounded-[32px] border border-slate-light/20 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark">
+                        <i class="fa-solid fa-piggy-bank text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold">PPF</p>
+                        <p class="text-[10px] text-slate-medium font-medium">Public Provident Fund</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-bold">₹1,50,000</p>
+                    <p class="text-[9px] text-mint font-bold uppercase tracking-tighter">7.10% ROI</p>
+                </div>
+            </div>
+
+            <!-- NPS -->
+            <div class="bg-white p-5 rounded-[32px] border border-slate-light/20 shadow-sm flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark">
+                        <i class="fa-solid fa-person-cane text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold">NPS</p>
+                        <p class="text-[10px] text-slate-medium font-medium">National Pension System</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm font-bold">₹2,80,000</p>
+                    <p class="text-[9px] text-mint font-bold uppercase tracking-tighter">Tier 1 • Active</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 80C Progress -->
+        <section class="bg-mint/10 border border-mint/20 p-6 rounded-[40px] space-y-4">
+            <h3 class="font-outfit font-bold text-base">FY 2026-27 Tax Gap</h3>
+            <p class="text-xs font-medium leading-relaxed">You have ₹9,000 remaining to max out your 80C deductions. Rekhon recommends an ELSS contribution to close this gap.</p>
+            <button class="w-full bg-slate-dark text-white py-3 rounded-2xl text-[10px] font-bold uppercase tracking-widest shadow-lg">View ELSS Options</button>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="footer" class="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-lg border-t border-slate-light/20 px-8 py-5 flex justify-between items-center z-30 shadow-2xl">
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-house text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Home</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-mint">
+            <div class="w-1.5 h-1.5 bg-mint rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-wallet text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Money</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Plan</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-calendar-days text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Reports</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-circle-user text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">You</span>
+        </div>
+    </nav>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

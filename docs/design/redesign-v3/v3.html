@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Personal CFO — v3, a different ideology</title>
+<!--
+  Why:  v2 is a coherent design with a clear premise. The useful thing to put beside it is not a
+        variation on it but an alternative premise, argued as hard — so the team chooses an idea
+        rather than a style. The palette is held constant on purpose: a comparison of structures
+        should not be decided by paint.
+  What: v3's premise, its five principles, three head-to-head screens, fourteen designs, and the
+        risks it takes.
+  Result: printed to docs/design/AI_Personal_CFO_v3.pdf. No application code was touched.
+  Changelog: 2026-10-17 — Created.
+-->
+<style>
+@page { size: A4; margin: 13mm 13mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10pt; line-height: 1.45; color: #15201d; margin: 0; }
+h1, h2, h3, h4, .sans { font-family: "DejaVu Sans", Helvetica, sans-serif; }
+h1 { font-size: 27pt; color: #00494e; margin: 0 0 8pt; line-height: 1.1; }
+h2 { font-size: 15pt; color: #00494e; margin: 0 0 3pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #00494e; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+h4 { font-size: 9.5pt; margin: 7pt 0 2pt; color: #00494e; break-after: avoid; }
+p { margin: 0 0 6pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 7pt 13pt; padding: 0; }
+li { margin-bottom: 3.5pt; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; background: #eef3f2; padding: 0 2px; }
+b.lead { font-weight: 700; }
+.cover { break-after: page; padding-top: 40mm; }
+.cover .sub { font-size: 12.5pt; color: #37514b; }
+.cover .meta { margin-top: 18mm; font-size: 9pt; color: #4e6160; }
+section { break-before: page; }
+section.flow { break-before: auto; }
+.where { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.5pt; color: #4e6160; margin: 0 0 7pt; }
+.pair { display: flex; gap: 6mm; justify-content: center; margin: 0 0 7pt; break-inside: avoid; }
+.pair figure { margin: 0; text-align: center; }
+.pair img { height: 128mm; border: 0.5pt solid #c8d8d4; background: #fff; }
+.pair.one img { height: 140mm; }
+.pair figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.5pt; color: #4e6160; margin-top: 3pt; max-width: 62mm; }
+.cols { display: flex; gap: 6mm; }
+.cols > div { flex: 1; }
+.cols li { font-size: 9pt; line-height: 1.4; }
+.rule { background: #f3f7f6; border-left: 2pt solid #00696e; padding: 5pt 7pt; font-size: 9pt; margin: 6pt 0; break-inside: avoid; }
+.warnbox { background: #fbeedd; border-left: 2pt solid #8a5000; padding: 5pt 7pt; font-size: 9pt; margin: 6pt 0; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 0 0 8pt; break-inside: avoid; }
+th, td { border: 0.5pt solid #c8d8d4; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: #e7efed; font-family: "DejaVu Sans", Helvetica, sans-serif; }
+.strip { display: flex; gap: 5mm; justify-content: center; margin: 6pt 0 8pt; break-inside: avoid; }
+.strip figure { margin: 0; text-align: center; }
+.strip img { height: 116mm; border: 0.5pt solid #c8d8d4; }
+.strip figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8pt; color: #4e6160; margin-top: 3pt; width: 54mm; }
+.sw { display: inline-block; width: 26mm; font-size: 7.6pt; font-family: "DejaVu Sans", Helvetica, sans-serif; margin: 0 2mm 2mm 0; }
+.sw i { display: block; height: 8mm; border-radius: 3pt; border: 0.5pt solid #c8d8d4; margin-bottom: 2pt; }
+
+.trio { display: flex; gap: 4mm; justify-content: center; align-items: flex-end; margin: 0 0 6pt; break-inside: avoid; }
+.trio figure { margin: 0; text-align: center; }
+.trio img { height: 112mm; border: 0.5pt solid #c8d8d4; background: #fff; }
+.trio figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8pt; color: #4e6160; margin-top: 3pt; width: 54mm; }
+.deltas { background: #f3f7f6; border-left: 2pt solid #00696e; padding: 5pt 7pt; font-size: 9pt; margin: 0 0 7pt; break-inside: avoid; }
+.deltas div { margin-bottom: 2pt; }
+.deltas b { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.4pt; color: #00494e; }
+</style>
+</head>
+<body>
+
+<section class="cover flow">
+  <h1>AI Personal CFO<br>v3 — the forward ledger</h1>
+  <p class="sub">A second design with a different premise: the app is not a set of dashboards you read,
+     it is one queue of decisions you work through. Same colours, down to the hex.</p>
+  <p class="meta">
+    Against: <code>docs/design/design-language-v2.html</code> and
+    <code>docs/design/AI_Personal_CFO_redesign.pdf</code> — v2, which answers <i>how am I doing?</i><br>
+    Mockups: <code>docs/design/redesign-v3/mockups/</code> · rendered to <code>shots/</code>.<br>
+    <b>Palette unchanged.</b> <code>v3-screens.css</code> copies v2's token block byte for byte, and no rule
+    below it contains a literal colour — only <code>var(--…)</code>. What differs is structure, density,
+    and what the app asks of you.<br>
+    <b>No application code was changed to produce this.</b>
+  </p>
+</section>
+
+<section class="flow">
+  <h2>The premise</h2>
+  <p><b class="lead">v2 says:</b> every screen should answer one question, and the app is organised by
+     subject — Today, Money, Plan, Ask, You. You go to the screen that holds your question, and it leads
+     with the figure that answers it. It is calm, it is legible, and the user does the choosing.</p>
+  <p><b class="lead">v3 says:</b> a person does not open a finance app to read. They open it because
+     something might need doing, and they close it when nothing does. So the app is organised by
+     <i>time and obligation</i>: one stream of items, each one a decision with a deadline, an option set
+     and a consequence. Everything else — balances, holdings, history — is reference material that never
+     asks for anything.</p>
+  <table>
+    <tr><th style="width:30mm"></th><th>v2 — one answer per screen</th><th>v3 — the forward ledger</th></tr>
+    <tr><td><b>Organising unit</b></td><td>the screen</td><td>the item: one decision, one deadline</td></tr>
+    <tr><td><b>Home screen asks</b></td><td>how am I doing?</td><td>what needs me, and by when?</td></tr>
+    <tr><td><b>Navigation</b></td><td>five topic tabs</td><td>two surfaces — Now and Ledger — plus a capture key</td></tr>
+    <tr><td><b>Leads with</b></td><td>a figure, then a meaning line</td><td>a sentence containing the decision, with the figure inside it</td></tr>
+    <tr><td><b>Where actions live</b></td><td>one primary button per screen</td><td>on the item, two or three per item, always including <i>leave it</i></td></tr>
+    <tr><td><b>Evidence</b></td><td>a disclosure: inputs, rule, engine</td><td>a trail: what was seen, in order, plus <i>what happens if you do nothing</i></td></tr>
+    <tr><td><b>Success looks like</b></td><td>a screen that reads clearly</td><td>an empty queue</td></tr>
+    <tr><td><b>Surface style</b></td><td>cards on a canvas, 20dp radii, generous</td><td>paper: hairlines, 10dp radii, denser rows, tables for reference</td></tr>
+    <tr><td><b>Keeps a record of</b></td><td>figures</td><td>figures <i>and</i> decisions — what the app said, what you did</td></tr>
+  </table>
+  <div class="rule"><b>This is not a correction of v2.</b> v2's diagnosis of the shipped app was right, and
+    v3 keeps everything v2 got right that is not about structure: the pace bar, the keypad capture, colour
+    never signalling alone, provenance within one tap, demo data, no fixed heights. The disagreement is
+    about what the app is <i>for</i>, and that is worth having explicitly.</div>
+</section>
+
+<section>
+  <h2>Five principles</h2>
+  <p>v2 has seven moves about hierarchy. v3 has five about obligation. They are not interchangeable; a
+     screen built to one will fail a review under the other, which is the point of writing both down.</p>
+  <table>
+    <tr><th style="width:36mm">Principle</th><th>What it means when drawing a screen</th></tr>
+    <tr><td><b>1 · Everything that needs you is one list</b></td><td>Due dates, budget pace, bank-alert drafts, receipts to confirm, the next best rupee, overdue renewals — these are the same kind of thing and belong in one time-ordered stream. If a feature cannot produce an item, ask what it is for.</td></tr>
+    <tr><td><b>2 · An item states the decision, not the data</b></td><td>Not &ldquo;ICICI card · ₹18,420 · due 17 Oct&rdquo; but &ldquo;Pay ₹18,420 by Friday, or ₹920 as the minimum — the minimum costs ₹497 a month.&rdquo; The figure sits inside the sentence that makes it a choice.</td></tr>
+    <tr><td><b>3 · Every item carries its own actions, including doing nothing</b></td><td>Two or three chips on the item itself. One of them is always <i>leave it</i>, <i>not now</i> or <i>stop flagging this</i> — an alert you cannot refuse is a nag, and P-07 forbids the app to insist.</td></tr>
+    <tr><td><b>4 · The consequence of inaction is stated</b></td><td>Every item answers &ldquo;what happens if I ignore this?&rdquo; — because that is the question a queue provokes, and because most of the time the honest answer is <i>nothing much</i>, which is information.</td></tr>
+    <tr><td><b>5 · The app keeps the record of its own advice</b></td><td>Settled items keep what the app said and what you did. Advice that is never scored is advice nobody can audit, and this app's whole claim is that its figures are checkable.</td></tr>
+  </table>
+
+  <h3>What is identical to v2 — deliberately</h3>
+  <p>The colour tokens, byte for byte. The seed, the semantic roles, the light and dark values, Roboto,
+     Indian grouping, tabular figures. If these two designs are put in front of users, the variable under
+     test is the structure.</p>
+  <p>
+    <span class="sw"><i style="background:#00696e"></i>primary #00696E</span>
+    <span class="sw"><i style="background:#eef3f2"></i>canvas #EEF3F2</span>
+    <span class="sw"><i style="background:#ffffff"></i>surface #FFFFFF</span>
+    <span class="sw"><i style="background:#f6faf9"></i>surface-2 #F6FAF9</span>
+    <span class="sw"><i style="background:#146c2e"></i>positive #146C2E</span>
+    <span class="sw"><i style="background:#ba1a1a"></i>negative #BA1A1A</span>
+    <span class="sw"><i style="background:#8a5000"></i>warning #8A5000</span>
+  </p>
+  <p>The non-negotiables are unchanged and v3 is held to them exactly as v2 was: colour never signals
+     alone (every flag here carries a word), provenance within one tap (the trail), every string a
+     resource, money through <code>MoneyFormatter</code>, no fixed heights, demo data only.</p>
+
+  <div class="strip">
+    <figure><img src="shots/now.png"><figcaption>Now — the whole ideology on one screen</figcaption></figure>
+    <figure><img src="shots/now-dark.png"><figcaption>The same, dark. Same tokens as v2, and the hairlines still hold</figcaption></figure>
+    <figure><img src="shots/empty.png"><figcaption>The normal state: nothing to decide, and what was checked</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Coverage — every shipped screen, in both designs</h2>
+  <p>The app ships 25 screens (<code>docs/screens/SCREENS.pdf</code>). Both designs answer all 25; v3 adds
+     six screens that exist only because of its ideology. Nothing from v1 was dropped on the way to
+     either.</p>
+  <table>
+    <tr><th style="width:52mm">Shipped screen (v1)</th><th style="width:46mm">v2 mockup</th><th>v3 mockup</th></tr>
+    <tr><td>1. Onboarding</td><td><code>onboarding</code></td><td><code>onboarding</code></td></tr><tr><td>2. App lock</td><td><code>lock</code></td><td><code>lock</code></td></tr><tr><td>3. Dashboard</td><td><code>today</code></td><td><code>now · empty</code></td></tr><tr><td>4. Order of operations</td><td><code>order</code></td><td><code>order</code></td></tr><tr><td>5. Add transaction</td><td><code>add</code></td><td><code>capture</code></td></tr><tr><td>6. Transactions</td><td><code>txns</code></td><td><code>txns</code></td></tr><tr><td>7. Receipt review</td><td><code>receipt</code></td><td><code>receipt</code></td></tr><tr><td>8. Bank-alert drafts</td><td><code>sms</code></td><td><code>item-drafts</code></td></tr><tr><td>9. Categories</td><td><code>categories</code></td><td><code>categories</code></td></tr><tr><td>10. Accounts</td><td><code>money</code></td><td><code>ledger</code></td></tr><tr><td>11. Account editor</td><td><code>accountEditor</code></td><td><code>accountEditor</code></td></tr><tr><td>12. Holdings</td><td><code>holdings</code></td><td><code>holdings</code></td></tr><tr><td>13. Allocation</td><td><code>allocation</code></td><td><code>allocation</code></td></tr><tr><td>14. Budgets</td><td><code>budgets</code></td><td><code>budgets · item-budget</code></td></tr><tr><td>15. Goals</td><td><code>goals</code></td><td><code>goals</code></td></tr><tr><td>16. Goal detail</td><td><code>goalDetail</code></td><td><code>goalDetail</code></td></tr><tr><td>17. Emergency fund</td><td><code>emergency</code></td><td><code>emergency</code></td></tr><tr><td>18. Purchase advisor</td><td><code>advisor</code></td><td><code>advisor</code></td></tr><tr><td>19. Simulators</td><td><code>simulators</code></td><td><code>simulators</code></td></tr><tr><td>20. Opportunity</td><td><code>opportunity</code></td><td><code>opportunity</code></td></tr><tr><td>21. Vehicles</td><td><code>vehicles</code></td><td><code>vehicles</code></td></tr><tr><td>22. Assistant</td><td><code>ask</code></td><td><code>ask</code></td></tr><tr><td>23. Settings</td><td><code>settings</code></td><td><code>you</code></td></tr><tr><td>24. Consents</td><td><code>consents</code></td><td><code>consents</code></td></tr><tr><td>25. Erase everything</td><td><code>erase</code></td><td><code>erase</code></td></tr>
+    <tr><td><b>25 screens</b></td><td><b>25 designs</b></td><td><b>25 designs</b></td></tr>
+  </table>
+  <h3>The six screens that exist only in v3</h3>
+  <table>
+    <tr><th style="width:34mm">Screen</th><th>Why v2 has no counterpart</th></tr>
+    <tr><td><b>item-card</b></td><td>A deadline with options and a consequence. In v2 this is a notification and a row on an account screen; v3 makes it a first-class object.</td></tr>
+    <tr><td><b>item-budget</b></td><td>The same, for a condition with no deadline — and the place the <i>stop flagging this</i> control lives.</td></tr>
+    <tr><td><b>snooze</b></td><td>A queue needs deferral, with the consequence of each option stated. v2 has nothing to defer.</td></tr>
+    <tr><td><b>settled</b></td><td>The record of what the app advised and what the user did. v2 keeps figures; v3 keeps decisions.</td></tr>
+    <tr><td><b>ahead</b></td><td>The 90-day forecast drawn as a future queue. v2 carries the forecast as a card on Today.</td></tr>
+    <tr><td><b>empty</b></td><td>The state most days. A dashboard is never empty, so v2 never has to design this.</td></tr>
+  </table>
+  <div class="rule"><b>Read this table as the test of both designs.</b> An ideology that cannot draw every
+    screen the app already has is a mood board. Both of these can, which is what makes the choice between
+    them a real one.</div>
+</section>
+
+<section>
+  <h2>The ladder — v1 to v3, screen by screen</h2>
+  <p>v2 was argued against the shipped app. v3 has to be argued against <b>both</b> — against what ships
+     today and against v2 — or it is only a style. Every screen section that follows shows all three, in
+     order, and states what changed at each step.</p>
+  <table>
+    <tr><th style="width:36mm">Shipped screen</th><th>What v2 changed from v1</th><th>What v3 changes from v2</th></tr>
+    <tr><td>Onboarding</td><td>the pledge becomes a preview of the queue the user will actually meet</td><td>three questions instead of four steps, and the empty state is part of the pitch</td></tr><tr><td>App lock</td><td>the PIN text field becomes dots and a keypad that cannot be covered by the keyboard</td><td>same fix, in v3's chrome: the tries-left warning sits in the counter line</td></tr><tr><td>Dashboard</td><td>the fourteen navigation rows and the six derivation lines are gone</td><td>the figure stops leading: what needs a decision does</td></tr><tr><td>Order of operations</td><td>eight stacked cards become a rail with a state and an amount per step</td><td>the same list idiom as everything else, rather than a shape used once</td></tr><tr><td>Add transaction</td><td>amount-first with its own keypad; no system keyboard, no ragged buttons</td><td>identical in substance; capture is a key in the bar rather than a tab</td></tr><tr><td>Transactions</td><td>day totals become structure and the per-row delete icon is gone</td><td>a table rather than cards, because the ledger is reference material</td></tr><tr><td>Receipt review</td><td>the duplicate warning rises above the fields and merge becomes the primary</td><td>the duplicate becomes an item with its own two actions</td></tr><tr><td>Bank-alert drafts</td><td>drafts get per-draft actions and the unsure one says why</td><td>drafts join the single queue instead of living on their own screen</td></tr><tr><td>Categories</td><td>nature becomes visible on every row</td><td>adds transaction counts, so the taxonomy can be audited</td></tr><tr><td>Accounts</td><td>the four buttons per row are gone and the rows group into own/owe</td><td>tables rather than cards, and the surface states that it never asks for a decision</td></tr><tr><td>Account editor</td><td>the EMI the terms produce leads the screen</td><td>adds where this account shows up next — a dated claim, a step in the order</td></tr><tr><td>Holdings</td><td>price age moves into the chrome and an unpriced holding says so</td><td>the §11.1 disclaimer moves into the trail rather than sitting as a banner</td></tr><tr><td>Allocation</td><td>the split is drawn and the flag carries its rule</td><td>a bar and a table instead of a donut, and the cap becomes editable</td></tr><tr><td>Budgets</td><td>pace is drawn once per envelope instead of described three times</td><td>states its relationship to the queue: the alert lives on Now, this is where you plan</td></tr><tr><td>Goals</td><td>ten lines of prose per goal become a row, a bar and a pill</td><td>goals are claims in priority order, not progress cards</td></tr><tr><td>Goal detail</td><td>the evidenced/claimed split is drawn and named</td><td>the gap becomes a decision with three ways to close it</td></tr><tr><td>Emergency fund</td><td>months of cover lead instead of the target amount</td><td>the coach line becomes an item that names what it displaces</td></tr><tr><td>Purchase advisor</td><td>what the purchase leaves becomes the figure; the verdict is a chip</td><td>adds the record: whatever you choose goes into Settled</td></tr><tr><td>Simulators</td><td>both sides and the gap lead, with the flip rate stated</td><td>a table rather than two cards, and the assumptions become chips</td></tr><tr><td>Opportunity</td><td>the score is out of what was possible and the gates are visible</td><td>adds a reminder action — leave with a condition rather than a feeling</td></tr><tr><td>Vehicles</td><td>the prediction carries its basis and overdue is a word with a number</td><td>the overdue renewal is the same object as the item on Now</td></tr><tr><td>Assistant</td><td>a conversation layout with the composer pinned and the trace on the answer</td><td>an answer can become an item, and only the user files it</td></tr><tr><td>Settings</td><td>grouped by what each control changes, with the backup warning where it is acted on</td><td>tables, with every state visible without opening a row</td></tr><tr><td>Consents</td><td>each row gains what stops if it is withdrawn, beside the switch</td><td>each consent becomes an item with its action inline</td></tr><tr><td>Erase everything</td><td>the scope is counted and the caveat is the loudest thing on the screen</td><td>the count includes the settled decisions v3 itself created</td></tr>
+  </table>
+  <div class="rule"><b>Where the two proposals agree, that is worth noticing.</b> The lock screen, the
+    capture keypad and the pace bar come out the same in both — which is the strongest evidence any of it
+    is right, since the two designs disagree about nearly everything else.</div>
+</section>
+
+<section>
+  <h2>Head to head &middot; The home screen</h2>
+  <p class="where">The same job, done by two ideologies. Both are drawn in the same palette.</p>
+  <div class="pair">
+    <figure><img src="../redesign/shots/today.png"><figcaption><b>v2 — Today</b></figcaption></figure>
+    <figure><img src="shots/now.png"><figcaption><b>v3 — Now</b></figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What v2 does better</h4><ul><li>Answers <i>how am I doing</i> in one glance: one figure, one sentence, one pace bar. A user who opens the app to check a number is finished in two seconds.</li><li>Calmer. Four cards of air against nine dense rows — and for a daily-use finance app, calm is a feature, not a shortfall.</li><li>Nothing on it can be mistaken for an instruction, which matters for P-07 on the screen people see most.</li></ul></div>
+    <div><h4>What v3 does better</h4><ul><li>Answers <i>what needs me</i>, which is the question that actually makes someone open the app on a Tuesday.</li><li>The overdue certificate and the card due Friday are above the fold. On v2's Today they are an insight card and a notification respectively — easy to scroll past.</li><li>You can act without navigating: four decisions are one tap each from the first screen.</li><li>It can be empty, and says what it checked. A dashboard is never empty, so it never tells you that everything is fine.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Head to head &middot; A budget going over</h2>
+  <p class="where">The same job, done by two ideologies. Both are drawn in the same palette.</p>
+  <div class="pair">
+    <figure><img src="../redesign/shots/budgets.png"><figcaption><b>v2 — the Budgets screen</b></figcaption></figure>
+    <figure><img src="shots/item-budget.png"><figcaption><b>v3 — the item it produces</b></figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What v2 does better</h4><ul><li>Shows all six envelopes at once: the shape of the month, not just the one that broke.</li><li>Better for the user who budgets deliberately — planning is comparison, and v3 hides the other five.</li><li>One screen to learn, reachable any time; v3's item exists only while something is wrong.</li></ul></div>
+    <div><h4>What v3 does better</h4><ul><li>Frames it as a choice with two named outcomes — raise to ₹9,800, or spend ₹370 a day — where v2 states the pace and leaves the user to work out what to do about it.</li><li>Carries <i>stop flagging this</i>, so an alert the user disagrees with can be ended at the point of annoyance (P-07).</li><li>Says what happens if nothing is done: nothing is blocked, and it will not ask again this month. That is what stops a queue from becoming a nag.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>Head to head &middot; Accounts and balances</h2>
+  <p class="where">The same job, done by two ideologies. Both are drawn in the same palette.</p>
+  <div class="pair">
+    <figure><img src="../redesign/shots/money.png"><figcaption><b>v2 — Money</b></figcaption></figure>
+    <figure><img src="shots/ledger.png"><figcaption><b>v3 — Ledger</b></figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What v2 does better</h4><ul><li>Cards give each account room: a credit card's cycle and utilisation read as a small story rather than a sub-line.</li><li>Net worth leads with the meaning line that explains it, which is the better teaching surface.</li><li>Scales down gracefully to a user with two accounts; a table of two rows looks empty.</li></ul></div>
+    <div><h4>What v3 does better</h4><ul><li>Denser: eight accounts fit where v2 fits five, and a table is what people expect to scan for a balance.</li><li>States its own role — <i>this surface never asks you for a decision</i> — which is only possible because another surface does.</li><li>Scales up better: twenty accounts stay readable, where twenty cards become a scroll.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>1 &middot; Now — the stream</h2>
+  <p class="where">the home surface · replaces the dashboard · principles 1, 2, 3</p>
+  <div class="trio"><figure><img src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DashboardScreenshotTest_loaded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/today.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/now.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the fourteen navigation rows and the six derivation lines are gone</div><div><b>v3 vs v2:</b> the figure stops leading: what needs a decision does</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Three time buckets — <b>Overdue</b>, <b>This week</b>, <b>Waiting on you</b> — down a single rail, newest obligation first.</li><li>A counter at the top states the size of the queue in words and promises that nothing moves on its own.</li><li>Each item is a sentence, a figure, and its own two or three actions.</li><li>Safe-to-Spend survives as a footer line, not a headline.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>The engines already produce a queue — budget alerts, due dates, drafts, renewals, the next best rupee. v2 scatters those across five tabs; v3 admits they are one list. That is a structural observation about this codebase, not a style preference.</li><li>Actions on the item mean a decision costs one tap from the first screen, and the thumb never leaves the lower half (Fitts, and Material 3's own guidance for list actions).</li><li>Buckets are time, not topic, because every one of these items has a deadline or is explicitly marked as having none.</li><li>Demoting Safe-to-Spend is the cost of the ideology, and it is a real cost — see the head-to-head above.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>2 &middot; Now, empty</h2>
+  <p class="where">the state most days · principle 5</p>
+  <div class="pair one"><figure><img src="shots/empty.png"><figcaption><b>v3</b> &mdash; Now, empty</figcaption></figure></div>
+  <div class="deltas"><div><b>No counterpart in v1 or v2.</b> This screen exists because of v3&rsquo;s premise; there is nothing to compare it against, which is the honest way to show what an ideology adds.</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>&ldquo;Nothing needs you today&rdquo;, the next thing that will, and a list of what the app checked this morning with the time it ran.</li><li>The checked items are shown settled, not hidden.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>An inbox that only looks right when it is full teaches anxiety. The empty state is the one v3 must get right, because it is the common case for a user whose finances are in order.</li><li>Showing the seven checks that found nothing is what makes the empty screen trustworthy rather than suspicious — it is the difference between &ldquo;nothing to report&rdquo; and &ldquo;nothing was looked at&rdquo;.</li><li>It also says, in effect, that the app is not trying to hold attention — which is the only honest position for software that runs entirely on the user's phone and sells nothing.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>3 &middot; An item with a deadline</h2>
+  <p class="where">the card bill · principles 2, 4</p>
+  <div class="pair one"><figure><img src="shots/item-card.png"><figcaption><b>v3</b> &mdash; An item with a deadline</figcaption></figure></div>
+  <div class="deltas"><div><b>No counterpart in v1 or v2.</b> This screen exists because of v3&rsquo;s premise; there is nothing to compare it against, which is the honest way to show what an ideology adds.</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The decision is the first line, with both options and the price of the cheaper-looking one.</li><li>The trail lists what the app saw, in the order it saw it, each line carrying its source.</li><li><b>If you do nothing</b> is a section, not a footnote.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>₹497 is the number that decides this, and on a conventional bill screen it does not appear at all. An item exists to carry the comparison, not the balance.</li><li>The trail is v2's disclosure turned chronological: inputs, the engine's reading, the rule and when it ran. Same obligation (P-02, AI-ARC-003), different shape — a queue item is read once, so the evidence is open by default rather than behind a tap.</li><li>Stating the consequence is what lets a user ignore an item honestly. Without it, every item implies urgency and the queue trains dismissal.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>4 &middot; An item with no deadline</h2>
+  <p class="where">budget pace · principles 3, 4</p>
+  <div class="pair one"><figure><img src="shots/item-budget.png"><figcaption><b>v3</b> &mdash; An item with no deadline</figcaption></figure></div>
+  <div class="deltas"><div><b>No counterpart in v1 or v2.</b> This screen exists because of v3&rsquo;s premise; there is nothing to compare it against, which is the honest way to show what an ideology adds.</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Two named outcomes, the pace bar v2 designed, and a third chip: <b>stop flagging this</b>.</li><li>The projection stays in words; the bar carries spent, pace and overshoot.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>v2's move 4 was right and v3 keeps it unchanged. A different ideology is not a licence to redo what works.</li><li>The mute chip is the ideological difference: in a queue, the user must be able to end a conversation. An alert that cannot be refused is an order, and P-07 says the app does not give those.</li><li>&ldquo;Nothing is blocked — this is a budget, not a limit&rdquo; is the sentence that keeps a finance queue from feeling like a debt collector.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>5 &middot; Snoozing</h2>
+  <p class="where">the queue's core interaction · principle 3</p>
+  <div class="pair one"><figure><img src="shots/snooze.png"><figcaption><b>v3</b> &mdash; Snoozing</figcaption></figure></div>
+  <div class="deltas"><div><b>No counterpart in v1 or v2.</b> This screen exists because of v3&rsquo;s premise; there is nothing to compare it against, which is the honest way to show what an ideology adds.</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Four options, each stating its consequence — including <i>after payday, 25 Oct</i>, labelled <b>after the due date</b>.</li><li>&ldquo;Don't show card bills here again&rdquo; is one of the four.</li><li>A line states that a snoozed item is still due, and that the app will not warn twice about the same figure.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>Any queue lives or dies on its snooze. If deferring is hard, users dismiss instead, and dismissal loses the obligation entirely.</li><li>Labelling the option that lands after the deadline is the difference between a helpful default and a trap (Nielsen #5, error prevention).</li><li>The no-repeat rule is the notification policy (§17.2, AI-NTF) made visible: the app states its own restraint where the user can hold it to it.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>6 &middot; Settled — the record of advice</h2>
+  <p class="where">new in v3 · principle 5</p>
+  <div class="pair one"><figure><img src="shots/settled.png"><figcaption><b>v3</b> &mdash; Settled — the record of advice</figcaption></figure></div>
+  <div class="deltas"><div><b>No counterpart in v1 or v2.</b> This screen exists because of v3&rsquo;s premise; there is nothing to compare it against, which is the honest way to show what an ideology adds.</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Every decided item keeps two lines: <b>App said</b>, with the rule that produced it, and <b>You did</b>, with what followed.</li><li>A counter: six of eleven suggestions taken this month.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>This is v3's strongest claim and its biggest ask. An app whose whole case is &ldquo;every figure is checkable&rdquo; should also be able to show whether its advice was any good — and whether the user was right to ignore it.</li><li>It is also the honest counterpart of P-07: if the user overrules the app and nothing bad happens, the record says so, and the app has to live with that.</li><li><b>It is the one thing here that needs new storage.</b> The app has an <code>audit_log</code> for security events, not a decision log. That is a schema change and an ADR, and it is the main reason v3 costs more than v2 — see the closing section.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>7 &middot; What is coming</h2>
+  <p class="where">the 90-day forecast as a future queue · principles 1, 4</p>
+  <div class="pair one"><figure><img src="shots/ahead.png"><figcaption><b>v3</b> &mdash; What is coming</figcaption></figure></div>
+  <div class="deltas"><div><b>No counterpart in v1 or v2.</b> This screen exists because of v3&rsquo;s premise; there is nothing to compare it against, which is the honest way to show what an ideology adds.</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The tightest day is the counter; the claims that cause it are items on the same rail.</li><li>Dated claims and seasonal patterns are drawn the same way but labelled differently.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>A forecast is a queue that has not arrived yet, so it uses the same mental model and the same component. The user learns one pattern.</li><li>Marking which claims are certain and which are inferred from their own history is P-03 in a layout: the app may not present a pattern as a commitment.</li><li>&ldquo;Neither is a plan you have agreed to&rdquo; keeps the forward view advisory (P-07), which matters more here than anywhere, because a list of future payments reads like a schedule.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>8 &middot; Onboarding</h2>
+  <p class="where">the offer · principle 2</p>
+  <div class="trio"><figure><img src="../../../feature/onboarding/src/test/snapshots/images/com.aicfo.feature.onboarding_OnboardingScreenshotTest_welcome_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/onboarding.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/onboarding.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the pledge becomes a preview of the queue the user will actually meet</div><div><b>v3 vs v2:</b> three questions instead of four steps, and the empty state is part of the pitch</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>One sentence of what the app does, then three example items — including the empty one.</li><li>The privacy position is the second paragraph, not a card.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>If the app is a queue, onboarding should show the queue. Promising &ldquo;we will tell you the few things that need a decision, then get out of the way&rdquo; is a claim the first screen can be held to.</li><li>Showing the empty item sets the expectation that most days there is nothing — which is the honest pitch and the one that survives contact with a well-run household.</li><li>Three questions rather than v2's four steps, because v3 needs less to start: the queue fills from the ledger as transactions arrive.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>9 &middot; App lock</h2>
+  <p class="where">SEC-002, §23.1 · principle 2</p>
+  <div class="trio"><figure><img src="../../../app/src/test/snapshots/images/com.aicfo.app.lock_LockScreenshotTest_locked_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/lock.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/lock.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the PIN text field becomes dots and a keypad that cannot be covered by the keyboard</div><div><b>v3 vs v2:</b> same fix, in v3's chrome: the tries-left warning sits in the counter line</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Counter line states the lock and the tries left; four dots; a full-bleed keypad.</li><li>Fingerprint is a key on the pad rather than a separate button.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>Same reasoning as v2 — a text field summons the keyboard that hides the action at 200% font — reached through v3's denser chrome, so the keypad fills the screen rather than sitting in a card.</li><li>The counter carries &ldquo;2 tries left&rdquo; where v3 always puts status, so the warning is in the same place as on every other screen.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>10 &middot; Where the spare goes</h2>
+  <p class="where">§36, FOO-002 · principles 1, 2</p>
+  <div class="trio"><figure><img src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_OrderOfOperationsScreenshotTest_cardDebt_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/order.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/order.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> eight stacked cards become a rail with a state and an amount per step</div><div><b>v3 vs v2:</b> the same list idiom as everything else, rather than a shape used once</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The eight stages are items on the same rail as everything else, with amounts and status flags.</li><li>The first stage carries actions; the blocked ones say what opens them and when.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>In v3 this is not a separate mental model — it is the queue, filtered to one question. The user learns one list idiom and sees it again here.</li><li>&ldquo;Opens when the emergency fund is full — about 6 months at this rate&rdquo; turns a blocked row into a date, which is what makes a waterfall bearable.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>11 &middot; Capture</h2>
+  <p class="where">the bottom-bar key · unchanged from v2 in substance</p>
+  <div class="trio"><figure><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_AddTransactionScreenshotTest_filled_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/add.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/capture.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> amount-first with its own keypad; no system keyboard, no ragged buttons</div><div><b>v3 vs v2:</b> identical in substance; capture is a key in the bar rather than a tab</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Amount first, own keypad, category chips, one Save.</li><li>A line recalls what this amount was tagged last time.</li><li>It is a key in the bottom bar rather than a tab.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>v2 solved this screen; copying it is the right move. FR-TXN-002's three-tap budget is met the same way, and the two designs would produce the same Paparazzi baseline here.</li><li>The one change is placement: capture is an action, not a destination, so it is a key and not a tab — which also keeps the bottom bar at two surfaces.</li><li>The recall line is a small concession to speed that costs nothing: the suggestion is the classifier's existing output (§8.1), shown where it saves a tap.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>12 &middot; Transactions</h2>
+  <p class="where">FR-TXN-007 · principle 1</p>
+  <div class="trio"><figure><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_TransactionsScreenshotTest_loaded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/txns.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/txns.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> day totals become structure and the per-row delete icon is gone</div><div><b>v3 vs v2:</b> a table rather than cards, because the ledger is reference material</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>A table under Ledger, grouped by day with the day's net in the header row.</li><li>The counter answers the month: out, in, and how many of them came from bank alerts.</li><li>A row opens before it can be deleted; the undo is unchanged.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>Tables are what people scan for a transaction, and v3 is already a table-led surface — a card per row would cost twice the height for the same four facts.</li><li>The ledger never asks for a decision; anything that needs one is an item on Now. That separation is what keeps this list calm enough to be long.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>13 &middot; Receipt review</h2>
+  <p class="where">FR-OCR-001…006 · principles 2, 4</p>
+  <div class="trio"><figure><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_ReceiptReviewScreenshotTest_duplicate_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/receipt.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/receipt.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the duplicate warning rises above the fields and merge becomes the primary</div><div><b>v3 vs v2:</b> the duplicate becomes an item with its own two actions</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The read total is the counter; the duplicate match is an item with its own two actions.</li><li>The uncertain field carries a flag beside its label rather than a coloured outline alone.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>The duplicate is a decision, so it gets the item treatment the rest of the app uses for decisions — merge or save separately, stated as outcomes.</li><li>The closing line answers the question a photo raises and no screen in v1 answered: where the image goes, and what deleting the transaction does to it.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>14 &middot; Confirming what was read</h2>
+  <p class="where">bank-alert drafts · §18, §23 · principles 1, 3</p>
+  <div class="trio"><figure><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_SmsDraftsScreenshotTest_drafts_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/sms.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/item-drafts.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> drafts get per-draft actions and the unsure one says why</div><div><b>v3 vs v2:</b> drafts join the single queue instead of living on their own screen</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Drafts are items on the same rail as everything else, with per-draft confirm, edit and <i>not mine</i>.</li><li>The unsure draft states its confidence and what the parser could not read.</li><li>The consent story sits at the foot: read once, not kept, revocable in one place.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>This is the clearest case for principle 1: a draft is exactly a thing waiting on the user, and in the shipped app it lives behind two taps on another screen where it is forgotten.</li><li>Per-draft actions, never a bulk accept — the review is the feature (P-07).</li><li>Keeping the consent sentence visible where the data appears, rather than only on the privacy screen, is what makes P-01 legible at the point it matters.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>15 &middot; Categories</h2>
+  <p class="where">FR-SET-001, §8.3 · principle 1</p>
+  <div class="trio"><figure><img src="../../../feature/categories/src/test/snapshots/images/com.aicfo.feature.categories_CategoriesScreenshotTest_loaded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/categories.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/categories.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> nature becomes visible on every row</div><div><b>v3 vs v2:</b> adds transaction counts, so the taxonomy can be audited</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>A table with the nature in the right-hand column and the transaction count under each name.</li><li>The closing line says what a rename keeps, and what changing a nature changes.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>Counts make the taxonomy auditable: a category with two transactions is a candidate for merging, and that is invisible without them.</li><li>Changing a nature changes what the app calls spending versus investing (§8.3), so the consequence is stated where the change is made.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>16 &middot; Ledger — reference, not decisions</h2>
+  <p class="where">the second surface · principle 1</p>
+  <div class="trio"><figure><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_loaded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/money.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/ledger.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the four buttons per row are gone and the rows group into own/owe</div><div><b>v3 vs v2:</b> tables rather than cards, and the surface states that it never asks for a decision</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Two tables: what you own, what you owe, with net worth as the counter above them.</li><li>Sub-lines carry what the engines know — utilisation, how much of an EMI is interest, a concentration over its cap.</li><li>A closing line states the surface's job: it never asks for a decision.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>Splitting reference from obligation is what keeps Now short. If balances lived on Now, the queue would be buried under things that are merely true.</li><li>A table is denser than cards and is the form people already use for balances; at twenty accounts the difference is a screen against a scroll.</li><li>Everything that <i>would</i> need a decision — the card due Friday, the gold over its cap — appears here as a sub-line and on Now as an item. The duplication is deliberate: one place to look things up, one place to act.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>17 &middot; Account editor</h2>
+  <p class="where">FR-ACC-002/003 · principle 2</p>
+  <div class="trio"><figure><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_loanTerms_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/accountEditor.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/accountEditor.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the EMI the terms produce leads the screen</div><div><b>v3 vs v2:</b> adds where this account shows up next — a dated claim, a step in the order</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The derived EMI is the counter, with the first payment's interest/principal split.</li><li>A trail says what this account becomes elsewhere: a dated claim in the forecast, a step in the order.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>v2 showed the EMI the terms produce; v3 adds where it goes next, because in a queue-shaped app the useful question about a new account is what it will put on your list.</li><li>Closing and deleting live on the account, not in its editor — a form should not be able to destroy the thing it edits.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>18 &middot; Holdings</h2>
+  <p class="where">§11, AI-INV · principles 2, 4</p>
+  <div class="trio"><figure><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_loaded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/holdings.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/holdings.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> price age moves into the chrome and an unpriced holding says so</div><div><b>v3 vs v2:</b> the §11.1 disclaimer moves into the trail rather than sitting as a banner</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Value and gain in the counter; price age stated there too.</li><li>A table of holdings with value and return; an unpriced one says so and asks for a price.</li><li>The SEBI position sits in the trail, with the rule that produced the return.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>A return and its basis belong in the same sentence (P-02); the trail is where v3 always puts basis, so the disclaimer reads as part of the working rather than as legal text bolted on.</li><li>Staleness in the status line and the counter, because it qualifies every number below it.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>19 &middot; Allocation</h2>
+  <p class="where">FR-INV-002, §11.2 · principles 2, 3</p>
+  <div class="trio"><figure><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AllocationScreenshotTest_flagged_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/allocation.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/allocation.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the split is drawn and the flag carries its rule</div><div><b>v3 vs v2:</b> a bar and a table instead of a donut, and the cap becomes editable</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>A proportion bar and a table instead of v2's donut; share and value on every row.</li><li>The cap breach is an item with <i>change the cap</i> and <i>stop flagging this</i>.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>v3's surfaces are paper, not canvas — a bar and a table carry a two-class split as well as a donut and survive 200% font better, which is where a fixed-size chart fails first.</li><li>The cap is this app's opinion, so the user can move it or silence it. v2 says &ldquo;not a sell signal&rdquo;; v3 goes further and hands over the threshold (P-07).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>20 &middot; Budgets</h2>
+  <p class="where">FR-BUD-001…004 · principles 1, 4</p>
+  <div class="trio"><figure><img src="../../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/budgets.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/budgets.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> pace is drawn once per envelope instead of described three times</div><div><b>v3 vs v2:</b> states its relationship to the queue: the alert lives on Now, this is where you plan</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The counter carries planned, left, and where the month lands.</li><li>Envelopes are rows with the pace bar; the one pacing over says so and is already an item on Now.</li><li>An unbudgeted category appears as a suggestion with its own two chips.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>v2's move 4 again, unchanged. What differs is that the screen states its relationship to the queue — the alert lives on Now, this is where you plan.</li><li>Putting the suggestion in the list rather than on a separate card means the act of budgeting happens in one place, in one idiom.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>21 &middot; Goals as standing claims</h2>
+  <p class="where">§15 and §36, restated · principle 1</p>
+  <div class="trio"><figure><img src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/goals.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/goals.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> ten lines of prose per goal become a row, a bar and a pill</div><div><b>v3 vs v2:</b> goals are claims in priority order, not progress cards</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Goals are a numbered list of claims on each month's spare, in the order they are paid.</li><li>Each shows what it gets this month, what it wants, and what that does to its date.</li><li>A dormant claim keeps its place in the order.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>This is what the waterfall engine actually does: it pours one month's surplus down an ordered list. v2 draws goals as progress; v3 draws them as claims, which is closer to the model and makes the ordering — the thing the user controls — the primary interaction.</li><li>&ldquo;Changing the order changes every date above, which the app will show you before you commit&rdquo; turns a drag gesture into a decision with a preview (Nielsen #3, user control with a way back).</li><li>The cost: a user who just wants to see how the trip fund is doing now reads a priority list rather than a progress bar. v2 is better for that user.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>22 &middot; One standing claim</h2>
+  <p class="where">FR-GOAL-002/004 · principles 2, 3</p>
+  <div class="trio"><figure><img src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalDetailScreenshotTest_partlyEvidenced_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/goalDetail.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/goalDetail.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the evidenced/claimed split is drawn and named</div><div><b>v3 vs v2:</b> the gap becomes a decision with three ways to close it</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The split between linked money and your own note is the counter and the bar.</li><li>The shortfall is an item with the three ways to close it as chips.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>Issue 7.4's distinction survives intact — it is the one thing this screen exists for — but the gap becomes a decision instead of a sentence, which is the v3 move.</li><li>&ldquo;Your note&rdquo; rather than &ldquo;unevidenced&rdquo;: the user made the claim, and the app is not catching them out.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>23 &middot; Emergency fund</h2>
+  <p class="where">§10.1, AI-EMF · principles 2, 5</p>
+  <div class="trio"><figure><img src="../../../feature/emergencyfund/src/test/snapshots/images/com.aicfo.feature.emergencyfund_EmergencyFundScreenshotTest_partFunded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/emergency.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/emergency.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> months of cover lead instead of the target amount</div><div><b>v3 vs v2:</b> the coach line becomes an item that names what it displaces</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Months of cover is the counter; the trail carries essentials, the multiplier and what counts as reachable.</li><li>The coach line becomes an item: make &#8377;10,000 a month a standing claim, or not now.</li><li>It names what that costs — the trip slips about two months.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>§10.1 asks for evidence linked to every figure; the trail is where v3 always puts it, so this screen needs no special mechanism.</li><li>Advice that ignores the other claims on the same rupee gets ignored. Saying what it costs is what makes the suggestion honest enough to accept.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>24 &middot; Can I afford this?</h2>
+  <p class="where">§13.2, FR-AI-003 · principles 2, 5</p>
+  <div class="trio"><figure><img src="../../../feature/advisor/src/test/snapshots/images/com.aicfo.feature.advisor_AdvisorScreenshotTest_stretch_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/advisor.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/advisor.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> what the purchase leaves becomes the figure; the verdict is a chip</div><div><b>v3 vs v2:</b> adds the record: whatever you choose goes into Settled</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The counter is what the purchase leaves you, not the verdict word.</li><li>Seven checks as a table with readings and flags; three actions including <i>I'm buying it anyway</i>.</li><li>A closing line says the choice goes into Settled either way.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>P-07 is strongest here: the app's own actions are to remember or remind, never to approve. The user's override is a first-class option, not a way out.</li><li>Recording the override is the v3 difference — if you overrule the app and nothing goes wrong, Settled says so, and the advice is judged on that.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>25 &middot; Prepay or invest</h2>
+  <p class="where">§36, §40.2, AI-SIM · principle 2</p>
+  <div class="trio"><figure><img src="../../../feature/advisor/src/test/snapshots/images/com.aicfo.feature.advisor_SimulatorsScreenshotTest_prepay_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/simulators.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/simulators.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> both sides and the gap lead, with the flip rate stated</div><div><b>v3 vs v2:</b> a table rather than two cards, and the assumptions become chips</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The answer and its size in the counter, with the rate at which it flips.</li><li>Both options in one table; the assumptions as chips you can change without a keyboard.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>Both sides visible or it is a verdict (P-02). A table makes the comparison literal — same rows, same units.</li><li>The flip rate is the decision-useful number and the honest one: it tells you what you are really betting on.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>26 &middot; Opportunity</h2>
+  <p class="where">§30, AI-MKT · principles 2, 3</p>
+  <div class="trio"><figure><img src="../../../feature/market/src/test/snapshots/images/com.aicfo.feature.market_OpportunityScreenshotTest_scored_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/opportunity.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/opportunity.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the score is out of what was possible and the gates are visible</div><div><b>v3 vs v2:</b> adds a reminder action — leave with a condition rather than a feeling</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Score out of what was possible, with the capacity verdict in the same line.</li><li>Two tables: what was measured, and what has to be true before it applies to you.</li><li><i>Tell me when the runway is back</i> turns the screen into a future item.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>The failing capacity gate outranks the score, because this is the screen most likely to be read as a tip.</li><li>The reminder is the v3 answer to a market screen: nothing to do today, so leave with a condition rather than a feeling.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>27 &middot; Vehicle</h2>
+  <p class="where">§12, AI-VEH · principles 1, 4</p>
+  <div class="trio"><figure><img src="../../../feature/vehicle/src/test/snapshots/images/com.aicfo.feature.vehicle_VehiclesScreenshotTest_loaded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/vehicles.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/vehicles.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the prediction carries its basis and overdue is a word with a number</div><div><b>v3 vs v2:</b> the overdue renewal is the same object as the item on Now</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Next service in the counter with its cost range; renewals as items, overdue first.</li><li>The trail carries the odometer readings, the interval and whose bills narrowed the range.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>The overdue certificate is already an item on Now; here it keeps the same shape, so the user meets one pattern twice rather than two patterns once.</li><li>Naming the three inputs is what makes &ldquo;about &#8377;5,200&rdquo; arguable rather than magic.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>28 &middot; Ask</h2>
+  <p class="where">the assistant, inside the ideology · principles 1, 3</p>
+  <div class="trio"><figure><img src="../../../feature/chat/src/test/snapshots/images/com.aicfo.feature.chat_ChatScreenshotTest_answered_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/ask.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/ask.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> a conversation layout with the composer pinned and the trace on the answer</div><div><b>v3 vs v2:</b> an answer can become an item, and only the user files it</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>An answer can become an item — <i>remind me on 1 Dec</i> — and that is the only way the assistant adds to the queue.</li><li>The trail sits under the answer: which tools ran, which engine, and that the figures came from tools rather than the model.</li><li>A refusal still offers the adjacent capability.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>If the queue is the app, the assistant's useful output is a queue item, not a paragraph. &ldquo;Not this month; in December, yes&rdquo; is only actionable if it can be made to come back in December.</li><li>&ldquo;It never files one on its own&rdquo; is the restraint that keeps an agentic feature inside P-07. The user accepts each item explicitly.</li><li>The guardrail line (AI-GRD) stays on the answer, because in a queue the answer is read once and then acted on — there may be no second visit in which to open a disclosure.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>29 &middot; You</h2>
+  <p class="where">the standing promises · principle 5</p>
+  <div class="trio"><figure><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/settings.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/you.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> grouped by what each control changes, with the backup warning where it is acted on</div><div><b>v3 vs v2:</b> tables, with every state visible without opening a row</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The counter is the promise: nothing has left this phone, 1 of 4 connections on.</li><li>Two tables — what the app may use, and what this phone does — with state visible without opening a row.</li><li>Both dates stay on a withdrawn consent.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>Same content as v2, denser presentation, because this screen is read as an audit and audits are read in tables.</li><li>Keeping state in the right-hand column means the privacy posture can be checked in one look, which is what &ldquo;revocable, per feature&rdquo; (P-01) deserves.</li><li>The money plan moves to a line at the foot pointing into Ledger: in v3 it is reference data, not a setting you change often.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>30 &middot; What this app may use</h2>
+  <p class="where">§23, P-01, DPDP · principles 3, 5</p>
+  <div class="trio"><figure><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_ConsentsScreenshotTest_mixed_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/consents.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/consents.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> each row gains what stops if it is withdrawn, beside the switch</div><div><b>v3 vs v2:</b> each consent becomes an item with its action inline</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>Each consent is an item: what it does, since when, what stops if withdrawn, and one action.</li><li>A withdrawn consent keeps both dates and the way back.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>A consent is a standing decision, so it gets the item treatment — including the fact that you can change it here and now.</li><li>Both dates stay because this is the evidence the promise was kept (P-01, DPDP), and v3 is the design that keeps records of decisions.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>31 &middot; Erase everything</h2>
+  <p class="where">§23, §34, SEC-003 · principles 2, 4</p>
+  <div class="trio"><figure><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_EraseScreenshotTest_untouched_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure><figure><img src="../redesign/shots/erase.png"><figcaption><b>v2</b> &mdash; one answer per screen</figcaption></figure><figure><img src="shots/erase.png"><figcaption><b>v3</b> &mdash; the forward ledger</figcaption></figure></div>
+  <div class="deltas"><div><b>v3 vs v1:</b> the scope is counted and the caveat is the loudest thing on the screen</div><div><b>v3 vs v2:</b> the count includes the settled decisions v3 itself created</div></div>
+  <div class="cols">
+    <div><h4>The idea</h4><ul><li>The counter states the scope, including the settled decisions that go with it.</li><li>What the erase cannot reach is an item above the fields, not a footnote.</li><li>One destructive action, in the negative role, with the alternative as plain text beneath.</li></ul></div>
+    <div><h4>Why, and what it costs</h4><ul><li>&ldquo;Everything&rdquo; is not a scope; four counts are. The decision log is in the count because v3 created it, and the user should know it dies here too.</li><li>The one thing that cannot be discovered afterwards is what survived, so it is the loudest thing before.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>What v3 risks</h2>
+  <p>Every one of these is a real cost, and none of them is fixed by better drawing.</p>
+  <table>
+    <tr><th style="width:42mm">Risk</th><th>Why it is real</th><th style="width:48mm">What would have to be true</th></tr>
+    <tr><td><b>A queue implies obligation</b></td><td>Money is not a to-do list. A permanent list of things you have not done is a different emotional object from a dashboard, and for an anxious user it is worse.</td><td>The empty state has to be common, and the app must be comfortable saying &ldquo;nothing needs you&rdquo; most days.</td></tr>
+    <tr><td><b>Learned dismissal</b></td><td>If items appear that do not deserve a decision, users learn to clear the queue without reading it — and then miss the one that mattered.</td><td>A high bar for what becomes an item, and the no-repeat rule enforced in the engine, not the UI.</td></tr>
+    <tr><td><b>Settled needs new storage</b></td><td>There is no decision log in the schema today. Recording what the app said and what the user did is a new table, a migration, and a retention question.</td><td>An ADR, a schema version, and a migration test — and a decision about whether that record is exportable and erasable (it must be).</td></tr>
+    <tr><td><b>Discoverability</b></td><td>A feature that never produces an item can become invisible. The skill already warns that a screen only the developer can find is a screen nobody uses.</td><td>Ledger must hold every screen, and the three-taps-from-a-surface rule still applies. The queue is a fast path, never the only one.</td></tr>
+    <tr><td><b>Density at 200% font</b></td><td>v3's rows carry more text than v2's cards. Nothing has a fixed height, but a two-line item becomes six lines at 200%, and three buckets of those is a long scroll.</td><td>Baselines at 200% in all four languages before anyone commits to this. It is the test v3 is most likely to fail.</td></tr>
+    <tr><td><b>It loses v2's calm</b></td><td>Checking net worth now costs a tap into Ledger, and the home screen is busier by design.</td><td>Accepting that the app is for acting, not browsing — which is a product decision, not a design one.</td></tr>
+  </table>
+
+  <h3>When v3 is the wrong answer</h3>
+  <ul>
+    <li><b class="lead">When the user already has their money under control.</b> A queue that is empty six days a week argues for itself; one that the user has to be taught to care about does not.</li>
+    <li><b class="lead">When the team cannot afford the decision log.</b> Without <i>Settled</i>, v3 is a to-do list with good manners — principle 5 is what makes it more than that.</li>
+    <li><b class="lead">When notifications are already a sore point.</b> The queue makes it tempting to interrupt; §17.2's restraint has to hold or the ideology turns into nagging.</li>
+  </ul>
+
+  <h3>How to choose, without arguing about taste</h3>
+  <p>The two designs make different predictions, and both are testable on the same build in a week:</p>
+  <ul>
+    <li><b class="lead">v2 predicts</b> that people open the app to check, so the win shows up as faster comprehension: time to answer &ldquo;can I spend this?&rdquo; and &ldquo;how much is left in dining?&rdquo;</li>
+    <li><b class="lead">v3 predicts</b> that people open the app to act, so the win shows up as decisions: items acted on per week, overdue items reaching their deadline, and — the honest one — <b>sessions that end with nothing done, which v3 should make <i>more</i> common, not less</b>.</li>
+    <li><b class="lead">Both</b> should be measured against the same accessibility bar: 200% font, dark, and the privacy blur, in English, Hindi, Kannada and Tamil.</li>
+  </ul>
+  <div class="rule"><b>They are not exclusive.</b> The honest hybrid is v2's five tabs with <i>Now</i> as the
+    first one, keeping Today as the second — which gets the queue without giving up the calm home screen.
+    That hybrid is worth naming because it is probably where this ends up, and because choosing it
+    deliberately is better than drifting into it.</div>
+  <p>The mockups are editable HTML in <code>docs/design/redesign-v3/mockups/</code>, and the stylesheet
+     holds v2's tokens verbatim — so any change that looks wrong there is wrong in the app too. Nothing in
+     this document changes a colour, a token, a string or a line of application code.</p>
+</section>
+
+</body>
+</html>

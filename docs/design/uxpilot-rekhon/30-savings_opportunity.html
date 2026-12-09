@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Opportunity - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-slate-bg font-inter text-slate-dark antialiased">
+
+    <!-- Header -->
+    <header id="header" class="px-6 pt-8 pb-4 bg-slate-bg/80 backdrop-blur-md sticky top-0 z-20">
+        <div class="flex justify-between items-center mb-6">
+            <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                <i class="fa-solid fa-arrow-left text-slate-medium text-sm"></i>
+            </button>
+            <h1 class="text-lg font-outfit font-bold">Savings Opportunity</h1>
+            <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                <i class="fa-solid fa-sparkles text-mint text-xs"></i>
+            </button>
+        </div>
+
+        <div class="bg-mint p-8 rounded-[40px] text-slate-dark shadow-xl shadow-mint/10 text-center space-y-2">
+            <p class="text-[10px] font-bold uppercase tracking-widest opacity-60">Potential Yearly Savings</p>
+            <p class="text-4xl font-outfit font-bold">₹42,500</p>
+            <p class="text-[10px] font-bold uppercase mt-2">Identified by AI Analysis</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="px-6 py-6 space-y-8 pb-32">
+
+        <!-- Opportunity Item -->
+        <section class="space-y-4">
+            <div class="flex justify-between items-center px-1">
+                <h2 class="font-outfit font-bold text-base text-mint">Subscription Waste</h2>
+                <span class="bg-slate-dark text-white text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">3 Found</span>
+            </div>
+
+            <div class="bg-white p-6 rounded-[32px] border border-slate-light/20 shadow-sm space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark">
+                            <i class="fa-solid fa-tv text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Netflix Premium</p>
+                            <p class="text-[10px] text-slate-medium">₹649/mo • Unused for 30 days</p>
+                        </div>
+                    </div>
+                    <p class="text-xs font-bold text-mint">Save ₹7,788/yr</p>
+                </div>
+                <div class="flex items-center justify-between border-t border-slate-light/10 pt-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark">
+                            <i class="fa-solid fa-dumbbell text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Gym Membership</p>
+                            <p class="text-[10px] text-slate-medium">₹2,500/mo • Last visit: Aug</p>
+                        </div>
+                    </div>
+                    <p class="text-xs font-bold text-mint">Save ₹30,000/yr</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Opportunity Item -->
+        <section class="space-y-4">
+            <div class="flex justify-between items-center px-1">
+                <h2 class="font-outfit font-bold text-base text-mint">Smart Refinance</h2>
+            </div>
+
+            <div class="bg-slate-dark p-6 rounded-[40px] text-white shadow-xl shadow-slate-dark/10 flex items-center justify-between group cursor-pointer">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center text-mint text-2xl">
+                        <i class="fa-solid fa-percent"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold">Home Loan ROI</p>
+                        <p class="text-[10px] text-slate-light/60">Current: 9.4% • Market: 8.5%</p>
+                        <p class="text-[10px] font-bold text-mint uppercase mt-1">Potential: ₹4,200/mo saved</p>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-medium text-xs group-hover:translate-x-1 transition-transform"></i>
+            </div>
+        </section>
+
+        <!-- Advisor Callout -->
+        <div class="bg-white p-6 rounded-[32px] border border-slate-light/20 shadow-sm flex items-start gap-4">
+            <div class="w-10 h-10 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark shrink-0">
+                <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <p class="text-xs font-medium leading-relaxed">Rekhon identified ₹4,712 in "Lifestyle Creep" this month. Small changes in dining frequency could fully fund your Maldives goal 1 month faster.</p>
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="footer" class="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-lg border-t border-slate-light/20 px-8 py-5 flex justify-between items-center z-30 shadow-2xl">
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-house text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Home</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-mint">
+            <div class="w-1.5 h-1.5 bg-mint rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-wallet text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Money</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Plan</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-calendar-days text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Reports</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-circle-user text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">You</span>
+        </div>
+    </nav>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

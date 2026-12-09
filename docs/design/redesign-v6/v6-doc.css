@@ -1,0 +1,61 @@
+/*
+  Why:  the six design documents should read as one series, so v6 prints with v5's page styles and
+        adds the screen page the feedback asked for: three pictures, then six labelled parts.
+  What: A4 print styles; the tab-bar drawings; the six-part grid.
+  Result: v6.html links this file; nothing in it changes a screen.
+  Changelog: 2026-10-31 — Created from v5-doc.css.
+*/
+@page { size: A4; margin: 12mm 12mm 13mm; }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 9.6pt; line-height: 1.45; color: #15201d; margin: 0; }
+h1 { font-size: 26pt; color: #00494e; margin: 0 0 8pt; line-height: 1.1; }
+h2 { font-size: 14pt; color: #00494e; margin: 0 0 3pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #00494e; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+h4 { font-size: 8.6pt; margin: 0 0 2pt; color: #00494e; text-transform: uppercase; letter-spacing: .04em; }
+p { margin: 0 0 6pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 6pt 12pt; padding: 0; }
+li { margin-bottom: 2.5pt; }
+a { color: #00696e; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; background: #eef3f2; padding: 0 2px; }
+.cover { break-after: page; padding-top: 40mm; }
+.cover .sub { font-size: 12.5pt; color: #37514b; }
+.cover .meta { margin-top: 16mm; font-size: 9pt; color: #4e6160; }
+section { break-before: page; }
+section.flow { break-before: auto; margin-top: 8pt; }
+.where { font-size: 8.6pt; color: #4e6160; margin: 0 0 6pt; }
+.rule { background: #f3f7f6; border-left: 2pt solid #00696e; padding: 5pt 7pt; font-size: 9pt; margin: 6pt 0; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8.4pt; margin: 0 0 8pt; break-inside: avoid; }
+th, td { border: 0.5pt solid #c8d8d4; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+th { background: #e7efed; }
+table.long { break-inside: auto; }
+table.long tr { break-inside: avoid; }
+td.src { font-size: 7.6pt; word-break: break-all; }
+.sw { display: inline-block; width: 9pt; height: 9pt; border-radius: 2pt; vertical-align: -1pt; margin-right: 4pt; }
+
+/* the screen page: three pictures, then the six parts */
+.pics { display: flex; gap: 4mm; justify-content: center; align-items: flex-end; margin: 0 0 6pt; break-inside: avoid; }
+.pics figure { margin: 0; text-align: center; }
+.pics img { border: 0.5pt solid #c8d8d4; background: #fff; display: block; }
+.pics figure.sm img { height: 78mm; }
+.pics figure.lg img { height: 112mm; }
+.pics figcaption { font-size: 7.8pt; color: #4e6160; margin-top: 3pt; max-width: 56mm; }
+.six { display: grid; grid-template-columns: 1fr 1fr; gap: 5pt 7mm; }
+.part { break-inside: avoid; border-top: 0.75pt solid #c8d8d4; padding-top: 4pt; }
+.part p, .part li { font-size: 8.7pt; line-height: 1.4; }
+.part ul { margin-left: 10pt; }
+.part li.m { color: #4e6160; list-style: none; margin-left: -10pt; margin-top: 3pt; font-size: 8pt; }
+.part.arrive li { margin-bottom: 4pt; }
+
+/* tab bars, drawn */
+.bars { display: flex; flex-direction: column; gap: 5pt; margin: 4pt 0 8pt; }
+.barrow { display: grid; grid-template-columns: 22mm 82mm 1fr; gap: 4mm; align-items: center; font-size: 8.6pt; }
+.bar { display: flex; border: 0.75pt solid #c8d8d4; border-radius: 4pt; overflow: hidden; height: 20pt; background: #fff; }
+.tb { flex: 1; display: grid; place-items: center; font-size: 8.4pt; border-left: 0.5pt solid #e6eeec; }
+.tb:first-child { border-left: 0; }
+.tb.mid { background: #00696e; color: #fff; font-size: 12pt; font-weight: 700; }
+.tb.none { color: #4e6160; font-style: italic; }
+.camechip { display: inline-block; padding: 1pt 7pt; border-radius: 999px; background: #d7eceb; color: #00696e; font-size: 8.4pt; }
+.where .chip { display: inline-block; padding: 1pt 7pt; margin-right: 4pt; border-radius: 999px; background: #e7efed; color: #00494e; font-size: 8.2pt; }
+dl.before { margin: 0; display: grid; grid-template-columns: 9mm 1fr; gap: 2pt 3mm; font-size: 8.7pt; line-height: 1.4; }
+dl.before dt { font-weight: 700; color: #00494e; }
+dl.before dd { margin: 0; }

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rekhon</title>
+<style>
+  @font-face { font-family: "Bricolage"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/BricolageGrotesque-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Instrument"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/InstrumentSans-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Instrument"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/InstrumentSans-Bold.ttf"); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1280px; background: #fefefe; color: #0f1f1e;
+                font-family: "Instrument", system-ui, sans-serif; }
+  .sheet { position: relative; width: 1200px; height: 1280px; overflow: hidden; padding: 0 72px;
+            background:
+              radial-gradient(760px 560px at 96% -2%, rgba(0, 105, 110, 0.26), transparent 64%),
+              radial-gradient(620px 480px at -4% 104%, rgba(0, 105, 110, 0.15), transparent 66%),
+              #fefefe; }
+  .mono { letter-spacing: 0.13em; text-transform: uppercase; }
+
+  header { display: flex; align-items: baseline; padding-top: 68px; }
+  .brand { font-weight: 700; font-size: 25px; letter-spacing: -0.015em; }
+  .brand span { font-weight: 400; font-size: 16px; letter-spacing: 0.13em;
+                 text-transform: uppercase; color: #9aabaa; margin-left: 16px; }
+  .rule { height: 1px; background: #e2e8e7; margin-top: 18px; }
+
+  h1 em { font-style: normal; color: #00696e; }
+  h1 { font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 94px; line-height: 1.055;
+        letter-spacing: -0.036em; margin-top: 58px; }
+
+  .setup { font-size: 22px; line-height: 1.5; color: #4e6160; margin-top: 34px; }
+  .rows { margin-top: 22px; }
+  .meaning { font-size: 22px; line-height: 1.5; color: #4e6160; margin-top: 22px; }
+  .row { display: grid; grid-template-columns: 40px 1fr auto; align-items: center;
+          padding: 36px 0; border-top: 1px solid #e2e8e7; }
+  .row:first-child { border-top: none; }
+  .num span { display: flex; align-items: center; justify-content: center; width: 14px;
+               height: 14px; border-radius: 50%; border: 2.5px solid #00696e;
+               color: #00696e; font-size: 18px; font-weight: 700; }
+  .on .num span { background: #00696e; color: #fefefe; }
+  .half .num span { background: rgba(0, 105, 110, 0.26); }
+  .prob { font-size: 30px; line-height: 1.26; letter-spacing: -0.018em; }
+  .label { font-weight: 700; font-size: 26px; white-space: nowrap; padding-left: 24px; letter-spacing: -0.008em; color: #00696e; }
+  .off .prob { color: #4e6160; }
+  .off .label { color: #4e6160; }
+
+  footer { position: absolute; left: 72px; right: 72px; bottom: 46px;
+            display: flex; justify-content: flex-start; }
+  footer .r { font-size: 16px; color: #9aabaa; opacity: 0.75; }
+</style></head>
+<body><div class="sheet">
+  <header>
+    <div class="brand">Rekhon<span>Personal financial adviser</span></div>
+  </header>
+  <div class="rule"></div>
+
+  <h1><em>A receipt photo</em><br>can save where<br>you were standing.</h1>
+
+  <p class="setup">Before Rekhon keeps a receipt photo, it does three things:</p>
+  <div class="rows">
+      <div class="row on"><p class="num"><span></span></p><p class="prob">It removes the hidden location.</p><p class="label"></p></div>
+      <div class="row on"><p class="num"><span></span></p><p class="prob">It reads the receipt on the phone, not on a server.</p><p class="label"></p></div>
+      <div class="row on"><p class="num"><span></span></p><p class="prob">It locks the photo with encryption, so only Rekhon can open it.</p><p class="label"></p></div>
+      <div class="row off"><p class="num"><span></span></p><p class="prob">A test on a real phone that checks the location is really gone</p><p class="label">Not done yet</p></div>
+  </div>
+  <p class="meaning">You can check your own phone today. Look for "location tags" or "save location" in your camera settings.</p>
+
+  <footer>
+    <div class="mono r">github.com/harish00506/Rekhon</div>
+  </footer>
+</div></body></html>

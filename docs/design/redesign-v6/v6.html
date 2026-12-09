@@ -1,0 +1,564 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AI Personal CFO — v6</title><link rel="stylesheet" href="v6-doc.css"></head><body><section class="cover flow"><h1>AI Personal CFO<br>v6 — the phone in one hand</h1>
+<p class="sub">A sixth proposal, written in answer to the feedback on v2–v5. It is grounded in what comparable
+apps do, uses five tabs, and draws a chart only where the shape is the answer. Every screen says how
+people get to it, what it was, what changed, why, and what is better.</p>
+<p class="meta"><b>40 screens</b>: all 25 the app ships, the 13 that v3 and v4 added, the <i>How do we know?</i>
+sheet and Today in dark. 14 of them carry a chart, and each of the others says why it does not.<br>
+Every screen rendered and measured at 360px and 390px wide. Chart colours checked for colour-blind
+readers in light and dark. Copy checked with unslop.<br>
+Mockups: <code>docs/design/redesign-v6/mockups/</code> · built by <code>build_v6.py</code>.<br>
+<b>No application code was changed to produce this.</b></p></section><section><h2>What was asked, and what v6 does about it</h2>
+<p>The feedback on the earlier documents came in six points. Each one is below, with what the earlier
+versions did and what v6 does instead. The rest of this document is the evidence for the right-hand column.</p>
+<table><tr><th style="width:42mm">Asked</th><th style="width:52mm">v2–v5</th><th>v6</th></tr><tr><td>Search similar apps first: graphs, font size, type, colour</td><td>No version cited another app&#x27;s choices with a source.</td><td>Research table with links, and what v6 takes and refuses from each (next page).</td></tr><tr><td>The bottom bar should have 3 or 5 tabs</td><td>v5 had four, with Add off-centre.</td><td>Five tabs. Three were tried and rejected; the reasoning has its own page.</td></tr><tr><td>Show how a screen was changed, why, and how it is better</td><td>One line of change and one of reason per screen; no before-state, nothing measured.</td><td>Six labelled parts per screen. A build check fails any screen that leaves one empty.</td></tr><tr><td>Say when and how people end up on a page</td><td>Never said, in any version.</td><td>Each screen lists real moments and the way in. Alerts and the widget now open the screen they name.</td></tr><tr><td>Graphs help in certain places</td><td>v5 removed almost all of them.</td><td>A written rule for when a chart is drawn. Every screen records yes or no, and the reason.</td></tr><tr><td>Unslop it, for phone users</td><td>v5 was checked at one width only.</td><td>unslop&#x27;s phrase scan on all copy; every screen measured at 360px and 390px.</td></tr></table>
+<div class="rule"><b>How to read a screen page.</b> Each page shows v1 (the shipped app), v5 and v6 side by side,
+then six parts in a fixed order: <b>How people get here</b> · <b>Before</b> · <b>What v6 changes</b> · <b>Why</b> ·
+<b>What is better</b> · <b>Chart or not</b>. "What is better" lists things that can be checked against the
+pictures. It contains no adjectives.</div></section><section><h2>What comparable apps do</h2>
+<p>Researched on 31 October and 1 November 2026 from each app's own help pages, design blogs, release notes, and published
+reviews. v6 takes their decisions, not their pixels. The full table, with every source and whether it is the
+app's own page or a review, is in <code>RESEARCH.md</code>.</p>
+<table class="long"><tr><th style="width:24mm">Source</th><th>What it shows</th><th style="width:40mm">v6 takes</th><th style="width:34mm">v6 refuses</th><th style="width:24mm">Link</th></tr><tr><td><b>Material 3</b></td><td>Bar for 3 to 5 top-level destinations</td><td>Five tabs</td><td></td><td class="src"><a href="https://developer.android.com/develop/ui/compose/components/navigation-bar">developer.android.com</a></td></tr><tr><td><b>YNAB</b></td><td>Home · Plan · Spending · Accounts · Reflect; Help left the bar</td><td>Five tabs; Help under Me</td><td></td><td class="src"><a href="https://support.ynab.com/en_us/spaces-in-the-mobile-app-S1iIZQoqgg.md">support.ynab.com</a></td></tr><tr><td><b>PhonePe</b></td><td>Scanner moved to the footer, in the thumb zone, for people in a hurry</td><td>＋ in the centre slot</td><td></td><td class="src"><a href="https://design.phonepe.com/stories/behind-phonepe-redesign">design.phonepe.com</a></td></tr><tr><td><b>Copilot Money</b></td><td>Free to Spend first; spending line against a dotted ideal-pace line</td><td>Today: the figure, then a pace line</td><td></td><td class="src"><a href="https://intercom.help/copilotmoney/en/articles/6045480-dashboard-tab-overview">intercom.help</a></td></tr><tr><td><b>YNAB Reflect</b></td><td>Spending as a stack-ranked list of top categories; net worth as a line you tap to read any month; Hide Amounts</td><td>Ranked bars; lines you can touch; privacy blur</td><td></td><td class="src"><a href="https://support.ynab.com/en_us/reflect-in-ynab-B1GJsrWkj.md">support.ynab.com</a></td></tr><tr><td><b>Revolut Analytics</b></td><td>Total at the top, averages as bars, last period as a line; swipe for the previous cycle; categories listed under the chart</td><td>Figure first, chart under it, list under that</td><td>Its pie option</td><td class="src"><a href="https://help.revolut.com/help/app-features/budgeting-and-analytics/how-does-the-analytics-feature-work/">help.revolut.com</a></td></tr><tr><td><b>Monarch</b></td><td>Budget progress as visual bars, also in a widget; the Sankey flow is a reports view reviewers describe on web</td><td>Progress bars; no flow diagrams on the phone</td><td></td><td class="src"><a href="https://apps.apple.com/app/id1459319842">apps.apple.com</a></td></tr><tr><td><b>Groww</b></td><td>Price lines, bars and candles green when up, red when down</td><td>Green only where up is good: money in</td><td>Red/green on spending</td><td class="src"><a href="https://groww.in/blog/how-to-read-stock-charts">groww.in</a></td></tr><tr><td><b>Zerodha Kite (forum)</b></td><td>Users found small % change text hard to read and asked for larger text</td><td>No text under 14px except axes</td><td></td><td class="src"><a href="https://tradingqna.com/t/kite-mobile-android-version-font-size-increase/16878">tradingqna.com</a></td></tr><tr><td><b>Jupiter</b></td><td>Moved spend insights to a donut; users liked the look, asked for filters</td><td></td><td>Donuts: bars rank better</td><td class="src"><a href="https://community.jupiter.money/t/revamped-spends-tracking-on-jupiter/43196">community.jupiter.money</a></td></tr><tr><td><b>Chart research</b></td><td>Bars beat pies and donuts at ranking; all three equal at part-of-whole</td><td>Bars for ranking; one split bar for part-of-whole</td><td></td><td class="src"><a href="https://imotions.com/blog/publications/are-pie-charts-evil-an-assessment-of-the-value-of-pie-and-donut-charts-compared-to-bar-charts/">imotions.com</a></td></tr><tr><td><b>INDmoney</b></td><td>Net worth is the central figure; growth charted from one month to all history against a market benchmark; allocation across equity, debt, real estate, gold and cash, counting Sovereign Gold Bonds; dividends and P&amp;L on a calendar</td><td>Net worth leads Money; gold bonds count in allocation</td><td>Landscape trading charts: v6 has no trading view</td><td class="src"><a href="https://indmoney.com/networth">indmoney.com</a></td></tr><tr><td><b>CRED (NeoPOP source)</b></td><td>Gilroy and Cirka serif; headings 44 down to 10, body 11–16; main colours black #0d0d0d, red #EE4D37, yellow #F08D32, blue #144CC7, green #06C270</td><td></td><td>Serif headings, a dark default, and body text down to 11px: v6 keeps a 14px floor</td><td class="src"><a href="https://github.com/CRED-CLUB/neopop-web/blob/main/src/primitives/typography.ts">github.com</a></td></tr><tr><td><b>Groww (help pages)</b></td><td>Bottom tabs: Stocks beside Mutual Funds, a Dashboard, Orders; history under Profile</td><td>Money and Plan as tabs; history inside Money</td><td></td><td class="src"><a href="https://groww.in/help/mutual-funds/mf-others/how-to-start-lumpsum--one-time--on-groww--40">groww.in</a></td></tr><tr><td><b>Fi</b></td><td>&quot;Money made simple&quot;; a Net Worth Tracker tab; Ask.Fi search on Home; QR button at the bottom right</td><td>Plain words first; Ask from Today</td><td>Emoji: they do not survive a screen reader or 200% font cleanly</td><td class="src"><a href="https://fi.money/guides/tech-speak-at-Fi/designed-sealed-and-delivered">fi.money</a></td></tr><tr><td><b>Fintech type guides</b></td><td>Tabular figures for lists; Roboto supports them</td><td>Tabular in rows, proportional for the one big number</td><td></td><td class="src"><a href="https://smashingmagazine.com/2023/10/choose-typefaces-fintech-products-best-practices-guide-part2">smashingmagazine.com</a></td></tr><tr><td><b>Material 3 type scale</b></td><td>Body 16, Title 22, Label 14/12; the app&#x27;s own Type.kt sets exactly these</td><td>Sizes built on the app&#x27;s own scale</td><td></td><td class="src"><a href="https://developer.android.com/reference/kotlin/androidx/compose/material3/Typography">developer.android.com</a></td></tr><tr><td><b>Revolut 7.0</b></td><td>Three tabs: Home · Wealth · Payments</td><td></td><td>Three tabs: see the tabs page</td><td class="src"><a href="https://revolut.com/blog/post/introducing-revolut-7-0/">revolut.com</a></td></tr></table>
+<h3>How much each app was established on</h3>
+<p>"First" means the app's own help pages, design blog, store listing or code. "Second" means a review or forum.
+A dash means it was not looked for, because the app does not do it. "Not found" means it was looked for and not found.</p>
+<table><tr><th>App</th><th>Navigation</th><th>Charts</th><th>Type</th><th>Colour</th></tr>
+<tr><td>Material 3</td><td>first</td><td>—</td><td>first (the app's Type.kt)</td><td>—</td></tr>
+<tr><td>YNAB</td><td>first</td><td>first</td><td>not found</td><td>not found</td></tr>
+<tr><td>Copilot Money</td><td>first</td><td>first</td><td>not found</td><td>first, partly</td></tr>
+<tr><td>Revolut</td><td>first (2020; today: Home, Invest, Crypto, More)</td><td>first</td><td>not found</td><td>not found</td></tr>
+<tr><td>Monarch</td><td>second</td><td>first + second</td><td>not found</td><td>not found</td></tr>
+<tr><td>PhonePe</td><td>first</td><td>—</td><td>not found</td><td>not found</td></tr>
+<tr><td>Groww</td><td>first (help pages, dated)</td><td>first</td><td>first, website (GrowwSans)</td><td>first</td></tr>
+<tr><td>INDmoney</td><td>—</td><td>first (growth vs benchmark, ranges, P&amp;L calendar)</td><td>—</td><td>—</td></tr>
+<tr><td>Kite, Jupiter</td><td>—</td><td>second / first (company forum)</td><td>second (Kite)</td><td>second (Kite)</td></tr>
+<tr><td>CRED</td><td>—</td><td>—</td><td>first (NeoPOP source)</td><td>first (NeoPOP source)</td></tr>
+<tr><td>Fi</td><td>first, partial</td><td>not found</td><td>first, website (Figtree)</td><td>first (principle only)</td></tr></table>
+<p><b>Not established:</b> exact sizes and colours for every app except CRED (only CRED publishes them, in NeoPOP's
+source); whether Groww's and Fi's apps use their websites' faces (GrowwSans, Figtree); Fi's full tab set; which chart
+form INDmoney uses for growth over time; Revolut's full current tab set (four items are named). v6 makes no claim about any of them.</p>
+</section><section><h2>What the apps agree on about charts</h2>
+<p>Read together, the sourced chart findings agree on six things. v6 follows all six.</p>
+<table><tr><th style="width:8mm">#</th><th>Pattern</th><th>Seen in</th><th>In v6</th></tr>
+<tr><td>1</td><td>The figure first, the chart under it</td><td>Copilot (Free to Spend), Revolut (cycle total), INDmoney (net worth)</td><td>Every answer card: number, meaning line, then the chart</td></tr>
+<tr><td>2</td><td>Ranking is a list or bars, largest first</td><td>YNAB ("stack-ranked"), Revolut (list under the chart); Jupiter's donut is the exception</td><td>Ranked bars on two screens; no donut anywhere</td></tr>
+<tr><td>3</td><td>Pace against a plan is drawn</td><td>Copilot (ideal-pace line), Monarch (progress bars)</td><td>Pace line on Today; bars with a today tick on Budgets</td></tr>
+<tr><td>4</td><td>Change over time is one line you can touch</td><td>YNAB net worth (tap a month)</td><td>Growth and Kerala lines; pressing a point shows its value</td></tr>
+<tr><td>5</td><td>Tapping part of a chart opens its records</td><td>YNAB (category → transactions), Revolut</td><td>Every bar and row opens the screen behind it</td></tr>
+<tr><td>6</td><td>Big flow diagrams stay off the phone</td><td>Monarch Sankey, YNAB Spending Trends (web)</td><td>No flow diagram; money in and out is plain bars</td></tr></table>
+<p><b>Where v6 parts from them:</b> Groww and Kite colour every price movement green or red. That fits prices, where up and
+down really are good and bad, but not spending. v6 keeps green for money in and Fine, and writes spending in ink with a minus sign.
+Copilot colours the pace line by how far ahead it is; v6 does the same with an amber over-run, plus the words "Too fast".</p>
+<div class="rule"><b>The finding that changed the colours.</b> Run through the dataviz palette validator, v5's four
+jar colours fail as a chart palette: the green and amber jars fall to ΔE 3.7 for a reader with deuteranopia, which
+means they look the same, and the teal is too grey to read as a colour. v5 also used green for both the Safety jar
+and for "Fine". v6 replaces the palette (next page).</div></section><section><h2>Type, colour and when to draw a chart</h2>
+<h3>Type — Roboto, five sizes and one for chart axes</h3>
+<table><tr><th>Role</th><th>Size / weight</th><th>Figures</th><th>Why this size</th></tr>
+<tr><td>The answer</td><td>40 / 700</td><td>proportional</td><td>One per screen, and larger than anything near it. Copilot and INDmoney both lead with one large figure. Proportional figures because tabular ones look loose at display size.</td></tr>
+<tr><td>Title (the question)</td><td>22 / 600</td><td>—</td><td>Material's Title Large. In v5 the 24 / 700 title competed with the answer.</td></tr>
+<tr><td>Row amount</td><td>17 / 500</td><td>tabular</td><td>One step above body text so amounts line up and stand out in lists.</td></tr>
+<tr><td>Body, row title</td><td>16 / 400–500</td><td>tabular in rows</td><td>Material's Body Large; the size Android users read at by default.</td></tr>
+<tr><td>Secondary, labels, legends</td><td>14 / 400</td><td>—</td><td>The floor for everything that is not an axis.</td></tr>
+<tr><td>Chart axis only</td><td>13 / 400</td><td>tabular</td><td>The single exception. Axis labels repeat what the meaning line already says.</td></tr></table>
+<p>Small text fails the build. Any screen with text under 14px outside a chart axis, or under 13px anywhere, stops it.
+Roboto stays: it is Android's own face, it has tabular figures, and changing it would need an ADR.</p>
+<h3>Colour</h3>
+<p>Ground, ink, the teal seed and the four status colours are <b>unchanged</b> from v2–v5. Only the chart palette is new, and
+it passes every check the dataviz validator runs, in light and in dark (<code>palette-check.txt</code>). <b>There are no gradients and no purple anywhere</b>:
+every fill is flat, and a stylesheet or mockup holding either one fails the build.</p>
+<table><tr><th>Bucket</th><th>Light</th><th>Dark</th><th>Used for</th></tr>
+<tr><td>Spend</td><td><span class="sw" style="background:#008f96"></span>#008f96</td><td><span class="sw" style="background:#1a9ea4"></span>#1a9ea4</td><td>day-to-day spending; the single-series chart colour</td></tr>
+<tr><td>Bills</td><td><span class="sw" style="background:#c45a00"></span>#c45a00</td><td><span class="sw" style="background:#d9782a"></span>#d9782a</td><td>EMIs, card bills, rent</td></tr>
+<tr><td>Safety</td><td><span class="sw" style="background:#2d6fd2"></span>#2d6fd2</td><td><span class="sw" style="background:#4f8ae6"></span>#4f8ae6</td><td>the safety fund and investments (was green in v5)</td></tr>
+<tr><td>Dreams</td><td><span class="sw" style="background:#c2306b"></span>#c2306b</td><td><span class="sw" style="background:#de5a8a"></span>#de5a8a</td><td>goals and wants</td></tr></table>
+<p><b>Green means money in, or Fine.</b> Nothing else. Spending stays in ink with a minus sign, because buying groceries is
+not a loss, and red is kept for three things: an overdue paper, a check that blocks investing, and the delete button.</p>
+<h3>When a screen gets a chart</h3>
+<table><tr><th>The question is about</th><th>Chart</th><th>Screens</th></tr>
+<tr><td>pace: am I ahead or behind?</td><td>line against a pace line, or a bar with a today tick</td><td>Today, Budgets, Goals, Safety fund</td></tr>
+<tr><td>change over time</td><td>one line, today labelled</td><td>Investment growth, Kerala goal</td></tr>
+<tr><td>part of a whole</td><td>one split bar, shares in the legend</td><td>Spare money, Gold vs funds, The year</td></tr>
+<tr><td>ranking</td><td>horizontal bars, largest first, one colour</td><td>Kinds of spending, Spent most on</td></tr>
+<tr><td>two options</td><td>two bars on one axis</td><td>Prepay or invest</td></tr>
+<tr><td>money in and out by date</td><td>bars above and below a line</td><td>Coming up</td></tr>
+<tr><td>how much of a limit</td><td>one meter</td><td>Card bill</td></tr></table>
+<p>Some screens get none. A yes or no, a date, a form, or fewer than four items reads faster as words. And where a picture
+would invite the wrong decision, it is left out: <i>Good time to buy?</i> has no price line. The marks follow the dataviz method,
+with 2px lines, bars no thicker than 24px, a legend wherever there are two series or more, and labels in ink, never in the series colour.</p></section><section><h2>The tab bar: four tabs became five</h2>
+<div class="bars"><div class="barrow"><b>v1 — ships</b><div class="bar n0"><span class="tb none">no bar</span></div><span>No tab bar. Twelve equal links on the dashboard and a + floating over every screen.</span></div><div class="barrow"><b>v2</b><div class="bar n5"><span class="tb">Today</span><span class="tb">Money</span><span class="tb">Plan</span><span class="tb">Ask</span><span class="tb">You</span></div><span>Five topic tabs.</span></div><div class="barrow"><b>v3</b><div class="bar n2"><span class="tb">Now</span><span class="tb">You</span></div><span>Two surfaces plus a capture button.</span></div><div class="barrow"><b>v4</b><div class="bar n5"><span class="tb">Home</span><span class="tb">Money</span><span class="tb">Plan</span><span class="tb">Reports</span><span class="tb">You</span></div><span>Five tabs, a quick-action sheet and search.</span></div><div class="barrow"><b>v5</b><div class="bar n4"><span class="tb">Today</span><span class="tb">Jars</span><span class="tb">Add</span><span class="tb">Me</span></div><span>Four tabs; Add is third, so it cannot sit in the middle.</span></div><div class="barrow"><b>v6</b><div class="bar n5"><span class="tb">Today</span><span class="tb">Money</span><span class="tb mid">＋</span><span class="tb">Plan</span><span class="tb">Me</span></div><span>Five tabs; ＋ in the centre opens Add, long-press opens Quick actions.</span></div></div>
+<h3>What moved from v5 to v6</h3>
+<ul><li><b>Jars split in two.</b> v5's <i>Jars</i> held both the past (accounts, holdings, transactions) and the future
+(budgets, goals, the safety fund). v6 puts the past under <b>Money</b> and the future under <b>Plan</b>, so the tab name
+answers "is this something that happened, or something I'm planning?"</li>
+<li><b>Add moved to the centre</b> as ＋. With four tabs there is no centre slot. With five, the most-used action sits
+where the thumb rests (PhonePe's reasoning for its scanner).</li>
+<li><b>Help and Kinds of spending moved under Me</b>, where USER_FLOW finding 3 says people look for them.</li>
+<li><b>Alerts and search moved into title rows</b>: a bell on Today, a magnifier on Money. They are used often enough to
+stay one tap away, and not often enough to take a tab.</li></ul>
+<h3>Why five, and not three</h3>
+<table><tr><th style="width:30mm">Option</th><th>What it costs</th></tr>
+<tr><td>3 tabs: Today · Plan · Me, with ＋ floating</td><td>Money and Plan would share one tab of 19 screens, and its first
+screen would turn back into the menu of links that USER_FLOW finding 6 calls v1's main failure. The past and the future
+would also share a tab. Revolut can use three because its home screen is a launcher for its products; here, Today
+is an answer, not a launcher.</td></tr>
+<tr><td>4 tabs (v5)</td><td>Fine by Material's count, but Add sits off-centre and Jars mixes the past and the future.</td></tr>
+<tr><td><b>5 tabs (v6)</b></td><td>No tab holds more than 10 screens; Add is central; every tab's name is a plain noun.
+Five is Material's ceiling, so there is no room for a sixth. Ask, Alerts and Help do not get tabs.</td></tr></table>
+<h3>Where every screen lives</h3>
+<table class="long"><tr><th style="width:18mm">Tab</th><th style="width:10mm">#</th><th>Screens</th></tr><tr><td><b>no bar</b></td><td>3</td><td>Your money stays on this phone · Is it you? · How do we know?</td></tr><tr><td><b>Today</b></td><td>6</td><td>How much can I spend? · Ask about your money · What did the app tell me? · What is coming up? · Does anything need me? · When should we remind you?</td></tr><tr><td><b>Plan</b></td><td>9</td><td>Where should spare money go? · Will my budgets last the month? · What am I saving for? · When can I go to Kerala? · If pay stops, how long? · Can I buy headphones? · Prepay the loan, or invest? · Good time to buy now? · Is my car okay?</td></tr><tr><td><b>＋ Add</b></td><td>4</td><td>What did you spend? · Did you add this already? · Are these yours? · What do you want to do?</td></tr><tr><td><b>Money</b></td><td>10</td><td>Where did money go? · What do I have? · Your home loan · Did my investments grow? · Is too much in one place? · Your ICICI card bill · What did I spend most on? · How did my investments grow? · Where did this year&#x27;s money go? · Search</td></tr><tr><td><b>Me</b></td><td>7</td><td>What do I spend on? · Me · What can the app use? · Delete everything? · How does this app work? · What shows on Today? · What did I decide?</td></tr></table></section><section><h2>How people arrive</h2>
+<p>People don't open a finance app to browse. They open it because something happened: a salary SMS, a card alert at
+9pm, a shop counter, a number on the widget. In v1, every one of those lands on the dashboard (USER_FLOW findings 1
+and 2), so the person has to find what the alert was about. v6 sends each one to the screen it names. When the way
+in was an alert or the widget, the screen also says so in one line under its title, like this:
+<span class="camechip">From your 9pm card alert</span></p>
+<table><tr><th style="width:44mm">The way in</th><th style="width:34mm">v1 lands on</th><th>v6 lands on</th><th style="width:24mm">Change</th></tr><tr><td>Launcher, first time</td><td>Onboarding</td><td>Onboarding</td><td>same</td></tr><tr><td>Launcher, later</td><td>Dashboard</td><td>Today, or the screen you left, behind the lock</td><td>same start</td></tr><tr><td>Home-screen widget (₹1,180 a day)</td><td>Dashboard (launch intent)</td><td>Today, with the widget&#x27;s figure on top</td><td>deep link</td></tr><tr><td>Card-due alert</td><td>Dashboard</td><td>Your ICICI card bill</td><td>deep link</td></tr><tr><td>Budget alert</td><td>Dashboard</td><td>Budgets, that budget first</td><td>deep link</td></tr><tr><td>&quot;2 bank texts to check&quot; alert</td><td>Dashboard</td><td>Are these yours?</td><td>deep link</td></tr><tr><td>Alert&#x27;s Remind me later action</td><td>— (none)</td><td>When should we remind you?</td><td>new</td></tr><tr><td>Long-press ＋</td><td>— (none)</td><td>Quick actions</td><td>new</td></tr><tr><td>Any alert while the app is locked</td><td>Lock, then Dashboard</td><td>Lock (naming the destination), then that screen</td><td>kept through lock</td></tr></table>
+<p>Every screen page lists its own arrivals: the moment in the person's day, then the way in. Those lists are the
+reason each screen leads with what it leads with.</p></section><section class="flow"><h2>The screens</h2><p>The 25 shipped screens in order, then the 13 v3 and v4 added, then the working sheet and Today in dark.</p></section><section class="screen"><h2>1 &middot; Onboarding</h2>
+<p class="where"><span class="chip">no bar</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/onboarding/src/test/snapshots/images/com.aicfo.feature.onboarding_OnboardingScreenshotTest_welcome_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/onboarding.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/onboarding.png"><figcaption>v6 — Your money stays on this phone</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Just installed it from the Play Store, opening it for the first time</b><br>→ launcher icon, no profile yet</li><li><b>After Erase everything, the app starts again from nothing</b><br>→ restart after erase</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>Four steps of fields before the app says why it wants them.</dd><dt>v5</dt><dd>The same three questions in a child&#x27;s words (&quot;How much money comes in?&quot;).</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Three questions in adult words, each with one line on what its answer is used for, and a sample-money path for people who want to look before typing real figures.</p></div>
+<div class="part"><h4>Why</h4><p>A first-time user decides in seconds whether to give a finance app real numbers. Saying what each answer feeds lets them judge the request instead of trusting it blind, and the privacy promise comes first because it is the reason to choose this app (P-01).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Each question says what it is used for (v1 and v5: none did)</li><li>Two minutes and three questions are stated before the first one is asked</li><li>One filled button; the sample path is the outlined one</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> There is no data yet. A chart of sample data on the first screen would look like a real balance.</p></div>
+</div></section><section class="screen"><h2>2 &middot; App lock</h2>
+<p class="where"><span class="chip">no bar</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../app/src/test/snapshots/images/com.aicfo.app.lock_LockScreenshotTest_locked_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/lock.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/lock.png"><figcaption>v6 — Is it you?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Opening the app after five minutes away</b><br>→ launcher icon → lock, then the last screen</li><li><b>A card-due alert arrives while the phone is locked</b><br>→ notification → lock → the card screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A PIN text field, so the keyboard covers the button at 200% font.</dd><dt>v5</dt><dd>Fingerprint first and a big keypad, but nothing says what is behind the gate.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s fingerprint and keypad, plus one line naming where unlocking will take you when an alert or the widget opened the app.</p></div>
+<div class="part"><h4>Why</h4><p>The lock is a gate over a destination, not a destination. Showing the destination on the gate is how a person knows the alert they tapped was not lost (USER_FLOW finding 1).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The destination survives the lock and is named on it</li><li>Keys are 54px tall; no system keyboard, so nothing is hidden at 200% font</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Nothing to compare on a gate.</p></div>
+</div></section><section class="screen"><h2>3 &middot; Dashboard</h2>
+<p class="where"><span class="chip">Today</span><span class="chip">Line</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DashboardScreenshotTest_loaded_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/today.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/today.png"><figcaption>v6 — How much can I spend?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Morning, on the bus, a minute to spare</b><br>→ launcher icon → Today</li><li><b>The home-screen widget shows ₹1,180 a day and they want the detail</b><br>→ widget → Today, same figure on top</li><li><b>Just saved a cash expense</b><br>→ Add → Save → back to Today, figure updated</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>Fourteen stacked cards and twelve equal links (USER_FLOW finding 6).</dd><dt>v5</dt><dd>One figure and four jar pictures; a jar shows how full it is but not whether that is early or late in the month.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>One figure. Under it, a line of this month&#x27;s spending against an even pace, and under that the two things waiting for a decision: the card bill and the bank texts. The jar pictures are gone; the bell for past alerts sits in the title row.</p></div>
+<div class="part"><h4>Why</h4><p>The big number answers &quot;how much?&quot;. Underneath sits the question people actually open the app with: am I on track this month? A line drawn against an even pace answers that at a glance, and Copilot leads its dashboard the same way (RESEARCH.md).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Shows ahead-or-behind for the month; v5&#x27;s jars could not, because a jar has no time axis</li><li>Links on the home screen: v1 12 → v6 0; the five tabs carry them</li><li>The widget lands here with its own figure on top, instead of a generic launch (USER_FLOW finding 2)</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Line.</b> Pace is a shape over time. One line against an even-pace line answers &quot;on track?&quot; faster than a sentence.</p></div>
+</div></section><section class="screen"><h2>4 &middot; Order of operations</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">One split bar</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_OrderOfOperationsScreenshotTest_cardDebt_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/order.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/order.png"><figcaption>v6 — Where should spare money go?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Payday: the salary SMS lands and they wonder what to do with the extra</b><br>→ Plan tab → first row</li><li><b>Today says money is spare this month</b><br>→ Today → Plan → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>Eight stacked stage cards with a card-debt blocker in the middle.</dd><dt>v5</dt><dd>Four jars filling left to right, one of them an empty &quot;can&#x27;t see&quot; step with no amount.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>One split bar shows where this month&#x27;s ₹25,000 goes; the order is a numbered list under it, with steps that get nothing yet marked Waiting.</p></div>
+<div class="part"><h4>Why</h4><p>Where the money goes is part of a whole; the order is a sequence. v5 drew both as jars, so the amounts and the order competed. Separating them lets each be read on its own.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The two amounts visibly add up to the answer (₹16,000 + ₹9,000 = ₹25,000)</li><li>No step without an amount is drawn as if it held money</li><li>&quot;Nothing moves by itself&quot; is on the screen where money seems to move (P-07)</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>One split bar.</b> Part of a whole: one bar split by what each step gets.</p></div>
+</div></section><section class="screen"><h2>5 &middot; Add transaction</h2>
+<p class="where"><span class="chip">＋ Add</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_AddTransactionScreenshotTest_empty_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/add.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/add.png"><figcaption>v6 — What did you spend?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>At a shop counter, just paid cash, phone in one hand</b><br>→ centre ＋ from any tab</li><li><b>Wants a different way in: photo or bank texts</b><br>→ long-press ＋ → Quick actions</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A form with a type dropdown, reached by a floating + that also floats over Erase and Consents (USER_FLOW finding 5).</dd><dt>v5</dt><dd>The third of four tabs, so off-centre.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>The centre of five tabs, under the thumb. The amount comes first and the rest is guessed from last time. Saving returns to the tab you were on.</p></div>
+<div class="part"><h4>Why</h4><p>PhonePe moved its scanner to the footer for exactly this moment: someone at a counter, in a hurry, with a queue behind them (RESEARCH.md). Thumbs find the centre slot without looking.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Taps to save a cash expense: 3 (＋, amount, Save)</li><li>No floating + over Erase, Consents or the assistant (USER_FLOW finding 5)</li><li>Spent, Got and Moved instead of Expense, Income and Transfer</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Typing an amount needs a keypad, and there is nothing to compare.</p></div>
+</div></section><section class="screen"><h2>6 &middot; Transactions</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_TransactionsScreenshotTest_loaded_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/txns.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/txns.png"><figcaption>v6 — Where did money go?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>The card bill looks higher than expected</b><br>→ Money tab → Where did money go?</li><li><b>Looking for one payment from last week</b><br>→ search icon in this title row</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>Reachable only from one of the dashboard&#x27;s twelve links.</dd><dt>v5</dt><dd>The same list, filed under Today.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>It now lives in Money with accounts and holdings, the place for what has already happened. Search is in the title row. Money in is green with a plus; money out stays in ink.</p></div>
+<div class="part"><h4>Why</h4><p>Questions about what happened belong together, apart from questions about what to do next. Colour is kept quiet. Red on every coffee would teach that spending is bad, so only money coming in is green, and the plus or minus sign carries the meaning.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Search is one tap from the list (v1 and v5: no search)</li><li>Where it lives says what it is: the past is under Money</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> The list is already grouped by day. Daily bars would repeat it; the spending shape lives in What did I spend most on?.</p></div>
+</div></section><section class="screen"><h2>7 &middot; Receipt review</h2>
+<p class="where"><span class="chip">＋ Add</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_ReceiptReviewScreenshotTest_duplicate_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/receipt.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/receipt.png"><figcaption>v6 — Did you add this already?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>After dinner, they photograph a paper bill to log it</b><br>→ long-press ＋ → Scan a bill → this check</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A review form with a small duplicate warning under the fields.</dd><dt>v5</dt><dd>The duplicate as the question, but nothing said what had just happened.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s question and the two copies side by side, plus an arrival line that ties the screen to the photo they just took.</p></div>
+<div class="part"><h4>Why</h4><p>Counting a bill twice is the expensive mistake here, so the safe answer is the filled button. The arrival line stops the screen from looking like an error that came from nowhere.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The safe choice is the filled button</li><li>Both copies are shown with the same three facts, so they can be compared in one look</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Yes or no, about two rows that already sit side by side.</p></div>
+</div></section><section class="screen"><h2>8 &middot; Bank-alert drafts</h2>
+<p class="where"><span class="chip">＋ Add</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_SmsDraftsScreenshotTest_drafts_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/sms.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/sms.png"><figcaption>v6 — Are these yours?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Evening: the alert &quot;2 bank texts to check&quot; arrives</b><br>→ notification → this screen</li><li><b>Today shows &quot;2 bank texts to check&quot;</b><br>→ Today row → this screen</li><li><b>Catching up on a week of bank texts</b><br>→ long-press ＋ → Check bank texts</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>Drafts reachable only through the typed Add form (USER_FLOW finding 4), and the alert opened the dashboard.</dd><dt>v5</dt><dd>Yes or no per draft, still behind Add.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Three direct ways in: the alert, a Today row and the ＋ sheet. Confidence is said in words (Read clearly, Not sure) with a shape beside each.</p></div>
+<div class="part"><h4>Why</h4><p>Clearing bank texts is its own job. It should never start by opening a form meant for typing a payment by hand. Why words, not a percentage? &quot;87% confident&quot; means little to anyone; Read clearly and Not sure carry the same signal, and nothing is added without a yes (P-07).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Ways in: v1 1 (through Add) → v6 3 (alert, Today row, ＋ sheet)</li><li>The alert opens the drafts it counts (v1: the dashboard)</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Each row is its own yes-or-no decision.</p></div>
+</div></section><section class="screen"><h2>9 &middot; Categories</h2>
+<p class="where"><span class="chip">Me</span><span class="chip">Ranked bars</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/categories/src/test/snapshots/images/com.aicfo.feature.categories_CategoriesScreenshotTest_loaded_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/categories.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/categories.png"><figcaption>v6 — What do I spend on?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>A coffee was filed under Food and they want it under Eating out</b><br>→ Me → Kinds of spending</li><li><b>Setting up a new kind, such as a pet</b><br>→ Me → Kinds of spending → Add a kind</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>Reachable only from the transaction list, though the requirement files it under Settings (USER_FLOW finding 3).</dd><dt>v5</dt><dd>Four rows with amounts, under Me.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Under Me, where a first-time user looks. The four largest kinds are ranked bars with the amount at the end and one word for each kind&#x27;s nature (Must pay, Need, Grows, Want).</p></div>
+<div class="part"><h4>Why</h4><p>Ranking is the job this screen does, and bars rank faster than a list of numbers or a donut (RESEARCH.md). The nature word is what the engines sort by, so it is on every bar.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Found where Settings is (USER_FLOW finding 3)</li><li>The order and the gaps between kinds are visible before any number is read</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Ranked bars.</b> Ranking four amounts. Bars show the order and the gaps at a glance.</p></div>
+</div></section><section class="screen"><h2>10 &middot; Accounts</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_loaded_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/accounts.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/accounts.png"><figcaption>v6 — What do I have?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Salary came in and they want to see the bank balance</b><br>→ Money tab → first screen</li><li><b>Checking what is still owed on the home loan</b><br>→ Money tab → SBI home loan row</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>One card per account with four buttons each.</dd><dt>v5</dt><dd>Two lists, have and owe, under Jars.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>The first screen of Money. v5&#x27;s two lists stay; the 30-day change opens the growth chart.</p></div>
+<div class="part"><h4>Why</h4><p>Have and owe is the whole idea of net worth in two words. Every row opens its own account, so no row needs a button, and the trend is one tap away for anyone who wants the shape.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Buttons per account row: v1 4 → v6 0</li><li>The 30-day change links to the chart that shows it</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Five rows with exact figures read faster as a list. The change over time is one tap away.</p></div>
+</div></section><section class="screen"><h2>11 &middot; Account editor</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_loanTerms_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/account-editor.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/account-editor.png"><figcaption>v6 — Your home loan</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Adding the SBI home loan for the first time</b><br>→ Money → Add account → Loan</li><li><b>Where spare money goes asks for the card&#x27;s interest rate</b><br>→ the step that needs it → this form</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>The terms first and no result until save.</dd><dt>v5</dt><dd>The monthly payment first, called &quot;what you pay each month&quot;.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>The EMI the terms produce leads, and it is called EMI. One line says how to check it.</p></div>
+<div class="part"><h4>Why</h4><p>The bank&#x27;s sanction letter states the EMI, so the payment is how a person spots a wrong rate. Indian borrowers say EMI. So does v6.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>A wrong term shows up as a wrong EMI before saving</li><li>The check against the bank&#x27;s letter is written on the screen</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Form fields and one computed EMI; nothing here changes over time.</p></div>
+</div></section><section class="screen"><h2>12 &middot; Holdings</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_loaded_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/holdings.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/holdings.png"><figcaption>v6 — Did my investments grow?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>A market headline makes them check their fund</b><br>→ Money → Zerodha → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A table with return columns.</dd><dt>v5</dt><dd>Value, money put in and the difference, called savings.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s sum stays, said as investments (the word people use) and with the fund&#x27;s real name. The line over time is one tap away.</p></div>
+<div class="part"><h4>Why</h4><p>&quot;Grew by ₹53,160&quot; is a subtraction anyone can check. The money-weighted return stays behind How do we know?, where it can be explained. The staleness line keeps an old price from passing as today&#x27;s (P-04).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Gain shown as a sum that can be checked by hand</li><li>Price age is stated next to the figure it affects</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Only two holdings, so a list is quicker. The growth line is one tap away.</p></div>
+</div></section><section class="screen"><h2>13 &middot; Allocation</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">One split bar</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AllocationScreenshotTest_flagged_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/allocation.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/allocation.png"><figcaption>v6 — Is too much in one place?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Holdings says 25% is in gold</b><br>→ Holdings → this screen</li><li><b>A once-a-quarter check-in alert</b><br>→ notification → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A pie of asset classes.</dd><dt>v5</dt><dd>One bar in two colours, with no mark for the limit on it.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>One bar with the 10% line drawn on it, so the overshoot is the stretch between the line and where gold begins, visible before a single percentage is read. Words say it too.</p></div>
+<div class="part"><h4>Why</h4><p>A pie makes people compare angles; one split bar makes them compare lengths, which is easier (RESEARCH.md). The 10% line is the app&#x27;s opinion. The screen says so, and the line can be moved (P-07).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The limit is drawn where the reader is already looking</li><li>The status is a word and a shape, not only an amber bar</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>One split bar.</b> Shares of one total, judged against a limit: a split bar with the limit drawn on it.</p></div>
+</div></section><section class="screen"><h2>14 &middot; Budgets</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">Bar with a today tick</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/budgets.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/budgets.png"><figcaption>v6 — Will my budgets last the month?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>9pm: the alert says Eating out is going too fast</b><br>→ notification → this screen, that budget first</li><li><b>Today&#x27;s pace line shows spending ahead of plan</b><br>→ tap the line → this screen</li><li><b>Sunday evening, planning the week</b><br>→ Plan tab → Budgets</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A list with progress bars, and the budget alert opened the dashboard.</dd><dt>v5</dt><dd>Jar rows with a level and a sentence on where each ends; the level showed how full, not how early in the month.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Each budget is a bar with a black tick for where today should be and a faded run to where the month ends at this speed. A run past the end turns amber. The alert opens this screen with its budget first.</p></div>
+<div class="part"><h4>Why</h4><p>&quot;Will it last?&quot; is a forecast. Drawing the run to month end shows the overshoot before the sentence is read, and the tick answers &quot;early or late?&quot; which a fill level alone cannot.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The alert opens the budget it names (v1: the dashboard)</li><li>Ahead or behind pace is drawn with a tick, and over-runs are drawn, not only written</li><li>Every bar keeps its sentence and its word mark, so colour is never alone</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Bar with a today tick.</b> Pace against a plan, per budget. A bullet bar with a today tick shows level, pace and overshoot in one line.</p></div>
+</div></section><section class="screen"><h2>15 &middot; Goals</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">Bar with a today tick</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/goals.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/goals.png"><figcaption>v6 — What am I saving for?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Thinking about the Kerala trip after a friend&#x27;s photos</b><br>→ Plan tab → Goals</li><li><b>Where spare money goes says goals wait 6 months</b><br>→ that step → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>One card per goal with a percentage.</dd><dt>v5</dt><dd>A jar per goal, then the same goals again as rows.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>One row per goal. Each row carries its progress bar, what the goal gets each month and a word mark, and because v5 showed every goal twice, once as a jar and again as a row, the duplicate is gone and each goal now appears exactly once.</p></div>
+<div class="part"><h4>Why</h4><p>A shortfall has to land somewhere. This screen shows where, and the late goal says it in words: 7 months late. The safety fund is listed first because the order of operations fills it first (§36).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Each goal appears once (v5: twice, as a jar and as a row)</li><li>The late goal is named with how late: 7 months</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Bar with a today tick.</b> Progress toward a target, per goal. A filled bar is the quickest read of &quot;how far&quot;.</p></div>
+</div></section><section class="screen"><h2>16 &middot; Goal detail</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">Line</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalDetailScreenshotTest_partlyEvidenced_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/goal-detail.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/goal-detail.png"><figcaption>v6 — When can I go to Kerala?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Goals shows the trip is 7 months late</b><br>→ Goals → Kerala trip</li><li><b>They ask the assistant whether they can still go in 2028</b><br>→ assistant answer → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A detail page with a percentage and the evidence in a separate list.</dd><dt>v5</dt><dd>The date, and three ways to be on time as rows.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>The date is still the answer; under it, two lines from today show the plan and the real pace reaching the target, so the 7-month gap is a distance on the axis. The three ways stay.</p></div>
+<div class="part"><h4>Why</h4><p>&quot;When?&quot; is a question about time, and the gap between two dates is easiest to see as two lines that reach the same target at different points. Each way says what it costs elsewhere; the user picks (P-07).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The gap between plan and pace is drawn, not only stated</li><li>Each way to be on time names what it takes from somewhere else</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Line.</b> Change over time against a target: two lines, one target line, two labelled dates.</p></div>
+</div></section><section class="screen"><h2>17 &middot; Emergency fund</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">Bar with a today tick</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/emergencyfund/src/test/snapshots/images/com.aicfo.feature.emergencyfund_EmergencyFundScreenshotTest_partFunded_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/emergency.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/emergency.png"><figcaption>v6 — If pay stops, how long?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>News of layoffs at a friend&#x27;s company</b><br>→ Plan tab → Safety fund</li><li><b>Good time to buy? says the safety fund is not full</b><br>→ that row → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>An amount and a percentage of target.</dd><dt>v5</dt><dd>A safety jar and an empty still-to-fill jar.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Months of cover lead. They are drawn on a bar marked from 0 to 4 months, so 2½ of 4 is a length you can see, and what filling the rest costs (the Kerala trip moves about two months later) is said before the button, not after.</p></div>
+<div class="part"><h4>Why</h4><p>&quot;Two and a half months&quot; is time a person can feel, the way a percentage of a target never is. So the bar is marked in months, not percent, and the picture speaks in the same unit as the answer above it.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The bar&#x27;s scale is the answer&#x27;s unit (months), not a percentage</li><li>The trade-off (trip moves 2 months) is stated before the button, not after</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Bar with a today tick.</b> How far toward a target, in the answer&#x27;s own unit.</p></div>
+</div></section><section class="screen"><h2>18 &middot; Purchase advisor</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/advisor/src/test/snapshots/images/com.aicfo.feature.advisor_AdvisorScreenshotTest_stretch_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/advisor.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/advisor.png"><figcaption>v6 — Can I buy headphones?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>In a shop, holding the headphones</b><br>→ Today → Can I afford something? → amount</li><li><b>Asked the assistant &quot;can I buy ₹30,000 headphones?&quot;</b><br>→ assistant → Show the checks</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>Seven checks in a column and a score.</dd><dt>v5</dt><dd>Four rows with marks; the verdict sat inside the answer.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>The verdict gets its own line under the figure. Then come the four checks, each with a word and a shape, and Buy anyway is a real button rather than a buried link, because the choice belongs to the person holding the phone (P-07).</p></div>
+<div class="part"><h4>Why</h4><p>In a shop, people read the verdict first. They read the reasons only when it is a no or a stretch. Separating the verdict from the figure lets it be read alone, in a second, with the headphones still in hand.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Verdict is readable without the figure</li><li>Checks: v1 7 → v6 4, each a word and a shape</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Four reasons behind one verdict. Drawn as a chart, they would look like a score to beat.</p></div>
+</div></section><section class="screen"><h2>19 &middot; Simulators</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">Two bars</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/advisor/src/test/snapshots/images/com.aicfo.feature.advisor_SimulatorsScreenshotTest_prepay_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/simulators.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/simulators.png"><figcaption>v6 — Prepay the loan, or invest?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>A ₹5,00,000 bonus has just landed</b><br>→ Plan → What if? → Prepay or invest</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>Two tables of inputs and outputs.</dd><dt>v5</dt><dd>Two rows with the amounts and the guess in a line.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>The difference is the answer. Below it the two outcomes stand as two bars on one axis, with the amount on each, and under them the one assumption that flips the result, 12% growth a year after tax, is named so nobody mistakes the comparison for a forecast.</p></div>
+<div class="part"><h4>Why</h4><p>The gap between the bars is the answer, and it can be seen before a figure is read. A comparison that cannot be re-run with a different growth rate is only an opinion, so the assumption sits one tap from changing.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The gap between the two options is visible as a height difference</li><li>The break-even assumption (about 10%) is on the screen</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Two bars.</b> Prepaying and investing, in one unit on one axis: two bars.</p></div>
+</div></section><section class="screen"><h2>20 &middot; Opportunity</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/market/src/test/snapshots/images/com.aicfo.feature.market_OpportunityScreenshotTest_scored_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/opportunity.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/opportunity.png"><figcaption>v6 — Good time to buy now?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>The market fell and the news is loud</b><br>→ Plan → Good time to buy?</li><li><b>A once-a-week check-in alert, if they turned it on</b><br>→ notification → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A score with factor weights.</dd><dt>v4</dt><dd>A price chart.</dd><dt>v5</dt><dd>Two words and three checks.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s answer stays and v4&#x27;s price chart stays out. The failing check is the only red mark.</p></div>
+<div class="part"><h4>Why</h4><p>Of all 40 screens, this one looks most like a trading app, so it says &quot;not yet&quot; loudest. Why no price line? On a phone it invites timing the market, and the answer here hangs on the safety fund, which no price chart can show.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The reason for &quot;not yet&quot; is the one red mark</li><li>History is given as a count, 28 of 44, not a percentage</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Left out on purpose: a price chart would invite the wrong decision (RESEARCH.md).</p></div>
+</div></section><section class="screen"><h2>21 &middot; Vehicles</h2>
+<p class="where"><span class="chip">Plan</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/vehicle/src/test/snapshots/images/com.aicfo.feature.vehicle_VehiclesScreenshotTest_loaded_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/vehicles.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/vehicles.png"><figcaption>v6 — Is my car okay?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Filling petrol, they remember the service</b><br>→ Plan → Car</li><li><b>The weekly reminder: PUC is late</b><br>→ notification → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A vehicle card with dates in a table.</dd><dt>v5</dt><dd>The same three rows, &quot;pollution paper&quot;.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>It says PUC certificate, the name on the paper. The answer counts what is late.</p></div>
+<div class="part"><h4>Why</h4><p>Indian drivers know the PUC by that name; a child&#x27;s word for it would make an adult search the screen. &quot;75 days late&quot; with a red square cannot be missed, even in greyscale.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Uses the name printed on the document</li><li>The late item is the only red mark</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Three dates. A list with words reads faster than a timeline of three points.</p></div>
+</div></section><section class="screen"><h2>22 &middot; Assistant</h2>
+<p class="where"><span class="chip">Today</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/chat/src/test/snapshots/images/com.aicfo.feature.chat_ChatScreenshotTest_answered_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/ask.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/ask.png"><figcaption>v6 — Ask about your money</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>A question that does not fit a screen: &quot;can I afford a laptop?&quot;</b><br>→ Today → Ask</li><li><b>Long-press ＋</b><br>→ Quick actions → Ask a question</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A chat with the answer and a separate evidence list.</dd><dt>v5</dt><dd>The chat, titled as a question.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Opened from Today and from Quick actions, not from a tab. Each answer carries How do we know? and two next steps.</p></div>
+<div class="part"><h4>Why</h4><p>The assistant answers questions the screens do not; a tab of its own would make it the front door. Every number in an answer came from an engine and passed the guardrail (AI-ARC-004, P-03).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Every answer links to its working</li><li>Two next steps follow every answer</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Conversation. Charts live on the screens an answer links to.</p></div>
+</div></section><section class="screen"><h2>23 &middot; Settings</h2>
+<p class="where"><span class="chip">Me</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/me.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/me.png"><figcaption>v6 — Me</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Handing the phone to someone and wanting amounts hidden</b><br>→ Me tab → Hide amounts</li><li><b>Looking for help or the backup</b><br>→ Me tab</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A long settings list with every option at one weight.</dd><dt>v5</dt><dd>Three groups titled &quot;What can I change?&quot;.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>The tab&#x27;s title is its name, Me. Kinds of spending and Help moved here (Help left the bar, as in YNAB). The one destructive row sits alone at the bottom.</p></div>
+<div class="part"><h4>Why</h4><p>A tab is a place, and places have names, not questions. Each state is shown without opening a row.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Help and Kinds of spending are found where people look (USER_FLOW finding 3)</li><li>Every switch shows its state on the list</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Settings. Nothing to compare.</p></div>
+</div></section><section class="screen"><h2>24 &middot; Consents</h2>
+<p class="where"><span class="chip">Me</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_ConsentsScreenshotTest_mixed_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/consents.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/consents.png"><figcaption>v6 — What can the app use?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>A news story about apps reading SMS</b><br>→ Me → What the app can use</li><li><b>Before turning on bank texts for the first time</b><br>→ Add → Check bank texts → permission</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A switch list without dates.</dd><dt>v5</dt><dd>Each switch with what happens if it is turned off.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s rows stay, with the grant and revoke dates. The rows for things never collected answer the question before it is asked.</p></div>
+<div class="part"><h4>Why</h4><p>A record, not a switchboard: the dates stay after a switch goes off (P-01, DPDP).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Grant and revoke dates are on the list</li><li>Never-collected data is listed, not left out</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Four switches.</p></div>
+</div></section><section class="screen"><h2>25 &middot; Erase everything</h2>
+<p class="where"><span class="chip">Me</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_EraseScreenshotTest_untouched_light.png"><figcaption>v1 — ships</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/erase.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/erase.png"><figcaption>v6 — Delete everything?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Selling the phone</b><br>→ Me → Delete everything</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v1</dt><dd>A warning paragraph and a button, with the floating + over it (USER_FLOW finding 5).</dd><dt>v5</dt><dd>The count, one red mark and a typed word.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s screen, with no floating + over it and no tab bar, so nothing else can be tapped by mistake.</p></div>
+<div class="part"><h4>Why</h4><p>&quot;Everything&quot; is not a scope; a count is. The only red fill in the app is the one button that destroys something.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>No other button on the screen but Delete and Keep</li><li>What is not deleted (your own backup) is said</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Before deleting, the count is all that matters.</p></div>
+</div></section><section class="screen"><h2>One card (v4)</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">Meter</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/account.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/card.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/card.png"><figcaption>v6 — Your ICICI card bill</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Friday 9pm: &quot;ICICI card ₹18,420 due Friday&quot; alert</b><br>→ notification → this screen (v1: the dashboard)</li><li><b>Today shows the card bill as Soon</b><br>→ Today row → this screen</li><li><b>Checking the card from accounts</b><br>→ Money → ICICI card</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>A broker-style account page with a Pay in full button the app cannot carry out (P-07).</dd><dt>v5</dt><dd>The bill, the cost of paying less, and a reminder button.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s screen, opened directly by the card alert with an arrival line, and a meter for how much of the limit is used.</p></div>
+<div class="part"><h4>Why</h4><p>This is the screen USER_FLOW finding 1 is about: the alert names this bill and should open it. ₹497 is the number that decides what to do, so it is the first row.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The card alert opens the card (v1: the dashboard)</li><li>Paying the minimum is priced in rupees: ₹497</li><li>No button promises a payment the app cannot make (P-07)</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Meter.</b> How much of a limit is used: one meter, labelled in words.</p></div>
+</div></section><section class="screen"><h2>Alerts (v4)</h2>
+<p class="where"><span class="chip">Today</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/alerts.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/alerts.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/alerts.png"><figcaption>v6 — What did the app tell me?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>They swiped a notification away and want it back</b><br>→ Today → bell in the title row</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>A feed with an &quot;80%&quot; alert on a budget that was at 46%.</dd><dt>v5</dt><dd>The list, with words matching the budget screen.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Reached from the bell on Today. Each row opens the screen it is about, the same place its notification opens.</p></div>
+<div class="part"><h4>Why</h4><p>An alert you missed is otherwise gone. One rule for every alert, here and as a notification, means the same tap always lands in the same place.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Every alert has one destination, whether tapped here or as a notification</li><li>Wording matches the screen it opens</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Messages, newest first.</p></div>
+</div></section><section class="screen"><h2>Spending analysis (v4)</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">Ranked bars</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/analysis.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/analysis.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/analysis.png"><figcaption>v6 — What did I spend most on?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>End of the month, wondering where it went</b><br>→ Money → Where did money go? → What did I spend most on?</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>A donut of categories and a month-on-month table.</dd><dt>v5</dt><dd>The top three as bars.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>The top three as ranked bars with the amount at the end, one hue, compared with the user&#x27;s own usual month.</p></div>
+<div class="part"><h4>Why</h4><p>Ranking is this screen&#x27;s job. Jupiter moved its insights to a donut and users liked the look (RESEARCH.md), but bars rank more precisely, and YNAB and Revolut both list categories largest first. One hue: the bars differ by size, not by kind.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Ranking is read from bar length, not from comparing slice angles</li><li>One comparison only: your own usual month</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Ranked bars.</b> Ranking. Bars, largest first, one hue.</p></div>
+</div></section><section class="screen"><h2>Help (v4)</h2>
+<p class="where"><span class="chip">Me</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/help.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/help.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/help.png"><figcaption>v6 — How does this app work?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Unsure whether the app can move money</b><br>→ Me → Help</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>Help as a tab.</dd><dt>v5</dt><dd>The four promises, under Me.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Under Me, not in the bar. The four promises come before the questions.</p></div>
+<div class="part"><h4>Why</h4><p>Help is used rarely. It should not take one of five slots, so it moves under Me, the way YNAB took Help out of its bar and kept it one tap away (RESEARCH.md).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Help does not take a tab</li><li>Each promise says how to check it</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Promises are sentences, not quantities.</p></div>
+</div></section><section class="screen"><h2>Portfolio performance (v4)</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">Line</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/performance.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/growth.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/growth.png"><figcaption>v6 — How did my investments grow?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Accounts shows +₹41,250 in 30 days</b><br>→ that line → this screen</li><li><b>Holdings → See it over time</b><br>→ Holdings → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>A line with three axes of returns.</dd><dt>v5</dt><dd>One line, today&#x27;s value only.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s single line, with the y-scale left off, today labelled, and the range as three chips.</p></div>
+<div class="part"><h4>Why</h4><p>Change over time is the one shape a line shows best. Only today&#x27;s value is labelled; the rest of the values stay in the working, so the line stays a shape rather than a table.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>One series, one label, no legend box (a single series needs none)</li><li>Range chips are 48px tall</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Line.</b> Change over time: one line, today marked.</p></div>
+</div></section><section class="screen"><h2>Quick actions (v4)</h2>
+<p class="where"><span class="chip">＋ Add</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/quickactions.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/quick.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/quick.png"><figcaption>v6 — What do you want to do?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Wants to log something other than a cash payment</b><br>→ long-press the centre ＋</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>A grid of icons in a sheet.</dd><dt>v5</dt><dd>Six rows, each a picture and a verb.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Seven rows behind a long press on the centre ＋, the same slot people already reach for.</p></div>
+<div class="part"><h4>Why</h4><p>Capture lives in the centre slot (RESEARCH.md: PhonePe, YNAB). Tapping it keeps the fast path at one tap; pressing and holding it opens everything else.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Every capture path starts from the same slot</li><li>Bank texts show their count here</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Nothing to compare in a menu of seven actions.</p></div>
+</div></section><section class="screen"><h2>Reports (v4)</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">One split bar</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/reports.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/reports.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/reports.png"><figcaption>v6 — Where did this year&#x27;s money go?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>March: gathering papers for tax</b><br>→ Money → Reports</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>A Reports tab of documents.</dd><dt>v5</dt><dd>Three jars for needs, wants and grows.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Under Money. One bar splits the year into needs, wants and grows; the files follow.</p></div>
+<div class="part"><h4>Why</h4><p>Needs, wants and grows add up to the year. That is a part of a whole, so it is one bar. Reports are opened a few times a year, usually around tax time in March, which is not often enough to earn a tab.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Three shares visibly add up to the whole</li><li>Tax notes say Draft in a word and a shape</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>One split bar.</b> Part of a whole: one bar.</p></div>
+</div></section><section class="screen"><h2>Search (v4)</h2>
+<p class="where"><span class="chip">Money</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/search.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/search.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/search.png"><figcaption>v6 — Search</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>&quot;How much did I spend on Swiggy this year?&quot;</b><br>→ Money → search icon</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>A search tab over everything.</dd><dt>v5</dt><dd>One box, under Today.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Opened from the title row of Money. The count and the total come before the list.</p></div>
+<div class="part"><h4>Why</h4><p>People search by a name they know, and the question behind it is usually &quot;how much?&quot;, so the total is the answer.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Total and count before any row</li><li>The kind it is filed under is one tap away</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Search results.</p></div>
+</div></section><section class="screen"><h2>Watchlist (v4)</h2>
+<p class="where"><span class="chip">Me</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v4/shots/watchlist.png"><figcaption>v4</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/pinned.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/pinned.png"><figcaption>v6 — What shows on Today?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Today feels crowded, or is missing the goal they care about</b><br>→ Me → What shows on Today</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v4</dt><dd>A watchlist with drag handles.</dd><dt>v5</dt><dd>A switch per item, under Today.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Under Me with the other preferences. A switch beside each item; on means it shows on Today.</p></div>
+<div class="part"><h4>Why</h4><p>This is the one place the user decides what matters. A switch works one-handed; dragging does not.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>One-handed: switches instead of drag handles</li><li>What is hidden is still checked, and the screen says so</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Switches.</p></div>
+</div></section><section class="screen"><h2>The next 90 days (v3)</h2>
+<p class="where"><span class="chip">Today</span><span class="chip">In and out by date</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v3/shots/ahead.png"><figcaption>v3</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/ahead.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/ahead.png"><figcaption>v6 — What is coming up?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Diwali is three weeks away and they are counting</b><br>→ Today → What is coming up?</li><li><b>Can I afford something? says money gets tight</b><br>→ that line → this screen</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v3</dt><dd>A forecast list whose lowest day was dated before today.</dd><dt>v5</dt><dd>The low point and five rows.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Bars above and below a line show each date&#x27;s money in and out, so the squeeze before payday is a shape. The rows say which dates are sure and which are guesses.</p></div>
+<div class="part"><h4>Why</h4><p>This is a question about timing. When does money go out, and when does it come back? Put the five dates on one line, with money in above it and money out below, and the squeeze shows itself: three bills bunch up before the 12 November salary.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The squeeze before payday is visible without reading the dates</li><li>Each date says whether it is sure or a guess</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>In and out by date.</b> Money in and out by date: bars above and below a zero line, in green and ink.</p></div>
+</div></section><section class="screen"><h2>Nothing to decide (v3)</h2>
+<p class="where"><span class="chip">Today</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v3/shots/empty.png"><figcaption>v3</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/quiet.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/quiet.png"><figcaption>v6 — Does anything need me?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>A calm Tuesday; they open the app out of habit</b><br>→ launcher → Today, quiet state</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v3</dt><dd>An empty queue.</dd><dt>v5</dt><dd>&quot;Nothing&quot; in large type and what was checked.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s screen, with budgets named as budgets.</p></div>
+<div class="part"><h4>Why</h4><p>An empty screen worries people unless it says why it is empty. Four Fine marks say the app looked.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Says what was checked, and when</li><li>No invented activity to fill the space</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Nothing to show is the answer.</p></div>
+</div></section><section class="screen"><h2>Settled (v3)</h2>
+<p class="where"><span class="chip">Me</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v3/shots/settled.png"><figcaption>v3</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/decided.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/decided.png"><figcaption>v6 — What did I decide?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Wondering whether the app&#x27;s suggestions are any good</b><br>→ Me → What I decided</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v3</dt><dd>A settled list.</dd><dt>v5</dt><dd>Each suggestion beside what was done.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s screen, under Me.</p></div>
+<div class="part"><h4>Why</h4><p>It keeps score of the app, not of the user: &quot;Your call&quot; is grey, never red (P-07).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Neither choice is marked wrong</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Only two records so far.</p></div>
+</div></section><section class="screen"><h2>Snooze (v3)</h2>
+<p class="where"><span class="chip">Today</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v3/shots/snooze.png"><figcaption>v3</figcaption></figure><figure class="sm"><img src="../redesign-v5/shots/later.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/later.png"><figcaption>v6 — When should we remind you?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>The card alert came at a bad moment</b><br>→ notification → Remind me later</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v3</dt><dd>A snooze sheet with times.</dd><dt>v5</dt><dd>Three times and a warning on the late one.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>v5&#x27;s screen, opened from the alert&#x27;s own Remind me later action.</p></div>
+<div class="part"><h4>Why</h4><p>A reminder is only useful before the due date. The late option stays, because the user decides, but it carries a warning.</p></div>
+<div class="part"><h4>What is better</h4><ul><li>Opened from the alert itself</li><li>The cost of the late option is in rupees</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> Three choices.</p></div>
+</div></section><section class="screen"><h2>How do we know? (v5 and v6)</h2>
+<p class="where"><span class="chip">no bar</span><span class="chip">None</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v5/shots/why.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/why.png"><figcaption>v6 — How do we know?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Doubting a number on any screen</b><br>→ How do we know? link under the answer</li></ul></div>
+<div class="part"><h4>Before</h4><p>v5 added this sheet; v1 had a separate evidence screen that, per the design language, nobody reached.</p></div>
+<div class="part"><h4>What v6 changes</h4><p>Unchanged from v5 apart from tokens: the steps, each with its figure, then the engine, the rule and the time.</p></div>
+<div class="part"><h4>Why</h4><p>Every answer has this link. It is where the technical words and the engine&#x27;s name live, so the screens in front of it can stay plain (P-02).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>The same shape behind every answer</li><li>Engine and rule versions are named (AI-ARC-006)</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>None.</b> The working is arithmetic; it is shown as the sum, line by line.</p></div>
+</div></section><section class="screen"><h2>Dashboard (dark)</h2>
+<p class="where"><span class="chip">Today</span><span class="chip">Line</span></p>
+<div class="pics"><figure class="sm"><img src="../redesign-v5/shots/today-dark.png"><figcaption>v5</figcaption></figure><figure class="lg"><img src="shots/today-dark.png"><figcaption>v6 — How much can I spend?</figcaption></figure></div>
+<div class="six">
+<div class="part arrive"><h4>How people get here</h4><ul><li><b>Late at night with the phone set to dark</b><br>→ same entries as Today</li></ul></div>
+<div class="part"><h4>Before</h4><dl class="before"><dt>v5</dt><dd>Dark pairs for the jar hues.</dd></dl></div>
+<div class="part"><h4>What v6 changes</h4><p>Dark pairs for the four chart colours, validated against the dark surface.</p></div>
+<div class="part"><h4>Why</h4><p>Dark mode is chosen step by step from the same ramps, not flipped automatically (dataviz).</p></div>
+<div class="part"><h4>What is better</h4><ul><li>All four chart colours pass the validator on the dark surface (palette-check.txt)</li></ul></div>
+<div class="part"><h4>Chart or not</h4><p><b>Line.</b> As Today.</p></div>
+</div></section><section><h2>Every chart decision</h2>
+<p>14 of 39 screens carry a chart. The rest say why not. That is the answer to "graphs are helpful in
+certain places": the places are named, and so are the places where a graph would mislead.</p>
+<table class="long"><tr><th style="width:52mm">Screen</th><th style="width:34mm">Chart</th><th>Why, or why not</th></tr><tr><td>Your money stays on this phone</td><td>none</td><td>There is no data yet. A chart of sample data on the first screen would look like a real balance.</td></tr><tr><td>Is it you?</td><td>none</td><td>Nothing to compare on a gate.</td></tr><tr><td>How much can I spend?</td><td><b>line</b></td><td>Pace is a shape over time. One line against an even-pace line answers &quot;on track?&quot; faster than a sentence.</td></tr><tr><td>Where should spare money go?</td><td><b>one split bar</b></td><td>Part of a whole: one bar split by what each step gets.</td></tr><tr><td>What did you spend?</td><td>none</td><td>Typing an amount needs a keypad, and there is nothing to compare.</td></tr><tr><td>Where did money go?</td><td>none</td><td>The list is already grouped by day. Daily bars would repeat it; the spending shape lives in What did I spend most on?.</td></tr><tr><td>Did you add this already?</td><td>none</td><td>Yes or no, about two rows that already sit side by side.</td></tr><tr><td>Are these yours?</td><td>none</td><td>Each row is its own yes-or-no decision.</td></tr><tr><td>What do I spend on?</td><td><b>ranked bars</b></td><td>Ranking four amounts. Bars show the order and the gaps at a glance.</td></tr><tr><td>What do I have?</td><td>none</td><td>Five rows with exact figures read faster as a list. The change over time is one tap away.</td></tr><tr><td>Your home loan</td><td>none</td><td>Form fields and one computed EMI; nothing here changes over time.</td></tr><tr><td>Did my investments grow?</td><td>none</td><td>Only two holdings, so a list is quicker. The growth line is one tap away.</td></tr><tr><td>Is too much in one place?</td><td><b>one split bar</b></td><td>Shares of one total, judged against a limit: a split bar with the limit drawn on it.</td></tr><tr><td>Will my budgets last the month?</td><td><b>bar with a today tick</b></td><td>Pace against a plan, per budget. A bullet bar with a today tick shows level, pace and overshoot in one line.</td></tr><tr><td>What am I saving for?</td><td><b>bar with a today tick</b></td><td>Progress toward a target, per goal. A filled bar is the quickest read of &quot;how far&quot;.</td></tr><tr><td>When can I go to Kerala?</td><td><b>line</b></td><td>Change over time against a target: two lines, one target line, two labelled dates.</td></tr><tr><td>If pay stops, how long?</td><td><b>bar with a today tick</b></td><td>How far toward a target, in the answer&#x27;s own unit.</td></tr><tr><td>Can I buy headphones?</td><td>none</td><td>Four reasons behind one verdict. Drawn as a chart, they would look like a score to beat.</td></tr><tr><td>Prepay the loan, or invest?</td><td><b>two bars</b></td><td>Prepaying and investing, in one unit on one axis: two bars.</td></tr><tr><td>Good time to buy now?</td><td>none</td><td>Left out on purpose: a price chart would invite the wrong decision (RESEARCH.md).</td></tr><tr><td>Is my car okay?</td><td>none</td><td>Three dates. A list with words reads faster than a timeline of three points.</td></tr><tr><td>Ask about your money</td><td>none</td><td>Conversation. Charts live on the screens an answer links to.</td></tr><tr><td>Me</td><td>none</td><td>Settings. Nothing to compare.</td></tr><tr><td>What can the app use?</td><td>none</td><td>Four switches.</td></tr><tr><td>Delete everything?</td><td>none</td><td>Before deleting, the count is all that matters.</td></tr><tr><td>How do we know?</td><td>none</td><td>The working is arithmetic; it is shown as the sum, line by line.</td></tr><tr><td>Your ICICI card bill</td><td><b>meter</b></td><td>How much of a limit is used: one meter, labelled in words.</td></tr><tr><td>What did the app tell me?</td><td>none</td><td>Messages, newest first.</td></tr><tr><td>What did I spend most on?</td><td><b>ranked bars</b></td><td>Ranking. Bars, largest first, one hue.</td></tr><tr><td>How does this app work?</td><td>none</td><td>Promises are sentences, not quantities.</td></tr><tr><td>How did my investments grow?</td><td><b>line</b></td><td>Change over time: one line, today marked.</td></tr><tr><td>What do you want to do?</td><td>none</td><td>Nothing to compare in a menu of seven actions.</td></tr><tr><td>Where did this year&#x27;s money go?</td><td><b>one split bar</b></td><td>Part of a whole: one bar.</td></tr><tr><td>Search</td><td>none</td><td>Search results.</td></tr><tr><td>What shows on Today?</td><td>none</td><td>Switches.</td></tr><tr><td>What is coming up?</td><td><b>in and out by date</b></td><td>Money in and out by date: bars above and below a zero line, in green and ink.</td></tr><tr><td>Does anything need me?</td><td>none</td><td>Nothing to show is the answer.</td></tr><tr><td>What did I decide?</td><td>none</td><td>Only two records so far.</td></tr><tr><td>When should we remind you?</td><td>none</td><td>Three choices.</td></tr></table></section><section><h2>Journeys on five tabs</h2>
+<p>Seven journeys from USER_FLOW.md, counted in taps. v6 is <b>faster only where an alert, the widget or bank texts are
+involved</b>, because those now open the screen they name. Everywhere else it ties v1: v1 already reached most
+screens from its dashboard in one or two taps. What v6 changes there is that the person no longer has to choose
+among twelve equal links to get there.</p>
+<table><tr><th style="width:40mm">Journey</th><th>v1 path</th><th>v6 path</th><th style="width:20mm">v1 taps</th><th style="width:16mm">v6 taps</th></tr><tr><td>Record a cash expense (USER_FLOW journey 2)</td><td>＋ → amount → Save</td><td>＋ → amount → Save</td><td>2 taps and a number</td><td><b>2 taps and a number</b></td></tr><tr><td>Follow a budget alert (journey 12)</td><td>alert → dashboard → find Your budgets</td><td>alert → Budgets, that budget first</td><td>2, and a search</td><td><b>1</b></td></tr><tr><td>Follow the card-due alert</td><td>alert → dashboard → Your accounts (v1 has no card page)</td><td>alert → Your ICICI card bill</td><td>2</td><td><b>1</b></td></tr><tr><td>Clear bank texts (journey 4)</td><td>＋ → From your bank messages</td><td>alert or Today row → Are these yours?</td><td>2</td><td><b>1</b></td></tr><tr><td>Can I afford this? (journey 5)</td><td>dashboard → Can I afford this?</td><td>Today → Can I afford something?</td><td>1</td><td><b>1</b></td></tr><tr><td>Withdraw SMS consent (journey 10)</td><td>Settings → Manage what the app may use</td><td>Me → What the app can use</td><td>2</td><td><b>2</b></td></tr><tr><td>Fix a kind of spending (journey 9)</td><td>View transactions → Categories</td><td>Me → Kinds of spending</td><td>2</td><td><b>2</b></td></tr></table></section><section class="flow"><h2>What was checked</h2>
+<p><code>check_v6.py</code> ran on the build that made these pictures: <b>0 FAIL, 0 WARN</b>
+on 40 screens at two widths. It checks:</p>
+<ul><li><b>Story</b>: every screen has an arrival, a before, a change, a why, at least one "better", and a chart decision.</li>
+<li><b>Words</b>: titles of six words or fewer; technical words such as XIRR and allocation kept behind <i>How do we know?</i>;
+reading grade (unslop's meter, mean 1.3, highest 3.9); unslop's banned-phrase scan on the screen copy and on
+every explanation in this document.</li>
+<li><b>Render</b>, at 360px and 390px: nothing cut off or wider than the phone; text 14px or more (axis 13px); taps 44px or
+more; contrast 4.5:1 or more; Roboto loaded; one title; at most one filled button; five tabs where there is a bar;
+the largest text is the answer.</li>
+<li><b>Style</b>: no gradient and no purple in the stylesheet or any mockup.</li>
+<li><b>This document</b> (<code>check_v6_doc.py</code>): unslop's banned-phrase scan over every word, and its structure scan
+(sentence rhythm, repeated openers, recap endings) on each page's running prose. It is scanned page by page because the
+opener measure falls with length alone: the GPL licence, written by people, drops below its floor at 179 sentences.</li>
+<li><b>taste-skill</b>'s linter on every mockup and its inspector on all 40 at 360px and 390px: 0 FAIL, 0 WARN.</li></ul>
+<p>The chart palette was checked separately with the dataviz validator (lightness, chroma, colour-blind separation,
+normal-vision separation and contrast) in light and dark. Output in <code>palette-check.txt</code>.</p>
+<h3>Every screen, measured</h3>
+<p>From the renders that made these pictures. The v5 column is v5's own measure of the same screen.</p>
+<table class="long"><tr><th>Screen</th><th>v5 smallest text</th><th>v6 smallest text</th><th>Pieces of text</th><th>Filled buttons</th><th>Fits at 360 and 390px</th></tr><tr><td>Your money stays on this phone</td><td>14px</td><td>14px</td><td>17</td><td>1</td><td>yes</td></tr><tr><td>Is it you?</td><td>14px</td><td>14px</td><td>18</td><td>0</td><td>yes</td></tr><tr><td>How much can I spend?</td><td>14px</td><td>14px</td><td>26</td><td>1</td><td>yes</td></tr><tr><td>Where should spare money go?</td><td>14px</td><td>14px</td><td>34</td><td>0</td><td>yes</td></tr><tr><td>What did you spend?</td><td>14px</td><td>14px</td><td>27</td><td>1</td><td>yes</td></tr><tr><td>Where did money go?</td><td>14px</td><td>14px</td><td>29</td><td>0</td><td>yes</td></tr><tr><td>Did you add this already?</td><td>14px</td><td>14px</td><td>21</td><td>1</td><td>yes</td></tr><tr><td>Are these yours?</td><td>14px</td><td>14px</td><td>27</td><td>0</td><td>yes</td></tr><tr><td>What do I spend on?</td><td>14px</td><td>14px</td><td>23</td><td>0</td><td>yes</td></tr><tr><td>What do I have?</td><td>14px</td><td>14px</td><td>34</td><td>0</td><td>yes</td></tr><tr><td>Your home loan</td><td>14px</td><td>14px</td><td>21</td><td>1</td><td>yes</td></tr><tr><td>Did my investments grow?</td><td>14px</td><td>14px</td><td>23</td><td>0</td><td>yes</td></tr><tr><td>Is too much in one place?</td><td>14px</td><td>14px</td><td>20</td><td>0</td><td>yes</td></tr><tr><td>Will my budgets last the month?</td><td>14px</td><td>14px</td><td>29</td><td>0</td><td>yes</td></tr><tr><td>What am I saving for?</td><td>14px</td><td>14px</td><td>27</td><td>0</td><td>yes</td></tr><tr><td>When can I go to Kerala?</td><td>14px</td><td>14px</td><td>27</td><td>1</td><td>yes</td></tr><tr><td>If pay stops, how long?</td><td>14px</td><td>14px</td><td>20</td><td>1</td><td>yes</td></tr><tr><td>Can I buy headphones?</td><td>14px</td><td>14px</td><td>27</td><td>1</td><td>yes</td></tr><tr><td>Prepay the loan, or invest?</td><td>14px</td><td>14px</td><td>18</td><td>0</td><td>yes</td></tr><tr><td>Good time to buy now?</td><td>14px</td><td>14px</td><td>25</td><td>0</td><td>yes</td></tr><tr><td>Is my car okay?</td><td>14px</td><td>14px</td><td>26</td><td>0</td><td>yes</td></tr><tr><td>Ask about your money</td><td>14px</td><td>14px</td><td>18</td><td>0</td><td>yes</td></tr><tr><td>Me</td><td>14px</td><td>14px</td><td>23</td><td>0</td><td>yes</td></tr><tr><td>What can the app use?</td><td>14px</td><td>14px</td><td>21</td><td>0</td><td>yes</td></tr><tr><td>Delete everything?</td><td>14px</td><td>14px</td><td>16</td><td>1</td><td>yes</td></tr><tr><td>How do we know?</td><td>14px</td><td>14px</td><td>22</td><td>0</td><td>yes</td></tr><tr><td>How much can I spend? (dark)</td><td>14px</td><td>14px</td><td>26</td><td>1</td><td>yes</td></tr><tr><td>Your ICICI card bill</td><td>14px</td><td>14px</td><td>20</td><td>1</td><td>yes</td></tr><tr><td>What did the app tell me?</td><td>14px</td><td>14px</td><td>32</td><td>0</td><td>yes</td></tr><tr><td>What did I spend most on?</td><td>14px</td><td>14px</td><td>20</td><td>0</td><td>yes</td></tr><tr><td>How does this app work?</td><td>14px</td><td>14px</td><td>23</td><td>0</td><td>yes</td></tr><tr><td>How did my investments grow?</td><td>14px</td><td>14px</td><td>18</td><td>0</td><td>yes</td></tr><tr><td>What do you want to do?</td><td>14px</td><td>14px</td><td>17</td><td>0</td><td>yes</td></tr><tr><td>Where did this year&#x27;s money go?</td><td>14px</td><td>14px</td><td>24</td><td>0</td><td>yes</td></tr><tr><td>Search</td><td>14px</td><td>14px</td><td>24</td><td>0</td><td>yes</td></tr><tr><td>What shows on Today?</td><td>14px</td><td>14px</td><td>27</td><td>0</td><td>yes</td></tr><tr><td>What is coming up?</td><td>14px</td><td>14px</td><td>36</td><td>0</td><td>yes</td></tr><tr><td>Does anything need me?</td><td>14px</td><td>14px</td><td>24</td><td>0</td><td>yes</td></tr><tr><td>What did I decide?</td><td>14px</td><td>14px</td><td>20</td><td>0</td><td>yes</td></tr><tr><td>When should we remind you?</td><td>14px</td><td>14px</td><td>18</td><td>1</td><td>yes</td></tr></table></section><section><h2>Where v6 could be wrong</h2>
+<table><tr><th style="width:40mm">Risk</th><th>Why it is real</th><th style="width:56mm">What would settle it</th></tr>
+<tr><td><b>Nobody has used it</b></td><td>The checks measure sizes, contrast and words. They cannot show that a person understood a
+chart in two seconds on a bus.</td><td>Five people, five tasks (the journeys above), timed, before any of it is built.</td></tr>
+<tr><td><b>Charts cost glance time</b></td><td>A chart a person has to decode is slower than a sentence. The pace line on Today is
+the riskiest: it is the first thing seen.</td><td>Test Today with and without the line; keep it only if "am I on track?" is answered faster.</td></tr>
+<tr><td><b>Straight lines in the mockups</b></td><td>Today's spending line and the Kerala lines are drawn straight between real
+fixture points, because the fixtures have no daily series. Real spending is lumpy.</td><td>The engines' daily series in the app;
+the mockup is the layout, not the data.</td></tr>
+<tr><td><b>Deep links need code</b></td><td>Alerts opening their own screen is a navigation change: typed routes exist (ARC-001),
+but each notification needs its intent.</td><td>An ADR for the five tabs and the deep links, then baselines in light, dark and 200% font.</td></tr>
+<tr><td><b>Five is the ceiling</b></td><td>A sixth top-level need (say, family accounts) has nowhere to go.</td><td>It goes inside a tab, or
+replaces one, by the same test: is it the past, the future, capture, now, or settings?</td></tr>
+<tr><td><b>Hindi, Kannada, Tamil</b></td><td>Six-word titles in English can run longer; "Money" and "Plan" are short labels.</td><td>Renders in
+all four languages at 360px before committing.</td></tr></table>
+<div class="rule">Everything here is a proposal. The tokens, the engines and the application code are unchanged.</div></section><section class="flow"><h2>How v6 was made</h2>
+<ul><li><b>Research</b> on the web, 31 October 2026. Sources are listed in <code>RESEARCH.md</code>, and anything inferred is marked as inferred.</li>
+<li><b>dataviz</b> method for chart forms and marks; its validator chose the palette.</li>
+<li><b>unslop</b> for the banned-phrase scan and the reading-grade meter.</li>
+<li><b>taste-skill</b>'s headless-Chrome driver rendered and measured every screen; its linter and inspector ran on the mockups.</li>
+<li>Figures are v4/v5 fixture data. Where the fixtures disagree, v6 keeps v5's choice (see the v5 session record).</li></ul></section></body></html>

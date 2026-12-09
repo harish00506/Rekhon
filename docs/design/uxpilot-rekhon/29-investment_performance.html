@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-slate-bg font-inter text-slate-dark antialiased">
+
+    <!-- Header -->
+    <header id="header" class="px-6 pt-8 pb-4 bg-slate-bg/80 backdrop-blur-md sticky top-0 z-20 space-y-6">
+        <div class="flex justify-between items-center">
+            <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                <i class="fa-solid fa-arrow-left text-slate-medium text-sm"></i>
+            </button>
+            <h1 class="text-lg font-outfit font-bold">Investment Performance</h1>
+            <div class="w-10"></div>
+        </div>
+
+        <!-- Time Range -->
+        <div class="flex p-1 bg-white rounded-2xl border border-slate-light/20 shadow-sm">
+            <button class="flex-1 py-2 text-[10px] font-bold text-slate-medium uppercase">1M</button>
+            <button class="flex-1 py-2 text-[10px] font-bold text-slate-medium uppercase">6M</button>
+            <button class="flex-1 py-2 text-[10px] font-bold bg-slate-dark text-white rounded-xl shadow-lg uppercase">1Y</button>
+            <button class="flex-1 py-2 text-[10px] font-bold text-slate-medium uppercase">ALL</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="px-6 py-4 space-y-8 pb-32">
+
+        <!-- Chart Area -->
+        <section class="bg-white p-6 rounded-[40px] border border-slate-light/20 shadow-sm space-y-6">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-medium uppercase tracking-widest mb-1">Portfolio Growth</p>
+                    <p class="text-2xl font-outfit font-bold">₹11.22L <span class="text-xs text-mint">+14.8%</span></p>
+                </div>
+                <div class="bg-mint/10 px-2 py-1 rounded-lg text-[9px] font-bold text-mint uppercase tracking-tighter">XIRR Optimized</div>
+            </div>
+
+            <!-- Mock Chart Visualization -->
+            <div class="h-48 relative flex items-end gap-1 px-2 pt-4">
+                <!-- Grid Lines -->
+                <div class="absolute inset-0 flex flex-col justify-between py-4 opacity-5 pointer-events-none">
+                    <div class="w-full h-px bg-slate-dark"></div>
+                    <div class="w-full h-px bg-slate-dark"></div>
+                    <div class="w-full h-px bg-slate-dark"></div>
+                </div>
+                <!-- Bars/Area Path Simulation -->
+                <div class="flex-1 bg-slate-bg rounded-t-lg h-[40%]"></div>
+                <div class="flex-1 bg-slate-bg rounded-t-lg h-[45%]"></div>
+                <div class="flex-1 bg-slate-bg rounded-t-lg h-[42%]"></div>
+                <div class="flex-1 bg-slate-bg rounded-t-lg h-[55%]"></div>
+                <div class="flex-1 bg-mint/20 rounded-t-lg h-[65%] border-t-2 border-mint"></div>
+                <div class="flex-1 bg-mint/30 rounded-t-lg h-[75%] border-t-2 border-mint"></div>
+                <div class="flex-1 bg-mint rounded-t-lg h-[90%] shadow-[0_0_15px_rgba(45,212,191,0.3)]"></div>
+            </div>
+
+            <div class="flex justify-between text-[8px] font-bold text-slate-medium uppercase tracking-widest px-2">
+                <span>Oct 2025</span>
+                <span>Apr 2026</span>
+                <span>Oct 2026</span>
+            </div>
+        </section>
+
+        <!-- Benchmark Comparison -->
+        <section class="space-y-4">
+            <h2 class="font-outfit font-bold text-base px-1">Vs. Benchmarks</h2>
+            <div class="bg-white p-5 rounded-[32px] border border-slate-light/20 shadow-sm space-y-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-slate-dark rounded-xl flex items-center justify-center text-white text-xs font-bold">RE</div>
+                        <span class="text-sm font-bold">Your Portfolio</span>
+                    </div>
+                    <span class="text-sm font-bold text-mint">+ 14.8%</span>
+                </div>
+                <div class="flex justify-between items-center opacity-60">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-slate-bg rounded-xl flex items-center justify-center text-slate-medium text-xs font-bold">N50</div>
+                        <span class="text-sm font-bold">Nifty 50 Index</span>
+                    </div>
+                    <span class="text-sm font-bold">+ 12.2%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Commentary -->
+        <section class="bg-slate-dark text-white p-6 rounded-[32px] shadow-xl shadow-slate-dark/20 flex items-start gap-4">
+            <div class="w-10 h-10 bg-mint text-slate-dark rounded-2xl flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-sparkles"></i>
+            </div>
+            <div class="space-y-1">
+                <p class="text-xs font-bold leading-relaxed italic text-mint">"You've outperformed the index by 2.6% this year. Most of this growth came from your Mid Cap allocation. It might be time to take some profits and rebalance into Gold."</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="footer" class="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-lg border-t border-slate-light/20 px-8 py-5 flex justify-between items-center z-30 shadow-2xl">
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-house text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Home</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-mint">
+            <div class="w-1.5 h-1.5 bg-mint rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-wallet text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Money</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Plan</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-calendar-days text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Reports</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-circle-user text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">You</span>
+        </div>
+    </nav>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onboarding - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-slate-bg font-inter text-slate-dark antialiased h-[840px] flex flex-col p-8">
+
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-10">
+        <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+            <i class="fa-solid fa-arrow-left text-slate-medium text-sm"></i>
+        </button>
+        <div class="flex gap-1.5">
+            <div class="h-1.5 w-8 bg-mint rounded-full"></div>
+            <div class="h-1.5 w-8 bg-mint rounded-full"></div>
+            <div class="h-1.5 w-8 bg-slate-light/40 rounded-full"></div>
+        </div>
+        <span class="text-[10px] font-bold text-slate-medium uppercase tracking-widest">2 of 3</span>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-1 space-y-10">
+        <div class="space-y-2">
+            <h1 class="text-3xl font-outfit font-bold leading-tight">Two questions, then you'll see your number.</h1>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="space-y-4">
+            <p class="text-sm font-bold">When is your next payday?</p>
+            <div class="grid grid-cols-4 gap-2">
+                <button class="py-3 bg-white border border-slate-light/30 rounded-2xl text-xs font-bold hover:border-mint transition-colors">1 Nov</button>
+                <button class="py-3 bg-white border border-slate-light/30 rounded-2xl text-xs font-bold hover:border-mint transition-colors">5 Nov</button>
+                <button class="py-3 bg-mint text-slate-dark rounded-2xl text-xs font-bold shadow-lg shadow-mint/20">7 Nov</button>
+                <button class="py-3 bg-white border border-slate-light/30 rounded-2xl text-xs font-bold hover:border-mint transition-colors">10 Nov</button>
+            </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="space-y-4">
+            <p class="text-sm font-bold">How much should always stay in the bank?</p>
+            <div class="grid grid-cols-4 gap-2">
+                <button class="py-3 bg-white border border-slate-light/30 rounded-2xl text-xs font-bold hover:border-mint transition-colors">₹5k</button>
+                <button class="py-3 bg-white border border-slate-light/30 rounded-2xl text-xs font-bold hover:border-mint transition-colors">₹10k</button>
+                <button class="py-3 bg-white border-2 border-mint rounded-2xl text-xs font-bold text-mint">₹15k</button>
+                <button class="py-3 bg-white border border-slate-light/30 rounded-2xl text-xs font-bold hover:border-mint transition-colors">₹25k</button>
+            </div>
+            <p class="text-[10px] text-slate-medium leading-relaxed font-medium">Rekhon never counts this as money to spend. You can change it later.</p>
+        </div>
+
+        <!-- Safe to Spend Preview Card -->
+        <div class="bg-slate-dark p-6 rounded-[32px] text-white relative overflow-hidden shadow-xl shadow-slate-dark/20">
+            <div class="absolute -right-4 -bottom-4 opacity-10 text-6xl transform rotate-12">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <div class="relative z-10">
+                <p class="text-[10px] font-bold text-slate-light uppercase tracking-widest opacity-60 mb-1">Your safe to spend</p>
+                <p class="text-4xl font-outfit font-bold tracking-tight mb-1">₹11,640</p>
+                <p class="text-[10px] font-bold text-mint">₹1,290 a day <span class="opacity-60 text-white font-medium">for 9 days</span></p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Action -->
+    <footer class="mt-8">
+        <button class="w-full bg-mint text-slate-dark py-5 rounded-[24px] font-bold text-sm shadow-xl shadow-mint/20 hover:scale-[0.98] transition-transform">
+            Looks good, continue
+        </button>
+    </footer>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

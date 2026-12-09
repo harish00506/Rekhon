@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(203, 213, 225, 0.3);
+        }
+    </style>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-slate-bg font-inter text-slate-dark antialiased">
+
+    <!-- Header -->
+    <header id="header" class="px-6 pt-8 pb-4 flex justify-between items-center bg-slate-bg/80 backdrop-blur-md sticky top-0 z-20">
+        <div class="space-y-0.5">
+            <h1 class="text-2xl font-outfit font-bold">Good morning</h1>
+            <p class="text-[10px] text-slate-medium font-bold uppercase tracking-widest">29 Oct 2026 • 09:12</p>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                <i class="fa-solid fa-magnifying-glass text-slate-medium text-sm"></i>
+            </button>
+            <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-6.jpg" alt="User Avatar" class="w-10 h-10 rounded-2xl object-cover border-2 border-white shadow-md">
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="px-6 py-6 space-y-8 pb-32">
+
+        <!-- Safe to Spend Hero -->
+        <section id="safe-to-spend" class="bg-mint p-8 rounded-[40px] text-slate-dark shadow-xl shadow-mint/10 relative overflow-hidden">
+            <!-- Background Decorative Element -->
+            <div class="absolute -right-4 -bottom-4 opacity-10 text-[160px] transform rotate-12">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <div class="relative z-10">
+                <p class="text-xs font-bold uppercase tracking-wider opacity-60 mb-2">Safe to spend</p>
+                <div class="flex items-baseline gap-1 mb-4">
+                    <span class="text-5xl font-outfit font-bold tracking-tight">₹11,640</span>
+                </div>
+
+                <div class="flex items-center gap-2 mb-8 bg-white/20 w-max px-3 py-1.5 rounded-full">
+                    <span class="text-sm font-bold">₹1,290 <span class="opacity-60 font-medium text-xs">a day for 9 days</span></span>
+                </div>
+
+                <div class="flex gap-3">
+                    <button class="flex-1 bg-slate-dark text-white py-3.5 rounded-2xl text-xs font-bold shadow-lg hover:scale-[0.98] transition-transform flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-calculator text-[10px]"></i>
+                        Can I afford it?
+                    </button>
+                    <button class="flex-1 bg-white/30 backdrop-blur-md py-3.5 rounded-2xl text-xs font-bold border border-white/20 hover:scale-[0.98] transition-transform">
+                        Ask Rekhon
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Needs You (Action Queue) -->
+        <section id="needs-you" class="space-y-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <h2 class="font-outfit font-bold text-lg text-[#FACC15]">Needs you</h2>
+                    <span class="bg-red-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">2</span>
+                </div>
+                <button class="text-xs font-bold text-mint">See all</button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Action Card 1: Transaction Confirmation -->
+                <div class="bg-white p-5 rounded-3xl border border-slate-light/20 shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center">
+                                <img src="https://storage.googleapis.com/uxpilot-auth.appspot.com/avatars/avatar-1.jpg" class="w-8 h-8 rounded-full" alt="Merchant">
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">Swiggy • ₹640</p>
+                                <p class="text-[10px] text-slate-medium font-medium">From bank SMS • 3 of 3 to check</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="w-8 h-8 bg-slate-bg rounded-xl flex items-center justify-center text-slate-medium hover:text-red-500 transition-colors">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="w-full bg-mint/10 text-mint py-3 rounded-2xl text-xs font-bold hover:bg-mint hover:text-white transition-all">
+                        Looks right
+                    </button>
+                </div>
+
+                <!-- Action Card 2: Bill Payment -->
+                <div class="bg-white p-5 rounded-3xl border border-slate-light/20 shadow-sm">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark">
+                                <i class="fa-solid fa-credit-card text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">ICICI card • ₹18,420</p>
+                                <p class="text-[10px] text-slate-medium font-medium">Due Fri • pay in full</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="w-full bg-mint/10 text-mint py-3 rounded-2xl text-xs font-bold hover:bg-mint hover:text-white transition-all">
+                        Mark paid
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget Progress -->
+        <section id="spending-pace" class="space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="font-outfit font-bold text-lg">This month</h2>
+                <button class="text-xs font-bold text-mint">See all</button>
+            </div>
+
+            <div class="bg-white p-6 rounded-[32px] border border-slate-light/30 shadow-sm space-y-6">
+                <div class="flex justify-between items-end">
+                    <div class="space-y-1">
+                        <p class="text-[10px] uppercase font-bold text-slate-medium tracking-widest">Spending Pace</p>
+                        <p class="text-xl font-bold">₹41,250 <span class="text-slate-medium font-normal text-sm">/ ₹65k</span></p>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-block bg-mint/10 text-mint px-2 py-1 rounded-lg text-[10px] font-bold mb-1">On track</span>
+                        <p class="text-xs font-medium text-slate-medium">8.4% under usual</p>
+                    </div>
+                </div>
+
+                <!-- Pace visualization -->
+                <div class="space-y-3">
+                    <div class="relative h-6 bg-slate-bg rounded-full overflow-hidden">
+                        <!-- Even pace marker (dashed line) -->
+                        <div class="absolute inset-y-0 left-[61%] w-0.5 border-l-2 border-dashed border-slate-medium/40 z-10" title="Even pace"></div>
+                        <!-- Actual spent -->
+                        <div class="h-full bg-slate-dark w-[52%] relative z-0" title="Spent"></div>
+                        <!-- Projected finish -->
+                        <div class="absolute inset-y-0 left-[52%] w-[26%] bg-mint/20" title="Projected"></div>
+                    </div>
+                    <div class="flex justify-between text-[9px] font-bold text-slate-medium uppercase tracking-wider px-1">
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-1.5 h-1.5 bg-slate-dark rounded-full"></div>
+                            <span>Spent</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-1.5 h-1.5 border-l border-dashed border-slate-medium"></div>
+                            <span>Ideal Pace</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-1.5 h-1.5 bg-mint/20 rounded-full"></div>
+                            <span>Forecast</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="footer" class="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-lg border-t border-slate-light/20 px-8 py-5 flex justify-between items-center z-30 shadow-2xl">
+        <div class="flex flex-col items-center gap-1.5 text-mint">
+            <div class="w-1.5 h-1.5 bg-mint rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-house text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Home</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium hover:text-slate-dark transition-colors">
+            <div class="w-1.5 h-1.5 bg-transparent rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-wallet text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Money</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium hover:text-slate-dark transition-colors">
+            <div class="w-1.5 h-1.5 bg-transparent rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Plan</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium hover:text-slate-dark transition-colors">
+            <div class="w-1.5 h-1.5 bg-transparent rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-calendar-days text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Reports</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium hover:text-slate-dark transition-colors">
+            <div class="w-1.5 h-1.5 bg-transparent rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-circle-user text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">You</span>
+        </div>
+    </nav>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

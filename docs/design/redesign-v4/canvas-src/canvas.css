@@ -1,0 +1,260 @@
+/*
+  canvas.css — the chrome around the v4 canvas: the dark editor shell, the frames, the wires.
+
+  Why:  v4-prototype.html walks the flow one screen at a time, which is the right way to feel
+        three taps and the wrong way to see the shape of 34 screens. A reader asking "how do
+        these connect?" needs every frame on one surface with the arrows drawn between them —
+        the view a design tool gives you, not a slideshow.
+  What: a dark editor shell (top bar, layers rail, inspector, minimap) wrapped around a pannable,
+        zoomable world that holds the 34 mockups at their real 360x760 and an SVG wire layer
+        above them.
+  Result: the mockups read as light frames on a dark canvas, and the wires stay legible over them
+        because unhighlighted ones sit back and the selected ones come forward.
+  Changelog: 2026-10-24 — Created.
+
+  The mockups bring their own stylesheet (v4-screens.css), inlined before this one. Nothing here
+  touches a `.phone` or anything inside one — that is the design under glass, and it is not this
+  file's business.
+*/
+
+:root {
+  --ui-bg: #1b1d1d;
+  --ui-stage: #262a2a;
+  --ui-panel: #212424;
+  --ui-line: #343939;
+  --ui-ink: #e7edec;
+  --ui-ink-2: #9aa8a7;
+  --ui-ink-3: #6b7877;
+  --ui-sel: #4dd0d6;
+  --wire-drawn: #0f9aa1;
+  --wire-prop: #c9822c;
+  --wire-hot: #7ef0f5;
+  --rail-w: 232px;
+  --insp-w: 304px;
+  --bar-h: 50px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: var(--ui-bg); color: var(--ui-ink);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 13px; -webkit-font-smoothing: antialiased;
+}
+
+/* ---- the top bar: title, what is on screen, the filters, the zoom ---- */
+.bar {
+  position: fixed; inset: 0 0 auto 0; height: var(--bar-h); z-index: 60;
+  display: flex; align-items: center; gap: 14px; padding: 0 14px;
+  background: var(--ui-panel); border-bottom: 1px solid var(--ui-line);
+}
+.bar h1 { font-size: 13.5px; font-weight: 600; margin: 0; letter-spacing: .2px; white-space: nowrap; }
+.bar h1 span { color: var(--ui-ink-3); font-weight: 400; }
+.bar .sp { flex: 1; }
+.bar .grp { display: flex; align-items: center; gap: 6px; }
+.bar label { color: var(--ui-ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+
+button, select, input {
+  font: inherit; color: var(--ui-ink); background: #2d3131;
+  border: 1px solid var(--ui-line); border-radius: 6px; padding: 5px 9px;
+}
+button { cursor: pointer; }
+button:hover, select:hover { background: #373c3c; }
+button.on { background: var(--ui-sel); border-color: var(--ui-sel); color: #09201f; font-weight: 600; }
+select { padding-right: 24px; }
+input::placeholder { color: var(--ui-ink-3); }
+.seg { display: flex; border: 1px solid var(--ui-line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 5px 10px; }
+.seg button + button { border-left: 1px solid var(--ui-line); }
+.zoom { font-family: ui-monospace, "SF Mono", monospace; font-size: 11.5px;
+        color: var(--ui-ink-2); min-width: 44px; text-align: center; }
+
+/* ---- the stage: an infinite dotted surface, panned and zoomed ---- */
+#stage {
+  position: fixed; inset: var(--bar-h) 0 0 0; overflow: hidden; z-index: 1;
+  background: var(--ui-stage)
+    radial-gradient(circle, #343a39 1px, transparent 1.2px) 0 0 / 26px 26px;
+  cursor: grab;
+}
+#stage.drag { cursor: grabbing; }
+/* --fz is the live zoom, written by canvas.js. The names below divide by it so they keep their
+   size on screen rather than shrinking to three pixels at fit — the one thing a canvas of 34
+   frames cannot afford to lose. The min() caps them in world units so a name can never grow out
+   of the band reserved for it. */
+#world { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; --fz: 1; }
+
+/* ---- a group: one tab's screens, boxed and named, like a section ---- */
+.group {
+  position: absolute; border: 1px solid #3a4140; border-radius: 18px;
+  background: rgba(255, 255, 255, .022);
+}
+/* The section name sits above its box, not inside it: inside, it shares the band that the top
+   row's frame names need, and at fit zoom — where both are held at screen size and the band is
+   not — the two land on each other. */
+.group > .gname {
+  position: absolute; bottom: 100%; left: 4px; font-weight: 600;
+  margin-bottom: min(calc(5px / var(--fz)), 22px);
+  font-size: min(calc(15px / var(--fz)), 76px);
+  color: var(--ui-ink-2); letter-spacing: .2px;
+  max-width: calc(100% - 40px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.group > .gname b { color: var(--ui-ink); font-weight: 600; }
+.group > .gname i { font-style: normal; color: var(--ui-ink-3); font-size: .76em; font-weight: 400; }
+
+/* ---- a frame: the mockup under glass, with its name above it ---- */
+.frame { position: absolute; }
+.frame > .fname {
+  position: absolute; bottom: 100%; left: 2px;
+  margin-bottom: min(calc(7px / var(--fz)), 26px);
+  font-size: min(calc(13px / var(--fz)), 58px); color: var(--ui-ink-2); white-space: nowrap;
+  display: flex; align-items: baseline; gap: 8px;
+  /* A name that keeps its size while its frame shrinks will reach its neighbour's name. It is
+     held to the width of the frame it belongs to, and clipped rather than allowed to collide. */
+  max-width: 100%; overflow: hidden;
+}
+.frame > .fname b { color: var(--ui-ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.frame > .fname i { font-style: normal; color: var(--ui-ink-3); font-size: .82em; }
+.frame > .glass {
+  position: relative; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .34); outline: 1px solid #44504e;
+}
+.frame > .glass > .hit { position: absolute; inset: 0; z-index: 5; cursor: pointer; }
+.frame.sel > .glass {
+  outline: min(calc(2.5px / var(--fz)), 12px) solid var(--ui-sel);
+  box-shadow: 0 0 0 min(calc(7px / var(--fz)), 32px) rgba(77, 208, 214, .17);
+}
+.frame.sel > .fname b { color: var(--ui-sel); }
+.frame.step > .glass { outline: min(calc(2.5px / var(--fz)), 12px) solid #f0c04a; }
+.frame > .glass > .num {
+  position: absolute; z-index: 6; top: -1px; left: -1px; min-width: 34px; height: 34px;
+  display: none; align-items: center; justify-content: center;
+  background: #f0c04a; color: #2a1e00; font-weight: 700;
+  font-size: min(calc(13px / var(--fz)), 52px);
+  border-radius: 10px 0 10px 0;
+}
+.frame.step > .glass > .num { display: flex; }
+/* v4-screens.css hangs the mockups' type on `body`, and this file's body is the dark shell —
+   so each frame restores it for everything inside the glass. Nothing else about the mockup moves. */
+.frame .phone {
+  border-radius: 10px; background: var(--canvas); color: var(--ink);
+  font-family: var(--app); font-size: 14px; line-height: 1.4;
+}
+
+/* ---- the wire layer, above the frames because a connector you cannot see is not one ---- */
+#wires { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 20; overflow: visible; }
+#wires .edge { color: var(--wire-drawn); opacity: .82; }
+#wires .edge.prop { color: var(--wire-prop); }
+/* A connector keeps its weight at every zoom — a 2.4px stroke scaled to 15% is not a line.
+   The strokes hold still by themselves; the heads, dots and labels are counter-scaled by --iz,
+   which canvas.js keeps at 1/zoom. */
+#wires path.w { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#wires .edge.prop path.w { stroke-dasharray: 9 7; }
+#wires path.halo { fill: none; stroke: #f2f7f6; stroke-width: 6.5; opacity: .5; }
+#wires path.head { fill: currentColor; stroke: none; }
+#wires circle.dot { fill: currentColor; stroke: #11201f; stroke-width: 1.2; }
+#wires path.grab { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+/* Every cap and label carries --x, --y and --r of its own: Chrome drops the whole declaration
+   when `rotate()` has to fall back on an undefined custom property, which silently piles the
+   origin dots and the labels on the SVG's 0,0. --iz has a default here for the same reason, so
+   the first paint is right before canvas.js has set one. */
+#wires { --iz: 1; }
+#wires .cap, #wires .tip {
+  transform-box: view-box; transform-origin: 0 0;
+  transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px))
+             scale(var(--iz)) rotate(var(--r));
+}
+#wires .edge g.tip { display: none; }
+#wires .edge g.tip rect { fill: #11201f; stroke: currentColor; stroke-width: 1; rx: 5; opacity: .97; }
+#wires .edge g.tip text { fill: #dff3f2; font-size: 13px; font-family: inherit; }
+
+/* three states a wire can be in: back, forward, and gone */
+body.focus #wires .edge { opacity: .07; }
+body.focus #wires .edge.lit { opacity: 1; color: var(--wire-hot); }
+body.focus #wires .edge.lit.prop { color: #f5bc63; }
+#wires .edge.lit g.tip, body.labels #wires .edge g.tip { display: block; }
+body.labels #wires .edge { opacity: .72; }
+#wires.hide-prop .edge.prop, #wires.hide-drawn .edge:not(.prop) { display: none; }
+
+body.focus .frame { opacity: .34; }
+body.focus .frame.lit, body.focus .frame.sel, body.focus .frame.step { opacity: 1; }
+.frame, #wires .edge { transition: opacity .13s ease; }
+
+/* ---- the layers rail: every screen, by tab, as a list you can jump from ---- */
+#rail {
+  position: fixed; top: var(--bar-h); bottom: 0; left: 0; width: var(--rail-w); z-index: 50;
+  background: var(--ui-panel); border-right: 1px solid var(--ui-line);
+  overflow-y: auto; padding: 10px 0 24px;
+}
+#rail h3 {
+  margin: 14px 0 4px; padding: 0 14px; font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .09em; color: var(--ui-ink-3);
+}
+#rail .it {
+  display: flex; align-items: baseline; gap: 7px; padding: 5px 14px;
+  cursor: pointer; border-left: 2px solid transparent; color: var(--ui-ink);
+}
+#rail .it:hover { background: #2b3030; }
+#rail .it.sel { background: #22403f; border-left-color: var(--ui-sel); color: var(--ui-sel); }
+#rail .it em { font-style: normal; margin-left: auto; font-size: 10.5px; color: var(--ui-ink-3);
+               font-family: ui-monospace, monospace; }
+#rail .it.off { display: none; }
+
+/* ---- the inspector: every way in and out of the selected screen ---- */
+#insp {
+  position: fixed; top: var(--bar-h); bottom: 0; right: 0; width: var(--insp-w); z-index: 50;
+  background: var(--ui-panel); border-left: 1px solid var(--ui-line);
+  overflow-y: auto; padding: 14px 0 28px;
+}
+#insp .pad { padding: 0 14px; }
+#insp h2 { margin: 0 0 2px; font-size: 16px; font-weight: 600; }
+#insp .where { color: var(--ui-ink-3); font-size: 11.5px; margin-bottom: 12px; }
+#insp h4 {
+  margin: 16px 0 6px; font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .09em; color: var(--ui-ink-3); border-top: 1px solid var(--ui-line); padding-top: 11px;
+}
+#insp .rt { padding: 7px 10px; margin: 0 14px 6px; border-radius: 7px; background: #2a2f2f;
+            border-left: 2.5px solid var(--wire-drawn); cursor: pointer; }
+#insp .rt:hover { background: #333939; }
+#insp .rt.cur { background: #3f3a22; border-left-color: #f0c04a; }
+#insp .rt.prop { border-left-color: var(--wire-prop); border-left-style: dashed; }
+#insp .rt .nm { font-weight: 500; }
+#insp .rt .nm s { text-decoration: none; color: var(--ui-ink-3); font-weight: 400; }
+#insp .rt .tap { color: var(--ui-ink-2); font-size: 11.5px; margin-top: 2px; line-height: 1.4; }
+#insp .rt .tap b { color: var(--ui-ink); font-weight: 500; }
+#insp .none { color: var(--ui-ink-3); font-style: italic; padding: 2px 14px 0; }
+#insp .hint { color: var(--ui-ink-3); line-height: 1.55; font-size: 12px; }
+#insp .hint b { color: var(--ui-ink-2); font-weight: 500; }
+#insp .key { font-family: ui-monospace, monospace; background: #2d3131; border: 1px solid var(--ui-line);
+             border-radius: 4px; padding: 0 4px; font-size: 11px; color: var(--ui-ink); }
+#insp .jp { line-height: 1.6; color: var(--ui-ink-2); }
+
+/* ---- the minimap: where you are in a canvas six screens wide ---- */
+#map {
+  position: fixed; bottom: 12px; z-index: 55; left: calc(var(--rail-w) + 12px);
+  width: 212px; background: rgba(27, 29, 29, .92); border: 1px solid var(--ui-line);
+  border-radius: 8px; padding: 7px; cursor: pointer;
+}
+#map .in { position: relative; width: 100%; }
+#map .mf { position: absolute; background: #6f7d7c; border-radius: 1px; }
+#map .mf.sel { background: var(--ui-sel); }
+#map .vp { position: absolute; border: 1.5px solid var(--ui-sel); background: rgba(77, 208, 214, .12);
+           border-radius: 2px; pointer-events: none; }
+
+/* ---- the legend, bottom right, so a dashed wire does not need explaining twice ---- */
+#legend {
+  position: fixed; bottom: 12px; right: calc(var(--insp-w) + 12px); z-index: 55;
+  background: rgba(27, 29, 29, .92); border: 1px solid var(--ui-line); border-radius: 8px;
+  padding: 8px 11px; display: flex; gap: 15px; font-size: 11.5px; color: var(--ui-ink-2);
+}
+#legend i { display: inline-block; width: 22px; height: 0; vertical-align: middle;
+            margin-right: 6px; border-top: 2.4px solid var(--wire-drawn); }
+#legend i.p { border-top-style: dashed; border-top-color: var(--wire-prop); }
+
+@media (max-width: 1180px) {
+  #map { display: none; }
+  #legend { right: 12px; }
+}
+
+/* Zoomed far out, a frame's name has no room for the note after it. The name stays; the note goes. */
+body.far .group > .gname i, body.far .frame > .fname i { display: none; }

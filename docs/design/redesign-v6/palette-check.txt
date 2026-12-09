@@ -1,0 +1,38 @@
+# v5 jar hues as a chart palette (light)
+
+Palette (light, surface #ffffff, categorical): 4 slots
+  [PASS] Lightness band         all 4 inside L 0.43–0.77
+  [FAIL] Chroma floor           below floor (reads gray): [["#00696e",0.081]]
+  [FAIL] CVD separation         worst adjacent #2f6b1f↔#8a5000 ΔE 3.7 (deutan) · tritan 18.1
+  [FAIL] Normal-vision floor    worst adjacent #2f6b1f↔#8a5000 ΔE 14.6 (normal) — below 15, hard to tell apart even with full color vision
+  [PASS] Contrast vs surface    all 4 >= 3:1
+
+  → FAILED — fix the marked checks  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
+
+
+# v6 chart palette (light)
+
+Palette (light, surface #ffffff, categorical): 4 slots
+  [PASS] Lightness band         all 4 inside L 0.43–0.77
+  [PASS] Chroma floor           all 4 >= 0.1
+  [PASS] CVD separation         worst adjacent #c45a00↔#008f96 ΔE 16.8 (protan) · tritan 28.6
+  [PASS] Normal-vision floor    worst adjacent #c45a00↔#008f96 ΔE 25.0 (normal)
+  [PASS] Contrast vs surface    all 4 >= 3:1
+
+  → ALL CHECKS PASS  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
+
+
+# v6 chart palette (dark)
+
+Palette (dark, surface #141d1c, categorical): 4 slots
+  [PASS] Lightness band         all 4 inside L 0.48–0.67
+  [PASS] Chroma floor           all 4 >= 0.1
+  [PASS] CVD separation         worst adjacent #de5a8a↔#4f8ae6 ΔE 14.3 (protan) · tritan 28.3
+  [PASS] Normal-vision floor    worst adjacent #d9782a↔#1a9ea4 ΔE 24.3 (normal)
+  [PASS] Contrast vs surface    all 4 >= 3:1
+
+  → ALL CHECKS PASS  (CVD in the 6–8 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)
+  scope: categorical palettes only. For a lone status/text color check text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.
+

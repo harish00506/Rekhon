@@ -1,0 +1,212 @@
+/*
+  Why:  the shell gives the page its rhythm; every argument inside a band still needs a shape —
+        a phone to show a screen in, a card to hold a persona, a strip to walk a journey.
+  What: the component layer: device frames, grids, cards, personas, journeys, swatches, tables,
+        the screen gallery and the open-question list.
+  Result: a band's content is composed from named blocks, so a new section reuses shapes rather
+        than inventing styling.
+  Changelog: 2026-10-24 — Created.
+*/
+
+/* ---- the device frame: a screenshot is evidence, so the frame stays quiet ---- */
+.device {
+  position: relative; border-radius: 22px; background: #0b1211; padding: 7px;
+  box-shadow: 0 22px 50px -24px rgba(15, 31, 30, .45), 0 2px 6px rgba(15, 31, 30, .1);
+  width: fit-content;
+}
+.device img { display: block; width: 100%; height: auto; border-radius: 16px; }
+.device.plain { background: var(--surface); border: 1px solid var(--line); box-shadow: none; padding: 5px; }
+.device.fill { width: 100%; }
+.device.lift { box-shadow: 0 40px 80px -30px rgba(15, 31, 30, .55); }
+
+figure { margin: 0; }
+figure figcaption {
+  margin-top: 14px; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); max-width: 34ch;
+}
+figure figcaption b { color: var(--ink); }
+.band.night figure figcaption { color: var(--night-ink-2); }
+.band.night figure figcaption b { color: var(--night-ink); }
+
+/* ---- the cover hero: three screens, the middle one forward ---- */
+.hero-row {
+  display: flex; align-items: flex-end; justify-content: center; gap: 30px;
+  margin-top: 70px; padding-bottom: 0;
+}
+.hero-row .device { width: 212px; transform: translateY(26px); opacity: .92; }
+.hero-row .device:nth-child(2) { width: 266px; transform: translateY(0); opacity: 1; z-index: 2; }
+.hero-row .device:nth-child(2) img { border-radius: 18px; }
+
+/* ---- grids ---- */
+.grid { display: grid; gap: 28px; margin-top: 52px; }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g2-1 { grid-template-columns: .9fr 1.1fr; align-items: start; gap: 56px; }
+@media screen and (max-width: 980px) {
+  .g3, .g4 { grid-template-columns: repeat(2, 1fr); }
+  .g2, .g2-1 { grid-template-columns: 1fr; gap: 32px; }
+}
+
+/* ---- the card: a claim with its consequence ---- */
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 26px 26px 24px;
+}
+.band.tint .card { background: var(--surface-2); }
+.band.night .card { background: var(--night-2); border-color: var(--night-line); }
+.card .n {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .14em; color: var(--accent);
+  display: block; margin-bottom: 12px;
+}
+.band.night .card .n { color: var(--night-accent); }
+.card h3 { margin-bottom: 10px; }
+.card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.band.night .card p { color: var(--night-ink-2); }
+.card.flag { border-left: 3px solid var(--accent); }
+
+/* ---- the persona ---- */
+.persona {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.persona .top { padding: 22px 22px 18px; border-bottom: 1px solid var(--line); position: relative; }
+/* the avatar sits above the name: at four cards to a row there is no width for a side-by-side
+   header, and the role line was wrapping into three */
+.persona .who { display: block; }
+.persona .av {
+  width: 42px; height: 42px; border-radius: 50%; background: var(--accent-wash);
+  color: var(--accent); display: grid; place-items: center; margin-bottom: 13px;
+  font-family: var(--display); font-weight: 900; font-size: 17px;
+}
+.persona .who b { display: block; font-size: 18px; letter-spacing: -.015em; line-height: 1.2; }
+.persona .who span { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.4;
+  margin-top: 3px; }
+.persona .rank {
+  position: absolute; top: 20px; right: 20px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-3); border: 1px solid var(--line);
+  padding: 2px 7px; border-radius: 3px;
+}
+.persona dl { margin: 0; display: flex; flex-direction: column; flex: 1; }
+.persona dl > div { padding: 13px 22px; border-bottom: 1px solid var(--line); }
+.persona dl > div:last-child { border-bottom: 0; }
+.persona dt {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 4px;
+}
+.persona dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.persona dd b { color: var(--ink); }
+.persona .moment { background: var(--accent-wash); margin-top: auto; }
+.persona .moment dd { color: var(--accent); font-style: italic; }
+
+/* ---- the table: the project's own documents are tables, so the case study keeps them ---- */
+table { width: 100%; border-collapse: collapse; margin-top: 44px; font-size: 14.5px; }
+th, td { text-align: left; vertical-align: top; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+th {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--ink-2); border-bottom: 1px solid var(--ink-3); white-space: nowrap;
+}
+tbody tr:hover { background: var(--surface-2); }
+td:first-child { font-weight: 700; color: var(--ink); }
+.band.tint tbody tr:hover { background: var(--canvas); }
+.band.night th { color: var(--night-ink-2); border-color: var(--night-ink-3, #748987); }
+.band.night td { border-color: var(--night-line); color: var(--night-ink-2); }
+.band.night td:first-child { color: var(--night-ink); }
+.band.night tbody tr:hover { background: var(--night-2); }
+table.lite td, table.lite th { padding: 10px 14px; font-size: 13.5px; }
+
+/* ---- the journey strip: a path walked, with what is tapped between the screens ---- */
+.journey { margin-top: 50px; }
+.journey > h3 { display: flex; align-items: baseline; gap: 12px; }
+.journey > h3 .c {
+  font-family: var(--mono); font-size: 12px; letter-spacing: .1em; color: var(--accent); font-weight: 400;
+}
+.journey > p { margin: 10px 0 24px; font-size: 15.5px; color: var(--ink-2); max-width: 74ch; }
+.journey .path { display: flex; align-items: flex-start; gap: 0; flex-wrap: wrap; }
+.journey .step { width: 184px; flex: none; }
+.journey .step .device { width: 184px; }
+.journey .step b {
+  display: block; margin-top: 12px; font-size: 13.5px; letter-spacing: -.005em;
+}
+.journey .step span { display: block; font-size: 12px; color: var(--ink-3); font-family: var(--mono); }
+.journey .arrow {
+  width: 104px; flex: none; align-self: flex-start; text-align: center; color: var(--accent);
+  font-size: 22px; line-height: 1; margin-top: 148px;
+}
+.journey .arrow em {
+  display: block; font-style: normal; font-size: 11px; font-family: var(--mono);
+  color: var(--ink-3); margin-top: 7px; line-height: 1.3; letter-spacing: .02em;
+}
+
+/* ---- the open question ---- */
+.gap {
+  border-left: 3px solid var(--warn); background: var(--warn-wash); border-radius: 0 6px 6px 0;
+  padding: 18px 22px; margin-top: 16px;
+}
+.gap b { display: block; font-size: 15.5px; margin-bottom: 6px; }
+.gap p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.gap p.fix { margin-top: 9px; color: var(--accent); }
+.gap p.fix b { color: inherit; }
+.gap p.fix::before {
+  content: "proposed"; font-family: var(--mono); font-size: 10px; letter-spacing: .13em;
+  text-transform: uppercase; margin-right: 9px; color: var(--warn);
+}
+
+/* ---- the design system: swatches and a type specimen ---- */
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 13px; margin-top: 44px; }
+.sw { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.sw .chip { height: 82px; }
+.sw .meta { padding: 10px 12px 12px; }
+.sw .meta b { display: block; font-size: 13px; }
+.sw .meta code { background: none; padding: 0; font-size: 11.5px; color: var(--ink-3); }
+.specimen { margin-top: 44px; border-top: 1px solid var(--line); }
+.specimen > div {
+  display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: baseline;
+  padding: 20px 0; border-bottom: 1px solid var(--line);
+}
+.specimen .label { font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-3); }
+.specimen .sample { color: var(--ink); }
+
+/* ---- the gallery: all 34, as one plate ---- */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 22px 18px; margin-top: 50px; }
+.shot .device { width: 100%; padding: 4px; border-radius: 12px; }
+.shot .device img { border-radius: 9px; }
+.shot b { display: block; margin-top: 9px; font-size: 12.5px; line-height: 1.3; }
+.shot span { display: block; font-size: 10.5px; font-family: var(--mono); color: var(--ink-3);
+  letter-spacing: .02em; margin-top: 2px; }
+
+/* ---- the quad: one screen, four versions, the newest largest ---- */
+.quad { display: grid; grid-template-columns: repeat(3, 1fr) 1.5fr; gap: 22px; align-items: end; margin-top: 46px; }
+.quad figure .device { width: 100%; }
+.quad figure figcaption { font-family: var(--mono); font-size: 11px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--ink-3); margin-top: 11px; }
+.quad figure.win figcaption { color: var(--accent); }
+@media screen and (max-width: 980px) { .quad { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---- the wide plate: the canvas, the map — a picture that needs the whole column ---- */
+.plate { margin-top: 50px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  background: var(--surface); }
+.plate img, .plate svg { display: block; width: 100%; height: auto; }
+.plate .cap { padding: 15px 20px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); }
+.band.night .plate { border-color: var(--night-line); background: var(--night-2); }
+.band.night .plate .cap { border-color: var(--night-line); color: var(--night-ink-2); }
+
+/* ---- the tag row ---- */
+.tags { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 30px; }
+.tags span {
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2);
+}
+.band.night .tags span { border-color: var(--night-line); color: var(--night-ink-2); }
+.tags span.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ---- the ask: the closing band's three links ---- */
+.asks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 52px;
+  background: var(--night-line); border: 1px solid var(--night-line); }
+.asks a { display: block; background: var(--night); padding: 26px 24px; border: 0; }
+.asks a:hover { background: var(--night-2); }
+.asks a .f { font-family: var(--mono); font-size: 11.5px; color: var(--night-accent);
+  letter-spacing: .1em; display: block; margin-bottom: 10px; }
+.asks a b { display: block; font-size: 16px; color: var(--night-ink); margin-bottom: 6px; }
+.asks a span { font-size: 13.5px; color: var(--night-ink-2); line-height: 1.5; }
+@media screen and (max-width: 980px) { .asks { grid-template-columns: 1fr; } }

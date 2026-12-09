@@ -1,0 +1,72 @@
+/*
+  Why:  these rules have to win over every rule in the shell and the block layer, and a stylesheet
+        only wins by coming last — which is why print lives in its own file, inlined after the
+        other two, rather than in a @media block inside the shell where a later `.gallery` rule
+        silently outranked it.
+  What: the A4 rendering: a band to a page, a cover that fills the first one, and the few blocks
+        whose screen proportions do not fit a 180mm measure.
+  Result: a PDF that reads as the same document, not as a screenshot of a web page.
+  Changelog: 2026-10-24 — Split out of case-study.css, so that print rules actually apply.
+*/
+
+/* ---- print: A4, a band to a page, and the whole cover on the first one ---- */
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html, body { background: #fff; }
+  body { font-size: 10.5pt; }
+  #rail { display: none; }
+  .band, .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .band > .inner, .cover > .inner, .cover .hero { max-width: none; padding: 0 15mm; }
+
+  /* every argument starts on its own page; one taller than a page still splits */
+  .band { break-before: page; break-inside: auto; padding: 15mm 0; }
+  /* a dark band that splits loses its ground on the second page, so it may not split */
+  .band.night { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  .quad, .plate { break-after: avoid; }
+  .band.tight { padding: 15mm 0; }
+
+  /* the cover is one page: the headline and the facts at the top, the screens along the foot */
+  .cover { padding: 14mm 0 0; break-after: page; min-height: 296mm;
+           display: flex; flex-direction: column; justify-content: space-between; }
+  .cover h1 { font-size: 33pt; }
+  .cover .kicker { font-size: 8pt; margin-bottom: 7mm; }
+  .cover .sub { font-size: 11.5pt; margin-top: 7mm; }
+  .cover .meta { grid-template-columns: repeat(5, 1fr); margin-top: 11mm; }
+  .cover .meta > div { padding: 3mm 4mm; }
+  .cover .meta dt { font-size: 6.5pt; }
+  .cover .meta dd { font-size: 8.5pt; }
+  .hero-row { margin-top: 0; gap: 7mm; }
+  .hero-row .device, .hero-row .device:nth-child(2) { transform: none; }
+  .hero-row .device { width: 30mm !important; }
+  .hero-row .device:nth-child(2) { width: 37mm !important; }
+
+  h1 { font-size: 33pt; }
+  h2 { font-size: 22pt; }
+  h3 { font-size: 13pt; }
+  .lead { font-size: 11.5pt; }
+  .statement { font-size: 17pt; }
+  .stats { grid-template-columns: repeat(3, 1fr); margin-top: 10mm; }
+  .stats .v { font-size: 20pt; }
+  .grid { margin-top: 10mm; gap: 6mm; }
+  .g4 { grid-template-columns: repeat(2, 1fr); }
+  table { margin-top: 9mm; font-size: 9pt; }
+  th, td { padding: 2.5mm 3mm; }
+
+  /* a journey has to fit the measure: four steps and three arrows inside 180mm */
+  .journey .step, .journey .step .device { width: 32mm !important; }
+  .journey .arrow { width: 14mm; margin-top: 28mm; font-size: 13pt; }
+  .journey .arrow em { font-size: 6pt; }
+  .journey .step b { font-size: 8pt; }
+  .journey .step span { font-size: 6.5pt; }
+  .gallery { grid-template-columns: repeat(5, 1fr); gap: 6mm 5mm; }
+  .shot b { font-size: 7.5pt; }
+  .shot span { font-size: 6pt; }
+
+  /* nothing that reads as one object may be split down the middle */
+  .card, .persona, .journey, .shot, figure, .gap, tr, .sw, .plate, .specimen > div { break-inside: avoid; }
+
+  /* the three dark screens have to leave room for the table above them on the same page */
+  .band.night .grid.g3 .device { max-width: 42mm; }
+  .pagebreak { break-before: page; }
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanner - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-black font-inter text-white antialiased h-[840px] flex flex-col overflow-hidden">
+
+    <!-- Top Controls -->
+    <header class="p-6 flex justify-between items-center z-10">
+        <button class="w-12 h-12 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-white">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+        <div class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-full flex items-center gap-2">
+            <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Live Scanner</span>
+        </div>
+        <button class="w-12 h-12 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-white">
+            <i class="fa-solid fa-bolt"></i>
+        </button>
+    </header>
+
+    <!-- Camera Viewfinder Area -->
+    <main class="flex-1 relative flex items-center justify-center p-8">
+        <!-- Viewfinder Corners -->
+        <div class="absolute inset-x-8 inset-y-12 border-2 border-white/20 rounded-[40px]">
+            <div class="absolute -left-1 -top-1 w-8 h-8 border-l-4 border-t-4 border-mint rounded-tl-2xl"></div>
+            <div class="absolute -right-1 -top-1 w-8 h-8 border-r-4 border-t-4 border-mint rounded-tr-2xl"></div>
+            <div class="absolute -left-1 -bottom-1 w-8 h-8 border-l-4 border-b-4 border-mint rounded-bl-2xl"></div>
+            <div class="absolute -right-1 -bottom-1 w-8 h-8 border-r-4 border-b-4 border-mint rounded-br-2xl"></div>
+
+            <!-- Scan Guidance Text -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center space-y-2 opacity-40">
+                <i class="fa-solid fa-receipt text-5xl mb-2"></i>
+                <p class="text-xs font-medium">Position receipt within frame</p>
+            </div>
+
+            <!-- Moving Scan Line -->
+            <div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-mint to-transparent opacity-50 shadow-[0_0_15px_rgba(45,212,191,1)] animate-[scan_4s_infinite_linear]"></div>
+        </div>
+        <style>
+            @keyframes scan {
+                0% { top: 10%; }
+                50% { top: 90%; }
+                100% { top: 10%; }
+            }
+        </style>
+    </main>
+
+    <!-- Camera Controls -->
+    <footer class="p-10 flex flex-col items-center gap-10 bg-gradient-to-t from-black via-black/80 to-transparent">
+        <!-- Mode Switcher -->
+        <div class="flex gap-8 text-[10px] font-bold uppercase tracking-[0.2em]">
+            <button class="text-slate-medium">Document</button>
+            <button class="text-mint border-b-2 border-mint pb-1">Receipt</button>
+            <button class="text-slate-medium">QR Code</button>
+        </div>
+
+        <div class="flex items-center gap-12">
+            <button class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+                <i class="fa-solid fa-image text-lg"></i>
+            </button>
+
+            <!-- Shutter Button -->
+            <button class="w-20 h-20 bg-white rounded-full p-1 border-4 border-white/20">
+                <div class="w-full h-full bg-white rounded-full border-2 border-black flex items-center justify-center">
+                    <div class="w-3 h-3 bg-mint rounded-full animate-ping"></div>
+                </div>
+            </button>
+
+            <button class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+                <i class="fa-solid fa-arrows-rotate text-lg"></i>
+            </button>
+        </div>
+    </footer>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

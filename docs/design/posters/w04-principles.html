@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rekhon</title>
+<style>
+  @font-face { font-family: "Bricolage"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/BricolageGrotesque-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Instrument"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/InstrumentSans-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Instrument"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/InstrumentSans-Bold.ttf"); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1280px; background: #fefefe; color: #0f1f1e;
+                font-family: "Instrument", system-ui, sans-serif; }
+  .sheet { position: relative; width: 1200px; height: 1280px; overflow: hidden; padding: 0 72px;
+            background:
+              radial-gradient(760px 560px at 96% -2%, rgba(0, 105, 110, 0.26), transparent 64%),
+              radial-gradient(620px 480px at -4% 104%, rgba(0, 105, 110, 0.15), transparent 66%),
+              #fefefe; }
+  .mono { letter-spacing: 0.13em; text-transform: uppercase; }
+
+  header { display: flex; align-items: baseline; padding-top: 68px; }
+  .brand { font-weight: 700; font-size: 25px; letter-spacing: -0.015em; }
+  .brand span { font-weight: 400; font-size: 16px; letter-spacing: 0.13em;
+                 text-transform: uppercase; color: #9aabaa; margin-left: 16px; }
+  .rule { height: 1px; background: #e2e8e7; margin-top: 18px; }
+
+  h1 em { font-style: normal; color: #00696e; }
+  h1 { font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 94px; line-height: 1.055;
+        letter-spacing: -0.036em; margin-top: 58px; }
+
+  .rows { margin-top: 28px; }
+  .row { display: grid; grid-template-columns: 72px 1fr auto; align-items: center;
+          padding: 27px 0; border-top: 1px solid #e2e8e7; }
+  .row:first-child { border-top: none; }
+  .num span { display: flex; align-items: center; justify-content: center; width: 38px;
+               height: 38px; border-radius: 50%; border: 2.5px solid #00696e;
+               color: #00696e; font-size: 18px; font-weight: 700; }
+  .on .num span { background: #00696e; color: #fefefe; }
+  .half .num span { background: rgba(0, 105, 110, 0.26); }
+  .prob { font-size: 32px; line-height: 1.26; letter-spacing: -0.018em; }
+  .label { font-weight: 700; font-size: 24px; letter-spacing: -0.008em; color: #00696e; }
+  .off .prob { color: #4e6160; }
+  .off .label { color: #4e6160; }
+
+  footer { position: absolute; left: 72px; right: 72px; bottom: 46px;
+            display: flex; justify-content: flex-start; }
+  footer .r { font-size: 16px; color: #9aabaa; opacity: 0.75; }
+</style></head>
+<body><div class="sheet">
+  <header>
+    <div class="brand">Rekhon<span>Personal financial adviser</span></div>
+  </header>
+  <div class="rule"></div>
+
+  <h1><em>Seven principles.</em><br>One ongoing<br>engineering challenge.</h1>
+
+  <div class="rows">
+      <div class="row on"><p class="num"><span>1</span></p><p class="prob">The AI never does the maths.</p><p class="label">Guarded</p></div>
+      <div class="row on"><p class="num"><span>2</span></p><p class="prob">It works with no internet.</p><p class="label">Guarded</p></div>
+      <div class="row on"><p class="num"><span>3</span></p><p class="prob">Same question, same answer.</p><p class="label">Guarded</p></div>
+      <div class="row on"><p class="num"><span>4</span></p><p class="prob">Money is counted in whole paise.</p><p class="label">Guarded</p></div>
+      <div class="row half"><p class="num"><span>5</span></p><p class="prob">Your details stay on your phone.</p><p class="label">Half guarded</p></div>
+      <div class="row off"><p class="num"><span>6</span></p><p class="prob">It suggests. It never moves your money.</p><p class="label">Mostly me</p></div>
+      <div class="row off"><p class="num"><span>7</span></p><p class="prob">It always shows you why.</p><p class="label">Mostly me</p></div>
+  </div>
+
+  <footer>
+    <div class="mono r">github.com/harish00506/Rekhon</div>
+  </footer>
+</div></body></html>

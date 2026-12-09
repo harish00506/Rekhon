@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Personal CFO — a redesign of every screen</title>
+<!--
+  Why:  the shipped screens were collected into docs/screens/SCREENS.pdf; read side by side they
+        showed the same seven problems over and over. This document proposes a design for every one
+        of them, in the language docs/design/design-language-v2.html already defines, and argues
+        each decision rather than asserting it.
+  What: the method, the diagnosis with evidence, the foundations, then 25 before/after pairs.
+  Result: printed to docs/design/AI_Personal_CFO_redesign.pdf. No application code is touched by
+          any of this — it is a proposal, and the build is untouched.
+  Changelog: 2026-10-17 — Created.
+-->
+<style>
+@page { size: A4; margin: 13mm 13mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10pt; line-height: 1.45; color: #15201d; margin: 0; }
+h1, h2, h3, h4, .sans { font-family: "DejaVu Sans", Helvetica, sans-serif; }
+h1 { font-size: 27pt; color: #00494e; margin: 0 0 8pt; line-height: 1.1; }
+h2 { font-size: 15pt; color: #00494e; margin: 0 0 3pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #00494e; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+h4 { font-size: 9.5pt; margin: 7pt 0 2pt; color: #00494e; break-after: avoid; }
+p { margin: 0 0 6pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 7pt 13pt; padding: 0; }
+li { margin-bottom: 3.5pt; }
+code, .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; background: #eef3f2; padding: 0 2px; }
+b.lead { font-weight: 700; }
+.cover { break-after: page; padding-top: 42mm; }
+.cover .sub { font-size: 12.5pt; color: #37514b; }
+.cover .meta { margin-top: 20mm; font-size: 9pt; color: #4e6160; }
+section { break-before: page; }
+section.flow { break-before: auto; }
+.where { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.5pt; color: #4e6160; margin: 0 0 7pt; }
+.pair { display: flex; gap: 6mm; justify-content: center; margin: 0 0 7pt; break-inside: avoid; }
+.pair figure { margin: 0; text-align: center; }
+.pair img { height: 128mm; border: 0.5pt solid #c8d8d4; background: #fff; }
+.pair figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.5pt; color: #4e6160; margin-top: 3pt; }
+.pair .now figcaption b { color: #8a5000; }
+.pair .next figcaption b { color: #00696e; }
+.cols { display: flex; gap: 6mm; }
+.cols > div { flex: 1; }
+.cols ul { margin-left: 12pt; }
+.cols li { font-size: 9pt; line-height: 1.4; }
+.rule { background: #f3f7f6; border-left: 2pt solid #00696e; padding: 5pt 7pt; font-size: 9pt; margin: 6pt 0; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 0 0 8pt; break-inside: avoid; }
+th, td { border: 0.5pt solid #c8d8d4; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: #e7efed; font-family: "DejaVu Sans", Helvetica, sans-serif; }
+.strip { display: flex; gap: 4mm; margin: 6pt 0 8pt; break-inside: avoid; }
+.strip figure { margin: 0; text-align: center; }
+.strip img { height: 72mm; border: 0.5pt solid #c8d8d4; }
+.strip figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 7.4pt; color: #4e6160; margin-top: 2pt; width: 27mm; }
+.swatches { display: flex; flex-wrap: wrap; gap: 3mm; margin: 4pt 0 8pt; }
+.sw { width: 30mm; font-size: 7.8pt; font-family: "DejaVu Sans", Helvetica, sans-serif; }
+.sw i { display: block; height: 9mm; border-radius: 3pt; border: 0.5pt solid #c8d8d4; margin-bottom: 2pt; }
+</style>
+</head>
+<body>
+
+<section class="cover flow">
+  <h1>AI Personal CFO<br>A design for every screen</h1>
+  <p class="sub">Twenty-five screens, redrawn in the design language this repository already has,
+     with the reason for every decision.</p>
+  <p class="meta">
+    Evidence: <code>docs/screens/SCREENS.pdf</code> — the 115 committed renders of what ships today.<br>
+    Language: <code>docs/design/design-language-v2.html</code> — the v2 spec and its seven moves.<br>
+    Mockups: <code>docs/design/redesign/mockups/</code> · rendered to <code>shots/</code>.<br>
+    <b>No application code was changed to produce this.</b> Nothing in <code>:feature:*</code>,
+    <code>:core:*</code> or the build was touched; this is a proposal to argue with, not a patch.
+  </p>
+</section>
+
+<section class="flow">
+  <h2>How this was made</h2>
+  <p>Three inputs, in this order.</p>
+  <ul>
+    <li><b class="lead">What ships today.</b> The 115 Paparazzi baselines, read side by side in
+      <code>SCREENS.pdf</code>. Every criticism below points at a specific render, not at a memory of one.</li>
+    <li><b class="lead">The language the repository already chose.</b>
+      <code>docs/design/design-language-v2.html</code> defines v2 — the trust-teal seed, the token table,
+      and seven moves — on six screens. <b>This pass adds no eighth move and no new token.</b> It extends
+      those six to twenty-five, which is the work v2 left undone.</li>
+    <li><b class="lead">The rules that outrank taste.</b> <code>.claude/skills/screen-design/SKILL.md</code>
+      lists the non-negotiables: colour never signals alone, no figure without provenance within one tap,
+      every string a resource, money through <code>MoneyFormatter</code>, no fixed heights, demo data only.
+      A design that breaks one of those is wrong here however good it looks.</li>
+  </ul>
+  <p>Each screen below gets the same treatment: the shipped render, the proposed one, what changed, and
+     why — with the move, the standard and the project rule that forced it named, so a reviewer can
+     disagree with a reason rather than with a preference.</p>
+
+  <div class="rule"><b>What is out of scope, deliberately.</b> No new engine, no new dependency, no new
+    colour seed, no new font, no change to what any figure <em>is</em> — every number in these mockups is
+    the same engine result the app already computes (P-03). The redesign moves hierarchy, order and
+    evidence; it does not move arithmetic.</div>
+</section>
+
+<section>
+  <h2>Coverage — all 25 shipped screens</h2>
+  <p>The app ships 25 screens, collected in <code>docs/screens/SCREENS.pdf</code>. This document designs
+     every one of them: no screen was dropped as too small, too rare or too awkward, because the screens
+     that get skipped in a redesign are exactly the ones that stay ugly.</p>
+  <table>
+    <tr><th style="width:56mm">Shipped screen (v1)</th><th style="width:46mm">v2 mockup</th><th>Argued in</th></tr>
+    <tr><td>1. Onboarding</td><td><code>onboarding</code></td><td>&sect;1</td></tr><tr><td>2. App lock</td><td><code>lock</code></td><td>&sect;2</td></tr><tr><td>3. Dashboard</td><td><code>today</code></td><td>&sect;3</td></tr><tr><td>4. Order of operations</td><td><code>order</code></td><td>&sect;4</td></tr><tr><td>5. Add transaction</td><td><code>add</code></td><td>&sect;5</td></tr><tr><td>6. Transactions</td><td><code>txns</code></td><td>&sect;6</td></tr><tr><td>7. Receipt review</td><td><code>receipt</code></td><td>&sect;7</td></tr><tr><td>8. Bank-alert drafts</td><td><code>sms</code></td><td>&sect;8</td></tr><tr><td>9. Categories</td><td><code>categories</code></td><td>&sect;9</td></tr><tr><td>10. Accounts</td><td><code>money</code></td><td>&sect;10</td></tr><tr><td>11. Account editor</td><td><code>accountEditor</code></td><td>&sect;11</td></tr><tr><td>12. Holdings</td><td><code>holdings</code></td><td>&sect;12</td></tr><tr><td>13. Allocation</td><td><code>allocation</code></td><td>&sect;13</td></tr><tr><td>14. Budgets</td><td><code>budgets</code></td><td>&sect;14</td></tr><tr><td>15. Goals</td><td><code>goals</code></td><td>&sect;15</td></tr><tr><td>16. Goal detail</td><td><code>goalDetail</code></td><td>&sect;16</td></tr><tr><td>17. Emergency fund</td><td><code>emergency</code></td><td>&sect;17</td></tr><tr><td>18. Purchase advisor</td><td><code>advisor</code></td><td>&sect;18</td></tr><tr><td>19. Simulators</td><td><code>simulators</code></td><td>&sect;19</td></tr><tr><td>20. Opportunity</td><td><code>opportunity</code></td><td>&sect;20</td></tr><tr><td>21. Vehicles</td><td><code>vehicles</code></td><td>&sect;21</td></tr><tr><td>22. Assistant</td><td><code>ask</code></td><td>&sect;22</td></tr><tr><td>23. Settings</td><td><code>settings</code></td><td>&sect;23</td></tr><tr><td>24. Consents</td><td><code>consents</code></td><td>&sect;24</td></tr><tr><td>25. Erase everything</td><td><code>erase</code></td><td>&sect;25</td></tr>
+    <tr><td><b>25 screens</b></td><td><b>25 designs</b></td><td><b>25 sections</b></td></tr>
+  </table>
+  <div class="rule"><b>There is a second proposal.</b>
+    <code>docs/design/AI_Personal_CFO_v3.pdf</code> answers the same 25 screens from a different premise —
+    the app as one queue of decisions rather than a set of dashboards — in this same palette. The two are
+    meant to be read against each other; v3's closing section says how to choose between them.</div>
+</section>
+
+<section>
+  <h2>The diagnosis</h2>
+  <p>Seven problems, each visible in more than one shipped screen. They are symptoms of one cause: the
+     screens were built as faithful renderings of their <code>UiState</code>, so everything the state knows
+     is on the screen at the same weight.</p>
+
+  <div class="strip">
+    <figure><img src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DashboardScreenshotTest_loaded_light.png"><figcaption>Dashboard: six ledger lines under the one figure that matters</figcaption></figure>
+    <figure><img src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_light.png"><figcaption>Goals: ten lines of prose, three ragged buttons, no bar</figcaption></figure>
+    <figure><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_loaded_light.png"><figcaption>Accounts: four full-width buttons per row</figcaption></figure>
+    <figure><img src="../../../feature/chat/src/test/snapshots/images/com.aicfo.feature.chat_ChatScreenshotTest_answered_light.png"><figcaption>Ask: a conversation with no conversation layout</figcaption></figure>
+  </div>
+
+  <h3>1 · No screen says which figure it exists for</h3>
+  <p>The dashboard's Safe-to-Spend sits in the same card as the six amounts it was derived from, in
+     roughly the same size. A goal's name, its status, its required monthly and its rule citation are four
+     consecutive lines at four similar weights. When everything is emphasised nothing is, and the user is
+     left to do the ranking the app was supposed to do for them.</p>
+
+  <h3>2 · Provenance is printed as body text</h3>
+  <p><code>Rule RULE-STS v1.0</code>, <code>Rule FOO.STARTER_BUFFER v1.0</code>, <code>From AI-VEH v1.0 ·
+     VEH-KB.service</code> — on nine screens, in the content column, at content size. P-02 is right that the
+     working must be available; printing it inline makes every card 20% longer and teaches users to skip
+     text. <b>The promise is "show the work", not "show the work at all times".</b></p>
+
+  <h3>3 · Actions are stacked, ragged and undifferentiated</h3>
+  <p>An accounts row carries Edit, Reconcile, Close and Delete as four equal outlined buttons; a goal
+     carries three; the add-transaction screen ends with Save, Cancel, "Scan a receipt" and "From your bank
+     messages" at four different widths. Destructive actions sit at the same weight as routine ones, and
+     Material's own guidance — one emphasised action per view — is nowhere.</p>
+
+  <h3>4 · Quantities are described where they could be drawn</h3>
+  <p>"₹1,00,000.00 of ₹5,00,000.00 saved", "80% used", "Spent this month ₹4,600.00" — all correct, all
+     text. The dashboard's one bar has no labels, no legend and no scale, so it says less than the
+     sentence beside it.</p>
+
+  <h3>5 · Colour and raw data do work the words should do</h3>
+  <p>Red is used for "needs more than you have spare" (an attention state, not an error), so the one
+     colour that should mean <em>stop</em> appears on a routine planning screen. Dates print as
+     <code>2028-04-30</code>; engine ids print verbatim; a rate reads <code>36.00% a year</code> beside a
+     figure in paise. </p>
+
+  <h3>6 · Navigation is a button at the bottom of a scroll</h3>
+  <p>Screens end with <em>Back</em>, <em>Done</em> or <em>OK</em> buttons rather than carrying a top app
+     bar with a back affordance, and the app has no persistent navigation at all — every destination is
+     reached from a list on the dashboard. Android users expect a bar; the platform draws one for free.</p>
+
+  <h3>7 · Empty, blocked and disabled states explain nothing</h3>
+  <p>"Ask the advisor" and "Ask" are rendered disabled with no statement of what is missing. The SMS
+     screen with no consent, the allocation with nothing priced and the simulators with no debts each say
+     one short sentence where the user needs to know what to do next.</p>
+</section>
+
+<section>
+  <h2>Foundations — what this design inherits</h2>
+  <p>v2 is not a repaint and this pass does not make it one. The Material 3 trust-teal seed, the semantic
+     roles, Roboto and the existing <code>:core:designsystem</code> tokens all stay exactly as they are.
+     What follows is the inherited part, restated so the screens can be read against it.</p>
+
+  <h3>The seven moves, applied in order</h3>
+  <table>
+    <tr><th style="width:34mm">Move</th><th>What it means when drawing a screen</th></tr>
+    <tr><td><b>1 · One answer</b></td><td>Name the single figure the screen exists to deliver and give it the largest type. If you cannot name it, the screen is not designed yet.</td></tr>
+    <tr><td><b>2 · A meaning line</b></td><td>Under every figure, a sentence built from the same engine result. <code>₹18,420.00</code> is data; "₹1,180 a day until 31 October, after rent and EMIs" is an answer.</td></tr>
+    <tr><td><b>3 · The work is one tap</b></td><td>An inline disclosure on the card: inputs, rule id <em>and version</em>, engine, and when it ran. Never a separate evidence screen — v1 had one and nobody reached it.</td></tr>
+    <tr><td><b>4 · Pace is drawn</b></td><td>One bar carries spent, the even-pace mark and the overshoot. The projection stays in words, because that is the part a person acts on.</td></tr>
+    <tr><td><b>5 · One primary action</b></td><td>One filled button per screen; everything else is text. Chips at 44dp, never a dropdown where chips fit.</td></tr>
+    <tr><td><b>6 · Trust in the chrome</b></td><td><code>offline · all local</code> in the status line; consent rows showing both dates; erase stating what it cannot reach.</td></tr>
+    <tr><td><b>7 · Calm surfaces</b></td><td>Two surface levels, one hairline instead of shadows, 20dp card / 16dp button / 999dp chip, amounts in tabular figures larger than anything near them.</td></tr>
+  </table>
+
+  <h3>Tokens — unchanged, and that is the point</h3>
+  <div class="swatches">
+    <div class="sw"><i style="background:#00696e"></i><b>primary</b> #00696E — one action per screen</div>
+    <div class="sw"><i style="background:#eef3f2"></i><b>canvas</b> #EEF3F2</div>
+    <div class="sw"><i style="background:#ffffff"></i><b>surface</b> #FFFFFF — cards holding a figure</div>
+    <div class="sw"><i style="background:#f6faf9"></i><b>surface-2</b> #F6FAF9 — quieter cards</div>
+    <div class="sw"><i style="background:#146c2e"></i><b>positive</b> #146C2E — always with “+”</div>
+    <div class="sw"><i style="background:#ba1a1a"></i><b>negative</b> #BA1A1A — always with “−”</div>
+    <div class="sw"><i style="background:#8a5000"></i><b>warning</b> #8A5000 — always with a word</div>
+  </div>
+  <p>Type: figure 34sp · figure-small 19sp · title 20sp · body 15sp · meaning 13sp · label 11.5sp at
+     0.06em. Spacing 4 / 8 / 12 / 14 / 20. Radii 20 / 16 / 999. Every amount uses Indian grouping and
+     tabular figures through <code>MoneyFormatter</code> (MNY-001) — never a hand-rolled format, never a
+     <code>Double</code>.</p>
+
+  <h3>Navigation — five tabs, and links that hang off what they explain</h3>
+  <p>Today, Money, Plan, Ask, You. The shipped app has no persistent navigation: every destination is a
+     row on the dashboard, which is why that screen became a directory. Five tabs is the Material 3
+     navigation-bar maximum, and the grouping follows what a person is doing rather than how the modules
+     are split:</p>
+  <table>
+    <tr><th style="width:20mm">Tab</th><th>Holds</th><th style="width:52mm">Why these together</th></tr>
+    <tr><td><b>Today</b></td><td>Safe-to-Spend, the insight worth acting on, the next best rupee → the full order of operations</td><td>The one question asked daily: can I spend, and what should the spare do.</td></tr>
+    <tr><td><b>Money</b></td><td>Accounts, one account → holdings → allocation, the ledger, add / receipt / bank-alert drafts, categories</td><td>Everything that is a record of what happened.</td></tr>
+    <tr><td><b>Plan</b></td><td>Budgets, goals → one goal, emergency fund, the advisor, the simulators, vehicles, opportunity</td><td>Everything that is about what happens next.</td></tr>
+    <tr><td><b>Ask</b></td><td>The assistant</td><td>Its own tab because it answers across all of the above, and because a conversation keeps state.</td></tr>
+    <tr><td><b>You</b></td><td>Money plan, app lock, language, backup, consents, erase</td><td>Settings and the privacy promises, which are the same subject here.</td></tr>
+  </table>
+  <p>Two rules from the skill apply and are easy to break by accident: <b>a link hangs off the thing it
+     explains</b> — the pace bar opens budgets, an account row opens that account — and <b>never a shelf of
+     equally weighted chips</b>, which is the failure v2 exists to fix. Every screen in this document is
+     reachable within three taps of a tab.</p>
+
+  <h3>Components added in this pass, and why each was unavoidable</h3>
+  <table>
+    <tr><th style="width:26mm">Component</th><th>Why no existing v2 component could do it</th></tr>
+    <tr><td><b>Sub app bar</b> (back + title)</td><td>v2's <code>.appbar</code> is a tab root and has no back affordance. "A stack per tab" needs one that does.</td></tr>
+    <tr><td><b>Status pill</b></td><td><code>.tag</code> is a provenance mark and reads as metadata. A verdict — <em>behind</em>, <em>over the cap</em>, <em>75 days overdue</em> — needs to read as state. Always a word, never a colour alone.</td></tr>
+    <tr><td><b>Segmented control</b></td><td>For exactly-one-of-two-or-three properties of the thing being created (expense/income/transfer, asset/loan/card). M3 uses chips for filters and segments for opposites; the shipped radio buttons are neither.</td></tr>
+    <tr><td><b>Stage list</b></td><td>§36's claim is that the <em>order</em> is the advice. A row list loses the sequence; the stage list keeps it with a status dot per step.</td></tr>
+    <tr><td><b>Leading glyph</b></td><td>A ledger is scanned by shape before it is read. Two letters and a tone, not an icon font — a mock must not promise an asset the app does not bundle.</td></tr>
+    <tr><td><b>Banner</b></td><td>For a condition the screen is <em>in</em> (a duplicate receipt, nothing consented, this cannot be undone). A card would make it look like content.</td></tr>
+    <tr><td><b>Donut + legend</b></td><td>The allocation screen's one answer is a proportion, and a proportion is the one thing a bar cannot say at a glance. Legend text carries the numbers, so the chart is never the only source.</td></tr>
+  </table>
+
+  <h3>The non-negotiables, as they appear in these screens</h3>
+  <ul>
+    <li><b class="lead">Colour never signals alone.</b> Every pill carries a word; every amount carries
+      <code>+</code> or <code>−</code>. The designs survive greyscale, colour-blindness and the privacy
+      blur — and the blur is why a figure's meaning can never live in its colour.</li>
+    <li><b class="lead">Provenance within one tap.</b> Every card holding a figure has <em>Show the
+      work</em>, and the disclosure names the rule id, its version, the engine and when it ran
+      (AI-ARC-003). It is one tap, not zero, and not two.</li>
+    <li><b class="lead">No fixed heights.</b> Nothing here is sized to its content's current length, so the
+      designs hold at 200% font and in dark mode — both of which are screenshot-tested, so a design that
+      cannot hold is a design that fails the build.</li>
+    <li><b class="lead">Demo data everywhere.</b> Every figure in these mockups is seeded, and consistent
+      with the v2 prototype's one ledger, so no screen contradicts another.</li>
+  </ul>
+
+  <div class="strip">
+    <figure><img src="shots/today-dark.png"><figcaption>The same screen, dark. Tokens flip; the hierarchy does not.</figcaption></figure>
+    <figure><img src="shots/today.png"><figcaption>Today, light</figcaption></figure>
+    <figure><img src="shots/lock.png"><figcaption>The lock: a keypad, not a text field</figcaption></figure>
+    <figure><img src="shots/erase.png"><figcaption>Erase: the one destructive primary in the app</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>1 &middot; Onboarding</h2>
+  <p class="where">:feature:onboarding · FR-ONB-001/002/003 · moves 1, 5, 6</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/onboarding/src/test/snapshots/images/com.aicfo.feature.onboarding_OnboardingScreenshotTest_welcome_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/onboarding.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The privacy pledge becomes the screen's one answer — <i>Everything stays on this device</i> — and the two features that <i>can</i> reach out are named in the same breath, both off.</li><li>The sample-data offer drops from a second card to a text alternative under one filled button.</li><li>The step counter moves into the app bar; the body lists what the four steps will ask for and what it costs in time.</li></ul></div>
+    <div><h4>Why</h4><ul><li>A pledge with its exceptions stated is more credible than one without, and it is the same list the consents screen will show later — the user meets it twice and it agrees with itself (P-01, consistency).</li><li>Two cards of equal weight made the sample path look like an equal choice. One filled button, one text alternative (move 5).</li><li>&ldquo;About 2 minutes&rdquo; is the cheapest abandonment fix there is: people finish a setup whose end they can see.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>2 &middot; App lock</h2>
+  <p class="where">:app · SEC-002, §23.1 · moves 1, 5, 6</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../app/src/test/snapshots/images/com.aicfo.app.lock_LockScreenshotTest_locked_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/lock.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The PIN text field becomes four dots and an on-screen keypad; fingerprint is the single filled action.</li><li>Attempts remaining are stated under the keypad before a lockout, not after it.</li><li>Nothing else is on the screen — no balance, no name, no figure.</li></ul></div>
+    <div><h4>Why</h4><ul><li>A text field summons the system keyboard, which is what pushes the Unlock button below the fold at 200% font — a risk the screen's own source comments on. A fixed keypad cannot do that, and its keys are 100&times;48dp against WCAG 2.5.8's 44&times;44 minimum.</li><li>Biometric first because it is the fastest path and the one SEC-002 prefers; the PIN stays visible as the fallback rather than hidden behind a link.</li><li>&ldquo;2 tries left&rdquo; is visibility of system status (Nielsen&nbsp;#1) at the only moment it is actionable.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>3 &middot; Today — the dashboard</h2>
+  <p class="where">:feature:dashboard · §5.2, §14, AI-STS · moves 1, 2, 3, 4</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DashboardScreenshotTest_loaded_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/today.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>Safe-to-Spend keeps the big type; the six amounts it was derived from move into <i>Show the work</i>.</li><li>A meaning line turns the figure into an answer: what it is per day, until when, after what.</li><li>The unlabelled stacked bar becomes a pace bar with an even-pace mark and a sentence saying where the month lands.</li><li>The fourteen navigation rows become five tabs; what remains on Today is the one insight worth acting on and the next best rupee.</li></ul></div>
+    <div><h4>Why</h4><ul><li>Six ledger lines under the headline figure are evidence, not content. P-02 asks for the working to be available, not permanently unfolded — one tap, with the rule id and version in it (move 3, AI-ARC-003).</li><li>A bar with no scale, no labels and no legend says less than the sentence beside it, and a bar that means something only by colour fails WCAG 1.4.1. The mark gives it a reference and the words carry the meaning.</li><li>A home screen that is also the app's directory cannot lead with an answer. Material 3's navigation bar takes three to five destinations; this is five.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>4 &middot; Where money should go</h2>
+  <p class="where">:feature:dashboard · §36, FOO-002 · moves 1, 3, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_OrderOfOperationsScreenshotTest_cardDebt_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/order.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The spare amount leads, and the meaning line says what step 1 claims of it and what is blocked behind the emergency fund.</li><li>Eight stacked cards become a stage list: a status dot, the step, a word pill, one sentence.</li><li><code>Rules: FOO.STARTER_BUFFER v1.0</code> and the rest move into the card's disclosure.</li></ul></div>
+    <div><h4>Why</h4><ul><li>§36's claim is that the <i>order</i> is the advice, so the sequence has to be visible at a glance. Eight equal cards lose it; a numbered stage list with a state per row keeps it.</li><li>Status is a dot <i>and</i> a word — <i>do this</i>, <i>next</i>, <i>waiting</i>, <i>done</i> — so it survives greyscale and the privacy blur.</li><li>&ldquo;Amounts are suggestions. Nothing moves unless you move it&rdquo; stays on the screen, because P-07 is the whole reason this list is allowed to rank a user's money.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>5 &middot; Add a transaction</h2>
+  <p class="where">:feature:transactions · FR-TXN-001/002 · moves 1, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_AddTransactionScreenshotTest_filled_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/add.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The amount is the screen, with its own keypad; the system keyboard never opens.</li><li>Expense / Income / Transfer becomes a segmented control; categories are 44dp chips with a <i>+ more</i>.</li><li>The date and account read as values (<i>Cash · today</i>) rather than as two buttons labelled <i>Today</i> and <i>Now</i>.</li><li>One filled <b>Save</b>; the receipt and bank-alert routes become one text line beneath it.</li></ul></div>
+    <div><h4>Why</h4><ul><li>FR-TXN-002 is a layout budget — one tap to reach, three to finish. A built-in keypad removes the focus-then-keyboard dance and makes the target area the biggest thing on screen.</li><li>Radio buttons cost a row each and read as a questionnaire; a segmented control is Material 3's pattern for exactly-one-of-two-or-three opposites, and it is one tap in the same place.</li><li>Two buttons labelled <i>Today</i> and <i>Now</i> state an action but hide the value, so the user cannot check what they are about to save without tapping (Nielsen&nbsp;#1).</li><li>Four buttons at four widths at the end of a form is a choice the user did not ask for. One primary; the alternatives are routes, so they read as text.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>6 &middot; Transactions</h2>
+  <p class="where">:feature:transactions · FR-TXN-007 · moves 1, 4, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_TransactionsScreenshotTest_loaded_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/txns.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>A summary card answers the month first: what went out, what came in, over how many transactions.</li><li>Day headers carry the day's net total; rows gain a leading glyph and a category&middot;account note.</li><li>The per-row delete icon goes; deleting happens inside the row's own screen, with the undo that already exists.</li><li>Search moves to an app-bar action instead of a permanent field above the list.</li></ul></div>
+    <div><h4>Why</h4><ul><li>A destructive action repeated on every row of a scrolling list is an accident waiting for a thumb. Material 3 keeps one primary target per list row and puts the rest in the destination.</li><li>A ledger is scanned by shape before it is read; a glyph and a tone let the eye find the salary row without reading four lines (recognition over recall, Nielsen&nbsp;#6).</li><li>The day total was already the thing FR-TXN-007 asks for — it just needed to look like structure rather than another row.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>7 &middot; Receipt review</h2>
+  <p class="where">:feature:transactions · FR-OCR-001…006 · moves 1, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_ReceiptReviewScreenshotTest_duplicate_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/receipt.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The total read from the photo is the one answer; the meaning line carries the merchant, the date and the GST.</li><li>The duplicate match becomes a banner above the fields, and <b>Merge</b> becomes the primary action.</li><li>The field the scan was unsure of keeps its warning tone and gains a sentence saying so.</li><li>Three stacked buttons become one primary and a text row.</li></ul></div>
+    <div><h4>Why</h4><ul><li>FR-OCR-006's duplicate is the most consequential thing on the screen — it is the difference between one transaction and two — so it ranks above the fields it concerns.</li><li>Merging is the safer default, and defaulting to the safe option is error prevention (Nielsen&nbsp;#5). Saving anyway stays available, as text.</li><li>A red outline alone would be a colour-only signal; the sentence under the field is what makes the flag survive greyscale (WCAG 1.4.1).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>8 &middot; Bank-alert drafts</h2>
+  <p class="where">:feature:transactions · §18, §23 · moves 1, 5, 6</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_SmsDraftsScreenshotTest_drafts_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/sms.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>&ldquo;2 drafts&rdquo; is the answer, with the standing line that nothing becomes a transaction until accepted.</li><li>Each draft is a card with its amount, its source alert and its own Accept / Edit / Not mine.</li><li>The uncertain draft states its confidence as a word and a number, and says what the parser could not read.</li><li>The status line carries <i>read on this phone · no upload</i>; the footer says messages are read once and not kept.</li></ul></div>
+    <div><h4>Why</h4><ul><li>P-07 is per draft, not per screen: a bulk <i>accept all</i> would turn a review into an import. Actions belong on the thing they act on.</li><li>&ldquo;Less sure · 55%&rdquo; with the reason beside it lets a user judge the parse; a colour alone would ask them to trust it.</li><li>This screen is the only place in the app that asks for <code>READ_SMS</code>, so the offer has to be legible <i>before</i> the system dialog appears (P-01).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>9 &middot; Categories</h2>
+  <p class="where">:feature:categories · FR-SET-001, §8.3 · moves 1, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/categories/src/test/snapshots/images/com.aicfo.feature.categories_CategoriesScreenshotTest_loaded_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/categories.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>Every row carries its nature as a pill — need, want, invest, liability.</li><li>The hierarchy reads by indent; the editor stays a sheet over the list.</li><li>One filled <b>Add a category</b>, and a line saying a rename keeps the history already filed under it.</li></ul></div>
+    <div><h4>Why</h4><ul><li>Nature is what makes §8.3 possible — &ldquo;what did this rupee become&rdquo; — and it was invisible on the screen that owns it. A pill is a word, so it is greyscale-safe.</li><li>The rename note answers the question this screen reliably raises, at the moment it is raised, instead of in help nobody opens (Nielsen&nbsp;#10).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>10 &middot; Money — accounts</h2>
+  <p class="where">:feature:accounts · FR-ACC-001/005/007 · moves 1, 2, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_loaded_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/money.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>Net worth becomes the one answer, with assets and liabilities named in the meaning line.</li><li>Accounts group under <b>You own</b> and <b>You owe</b>; each row is one tap into that account.</li><li>The four buttons per row — Edit, Reconcile, Close, Delete — move inside the account.</li><li>A card states its cycle and utilisation in words; a loan states how much of the EMI is interest.</li></ul></div>
+    <div><h4>Why</h4><ul><li>Four full-width buttons on every row is the densest thing in the app and the clearest Material 3 violation: a list row has one primary target, and its secondary actions live in the destination or behind an overflow.</li><li>&ldquo;You own&rdquo; / &ldquo;You owe&rdquo; is FR-ACC-005's own arithmetic — assets minus liabilities — made visible, so the net-worth figure above is checkable by reading down.</li><li>A derived balance is the row's job (DB-001), so it is the only amount on the row; the opening balance moves inside.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>11 &middot; Account editor</h2>
+  <p class="where">:feature:accounts · FR-ACC-002/003 · moves 1, 2, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_loanTerms_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/accountEditor.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The EMI the terms produce is the screen's one answer, with its first-payment split beneath it.</li><li>The type picker becomes a segmented control; the type-specific section follows it.</li><li>Fields show their values at a readable size; the rate is in percent, as typed.</li><li>One filled <b>Save</b>; closing and deleting become text.</li></ul></div>
+    <div><h4>Why</h4><ul><li>A form whose output is a schedule should show the schedule. It turns data entry into a feedback loop — the user can tell a wrong rate from a right one by looking at the EMI (P-02, Nielsen&nbsp;#1).</li><li>Basis points are an implementation decision (MNY-002), not something to make a borrower think about; the screen takes 8.5 and stores 850.</li><li>Delete at the same weight as Save is how an account disappears by accident.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>12 &middot; Holdings</h2>
+  <p class="where">:feature:accounts · §11, AI-INV · moves 1, 2, 3, 6</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_loaded_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/holdings.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The account's value leads; gain and money-weighted return sit in the meaning line.</li><li>Price age moves into the status line, where it qualifies every figure below it.</li><li>An unpriced holding says <i>Not valued yet</i> and offers the action that fixes it.</li><li>§11.1's disclaimer becomes a banner at the foot rather than a paragraph in the content column.</li></ul></div>
+    <div><h4>Why</h4><ul><li>A return without its basis is a claim. &ldquo;15.7% a year, money-weighted&rdquo; beside &ldquo;+₹53,160 above what you put in&rdquo; is the same figure said twice, which is what makes it checkable (P-02).</li><li>Staleness applies to the whole screen, so it belongs in the chrome — one statement instead of a label repeated per row (move 6).</li><li>&ldquo;Not valued yet&rdquo; is P-03 made visible: absence is a prompt, never a zero, and the prompt carries its own fix.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>13 &middot; Allocation</h2>
+  <p class="where">:feature:accounts · FR-INV-002, §11.2 · moves 1, 3, 4</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AllocationScreenshotTest_flagged_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/allocation.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>A donut with a legend replaces the text split; every slice carries its share <i>and</i> its amount.</li><li>The concentration flag becomes its own card with a word pill, and the rule id moves into its disclosure.</li><li>Coverage — &ldquo;based on 3 of 5 holdings&rdquo; — moves into the meaning line under the total.</li></ul></div>
+    <div><h4>Why</h4><ul><li>The screen's one answer is a proportion, and a proportion is the one thing a bar cannot say at a glance. The legend carries the numbers, so the chart is never the only source (WCAG 1.4.1).</li><li>&ldquo;Not a sell signal&rdquo; is on the flag itself, because a cap breach on a finance screen is read as an instruction unless it says otherwise (P-07).</li><li>Coverage qualifies the whole split; printing it as a separate line let it be read as an aside.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>14 &middot; Budgets</h2>
+  <p class="where">:feature:budgets · FR-BUD-001…004 · moves 1, 4, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/budgets.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The month's plan leads: planned, left, and where the month is projected to land.</li><li>Each envelope is one row and one bar — spent, the even-pace mark, the overshoot in the warning tone.</li><li>&ldquo;Over pace&rdquo; is a word beside the bar; <b>Change</b> and <b>Remove</b> move inside the envelope.</li><li>The alert policy is stated once at the foot: 80% and 100%, once each.</li></ul></div>
+    <div><h4>Why</h4><ul><li>Move 4 exists for this screen. One bar carries three facts that previously took three sentences, and the projection stays in words because &ldquo;lands at ₹9,800 of ₹9,000&rdquo; is the part a person acts on.</li><li>Two buttons on every envelope is the accounts problem again: n&nbsp;&times;&nbsp;2 equal actions, none of them the thing the user came for.</li><li>Saying when it will interrupt you is how a budget feature earns the right to send notifications at all (§17.2, Nielsen&nbsp;#1).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>15 &middot; Goals</h2>
+  <p class="where">:feature:goals · §15, AI-GOAL, §36 · moves 1, 2, 4</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/goals.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The spare per month leads, and the meaning line says what the goals want of it and what that costs in time.</li><li>Each goal is a row, a progress bar with a pace mark, and a pill — <i>behind</i> or <i>on track</i>.</li><li>Ten lines of prose per goal become two: the required monthly against what the plan gives it.</li><li>Three ragged buttons per goal go; the goal opens.</li></ul></div>
+    <div><h4>Why</h4><ul><li>Red was doing the wrong job. &ldquo;Needs more than you have spare&rdquo; is a caution, not an error — it moves to the warning role with a word, so the error role keeps meaning <i>stop</i> (P-02, WCAG 1.4.1).</li><li>A goal is the textbook progress bar: a known target, a known position. Describing it in rupees twice was the longest way to say it.</li><li>Dates read as <i>Apr 2028</i>, not <code>2028-04-30</code> — an ISO string is a storage format (TIM-002), not a sentence.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>16 &middot; One goal</h2>
+  <p class="where">:feature:goals · FR-GOAL-002/004 · moves 1, 3, 4</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalDetailScreenshotTest_partlyEvidenced_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/goalDetail.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>Saved-of-target leads; the meaning line names the split between what the ledger can see and what is a note.</li><li>One bar carries both parts, with a two-word legend naming each.</li><li>The linked movements are listed under it; linking is the primary action.</li></ul></div>
+    <div><h4>Why</h4><ul><li>Issue 7.4's subject is exactly this distinction, and it is a two-part quantity — the only honest form is one bar divided, with both parts named in words so it survives greyscale and the privacy blur.</li><li>&ldquo;Your note&rdquo; rather than &ldquo;unevidenced&rdquo;: the user made that claim, and the design should not imply they were caught at something (P-07).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>17 &middot; Emergency fund</h2>
+  <p class="where">:feature:emergencyfund · §10.1, AI-EMF · moves 1, 2, 3</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/emergencyfund/src/test/snapshots/images/com.aicfo.feature.emergencyfund_EmergencyFundScreenshotTest_partFunded_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/emergency.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The runway in months is the one answer — not the target amount.</li><li>The amounts become the meaning line, and the multiplier explains itself there.</li><li>§10.1's evidence is the inline disclosure: essentials, multiplier, which accounts counted, the rules.</li><li>The coach line becomes its own card with the monthly figure and what it displaces.</li></ul></div>
+    <div><h4>Why</h4><ul><li>&ldquo;2.5 months&rdquo; is what the user asked; &ldquo;₹1,00,000 of ₹1,60,000&rdquo; is how it was worked out. v1 led with the working (move 1).</li><li>§10.1 asks every figure in the explanation to link to its evidence. One disclosure on the card is that link — and it is one tap, where a separate evidence screen would be one journey.</li><li>The coach card names what the ₹10,000 competes with, because advice that ignores the other claims on the same rupee is advice that will be ignored.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>18 &middot; Purchase advisor</h2>
+  <p class="where">:feature:advisor · §13.2, FR-AI-003 · moves 1, 2, 3, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/advisor/src/test/snapshots/images/com.aicfo.feature.advisor_AdvisorScreenshotTest_stretch_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/advisor.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The verdict becomes a pill beside the item and its price; the big figure is what the purchase <i>leaves</i>.</li><li>The seven checks become rows: name, the figures that moved, a word pill.</li><li>The primary action is <b>Put it on the buy list</b>; &ldquo;I'm buying it anyway&rdquo; stays as text.</li></ul></div>
+    <div><h4>Why</h4><ul><li>The verdict is one word and was the largest thing on the screen; the figure a person actually decides on is what is left afterwards. Move 1 is about which figure, not about size for its own sake.</li><li>Status as a pill rather than a chip row also removes the overflow that broke <i>Ur / ge / nt</i> across three lines at 200% font (ADR-0066) — the fix stays, and the pattern that caused it does not return.</li><li>P-07 in one layout decision: the app's primary action is to <i>remember</i> the purchase, never to approve or refuse it, and the user's own decision is always on screen.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>19 &middot; Simulators</h2>
+  <p class="where">:feature:advisor · §36, §40.2, AI-SIM · moves 1, 2, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/advisor/src/test/snapshots/images/com.aicfo.feature.advisor_SimulatorsScreenshotTest_prepay_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/simulators.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The answer and its size lead — <i>Investing, by ₹2,21,162</i> — with the rate at which it flips.</li><li>The two sides sit as two cards of equal size; only the one that wins is tinted.</li><li>The assumptions become chips, editable without a keyboard.</li><li>&ldquo;Nothing has been paid or moved&rdquo; becomes a banner.</li></ul></div>
+    <div><h4>Why</h4><ul><li>Both sides visible, or the screen is a verdict and P-02 is broken. Equal cards say &ldquo;these are comparable&rdquo;; the tint says which one is ahead, and the sentence above says by how much.</li><li>The flip rate is the most decision-useful number on the screen and it was the last line of a paragraph. A comparison that cannot be stress-tested is an opinion.</li><li>This screen looks like a payment screen and is not one, which is exactly when a standing disclaimer earns its space (P-07).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>20 &middot; Opportunity</h2>
+  <p class="where">:feature:market · §30, AI-MKT · moves 1, 2, 6</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/market/src/test/snapshots/images/com.aicfo.feature.market_OpportunityScreenshotTest_scored_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/opportunity.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The score is stated out of what was <i>possible</i> today, with a pill saying the money for it is not free.</li><li>Signals and capacity gates become two short lists; an unscored signal says why.</li><li>The hit rate is a sentence with its sample size and horizon.</li><li>Price age sits in the status line.</li></ul></div>
+    <div><h4>Why</h4><ul><li>This is the screen most likely to be read as a tip — its own source says so. So the failing capacity gate outranks the score visually: the answer is &ldquo;good day, wrong time for you&rdquo;, and both halves have to arrive together.</li><li>&ldquo;72 of 85 possible&rdquo; refuses the false precision of a score out of 100 when a signal could not be evaluated (P-03).</li><li>&ldquo;In 44 past cases, 64% were higher 90 days later&rdquo; is history with its denominator — a percentage without a sample is a sales pitch.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>21 &middot; Vehicles</h2>
+  <p class="where">:feature:vehicle · §12, AI-VEH · moves 1, 2, 3</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/vehicle/src/test/snapshots/images/com.aicfo.feature.vehicle_VehiclesScreenshotTest_loaded_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/vehicles.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The next service date leads, with the cost range and the reason for it in the meaning line.</li><li>The evidence — odometer, interval, your own bills — becomes the disclosure.</li><li>Renewals are rows with word pills; an overdue one says how many days.</li><li>&ldquo;Nothing has been booked or paid&rdquo; becomes a banner.</li></ul></div>
+    <div><h4>Why</h4><ul><li>A prediction without its basis is a guess, and this screen predicts money. Naming the three inputs is what makes &ldquo;about ₹5,200&rdquo; arguable (P-02).</li><li>&ldquo;75 days overdue&rdquo; is a word and a number; the tone only reinforces it. An overdue certificate that signalled by colour alone would be invisible in the privacy blur.</li><li>The range narrows from the knowledge base to the household's own bills, and the screen says which — that is the difference between a generic estimate and the user's own history.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>22 &middot; Ask — the assistant</h2>
+  <p class="where">:feature:chat · §19, AI-CHAT, AI-ARC-004 · moves 1, 3, 6</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/chat/src/test/snapshots/images/com.aicfo.feature.chat_ChatScreenshotTest_answered_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/ask.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>It becomes a conversation: the question and the answer are separate bubbles with the composer pinned at the bottom.</li><li>The tools used and the rule behind each figure sit on the answer as a compact line, with the full trace one tap away.</li><li>Suggested questions sit above the composer, where a thumb can reach them.</li><li>A refusal says what the assistant <i>can</i> do instead; <b>Back</b> becomes the app bar.</li></ul></div>
+    <div><h4>Why</h4><ul><li>A chat that does not look like a chat forfeits everything the pattern gives for free — who said what, in what order, with what still pending (Nielsen&nbsp;#6).</li><li>The guardrail is this feature's whole safety case (AI-ARC-004, P-03), so what the answer is built from belongs on the answer, not in a footer: tool, engine version, and &ldquo;the model wrote the words, not the figures&rdquo;.</li><li>A refusal that offers the adjacent capability is a redirect; one that only says no is a dead end (Nielsen&nbsp;#9).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>23 &middot; You — settings</h2>
+  <p class="where">:feature:settings · FR-SET-001, SEC-002/005 · moves 1, 5, 6</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/settings.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>The money plan leads, because everything else on the screen is derived from it.</li><li>Each switch gains a line saying what it changes, not what it is called.</li><li>Backup, consents and erase become rows into their own screens, each showing its current state.</li><li>The encrypted-backup warning moves to the backup screen, beside the button it qualifies.</li></ul></div>
+    <div><h4>Why</h4><ul><li>The shipped screen is a form, two toggles and an encrypted-backup flow in one scroll; the consequential parts are in the middle of it. Grouping by <i>what this changes</i> makes the consequences legible.</li><li>SEC-005's irrecoverability sentence has to be where the irrecoverable action is taken. On a long settings scroll it is read past; on the backup screen it is unavoidable.</li><li>&ldquo;1 of 4 on&rdquo; on the consents row is the state, not the label — the user can audit from the list without opening it (move 6).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>24 &middot; Consents</h2>
+  <p class="where">:feature:settings · §23, P-01, DPDP · moves 1, 6</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_ConsentsScreenshotTest_mixed_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/consents.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>&ldquo;1 of 4 is on&rdquo; leads, with the promise that withdrawal takes effect at once.</li><li>Each row keeps its purpose, both dates, and — directly beneath it — what happens if it is withdrawn.</li><li>The standing promise that nothing leaves the phone becomes a banner.</li></ul></div>
+    <div><h4>Why</h4><ul><li>The shipped screen is already the best-written in the app; what it lacked was a shape. The row order — what it does, since when, what stops — is the order a person asks the questions in.</li><li>Keeping both the grant and the revoke date is what makes this an audit trail rather than a switchboard (P-01, DPDP), so neither is dropped for tidiness.</li><li>A withdrawn consent keeps its row and its history instead of resetting to a blank switch: that record is the evidence the promise was kept.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>25 &middot; Erase everything</h2>
+  <p class="where">:feature:settings · §23, §34, SEC-003 · moves 1, 5</p>
+  <div class="pair">
+    <figure class="now"><img src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_EraseScreenshotTest_untouched_light.png"><figcaption><b>Today</b> &mdash; the shipped render</figcaption></figure>
+    <figure class="next"><img src="shots/erase.png"><figcaption><b>Proposed</b> &mdash; v2</figcaption></figure>
+  </div>
+  <div class="cols">
+    <div><h4>What changed</h4><ul><li>What will be destroyed is counted — accounts, transactions, goals — and that count is the one answer.</li><li>The caveat about your own exported backups becomes a danger banner.</li><li>The confirmation word and the PIN are fields on the same screen, not two steps.</li><li>The destructive action is the only filled button in the app drawn in the negative role, and it is labelled with the verb and its finality.</li></ul></div>
+    <div><h4>Why</h4><ul><li>A destructive confirmation has to state its scope. &ldquo;Everything&rdquo; is not a scope; &ldquo;4 accounts · 1,284 transactions · 2 goals&rdquo; is (Nielsen&nbsp;#5).</li><li>The one thing a user cannot discover afterwards is what the erase could <i>not</i> reach, so it is the loudest thing before it.</li><li>The negative role is reserved for this screen. A button that means <i>stop</i> everywhere else keeps its meaning because it is never used decoratively (P-02's colour rule, applied to actions).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>What this would cost to build</h2>
+  <p>Nothing here needs a new engine, a new dependency, a new colour seed or a new font. The figures are
+     the ones the app already computes; what moves is hierarchy, order and where the evidence lives. That
+     keeps the work in <code>:feature:*</code> and <code>:core:designsystem</code>, where it is covered by
+     the Paparazzi baselines that already exist.</p>
+  <table>
+    <tr><th style="width:38mm">Work</th><th>What it touches</th><th style="width:30mm">Size</th></tr>
+    <tr><td><b>The five-tab shell</b></td><td>A navigation bar in <code>:app</code>'s nav graph with a stack per tab. Typed routes already exist (ARC-001); this adds the host and the back stacks.</td><td>One change, every screen benefits</td></tr>
+    <tr><td><b>Four new components</b></td><td><code>:core:designsystem</code> — status pill, segmented control, stage row, banner. Each is a composition of existing tokens; none needs a new one.</td><td>Small, and reused 20+ times</td></tr>
+    <tr><td><b>The <i>Show the work</i> disclosure</b></td><td>One expandable card section fed by the <code>EngineProvenance</code> every result already carries (AI-ARC-003). Nine screens stop printing provenance inline.</td><td>Small, mechanical</td></tr>
+    <tr><td><b>Per-screen re-layout</b></td><td>Each <code>*Content</code> composable, reordered. The <code>UiState</code> shapes do not change — every figure in these mockups already exists in the state that screen holds.</td><td>25 screens, independent of each other</td></tr>
+    <tr><td><b>New strings</b></td><td>The meaning lines. Every one is a resource with ICU plurals, translated into Hindi, Kannada and Tamil like the rest (<code>CfoHardcodedUiString</code> fails the build otherwise).</td><td>The largest single cost</td></tr>
+    <tr><td><b>Baselines</b></td><td>Re-record light, dark and 200% for each screen touched, and look at every image before committing (ADR-0066).</td><td>Per screen, unavoidable</td></tr>
+  </table>
+  <div class="rule"><b>What would need an ADR.</b> Nothing in this document changes the seed, the font or a
+    non-negotiable, so none of it needs one on those grounds. Two decisions do: <b>the five-tab navigation
+    shell</b>, because it changes a runtime call path and <code>FLOW.md</code> with it; and <b>moving
+    provenance from the content column into a disclosure</b>, because P-02 is a golden rule and &ldquo;one
+    tap&rdquo; is a reading of it that should be written down rather than assumed.</div>
+
+  <h3>What this design does not fix</h3>
+  <ul>
+    <li><b class="lead">It does not make the app faster.</b> The dashboard's work is the engines', and
+      nothing here changes what they compute or when.</li>
+    <li><b class="lead">It does not settle the widget.</b> The Glance widget has its own constraints and is
+      out of scope; it should follow once the tokens here are settled.</li>
+    <li><b class="lead">It does not design the error states.</b> Each screen has an <code>errorCode</code>
+      path and a loading path; those deserve the same treatment as the empty states and did not get it here.</li>
+    <li><b class="lead">It proposes English only.</b> Every meaning line is longer than the label it
+      replaces, and Hindi, Kannada and Tamil run longer again — the 200%-font baselines in those locales
+      are where this design will first be proved wrong.</li>
+  </ul>
+
+  <h3>How to disagree with it</h3>
+  <p>Each screen above names the move, the standard and the project rule behind its layout. A reviewer who
+     thinks a screen is wrong can say which of the three is being misapplied — which is a shorter
+     conversation than one about taste. The mockups are editable HTML in
+     <code>docs/design/redesign/mockups/</code>; changing one and re-rendering takes a few seconds, and the
+     stylesheet is the v2 token table verbatim, so a change that looks wrong there is wrong in the app too.</p>
+</section>
+
+</body>
+</html>

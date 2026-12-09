@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Lock - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-white font-inter text-slate-dark antialiased h-[840px] flex flex-col justify-between py-16 px-8">
+
+    <!-- Top Content -->
+    <div class="text-center space-y-6">
+        <div class="w-20 h-20 bg-slate-bg rounded-[28px] mx-auto flex items-center justify-center text-mint shadow-inner">
+            <i class="fa-solid fa-shield-halved text-4xl"></i>
+        </div>
+        <div class="space-y-2">
+            <h1 class="text-3xl font-outfit font-bold tracking-tight">AI Personal CFO</h1>
+            <div class="flex items-center justify-center gap-2">
+                <span class="w-2 h-2 bg-mint rounded-full animate-pulse"></span>
+                <p class="text-[10px] font-bold text-slate-medium uppercase tracking-[0.2em]">LOCKED • ALL LOCAL</p>
+            </div>
+        </div>
+
+        <p class="text-sm font-medium text-slate-dark">Enter your PIN</p>
+
+        <!-- PIN Dots -->
+        <div class="flex justify-center gap-6 mt-4">
+            <div class="w-3 h-3 bg-mint rounded-full shadow-[0_0_12px_rgba(45,212,191,0.5)]"></div>
+            <div class="w-3 h-3 bg-mint rounded-full shadow-[0_0_12px_rgba(45,212,191,0.5)]"></div>
+            <div class="w-3 h-3 bg-slate-bg border border-slate-light/30 rounded-full"></div>
+            <div class="w-3 h-3 bg-slate-bg border border-slate-light/30 rounded-full"></div>
+        </div>
+
+        <p class="text-[10px] font-bold text-red-500 uppercase tracking-wider">2 tries left before 30-sec wait</p>
+    </div>
+
+    <!-- Number Pad -->
+    <div class="grid grid-cols-3 gap-y-8 gap-x-12 mb-8">
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">1</button>
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">2</button>
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">3</button>
+
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">4</button>
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">5</button>
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">6</button>
+
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">7</button>
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">8</button>
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">9</button>
+
+        <div class="w-16 h-16 flex items-center justify-center">
+            <i class="fa-solid fa-fingerprint text-2xl text-mint opacity-50"></i>
+        </div>
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-outfit font-bold hover:bg-slate-bg transition-colors">0</button>
+        <button class="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-slate-medium hover:bg-slate-bg transition-colors">
+            <i class="fa-solid fa-delete-left text-xl"></i>
+        </button>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-slate-medium">
+        <button class="hover:text-slate-dark">Forgot PIN?</button>
+        <button class="hover:text-slate-dark">Emergency</button>
+    </div>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

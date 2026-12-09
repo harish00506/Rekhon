@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-slate-bg font-inter text-slate-dark antialiased">
+
+    <!-- Header -->
+    <header id="header" class="px-6 pt-8 pb-6 bg-slate-bg/80 backdrop-blur-md sticky top-0 z-20 space-y-6">
+        <div class="flex justify-between items-center">
+            <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                <i class="fa-solid fa-arrow-left text-slate-medium text-sm"></i>
+            </button>
+            <h1 class="text-lg font-outfit font-bold">Category Analysis</h1>
+            <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                <i class="fa-solid fa-plus text-mint text-xs"></i>
+            </button>
+        </div>
+
+        <!-- Period Switcher -->
+        <div class="flex p-1 bg-white rounded-2xl border border-slate-light/20 shadow-sm">
+            <button class="flex-1 py-2 text-[10px] font-bold text-slate-medium">Month</button>
+            <button class="flex-1 py-2 text-[10px] font-bold bg-slate-dark text-white rounded-xl shadow-lg">Quarter</button>
+            <button class="flex-1 py-2 text-[10px] font-bold text-slate-medium">Year</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="px-6 py-2 space-y-8 pb-32">
+
+        <!-- Breakdown Visualization -->
+        <section class="bg-white p-8 rounded-[40px] border border-slate-light/20 shadow-sm text-center space-y-6">
+            <div class="relative w-40 h-40 mx-auto">
+                <svg class="w-full h-full transform -rotate-90">
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="20" fill="transparent" class="text-slate-bg" />
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="20" fill="transparent" stroke-dasharray="440" stroke-dashoffset="180" class="text-slate-dark" stroke-linecap="round" />
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="20" fill="transparent" stroke-dasharray="440" stroke-dashoffset="380" class="text-mint" stroke-linecap="round" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <p class="text-[10px] font-bold text-slate-medium uppercase tracking-widest">Total</p>
+                    <p class="text-xl font-outfit font-bold">₹1.84L</p>
+                </div>
+            </div>
+
+            <div class="flex justify-center gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-slate-dark"></div>
+                    <span class="text-[10px] font-bold text-slate-medium uppercase">Needs</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-mint"></div>
+                    <span class="text-[10px] font-bold text-slate-medium uppercase">Wants</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category List -->
+        <section id="category-list" class="space-y-4">
+            <div class="flex justify-between items-center px-1">
+                <h2 class="font-outfit font-bold text-base">All Categories</h2>
+                <button class="text-xs font-bold text-slate-medium">Sort <i class="fa-solid fa-arrow-down-wide-short ml-1"></i></button>
+            </div>
+
+            <div class="space-y-3">
+                <!-- Category Item -->
+                <div class="bg-white p-5 rounded-[32px] border border-slate-light/20 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Dining Out</p>
+                            <p class="text-[10px] text-slate-medium">14 Transactions</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold">₹24,310</p>
+                        <p class="text-[9px] text-mint font-bold uppercase tracking-tighter">On Budget</p>
+                    </div>
+                </div>
+
+                <!-- Category Item -->
+                <div class="bg-white p-5 rounded-[32px] border border-slate-light/20 shadow-sm flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark">
+                            <i class="fa-solid fa-house-chimney"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Rent & Maintenance</p>
+                            <p class="text-[10px] text-slate-medium">2 Transactions</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold">₹45,000</p>
+                        <p class="text-[9px] text-slate-medium font-bold uppercase tracking-tighter">Fixed</p>
+                    </div>
+                </div>
+
+                <!-- Category Item -->
+                <div class="bg-white p-5 rounded-[32px] border border-slate-light/20 shadow-sm flex items-center justify-between border-l-4 border-l-red-500">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-500">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold">Groceries</p>
+                            <p class="text-[10px] text-slate-medium">18 Transactions</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold">₹18,420</p>
+                        <p class="text-[9px] text-red-500 font-bold uppercase tracking-tighter">+ 12% over</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="footer" class="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-lg border-t border-slate-light/20 px-8 py-5 flex justify-between items-center z-30 shadow-2xl">
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-house text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Home</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-wallet text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Money</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Plan</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-mint">
+            <div class="w-1.5 h-1.5 bg-mint rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-calendar-days text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Reports</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium">
+            <i class="fa-solid fa-circle-user text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">You</span>
+        </div>
+    </nav>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

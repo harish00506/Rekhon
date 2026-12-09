@@ -1,0 +1,413 @@
+REKHON (AI PERSONAL CFO): THE APP AND EVERY SCREEN
+===================================================
+
+Written: 2026-11-14
+Companion to: docs/design/UXPILOT_PROMPT.txt (the design prompts).
+This file explains what the app is and what each screen is used for.
+
+
+=====================================================================
+THE APP
+=====================================================================
+
+Rekhon is an Android personal-finance app for people in India. It works
+like a part-time finance officer that lives on your phone. It records what
+you spend, works out how much you can safely spend, forecasts the next 90
+days, tracks budgets, goals, savings, loans, cards, investments and
+vehicles, and answers "can I afford this?"
+
+WHO IT IS FOR
+A working adult with a salary, rent or EMIs, a credit card and some
+savings. They usually open the app for under a minute, often one-handed:
+at a shop counter, after a salary SMS, or when a card alert arrives.
+
+WHAT MAKES IT DIFFERENT
+1. Private and offline. All data is encrypted on the phone. Nothing leaves
+   the device unless you switch a feature on, and every feature works in
+   airplane mode.
+2. Numbers from maths, not AI. Calculation engines produce every figure.
+   The AI assistant only explains those figures in sentences and never
+   invents one.
+3. It shows its working. Every recommendation has a "How do we know?" panel
+   listing the inputs, the rule used (with its ID and version) and a plain
+   reason.
+4. Advice, never action. It recommends and simulates. It never pays, moves
+   or invests money.
+5. Honest about gaps. When data is missing it asks you for it ("Add this
+   card's limit") instead of showing Rs 0.
+
+It works in English, Hindi, Kannada and Tamil, in light and dark mode, and
+at very large font sizes. A privacy blur hides every amount with one tap,
+for using the app in public.
+
+
+=====================================================================
+GETTING IN
+=====================================================================
+
+---------------------------------------------------------------------
+1. ONBOARDING
+---------------------------------------------------------------------
+Used for: setting up the app the first time it opens. Six short steps:
+  1. Welcome: the privacy promise, plus "Explore with sample data" for
+     people who want to look around first.
+  2. Read bank messages? An optional switch that lets the app read bank
+     and UPI SMS alerts to fill in spending automatically.
+  3. About you: your name, currency and time zone. The time zone decides
+     when your day and month roll over for budgets and due dates.
+  4. Lock the app: an optional 4-6 digit PIN, plus fingerprint or face
+     unlock.
+  5. A head start: three rough figures (income, rent/EMI, usual savings).
+     The app turns them into suggested budgets and an emergency-fund target
+     right away, so it is useful on day one.
+  6. Your first account: the bank account or card you use most.
+When: once, on first launch. Leaving sample-data mode also brings you back
+here.
+
+---------------------------------------------------------------------
+2. APP LOCK
+---------------------------------------------------------------------
+Used for: stopping anyone else who picks up your phone from seeing your
+finances. It shows no balance, no name and no figures, only a PIN pad and a
+fingerprint/face option. After five wrong PINs it locks for a while and
+says how long.
+When: every time the app opens, if you turned the lock on.
+
+
+=====================================================================
+HOME
+=====================================================================
+
+---------------------------------------------------------------------
+3. DASHBOARD / TODAY
+---------------------------------------------------------------------
+Used for: answering "where do I stand right now?" in a few seconds. It is
+the main screen and the hub for everything else. It shows:
+  - Safe to spend: how much you can spend for the rest of the month after
+    bills, EMIs, planned savings and a small buffer. This is the headline
+    number.
+  - Your next best rupee: the single most useful thing to do with spare
+    money now.
+  - Budget this month: how much you have spent against your total budget.
+  - What needs attention: up to three warnings, e.g. "money runs short on
+    28 Dec" or "your emergency fund is short", each with a suggested
+    action.
+  - Next 90 days: the lowest your balance is expected to go, and when.
+  - Net worth, a financial health score out of 100 with its biggest
+    improvement lever, and recent activity.
+When: every time you open the app. The widget and notifications land here
+too.
+
+---------------------------------------------------------------------
+4. ORDER OF OPERATIONS
+---------------------------------------------------------------------
+Used for: answering "where should my spare money go, and in what order?"
+It shows an eight-step plan:
+  1. Build a starter buffer.
+  2. Capture your EPF and VPF.
+  3. Pay off high-interest debt.
+  4. Complete your emergency fund.
+  5. Use your tax-saving limits.
+  6. Fund your goals.
+  7. Consider paying down mid-rate debt.
+  8. Decide on low-rate debt: prepay or invest?
+Each step is marked Done, Do this, Waiting, Can't check yet or Doesn't
+apply, with the reason and a suggested amount. Links take you to the screen
+that fixes a blocked step.
+When: after tapping "See the full order" on the dashboard, usually when
+salary arrives and you are deciding what to do with the surplus.
+
+
+=====================================================================
+MONEY IN AND OUT
+=====================================================================
+
+---------------------------------------------------------------------
+5. ADD TRANSACTION
+---------------------------------------------------------------------
+Used for: recording a payment by hand. It is the most-used screen, so the
++ button opens it from anywhere. The goal is three taps or fewer: type the
+amount, accept the category the app suggests, save. It also handles income,
+transfers between your accounts, splitting one payment across categories,
+and dates or times other than now.
+When: right after paying for something, especially in cash.
+
+---------------------------------------------------------------------
+6. TRANSACTIONS
+---------------------------------------------------------------------
+Used for: seeing everything you have recorded, newest first and grouped by
+day with a daily total. You can search, filter (account, type, source,
+amount, tag), select several to re-categorise or delete, and undo. The app
+also spots repeating payments and asks "Looks like a repeat?" Tapping a row
+opens its full details.
+When: checking where money went, or when a figure elsewhere surprises you.
+
+---------------------------------------------------------------------
+7. RECEIPT REVIEW
+---------------------------------------------------------------------
+Used for: turning a photo of a paper receipt into a transaction. The phone
+reads the shop, date, total and GST without sending the photo anywhere. You
+check the fields; anything the scanner was unsure of is highlighted. If it
+looks like a receipt you already recorded, it warns you and offers to
+attach the photo to that entry instead of creating a duplicate.
+When: after a shop or restaurant visit, from "Scan a receipt" on the add
+screen.
+
+---------------------------------------------------------------------
+8. BANK-ALERT DRAFTS
+---------------------------------------------------------------------
+Used for: reviewing payments the app read from your bank's SMS alerts. Each
+appears as a draft (amount, who you paid, account ending) that you either
+Add or reject. Nothing is recorded without your OK, and no message leaves
+the phone. If SMS reading is off or the permission is not granted, the
+screen explains why it is empty.
+When: catching up on a few days of card or UPI spending in one go.
+
+---------------------------------------------------------------------
+9. CATEGORIES
+---------------------------------------------------------------------
+Used for: managing the list your spending is sorted into, such as Food ->
+Groceries or Eating out (two levels deep). Each category has a nature
+(Need, Want, Investment, Asset or Debt repayment), which is how the app
+knows not just what you spent on but what kind of spending it was. You can
+add, rename, regroup or delete categories. Before deleting one, the app
+tells you how many transactions use it.
+When: occasionally, to tidy up or when a new type of expense appears. Every
+budget and chart depends on this list.
+
+
+=====================================================================
+WHAT YOU OWN AND OWE
+=====================================================================
+
+---------------------------------------------------------------------
+10. ACCOUNTS
+---------------------------------------------------------------------
+Used for: seeing everything you have and owe in one list: bank, cash,
+credit card, loan, investment, gold, crypto, property, vehicle, money owed
+to you and money you owe. Balances are worked out from your transactions.
+Cards show how much of the limit is used and the due date. Loans show the
+next EMI and how it splits between principal and interest. Total net worth
+sits at the top. From here you can also reconcile an account against your
+bank statement.
+When: checking balances, adding a new account, or fixing a balance that
+has drifted.
+
+---------------------------------------------------------------------
+11. ACCOUNT EDITOR
+---------------------------------------------------------------------
+Used for: creating or changing one account: name, type, bank, opening
+balance, and whether it counts towards net worth. For a credit card it adds
+limit, statement and due days, minimum due and interest rate, so the app
+can track utilisation and due dates. For a loan it adds amount, rate,
+tenure and first EMI date, so the app can work out the repayment schedule.
+When: setting up a new account, or adding the card or loan details the app
+asks for.
+
+---------------------------------------------------------------------
+12. HOLDINGS
+---------------------------------------------------------------------
+Used for: seeing what is inside one investment account: each fund, stock or
+deposit, its units, what you paid, what it is worth now and the gain or
+loss. It also shows your actual yearly return (XIRR) and how old the price
+is. A holding with no price shows "not valued yet", never a loss. It
+explains what you own and does not recommend what to buy.
+When: checking how your investments are doing, or recording a purchase or
+sale.
+
+---------------------------------------------------------------------
+13. ALLOCATION
+---------------------------------------------------------------------
+Used for: seeing how all your investments are spread across equity, debt,
+gold, crypto and so on, shown as one bar with percentages. It flags
+anything over a safe limit, e.g. "Gold is 25% of your portfolio, above the
+10% we flag at", and names the rule behind the flag.
+When: reviewing whether too much money is in one place.
+
+
+=====================================================================
+PLANS
+=====================================================================
+
+---------------------------------------------------------------------
+14. BUDGETS
+---------------------------------------------------------------------
+Used for: answering "will my budgets last the month?" Each category budget
+shows:
+  - what is spent and what is left;
+  - where even spending would be by today ("on pace" or "ahead of pace");
+  - where you will likely end the month.
+A banner counts categories that are over or at 80%+. Categories with no
+budget are listed. The app suggests budgets from your past spending,
+adjusted for seasons like Diwali, and you accept or ignore them. A "last
+month's review" compares plan with reality. Unspent money can optionally
+carry over to next month.
+When: mid-month check-ins, after a budget alert, or at the start of a
+month.
+
+---------------------------------------------------------------------
+15. GOALS
+---------------------------------------------------------------------
+Used for: answering "what am I saving for, and will I get there?" Each goal
+(e.g. a Kerala trip by March) shows its target, amount saved, the monthly
+amount needed, and whether it is On track or Behind. When a goal is behind,
+the screen offers three fixes: push the date out, aim lower, or save more
+each month. A plan card shows whether all your goals fit inside your spare
+money each month. Goals wait until the emergency fund reaches its 3-month
+minimum.
+When: setting a new goal, or checking progress after salary day.
+
+---------------------------------------------------------------------
+16. GOAL DETAIL
+---------------------------------------------------------------------
+Used for: showing what one goal's progress is really made of. The progress
+bar is split into money backed by real transfers in your accounts and
+amounts you typed in with nothing behind them. You can link actual
+transfers to the goal, choose which accounts fund it, and get a tip to save
+on payday rather than at month end.
+When: "What is behind this figure?" on a goal, to check progress is real.
+
+---------------------------------------------------------------------
+17. EMERGENCY FUND
+---------------------------------------------------------------------
+Used for: answering "if my income stopped, how long could I last?" It shows
+months of cover (e.g. 3.8 months), the target (essential monthly spending x
+a multiplier, usually 6, higher if income is irregular), how much is still
+needed and the monthly amount that closes the gap. A coach line says what
+to do next. "Show the working" explains exactly which accounts and spending
+were counted.
+When: building a safety cushion, or after the dashboard flags the fund as
+short.
+
+
+=====================================================================
+DECISIONS
+=====================================================================
+
+---------------------------------------------------------------------
+18. PURCHASE ADVISOR ("CAN I AFFORD THIS?")
+---------------------------------------------------------------------
+Used for: deciding about one specific purchase. You enter what it is, the
+price, how you would pay (cash, card, EMI) and how urgent it is. The app
+checks seven things:
+  1. Money available
+  2. The next 90 days
+  3. EMIs and rent
+  4. Your goals
+  5. This month's budget
+  6. What the money would grow to if invested instead
+  7. Timing (e.g. cheaper in a sale month)
+It gives a verdict (Comfortable, A stretch or Not now), shows what the
+purchase would change, and what would change the answer ("At Rs 16,000,
+nothing would object"). It also has a buy list where you park wishes
+instead of buying on impulse; big items get a cooling-off wait and a few
+honest questions. The decision is always yours.
+When: before a non-routine purchase like a phone, headphones or a holiday.
+
+---------------------------------------------------------------------
+19. SIMULATORS ("WHAT IF?")
+---------------------------------------------------------------------
+Used for: trying money decisions on paper. It answers two questions:
+  - Pay off the loan early, or invest? Enter a lump sum and an expected
+    return; it shows the interest saved against the investment gain, which
+    wins, and the return at which the answer flips.
+  - Which debt first? Highest interest first vs smallest balance first,
+    with the time and interest each takes.
+Nothing is paid or moved.
+When: you have a bonus or extra cash, or want a plan to get out of debt.
+
+---------------------------------------------------------------------
+20. OPPORTUNITY ("GOOD DAY TO INVEST?")
+---------------------------------------------------------------------
+Used for: judging whether today is a reasonable day to add to investments
+you already hold. It scores each one against signals such as how far it is
+below its yearly high, whether it is oversold, and market fear. The score
+is out of what could actually be measured, and the screen shows how often
+this verdict was followed by a higher price in your own history. It also
+checks whether you should invest at all (e.g. not while your emergency fund
+is short). It never buys anything, and it needs your consent to fetch
+prices.
+When: you have spare money and are wondering about timing.
+
+---------------------------------------------------------------------
+21. VEHICLES
+---------------------------------------------------------------------
+Used for: predicting the costs of owning a vehicle that usually come as
+surprises. From odometer readings and past service bills it predicts when
+the next service is due and roughly what it will cost. It also tracks
+insurance and PUC renewal dates, warns when something is due or overdue,
+and feeds these costs into the 90-day forecast.
+When: after a service, after logging a reading, or when a renewal alert
+arrives.
+
+---------------------------------------------------------------------
+22. ASSISTANT ("ASK YOUR CFO")
+---------------------------------------------------------------------
+Used for: asking questions in your own words, e.g. "Will I run out in 90
+days?", "Am I on budget?" or "Prepay or invest?". It is the way in for
+someone who does not know which screen has the answer. Every number in a
+reply comes from the app's engines and is checked before it is shown. If
+the assistant cannot back a figure, it says so instead of guessing. It
+refuses stock tips, tax filing and legal advice, and it runs on the phone.
+When: you have a question and do not want to hunt through screens.
+
+
+=====================================================================
+PRIVACY AND CONTROL
+=====================================================================
+
+---------------------------------------------------------------------
+23. SETTINGS (ME)
+---------------------------------------------------------------------
+Used for: managing your profile and the app. It covers:
+  - your monthly income, rent/EMI and usual savings (which drive
+    safe-to-spend and budgets);
+  - the app lock and PIN, and language;
+  - encrypted backup and restore, protected by a passphrase that cannot be
+    recovered if you forget it;
+  - export and import;
+  - links to Consents and Erase everything.
+When: your income changes, setting up the lock, backing up, or moving to a
+new phone.
+
+---------------------------------------------------------------------
+24. CONSENTS
+---------------------------------------------------------------------
+Used for: seeing and controlling exactly what the app is allowed to use.
+There are five permissions:
+  1. Read bank SMS
+  2. Fetch market prices
+  3. Ask a cloud assistant (not built yet)
+  4. Save backups off the phone
+  5. Fetch statements from your bank via Account Aggregator (not built
+     yet)
+Each shows what it is for, what stops if you withdraw it, and when you
+granted or withdrew it. Everything is off until you turn it on, and
+withdrawing takes effect immediately.
+When: checking what the app can access, or withdrawing a permission.
+
+---------------------------------------------------------------------
+25. ERASE EVERYTHING
+---------------------------------------------------------------------
+Used for: permanently deleting all your data from the phone. It destroys
+the encryption key, so nothing can be recovered by anyone. It states
+plainly that backups you saved elsewhere cannot be reached by the app. You
+must type ERASE (and your PIN, if the lock is on). Afterwards the app
+closes, and the next launch is a fresh install.
+When: leaving the app, selling or handing over the phone, or starting
+over.
+
+
+=====================================================================
+OUTSIDE THE APP
+=====================================================================
+
+HOME-SCREEN WIDGET
+Shows Safe to spend and Net worth at a glance, with amounts hidden when the
+privacy blur is on. Tapping it opens the app.
+
+NOTIFICATIONS
+Budget at 80% or over, card payment due, card using a lot of its limit,
+money may run short on a date, goal falling behind, and vehicle renewals.
+Each has a blurred version that hides amounts on the lock screen. Ordinary
+insights are capped at two a day and never sent between 10 pm and 8 am.

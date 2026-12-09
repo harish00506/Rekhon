@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan - Rekhon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    borderRadius: { none:'0', sm:'2px', DEFAULT:'4px', md:'6px', lg:'6px', xl:'8px', '2xl':'8px', '3xl':'10px', full:'9999px' },
+                    colors: {
+                        mint: '#2DD4BF',
+                        'slate-dark': '#0F172A',
+                        'slate-medium': '#64748B',
+                        'slate-light': '#CBD5E1',
+                        'slate-bg': '#F8FAFC',
+                    },
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+.text-\[8px\],.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important;line-height:1.4!important}
+.text-slate-medium{color:#475569!important}
+</style>
+</head>
+<body class="bg-slate-bg font-inter text-slate-dark antialiased">
+
+    <!-- Header -->
+    <header id="header" class="px-6 pt-8 pb-4 bg-slate-bg/80 backdrop-blur-md sticky top-0 z-20">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-outfit font-bold">Plan</h1>
+            <div class="flex gap-3">
+                <button class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center border border-slate-light/30 shadow-sm">
+                    <i class="fa-solid fa-calendar text-slate-medium text-sm"></i>
+                </button>
+            </div>
+        </div>
+        <div class="flex gap-8 border-b border-slate-light/20">
+            <button class="pb-3 text-sm font-bold border-b-4 border-mint text-slate-dark px-1">Budgets</button>
+            <button class="pb-3 text-sm font-bold text-slate-medium hover:text-slate-dark transition-colors px-1">Goals</button>
+            <button class="pb-3 text-sm font-bold text-slate-medium hover:text-slate-dark transition-colors px-1">Forecast</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main" class="px-6 py-6 space-y-8 pb-32">
+
+        <!-- Premium Tool CTA -->
+        <section id="affordability" class="bg-mint p-6 rounded-[40px] text-slate-dark flex items-center justify-between shadow-xl shadow-mint/10 group cursor-pointer active:scale-[0.98] transition-transform relative overflow-hidden">
+            <div class="absolute -left-4 -bottom-4 opacity-10 text-6xl transform -rotate-12">
+                <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <div class="relative z-10 space-y-1">
+                <h3 class="font-outfit font-bold text-lg leading-tight">Can I afford it?</h3>
+                <p class="text-[10px] text-slate-dark/60 font-bold uppercase tracking-wider">Cashflow advisor</p>
+            </div>
+            <div class="relative z-10 w-12 h-12 bg-slate-dark text-white rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-arrow-right text-lg"></i>
+            </div>
+        </section>
+
+        <!-- Current Budget -->
+        <section id="budgets-list" class="space-y-6">
+            <div class="flex justify-between items-center px-1">
+                <div class="flex items-center gap-2">
+                    <h2 class="font-outfit font-bold text-base text-mint">October Budget</h2>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-medium"></i>
+                </div>
+                <button class="text-xs font-bold text-slate-medium">Manage</button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Budget Card -->
+                <div class="bg-white p-6 rounded-[32px] border border-slate-light/20 shadow-sm space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-mint border border-slate-light/10">
+                                <i class="fa-solid fa-utensils"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">Dining Out</p>
+                                <p class="text-[10px] text-slate-medium font-medium">₹1,250 safe to spend</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-bold">₹4,700 <span class="text-[10px] text-slate-medium font-normal">/ 9k</span></p>
+                        </div>
+                    </div>
+                    <div class="h-3 bg-slate-bg rounded-full overflow-hidden border border-slate-light/5">
+                        <div class="h-full bg-slate-dark w-[52%] rounded-full shadow-[0_0_8px_rgba(15,23,42,0.1)]"></div>
+                    </div>
+                </div>
+
+                <!-- Budget Card -->
+                <div class="bg-white p-6 rounded-[32px] border border-slate-light/20 shadow-sm space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-slate-bg rounded-2xl flex items-center justify-center text-slate-dark border border-slate-light/10">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">Groceries</p>
+                                <p class="text-[10px] text-slate-medium font-medium">₹4,800 safe to spend</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-bold">₹5,200 <span class="text-[10px] text-slate-medium font-normal">/ 12k</span></p>
+                        </div>
+                    </div>
+                    <div class="h-3 bg-slate-bg rounded-full overflow-hidden border border-slate-light/5">
+                        <div class="h-full bg-mint w-[43%] rounded-full shadow-[0_0_8px_rgba(45,212,191,0.2)]"></div>
+                    </div>
+                </div>
+
+                <!-- Budget Card (Alert) -->
+                <div class="bg-white p-6 rounded-[32px] border border-slate-light/20 shadow-sm space-y-4 border-l-4 border-l-red-500">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-500 border border-red-100">
+                                <i class="fa-solid fa-gas-pump"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold">Fuel & Travel</p>
+                                <p class="text-[10px] text-red-500 font-bold uppercase tracking-tighter">Running tight</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-bold">₹3,900 <span class="text-[10px] text-slate-medium font-normal">/ 5k</span></p>
+                        </div>
+                    </div>
+                    <div class="h-3 bg-slate-bg rounded-full overflow-hidden border border-slate-light/5">
+                        <div class="h-full bg-red-400 w-[78%] rounded-full shadow-[0_0_8px_rgba(248,113,113,0.3)]"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Goal -->
+        <section id="goals" class="space-y-4">
+            <div class="flex justify-between items-center px-1">
+                <h2 class="font-outfit font-bold text-base text-mint">Active Goal</h2>
+                <button class="text-xs font-bold text-slate-medium">All goals</button>
+            </div>
+            <div class="bg-slate-dark p-6 rounded-[40px] text-white flex items-center justify-between shadow-xl shadow-slate-dark/10">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-mint rounded-2xl flex items-center justify-center text-slate-dark text-2xl shadow-lg shadow-mint/20">
+                        <i class="fa-solid fa-plane-departure"></i>
+                    </div>
+                    <div>
+                        <p class="text-base font-outfit font-bold">Maldives Trip</p>
+                        <p class="text-xs text-slate-light/60 font-medium tracking-tight">₹60k to go • May 2026</p>
+                    </div>
+                </div>
+                <div class="relative w-14 h-14">
+                    <svg class="w-full h-full transform -rotate-90">
+                        <circle cx="28" cy="28" r="24" stroke="currentColor" stroke-width="4" fill="transparent" class="text-white/10" />
+                        <circle cx="28" cy="28" r="24" stroke="currentColor" stroke-width="4" fill="transparent" stroke-dasharray="150" stroke-dashoffset="52.5" class="text-mint" stroke-linecap="round" />
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold">65%</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="footer" class="fixed bottom-0 inset-x-0 bg-white/80 backdrop-blur-lg border-t border-slate-light/20 px-8 py-5 flex justify-between items-center z-30 shadow-2xl">
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium hover:text-slate-dark transition-colors">
+            <div class="w-1.5 h-1.5 bg-transparent rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-house text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Home</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium hover:text-slate-dark transition-colors">
+            <div class="w-1.5 h-1.5 bg-transparent rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-wallet text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Money</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-mint">
+            <div class="w-1.5 h-1.5 bg-mint rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-chart-pie text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Plan</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium hover:text-slate-dark transition-colors">
+            <div class="w-1.5 h-1.5 bg-transparent rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-calendar-days text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">Reports</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5 text-slate-medium hover:text-slate-dark transition-colors">
+            <div class="w-1.5 h-1.5 bg-transparent rounded-full mb-0.5"></div>
+            <i class="fa-solid fa-circle-user text-xl"></i>
+            <span class="text-[10px] font-bold uppercase tracking-widest">You</span>
+        </div>
+    </nav>
+
+    <!-- Floating Action Button -->
+    <button class="fixed bottom-24 right-6 w-14 h-14 bg-slate-dark text-mint rounded-2xl flex items-center justify-center shadow-xl shadow-slate-dark/20 z-40 hover:scale-110 active:scale-95 transition-all">
+        <i class="fa-solid fa-plus text-2xl"></i>
+    </button>
+
+
+  <script>
+    (function() {
+      function blockEvent(e) {
+        if (!e) return false;
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        return false;
+      }
+
+      // Block all anchor navigations (including http(s), mailto, tel, hash, fragments)
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        return blockEvent(e);
+      }, true);
+
+      // Neutralize programmatic navigation attempts
+      try { window.open = function() { return null }; } catch (_) {}
+      try {
+        var noop = function(){};
+        history.pushState = noop;
+        history.replaceState = noop;
+      } catch (_) {}
+      try {
+        if (window.location) {
+          window.location.assign = function(){};
+          window.location.replace = function(){};
+        }
+      } catch (_) {}
+    })();
+  </script>
+<script>(function() {
+  function _uxpResizeCharts() {
+    if (window.Plotly) {
+      document.querySelectorAll('.plot-container.plotly').forEach(function(pc) {
+        var gd = pc.parentElement;
+        if (!gd) return;
+        var rect = gd.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        try { window.Plotly.relayout(gd, { width: Math.round(rect.width), height: Math.round(rect.height) }); } catch(e) {}
+      });
+    }
+    if (window.ApexCharts && window.Apex && window.Apex._chartInstances) {
+      window.Apex._chartInstances.forEach(function(inst) {
+        try { (inst.chart || inst).updateOptions({}, false, false); } catch(e) {}
+      });
+    }
+    if (window.Chart) {
+      try { Object.values(window.Chart.instances || {}).forEach(function(c) { c.resize(); }); } catch(e) {}
+    }
+  }
+
+  window.addEventListener('load', function() {
+    setTimeout(function() { _uxpResizeCharts(); setTimeout(_uxpResizeCharts, 500); }, 300);
+    try {
+      var _lastW = window.innerWidth, _lastH = window.innerHeight, _timer = 0;
+      window.addEventListener('resize', function() {
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+        if (w === _lastW && h === _lastH) return;
+        _lastW = w; _lastH = h;
+        clearTimeout(_timer);
+        _timer = setTimeout(_uxpResizeCharts, 150);
+      });
+    } catch(e) {}
+  });
+})();</script></body>
+</html>

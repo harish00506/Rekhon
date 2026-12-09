@@ -1,0 +1,131 @@
+/*
+  v3-screens.css — the "forward ledger" ideology, in the v2 palette.
+
+  Why:  v3 argues a different organising idea from v2 — the app as one time-ordered queue of
+        decisions rather than a set of topic dashboards. The argument is about structure, so the
+        colours must be held constant or the comparison becomes a comparison of paint.
+  What: the EXACT token block from redesign/v2-screens.css (itself copied from the v2 spec page),
+        followed by v3's own structural components. Every rule below the token block references
+        var(--...) only — there is not one literal colour in this file outside :root.
+  Result: two designs that differ in everything except what they look like at a swatch level.
+  Changelog: 2026-10-17 — Created for the v3 pass.
+*/
+
+/* ======== COLOURS — IDENTICAL TO v2. Do not edit here; edit the spec page. ================= */
+:root {
+  --canvas: #eef3f2;
+  --surface: #ffffff;
+  --surface-2: #f6faf9;
+  --ink: #0f1f1e;
+  --ink-2: #4e6160;
+  --ink-3: #7b8d8c;
+  --line: #d7e2e0;
+  --accent: #00696e;
+  --accent-ink: #ffffff;
+  --accent-wash: #d7eceb;
+  --pos: #146c2e;
+  --neg: #ba1a1a;
+  --warn: #8a5000;
+  --warn-wash: #fbeedd;
+  --app: "Roboto", "DejaVu Sans", system-ui, sans-serif;
+  --mono: "Roboto Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  /* v3's own geometry: paper, not cards. */
+  --r: 10px;
+  --r-chip: 8px;
+  --rail: 26px;
+}
+:root[data-theme="dark"] {
+  --canvas: #0b1211; --surface: #141d1c; --surface-2: #1a2423;
+  --ink: #e2ecea; --ink-2: #9bb0ae; --ink-3: #748987; --line: #233230;
+  --accent: #4fd8de; --accent-ink: #00363a; --accent-wash: #11302f;
+  --pos: #7ddc97; --neg: #ffb4ab; --warn: #ffb86b; --warn-wash: #2c2013;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--app); font-size: 15px; line-height: 1.45; }
+.phone { width: 360px; height: 760px; background: var(--surface); overflow: hidden; display: flex; flex-direction: column; }
+
+/* ---- chrome: a working surface, not a canvas of floating cards ---- */
+.statusbar { display: flex; justify-content: space-between; align-items: center; padding: 9px 16px 3px; font-size: 11px; color: var(--ink-3); font-family: var(--mono); }
+.topbar { display: flex; align-items: center; gap: 10px; padding: 4px 16px 8px; border-bottom: 1px solid var(--line); }
+.topbar .back { font-size: 18px; color: var(--ink-2); }
+.topbar h3 { font-size: 17px; font-weight: 500; margin: 0; flex: 1; letter-spacing: -0.01em; }
+.topbar .act { font-size: 13px; color: var(--accent); }
+.screen { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.scroll { flex: 1; overflow: hidden; padding: 0 16px 10px; }
+
+/* the standing line: what the queue is counting right now */
+.counter { padding: 10px 16px 9px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.counter b { font-size: 15px; font-weight: 500; }
+.counter p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
+
+/* ---- the stream: time buckets, a rail, and items ---- */
+.bucket { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding: 14px 0 6px; display: flex; justify-content: space-between; }
+.bucket.urgent { color: var(--warn); }
+.stream { position: relative; padding-left: var(--rail); }
+.stream::before { content: ""; position: absolute; left: 7px; top: 4px; bottom: 6px; width: 1px; background: var(--line); }
+.item { position: relative; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: none; }
+.item::before { content: ""; position: absolute; left: calc(-1 * var(--rail) + 3px); top: 17px; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.item.due::before { background: var(--warn); }
+.item.now::before { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.item.done::before { background: var(--pos); }
+.item .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.item .what { font-size: 14.5px; font-weight: 500; }
+.item .when { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; font-family: var(--mono); }
+.item .because { font-size: 12.5px; color: var(--ink-2); margin: 3px 0 0; }
+.item .acts { display: flex; gap: 6px; margin-top: 8px; }
+.amt { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.amt.pos { color: var(--pos); }
+.amt.neg { color: var(--neg); }
+.amt.big { font-size: 17px; }
+
+/* ---- actions live on the item, never at the bottom of the screen ---- */
+.act-chip { font-size: 12.5px; padding: 7px 12px; border-radius: var(--r-chip); background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+.act-chip.ghost { background: none; color: var(--accent); }
+.act-chip.quiet { background: none; color: var(--ink-2); border-color: var(--line); }
+
+/* ---- the evidence trail: what the app saw, in the order it saw it ---- */
+.trail { margin: 10px 0 0 2px; padding-left: 14px; border-left: 2px solid var(--line); }
+.trail div { font-size: 12.5px; color: var(--ink-2); padding: 4px 0; }
+.trail b { color: var(--ink); font-weight: 500; }
+.trail .src { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); }
+
+/* ---- a decision, once taken: the record of what was said and what was done ---- */
+.verdict { border: 1px solid var(--line); border-radius: var(--r); padding: 11px 12px; background: var(--surface-2); }
+.verdict .said { font-size: 12.5px; color: var(--ink-2); }
+.verdict .did { font-size: 13.5px; margin-top: 3px; }
+
+/* ---- reference surfaces (the ledger) are tables, not cards ---- */
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { text-align: left; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); font-weight: 400; padding: 10px 0 5px; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; vertical-align: top; }
+.tbl td.r { text-align: right; }
+.tbl .sub { display: block; font-size: 11.5px; color: var(--ink-2); }
+
+/* ---- small parts ---- */
+.flag { font-size: 11px; font-weight: 500; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); }
+.flag.warn { background: var(--warn-wash); color: var(--warn); }
+.flag.ok { background: var(--accent-wash); color: var(--accent); }
+.note { font-size: 12px; color: var(--ink-2); }
+.strip-note { font-size: 12px; color: var(--ink-2); padding: 10px 0 0; border-top: 1px solid var(--line); margin-top: 10px; }
+.field { border-bottom: 1px solid var(--line); padding: 9px 0; }
+.field .k { font-size: 11px; color: var(--ink-2); }
+.field .v { font-size: 15px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+.keypad button { font-family: var(--app); font-size: 21px; padding: 13px 0; border: none; background: var(--surface); color: var(--ink); font-variant-numeric: tabular-nums; }
+.sheet { border-top: 1px solid var(--line); background: var(--surface-2); padding: 12px 16px 14px; }
+.sheet h4 { margin: 0 0 8px; font-size: 14px; font-weight: 500; }
+.bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; display: flex; margin-top: 7px; }
+.bar > i { display: block; height: 100%; background: var(--accent); }
+.bar > i.over { background: var(--warn); }
+.bar > i.soft { background: var(--accent-wash); }
+
+/* ---- navigation: two surfaces and a capture key, not five tabs ---- */
+.base { display: flex; align-items: center; justify-content: space-around; border-top: 1px solid var(--line); padding: 7px 10px 9px; background: var(--surface); }
+.base span { font-size: 11px; color: var(--ink-3); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.base span.on { color: var(--accent); }
+.base i { width: 17px; height: 17px; border-radius: 4px; background: currentColor; opacity: .35; display: block; }
+.base span.on i { opacity: 1; }
+.base .cap { background: var(--accent); color: var(--accent-ink); width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; }

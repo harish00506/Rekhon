@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Personal CFO — v4, the instrument panel</title>
+<!--
+  Why:  v2 and v3 both argue that a personal-finance app should say less. v4 tests the opposite
+        premise, borrowed from the apps this audience already uses every day — Kite, Groww and Coin.
+  What: what v4 takes from each of them and what it refuses to take, the ideology, a coverage matrix,
+        34 screens, and the risks density brings.
+  Result: printed to docs/design/AI_Personal_CFO_v4.pdf. No application code was touched.
+  Changelog: 2026-10-17 — Created.
+-->
+<style>
+@page { size: A4; margin: 13mm 13mm 15mm; }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10pt; line-height: 1.45; color: #15201d; margin: 0; }
+h1, h2, h3, h4, .sans { font-family: "DejaVu Sans", Helvetica, sans-serif; }
+h1 { font-size: 27pt; color: #00494e; margin: 0 0 8pt; line-height: 1.1; }
+h2 { font-size: 15pt; color: #00494e; margin: 0 0 3pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #00494e; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 9pt 0 3pt; break-after: avoid; }
+h4 { font-size: 9.5pt; margin: 7pt 0 2pt; color: #00494e; break-after: avoid; }
+p { margin: 0 0 6pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 7pt 13pt; padding: 0; }
+li { margin-bottom: 3.5pt; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.4pt; background: #eef3f2; padding: 0 2px; }
+b.lead { font-weight: 700; }
+.cover { break-after: page; padding-top: 40mm; }
+.cover .sub { font-size: 12.5pt; color: #37514b; }
+.cover .meta { margin-top: 18mm; font-size: 9pt; color: #4e6160; }
+section { break-before: page; }
+section.flow { break-before: auto; }
+.where { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.5pt; color: #4e6160; margin: 0 0 7pt; }
+.pair { display: flex; gap: 6mm; justify-content: center; margin: 0 0 7pt; break-inside: avoid; }
+.pair figure { margin: 0; text-align: center; }
+.pair img { height: 128mm; border: 0.5pt solid #c8d8d4; background: #fff; }
+.pair.one img { height: 142mm; }
+.pair figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.5pt; color: #4e6160; margin-top: 3pt; max-width: 62mm; }
+.cols { display: flex; gap: 6mm; }
+.cols > div { flex: 1; }
+.cols li { font-size: 9pt; line-height: 1.4; }
+.rule { background: #f3f7f6; border-left: 2pt solid #00696e; padding: 5pt 7pt; font-size: 9pt; margin: 6pt 0; break-inside: avoid; }
+.warnbox { background: #fbeedd; border-left: 2pt solid #8a5000; padding: 5pt 7pt; font-size: 9pt; margin: 6pt 0; break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 0 0 8pt; break-inside: avoid; }
+th, td { border: 0.5pt solid #c8d8d4; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: #e7efed; font-family: "DejaVu Sans", Helvetica, sans-serif; }
+.strip { display: flex; gap: 5mm; justify-content: center; margin: 6pt 0 8pt; break-inside: avoid; }
+.strip figure { margin: 0; text-align: center; }
+.strip img { height: 112mm; border: 0.5pt solid #c8d8d4; }
+.strip figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8pt; color: #4e6160; margin-top: 3pt; width: 52mm; }
+
+.quad { display: flex; gap: 3.5mm; justify-content: center; align-items: flex-end; margin: 0 0 6pt; break-inside: avoid; }
+.quad figure { margin: 0; text-align: center; }
+.quad img { border: 0.5pt solid #c8d8d4; background: #fff; }
+.quad img.sm { height: 82mm; }
+.quad img.lg { height: 112mm; }
+.quad figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 7.6pt; color: #4e6160; margin-top: 3pt; width: 40mm; }
+.quad figure.lead figcaption { width: 52mm; font-size: 8.4pt; }
+.deltas { background: #f3f7f6; border-left: 2pt solid #00696e; padding: 5pt 7pt; font-size: 9pt; margin: 0 0 7pt; break-inside: avoid; }
+.deltas div { margin-bottom: 2pt; }
+.deltas b { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 8.4pt; color: #00494e; }
+.four { display: flex; gap: 3.5mm; justify-content: center; margin: 0 0 7pt; break-inside: avoid; }
+.four figure { margin: 0; text-align: center; }
+.four img { height: 96mm; border: 0.5pt solid #c8d8d4; background: #fff; }
+.four figcaption { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 7.8pt; color: #4e6160; margin-top: 3pt; width: 42mm; }
+.fourcols { display: flex; gap: 4mm; }
+.fourcols > div { flex: 1; }
+.fourcols h4 { margin-top: 0; }
+.fourcols p { font-size: 8.4pt; line-height: 1.35; }
+</style>
+</head>
+<body>
+
+<section class="cover flow">
+  <h1>AI Personal CFO<br>v4 — the instrument panel</h1>
+  <p class="sub">A third premise, borrowed from the apps this audience already opens every day:
+     Kite, Groww and Coin. Dense, tabular, charted, and one tap from the action.</p>
+  <p class="meta">
+    Against: <code>AI_Personal_CFO_redesign.pdf</code> (v2 — one answer per screen) and
+    <code>AI_Personal_CFO_v3.pdf</code> (v3 — a queue of decisions).<br>
+    Mockups: <code>docs/design/redesign-v4/mockups/</code> · rendered to <code>shots/</code>.<br>
+    <b>34 screens: all 25 the app ships, plus nine these apps have and this one is missing.</b><br>
+    <b>No application code was changed to produce this.</b>
+  </p>
+</section>
+
+<section class="flow">
+  <h2>What v4 borrows, and what it refuses to</h2>
+  <p>Kite, Groww and Coin are the apps an Indian user with money already has on their phone. They have
+     taught this audience a vocabulary — a watchlist, a time range under a chart, right-aligned tabular
+     figures, a sticky action bar — and a design that ignores it is making its users learn twice.</p>
+  <table>
+    <tr><th style="width:24mm">App</th><th>What it is good at</th><th style="width:62mm">What v4 takes</th></tr>
+    <tr><td><b>Kite</b></td><td>Density without clutter. A watchlist you curate. Numbers that line up in
+      columns. Search that reaches everything. Chrome that gets out of the way.</td>
+      <td>The watchlist as the home screen's second half, tabular right-aligned figures, instant
+      search, and a status line that states freshness instead of decorating.</td></tr>
+    <tr><td><b>Groww</b></td><td>Approachability. A KPI block with its change. Charts with range tabs.
+      A sticky action bar. Plain-language labels.</td>
+      <td>The KPI block, the range control under every chart, the sticky action, and the habit of
+      naming the likely answer before asking the question.</td></tr>
+    <tr><td><b>Coin</b></td><td>Lists that scale. Value and return on one row. Lots and cost basis one
+      level down. Statements that are easy to produce.</td>
+      <td>The account and holding row, the lots beneath a holding, and a Reports tab with a real
+      monthly statement.</td></tr>
+  </table>
+  <h3>What it refuses to take</h3>
+  <ul>
+    <li><b class="lead">Their colours.</b> Borrowing another product's brand palette is a brand and legal
+      question, not a design one — and this repository needs an ADR to change the seed at all. v4 uses the
+      app's own tokens, unchanged from v2 and v3. What it borrows is behaviour, which is where those apps
+      are actually good.</li>
+    <li><b class="lead">The pressure.</b> No streaks, no badges, no &ldquo;others are buying this&rdquo;, no
+      red-dot nudges, no discovery feed. Those exist to increase trading frequency; this app has nothing to
+      sell and a rule (P-07) that forbids pushing a decision.</li>
+    <li><b class="lead">The green-is-good reflex.</b> In a broker app every red number is bad news. Here a
+      red number is often just an expense, so the semantic roles keep their meaning — a sign or a word
+      always travels with the colour.</li>
+    <li><b class="lead">Infinite scroll.</b> Every list in v4 ends, and most of them say what they total.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>The ideology — the instrument panel</h2>
+  <p>v2 says the app should answer one question per screen. v3 says it should hold one queue of decisions.
+     <b>v4 says the app is an instrument its owner learns to read</b> — and that someone who opens it three
+     times a week will, given columns that line up and controls that stay put.</p>
+  <table>
+    <tr><th style="width:30mm"></th><th>v2 — one answer</th><th>v3 — forward ledger</th><th>v4 — instrument</th></tr>
+    <tr><td><b>Home leads with</b></td><td>a figure and its meaning</td><td>what needs a decision</td><td>a KPI block, a chart, and a watchlist you chose</td></tr>
+    <tr><td><b>Density</b></td><td>low, deliberately</td><td>medium, rows</td><td>high — tables, sparklines, right-aligned columns</td></tr>
+    <tr><td><b>Navigation</b></td><td>five topic tabs</td><td>two surfaces + capture</td><td>five tabs + search + a long-press sheet</td></tr>
+    <tr><td><b>Time</b></td><td>this month</td><td>deadlines</td><td>a range control on anything with history</td></tr>
+    <tr><td><b>Charts</b></td><td>one pace bar</td><td>bars only</td><td>first-class: net worth, portfolio, spending, sparklines</td></tr>
+    <tr><td><b>Who decides what matters</b></td><td>the designer</td><td>the engines</td><td><b>the user</b>, through the watchlist</td></tr>
+    <tr><td><b>Best for</b></td><td>a user who checks occasionally</td><td>a user who wants to be told</td><td>a user who wants to look</td></tr>
+  </table>
+  <h3>Five rules v4 adds</h3>
+  <ul>
+    <li><b class="lead">Every figure carries its window.</b> &ldquo;+&#8377;41,250&rdquo; means nothing without
+      &ldquo;30d&rdquo; beside it, and every KPI in v4 states the period it measures.</li>
+    <li><b class="lead">Numbers right, names left, tabular always.</b> A column of amounts is only scannable
+      when the digits line up — <code>MoneyFormatter</code> already produces this; the layout has to respect it.</li>
+    <li><b class="lead">A chart never carries a fact alone.</b> Every series has its figures in text nearby,
+      because a chart is unreadable in the privacy blur, at 200% font, and to a screen reader.</li>
+    <li><b class="lead">One sticky action per screen.</b> Groww's pattern: the decision is always in the same
+      place, always reachable with a thumb, and never duplicated in the content.</li>
+    <li><b class="lead">Freshness in the chrome.</b> <code>all local · updated 09:12</code>, or
+      <code>prices 2 days old</code>. An instrument states when it last read.</li>
+  </ul>
+  <div class="strip">
+    <figure><img src="shots/home-dark.png"><figcaption>Home, dark — the Kite reading. Same tokens as v2 and v3</figcaption></figure>
+    <figure><img src="shots/performance-dark.png"><figcaption>Portfolio, dark — value, XIRR, range, sparklines</figcaption></figure>
+    <figure><img src="shots/analysis-dark.png"><figcaption>Where it went, dark — the chart marks the festival week</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Coverage — all 25 shipped screens, plus nine</h2>
+  <p>v4 answers every screen the app ships, and adds the nine that Kite, Groww and Coin have taught users
+     to expect and this app does not have.</p>
+  <table>
+    <tr><th style="width:52mm">Shipped screen (v1)</th><th style="width:30mm">v4 screen</th><th>What changes most</th></tr>
+    <tr><td>1. Onboarding</td><td><code>onboarding</code></td><td>the promise is a KPI and the three questions are a table with what each is used for</td></tr><tr><td>2. App lock</td><td><code>lock</code></td><td>same keypad, with the lock state in the KPI block</td></tr><tr><td>3. Dashboard</td><td><code>home</code></td><td>the derivation moves behind <i>why</i> and the screen gains a chart</td></tr><tr><td>4. Order of operations</td><td><code>order</code></td><td>eight steps become a ranked table with amounts and state badges</td></tr><tr><td>5. Add transaction</td><td><code>add</code></td><td>amount-first keypad with a sticky Save and a recall line</td></tr><tr><td>6. Transactions</td><td><code>txns</code></td><td>out/in KPIs above a day-grouped table with right-aligned amounts</td></tr><tr><td>7. Receipt review</td><td><code>receipt</code></td><td>the read total is a KPI and the duplicate is a banner in the warning tone</td></tr><tr><td>8. Bank-alert drafts</td><td><code>sms</code></td><td>confidence becomes a percentage and the month's accepted count is shown</td></tr><tr><td>9. Categories</td><td><code>categories</code></td><td>adds this month's spend per category and filter chips by nature</td></tr><tr><td>10. Accounts</td><td><code>accounts</code></td><td>net worth gains its change and the list gains filter chips</td></tr><tr><td>11. Account editor</td><td><code>accountEditor</code></td><td>the derived EMI is the KPI and the terms are rows</td></tr><tr><td>12. Holdings</td><td><code>holdings</code></td><td>value and gain become two KPIs and the lots behind a holding are shown</td></tr><tr><td>13. Allocation</td><td><code>allocation</code></td><td>a proportion bar with a table of shares and values, and a sticky action</td></tr><tr><td>14. Budgets</td><td><code>budgets</code></td><td>adds the projection as a column and the suggestion into the same list</td></tr><tr><td>15. Goals</td><td><code>goals</code></td><td>each goal shows what it gets against what it wants, with the fund in the same table</td></tr><tr><td>16. Goal detail</td><td><code>goalDetail</code></td><td>the three ways become a table with their effect</td></tr><tr><td>17. Emergency fund</td><td><code>emergency</code></td><td>the three inputs behind the target become a table</td></tr><tr><td>18. Purchase advisor</td><td><code>advisor</code></td><td>the seven checks become a table and the three actions a sticky bar</td></tr><tr><td>19. Simulators</td><td><code>simulators</code></td><td>two tiles plus a table of what the comparison assumes</td></tr><tr><td>20. Opportunity</td><td><code>opportunity</code></td><td>the capacity verdict sits in the KPI block beside the score</td></tr><tr><td>21. Vehicles</td><td><code>vehicles</code></td><td>next service and cost become two KPIs and your logs are shown as evidence</td></tr><tr><td>22. Assistant</td><td><code>ask</code></td><td>the trace is monospace and the answer carries actions</td></tr><tr><td>23. Settings</td><td><code>settings</code></td><td>the money plan becomes the KPI and state sits in a right-hand column</td></tr><tr><td>24. Consents</td><td><code>consents</code></td><td>purpose, dates and consequence per row, plus a row for what is never collected</td></tr><tr><td>25. Erase everything</td><td><code>erase</code></td><td>counts as the figure, the caveat in the warning tone, one destructive action</td></tr>
+  </table>
+  <table>
+    <tr><th style="width:30mm">New in v4</th><th>Why it exists</th></tr>
+    <tr><td><b>watchlist</b></td><td>The home screen's second half, curated by the user — the one place they decide what matters.</td></tr>
+    <tr><td><b>account</b></td><td>A per-account screen. v1 can add a credit card and compute its cycle, but has nowhere to show one.</td></tr>
+    <tr><td><b>performance</b></td><td>The portfolio over time, with ranges. v1 has holdings and a return but no shape.</td></tr>
+    <tr><td><b>analysis</b></td><td>&ldquo;Where did it go?&rdquo; — the second question every finance app is asked, and one v1 cannot answer in a picture.</td></tr>
+    <tr><td><b>search</b></td><td>One box over the whole ledger, on device. v1 searches transactions only.</td></tr>
+    <tr><td><b>alerts</b></td><td>An inbox for the notification engine. Today an alert you missed is gone.</td></tr>
+    <tr><td><b>reports</b></td><td>Statements, the need/want/invest split, a tax draft, the §33 export — in one place.</td></tr>
+    <tr><td><b>quickactions</b></td><td>A long-press sheet: six paths from anywhere, none of which move money.</td></tr>
+    <tr><td><b>help</b></td><td>The promises, stated in the user's language, on device.</td></tr>
+  </table>
+  <div class="rule"><b>Three designs, one shipped app.</b> v2, v3 and v4 each answer all 25 shipped screens.
+    They differ in what they ask of the user: v2 asks them to read one answer, v3 asks them to clear a
+    queue, v4 asks them to learn an instrument. The last section says how to choose.</div>
+</section>
+
+<section>
+  <h2>The ladder — v1 to v4, screen by screen</h2>
+  <p>Each proposal has to answer the ones before it. This table is the whole argument in one page: what
+     v2 changed from the shipped app, what v3 changed from v2, and what v4 changes from both. Every screen
+     section that follows shows all four designs side by side and repeats its own row.</p>
+  <table>
+    <tr><th style="width:28mm">Screen</th><th>v2, from v1</th><th>v3, from v2</th><th>v4, from v2 and v3</th></tr>
+    <tr><td>Onboarding</td><td>the pledge becomes a preview of the queue the user will actually meet</td><td>three questions instead of four steps, and the empty state is part of the pitch</td><td>says what each answer is used for, and that changing one tells you what moved; and against v3, no queue to preview, so it shows the questions themselves</td></tr><tr><td>App lock</td><td>the PIN text field becomes dots and a keypad that cannot be covered by the keyboard</td><td>same fix, in v3's chrome: the tries-left warning sits in the counter line</td><td>identical in substance — none of the three disagrees about this screen; and against v3, identical in substance; only the chrome differs</td></tr><tr><td>Dashboard</td><td>the fourteen navigation rows and the six derivation lines are gone</td><td>the figure stops leading: what needs a decision does</td><td>adds a net-worth chart with ranges and a watchlist the user pins; and against v3, keeps the queue off the home screen; the watchlist is curated, not computed</td></tr><tr><td>Order of operations</td><td>eight stacked cards become a rail with a state and an amount per step</td><td>the same list idiom as everything else, rather than a shape used once</td><td>denser: the suggested amount is a column, not a sentence; and against v3, a table rather than a rail, because nothing here is time-ordered</td></tr><tr><td>Add transaction</td><td>amount-first with its own keypad; no system keyboard, no ragged buttons</td><td>identical in substance; capture is a key in the bar rather than a tab</td><td>adds the recall line — the classifier's existing output, where it saves a tap; and against v3, same screen; v4 keeps it as a destination rather than a bar key</td></tr><tr><td>Transactions</td><td>day totals become structure and the per-row delete icon is gone</td><td>a table rather than cards, because the ledger is reference material</td><td>adds filter chips and the month's two totals above the list; and against v3, adds the KPIs and filters; v3 keeps the surface deliberately plain</td></tr><tr><td>Receipt review</td><td>the duplicate warning rises above the fields and merge becomes the primary</td><td>the duplicate becomes an item with its own two actions</td><td>same decision, in the denser chrome, with the fields as rows; and against v3, a banner rather than an item, because v4 has no queue to add it to</td></tr><tr><td>Bank-alert drafts</td><td>drafts get per-draft actions and the unsure one says why</td><td>drafts join the single queue instead of living on their own screen</td><td>adds the percentage and the running count; v2 states confidence as a word; and against v3, stays a destination rather than an item on Now</td></tr><tr><td>Categories</td><td>nature becomes visible on every row</td><td>adds transaction counts, so the taxonomy can be audited</td><td>adds the amounts; v2 shows structure only; and against v3, adds amounts to v3's counts</td></tr><tr><td>Accounts</td><td>the four buttons per row are gone and the rows group into own/owe</td><td>tables rather than cards, and the surface states that it never asks for a decision</td><td>adds the 30-day change, filters, and the engine reading per row; and against v3, adds filters and the change; v3's version is deliberately quieter</td></tr><tr><td>Account editor</td><td>the EMI the terms produce leads the screen</td><td>adds where this account shows up next — a dated claim, a step in the order</td><td>same idea; the split of the first payment is shown beside it; and against v3, same as v3, minus the trail, plus the first-payment split</td></tr><tr><td>Holdings</td><td>price age moves into the chrome and an unpriced holding says so</td><td>the §11.1 disclaimer moves into the trail rather than sitting as a banner</td><td>adds the lots, which no other version reaches; and against v3, adds the lots and the KPI split</td></tr><tr><td>Allocation</td><td>the split is drawn and the flag carries its rule</td><td>a bar and a table instead of a donut, and the cap becomes editable</td><td>drops the donut for a bar that holds at 200% font; and against v3, same bar-and-table; v4 puts the cap control in the sticky bar</td></tr><tr><td>Budgets</td><td>pace is drawn once per envelope instead of described three times</td><td>states its relationship to the queue: the alert lives on Now, this is where you plan</td><td>adds the right-hand projection column; and against v3, adds the projection column; v3 keeps it in the sentence</td></tr><tr><td>Goals</td><td>ten lines of prose per goal become a row, a bar and a pill</td><td>goals are claims in priority order, not progress cards</td><td>adds the emergency fund as a competing row and the monthly share as a column; and against v3, same ordering idea, drawn as a table with shares</td></tr><tr><td>Goal detail</td><td>the evidenced/claimed split is drawn and named</td><td>the gap becomes a decision with three ways to close it</td><td>adds the options table; v2 states the gap in a sentence; and against v3, the same three options, with their effect as a column</td></tr><tr><td>Emergency fund</td><td>months of cover lead instead of the target amount</td><td>the coach line becomes an item that names what it displaces</td><td>adds the inputs as a table rather than a disclosure; and against v3, same inputs; v4 shows them open, v3 keeps them in the trail</td></tr><tr><td>Purchase advisor</td><td>what the purchase leaves becomes the figure; the verdict is a chip</td><td>adds the record: whatever you choose goes into Settled</td><td>adds the sticky bar so the decision is always reachable; and against v3, same three actions; v4 pins them, v3 lists them under the checks</td></tr><tr><td>Simulators</td><td>both sides and the gap lead, with the flip rate stated</td><td>a table rather than two cards, and the assumptions become chips</td><td>adds the assumptions table naming which numbers are yours; and against v3, adds the tiles and the assumption sourcing</td></tr><tr><td>Opportunity</td><td>the score is out of what was possible and the gates are visible</td><td>adds a reminder action — leave with a condition rather than a feeling</td><td>raises the failing gate into the headline block; and against v3, same framing; v4 puts the verdict beside the score instead of below it</td></tr><tr><td>Vehicles</td><td>the prediction carries its basis and overdue is a word with a number</td><td>the overdue renewal is the same object as the item on Now</td><td>adds the logs, which v2 keeps in a disclosure; and against v3, adds the logs table; v3 keeps them in the trail</td></tr><tr><td>Assistant</td><td>a conversation layout with the composer pinned and the trace on the answer</td><td>an answer can become an item, and only the user files it</td><td>adds actions on the answer: remind me, add to buy list; and against v3, same actions; v4 types the trace as machine output</td></tr><tr><td>Settings</td><td>grouped by what each control changes, with the backup warning where it is acted on</td><td>tables, with every state visible without opening a row</td><td>adds the state column and the alerts summary; and against v3, the same tables; v4 adds export and alerts rows</td></tr><tr><td>Consents</td><td>each row gains what stops if it is withdrawn, beside the switch</td><td>each consent becomes an item with its action inline</td><td>adds the never-collected row — stating what the app does not do; and against v3, adds the never-collected row to v3's shape</td></tr><tr><td>Erase everything</td><td>the scope is counted and the caveat is the loudest thing on the screen</td><td>the count includes the settled decisions v3 itself created</td><td>same scope; v4 puts the counts in the KPI block; and against v3, same as v3, including the settled-decision count</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Four ways &middot; The home screen</h2>
+  <p class="where">The same shipped screen, answered by three different premises. Same colour tokens throughout.</p>
+  <div class="four">
+    <figure><img src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DashboardScreenshotTest_loaded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure>
+    <figure><img src="../redesign/shots/today.png"><figcaption><b>v2</b> &mdash; one answer</figcaption></figure>
+    <figure><img src="../redesign-v3/shots/now.png"><figcaption><b>v3</b> &mdash; the queue</figcaption></figure>
+    <figure><img src="shots/home.png"><figcaption><b>v4</b> &mdash; the instrument</figcaption></figure>
+  </div>
+  <div class="fourcols">
+    <div><h4>v1 does</h4><p>Puts everything the state knows at one weight, then fourteen navigation rows — so the home screen became the app's directory.</p></div>
+    <div><h4>v2 is best at</h4><p>Comprehension. One figure, one meaning line, one pace bar: a user who opens the app to check a number is done in two seconds.</p></div>
+    <div><h4>v3 is best at</h4><p>Acting. Four decisions are one tap each from the first screen, and the screen can be empty — which a dashboard never is.</p></div>
+    <div><h4>v4 is best at</h4><p>Looking. A KPI block with its window, a net-worth chart with ranges, and a watchlist the user curates — the only version where they choose what home holds.</p></div>
+  </div>
+  <div class="rule"><b>The honest split:</b> v2 for the user who checks, v3 for the user who wants to be told, v4 for the user who wants to look. All three beat v1, which does all three jobs at one weight and therefore none of them.</div>
+</section>
+
+<section>
+  <h2>Four ways &middot; A budget going over</h2>
+  <p class="where">The same shipped screen, answered by three different premises. Same colour tokens throughout.</p>
+  <div class="four">
+    <figure><img src="../../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure>
+    <figure><img src="../redesign/shots/budgets.png"><figcaption><b>v2</b> &mdash; one answer</figcaption></figure>
+    <figure><img src="../redesign-v3/shots/item-budget.png"><figcaption><b>v3</b> &mdash; the queue</figcaption></figure>
+    <figure><img src="shots/budgets.png"><figcaption><b>v4</b> &mdash; the instrument</figcaption></figure>
+  </div>
+  <div class="fourcols">
+    <div><h4>v1 does</h4><p>Six envelopes as prose with two buttons each; the band is a word in the body text and there is no bar at all.</p></div>
+    <div><h4>v2 is best at</h4><p>Planning. All six envelopes with their pace bars, so the shape of the month is visible at once.</p></div>
+    <div><h4>v3 is best at</h4><p>Resolving. The envelope that broke becomes an item with two named outcomes and a <i>stop flagging this</i>.</p></div>
+    <div><h4>v4 is best at</h4><p>Comparing. The same pace bar plus a projection column, so the envelopes can be read as a table of outcomes.</p></div>
+  </div>
+  <div class="rule"><b>These are compatible.</b> v3's item and v4's table answer different moments — the alert and the review — and a built app could have both, which is what the closing section means by the hybrid.</div>
+</section>
+
+<section>
+  <h2>Four ways &middot; Accounts</h2>
+  <p class="where">The same shipped screen, answered by three different premises. Same colour tokens throughout.</p>
+  <div class="four">
+    <figure><img src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_loaded_light.png"><figcaption><b>v1</b> &mdash; ships today</figcaption></figure>
+    <figure><img src="../redesign/shots/money.png"><figcaption><b>v2</b> &mdash; one answer</figcaption></figure>
+    <figure><img src="../redesign-v3/shots/ledger.png"><figcaption><b>v3</b> &mdash; the queue</figcaption></figure>
+    <figure><img src="shots/accounts.png"><figcaption><b>v4</b> &mdash; the instrument</figcaption></figure>
+  </div>
+  <div class="fourcols">
+    <div><h4>v1 does</h4><p>Four full-width buttons on every row — Edit, Reconcile, Close, Delete — which is the densest thing in the shipped app and the clearest Material violation.</p></div>
+    <div><h4>v2 is best at</h4><p>Teaching. Cards give each account room, so a card's cycle and a loan's interest split read as a small story.</p></div>
+    <div><h4>v3 is best at</h4><p>Restraint. Tables that state they never ask for a decision, so the reference surface stays quiet.</p></div>
+    <div><h4>v4 is best at</h4><p>Scale. Tables plus filters plus the engine's reading per row, with net worth's 30-day change above them.</p></div>
+  </div>
+  <div class="rule"><b>Scale decides this one.</b> At three accounts v2 reads best; at twenty, v3 and v4's tables are the only ones that still work, and v4 is the only one with filters.</div>
+</section>
+
+<section>
+  <h2>1 &middot; Dashboard</h2>
+  <p class="where">replaces the dashboard · Kite's watchlist, Groww's KPI block</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DashboardScreenshotTest_loaded_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/today.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/now.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/home.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the derivation moves behind <i>why</i> and the screen gains a chart</div><div><b>v4 vs v2:</b> adds a net-worth chart with ranges and a watchlist the user pins</div><div><b>v4 vs v3:</b> keeps the queue off the home screen; the watchlist is curated, not computed</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>A KPI block — safe-to-spend with its meaning line, then net worth and the month side by side, each with its change and the window it is measured over.</li><li>A net-worth chart with 1M / 6M / 1Y / ALL, the control every one of these apps puts under a chart.</li><li>A <b>watchlist</b>: four rows the user pinned, each with a sparkline and the figure that matters.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Kite's home is a watchlist because a trader's attention is a short list they chose. The same is true of money: the card due Friday, the budget running hot, the fund. v1 and v2 both decide for the user what the home screen holds; v4 lets them pin it.</li><li>A time range turns one number into a trend for free — the engines already store daily net-worth snapshots, so this is a chart over data the app has and does not show.</li><li>The sparkline is the cheapest honest chart: direction and shape, no axis, no claim of precision.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>2 &middot; Watchlist</h2>
+  <p class="where">new · Kite's watchlist, made editable</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/watchlist.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> No counterpart anywhere. v2 and v3 both decide what the home screen holds; this is the only design that lets the user decide.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Pin or unpin anything the engines produce: liabilities, budgets, goals, holdings, predictions.</li><li>Each pinned row states its own alert policy — <i>alerts at 80% and 100%</i>, <i>3 days before due</i>, <i>no alerts</i>.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>A home screen somebody can arrange is a home screen they return to. This is the one place in v4 where the user, not an engine, decides what is important.</li><li>Putting the alert policy on the row is how the watchlist and the notification engine (§17.2, AI-NTF) stay one idea instead of two settings screens.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>3 &middot; Accounts</h2>
+  <p class="where">Money tab · Coin's list clarity</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_loaded_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/money.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/ledger.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/accounts.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> net worth gains its change and the list gains filter chips</div><div><b>v4 vs v2:</b> adds the 30-day change, filters, and the engine reading per row</div><div><b>v4 vs v3:</b> adds filters and the change; v3's version is deliberately quieter</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Net worth with its 30-day change, then <b>You own</b> and <b>You owe</b> as two tables.</li><li>Filter chips across the top: bank, cards, loans, investments, assets.</li><li>Each row carries the engine's reading — utilisation, XIRR, a cap breach — as a sub-line.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Coin lists funds as rows with value and return and nothing else; it scales to fifty holdings without a redesign. Cards do not.</li><li>Chips are filters, not navigation — the distinction v2's skill draws, and the one broker apps hold to.</li><li>The sub-line is where v1's four buttons per row went: the row opens the account, and the actions live there.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>4 &middot; Account</h2>
+  <p class="where">new · the per-account screen v1 never had</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/account.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> No counterpart in v1, v2 or v3 — none of them has a per-account screen, so none of them can price what the minimum payment costs.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Outstanding, cycle, limit used, and what the minimum payment would cost in interest.</li><li>This cycle's transactions beneath it, and a sticky <b>Pay in full</b>.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>v1 can add a credit card and compute its cycle, but there is no screen for one card — the user sees a row on a list and an item in a forecast. This is the missing destination.</li><li>&#8377;497 is the number that decides this, and no screen in v1 shows it. A card screen that does not price the minimum payment is a card screen that lets you make the expensive choice by accident.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>5 &middot; Transactions</h2>
+  <p class="where">Money tab · Kite's order book</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_TransactionsScreenshotTest_loaded_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/txns.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/txns.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/txns.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> out/in KPIs above a day-grouped table with right-aligned amounts</div><div><b>v4 vs v2:</b> adds filter chips and the month's two totals above the list</div><div><b>v4 vs v3:</b> adds the KPIs and filters; v3 keeps the surface deliberately plain</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Out and in for the month as two KPIs, then filter chips, then day-grouped rows with their day totals.</li><li>Right-aligned tabular amounts, so the column scans vertically.</li><li><i>From an alert</i> is a badge on the row, not a separate screen.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>An order book is a dense list people read fluently because the numbers line up. Money has the same shape and v1 renders it with a delete icon on every row.</li><li>Filters belong where the list is. v1 hides them in a sheet; Kite and Groww keep them one tap above the data.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>6 &middot; Add transaction</h2>
+  <p class="where">Groww's amount-first sheet</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_AddTransactionScreenshotTest_filled_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/add.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/capture.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/add.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> amount-first keypad with a sticky Save and a recall line</div><div><b>v4 vs v2:</b> adds the recall line — the classifier's existing output, where it saves a tap</div><div><b>v4 vs v3:</b> same screen; v4 keeps it as a destination rather than a bar key</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Expense / income / transfer as chips, a large tabular amount, a keypad, and a sticky Save.</li><li>A line recalls what this amount was tagged last time.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>This is the one screen where all three ideologies agree, and v2 argued it fully: the keypad is the screen, and FR-TXN-002's three-tap budget is a layout constraint.</li><li>The recall line is Groww's habit of showing the likely answer before asking the question. It is the classifier's existing output, placed where it saves a tap.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>7 &middot; Search</h2>
+  <p class="where">new · Kite's instant search</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/search.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> No counterpart. v1 searches transactions only; v2 and v3 kept that, so everything else is reachable only by remembering where it lives.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>One box over transactions, accounts, categories, merchant rules and help.</li><li>Results grouped, with a total — <i>14 matches, &#8377;8,420 this year</i> — and a route into the filtered list.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Kite's search is the fastest path in the app and the reason its navigation can stay thin. v1 has search inside the transactions screen only, so everything else is reachable only by remembering where it lives.</li><li>Searching your own ledger on-device is also the privacy argument made concrete: the fastest feature in the app sends nothing anywhere.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>8 &middot; Performance</h2>
+  <p class="where">new · Coin's portfolio screen</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/performance.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> No counterpart. v2 and v3 both show holdings and a return; neither shows the portfolio's shape over time.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Value, gain and XIRR in one block; a chart with 1M / 6M / 1Y / 3Y / ALL; holdings with sparklines.</li><li>The invested figure sits beside the current value, so the gain is checkable by subtraction.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>v1 shows holdings and a return but never the portfolio's shape over time, which is the first thing anyone opening an investment screen looks for.</li><li>Coin's discipline: the return is money-weighted and the screen says so, because a simple percentage flatters a SIP.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>9 &middot; Holdings</h2>
+  <p class="where">Coin's fund rows</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_loaded_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/holdings.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/holdings.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/holdings.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> value and gain become two KPIs and the lots behind a holding are shown</div><div><b>v4 vs v2:</b> adds the lots, which no other version reaches</div><div><b>v4 vs v3:</b> adds the lots and the KPI split</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Value and gain as two KPIs, then holdings, then the lots that make up one holding.</li><li>An unpriced holding says so and asks for a price rather than showing a zero.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Lots are what let a user check a cost basis, and v1 keeps them one level deeper than anyone looks.</li><li>Price age in the status line, because it qualifies every figure on the screen (P-03).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>10 &middot; Allocation</h2>
+  <p class="where">a proportion bar, not a donut</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AllocationScreenshotTest_flagged_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/allocation.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/allocation.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/allocation.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> a proportion bar with a table of shares and values, and a sticky action</div><div><b>v4 vs v2:</b> drops the donut for a bar that holds at 200% font</div><div><b>v4 vs v3:</b> same bar-and-table; v4 puts the cap control in the sticky bar</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>One stacked bar, a table of shares and values, and the cap breach stated under it with its rule.</li><li>A sticky <b>Change the cap</b>, because the threshold is the app's opinion.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Broker apps draw allocation as a bar with a table, not a pie, because the numbers are the point and a bar holds its meaning at 200% font.</li><li>Handing over the cap is P-07 applied to a threshold: the app may flag, the user decides what counts as too much.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>11 &middot; Budgets</h2>
+  <p class="where">Plan tab · Groww's progress rows</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/budgets.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/budgets.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/budgets.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> adds the projection as a column and the suggestion into the same list</div><div><b>v4 vs v2:</b> adds the right-hand projection column</div><div><b>v4 vs v3:</b> adds the projection column; v3 keeps it in the sentence</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Planned, left, and where the month lands as one KPI; each envelope a row with a pace bar and its projection.</li><li>An unbudgeted category appears in the same list as a suggestion with its own action.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>v2's pace bar, unchanged — it was right. What v4 adds is the projection in the right-hand column, so the list can be read as a table of outcomes.</li><li>Suggestions in the list rather than on a card: budgeting happens in one place, in one idiom.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>12 &middot; Goals</h2>
+  <p class="where">Plan tab · progress with a split</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/goals.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/goals.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/goals.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> each goal shows what it gets against what it wants, with the fund in the same table</div><div><b>v4 vs v2:</b> adds the emergency fund as a competing row and the monthly share as a column</div><div><b>v4 vs v3:</b> same ordering idea, drawn as a table with shares</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Spare per month as the KPI with what the goals want of it; each goal a row with its bar, its share and its date.</li><li>The emergency fund sits in the same list, marked as paid first.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Showing the emergency fund as a goal is the honest version of §36: it competes for the same rupee, so it belongs in the same table.</li><li>Right-aligned <i>&#8377;15,000/mo</i> against <i>20%</i> lets the user compare what each goal gets without reading a sentence per goal.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>13 &middot; Goal detail</h2>
+  <p class="where">the gap as a table of options</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalDetailScreenshotTest_partlyEvidenced_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/goalDetail.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/goalDetail.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/goalDetail.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the three ways become a table with their effect</div><div><b>v4 vs v2:</b> adds the options table; v2 states the gap in a sentence</div><div><b>v4 vs v3:</b> the same three options, with their effect as a column</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Saved, target and date in the KPI; a split bar for linked money versus the user's own note.</li><li><b>Ways to close the gap</b> as three rows with their effect, then the linked movements.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>v1 states the gap in prose; the three ways to close it are what a person actually chooses between, so they become a table with consequences.</li><li>The split bar keeps issue 7.4's distinction, with both halves named in words.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>14 &middot; Emergency fund</h2>
+  <p class="where">months first, then the arithmetic</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/emergencyfund/src/test/snapshots/images/com.aicfo.feature.emergencyfund_EmergencyFundScreenshotTest_partFunded_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/emergency.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/emergency.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/emergency.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the three inputs behind the target become a table</div><div><b>v4 vs v2:</b> adds the inputs as a table rather than a disclosure</div><div><b>v4 vs v3:</b> same inputs; v4 shows them open, v3 keeps them in the trail</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Months of cover as the figure; the three inputs that built the target as a table.</li><li>A sticky action that turns the coach line into a standing claim, and says what it displaces.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>§10.1 wants every figure linked to its evidence. A table of inputs is the densest honest form of that, and it reads the same way as every other list in v4.</li><li>Naming the cost — the trip slips two months — is what makes the suggestion acceptable rather than glib.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>15 &middot; Order of operations</h2>
+  <p class="where">§36 as a ranked table</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_OrderOfOperationsScreenshotTest_cardDebt_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/order.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/order.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/order.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> eight steps become a ranked table with amounts and state badges</div><div><b>v4 vs v2:</b> denser: the suggested amount is a column, not a sentence</div><div><b>v4 vs v3:</b> a table rather than a rail, because nothing here is time-ordered</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Spare for the month, then eight steps as rows with the suggested amount and a state badge.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>A waterfall is a ranking, and a ranking is a table. Kite's order book taught users to read exactly this shape.</li><li>The badge carries the word; the amount carries the claim. Nothing is conveyed by colour alone.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>16 &middot; Purchase advisor</h2>
+  <p class="where">the verdict as a badge, the money as the figure</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/advisor/src/test/snapshots/images/com.aicfo.feature.advisor_AdvisorScreenshotTest_stretch_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/advisor.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/advisor.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/advisor.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the seven checks become a table and the three actions a sticky bar</div><div><b>v4 vs v2:</b> adds the sticky bar so the decision is always reachable</div><div><b>v4 vs v3:</b> same three actions; v4 pins them, v3 lists them under the checks</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>What the purchase leaves is the figure; the verdict is a badge beside the item and price.</li><li>Seven checks as a table with readings; three actions in the sticky bar, including <i>buying anyway</i>.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Groww puts the decision in a sticky bar so it is always reachable and always the same shape. Here the decision is the user's, which is why their override is one of the three buttons.</li><li>A verdict in a badge and the consequence in the figure is the inversion v1 needs: the word is small, the money is large.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>17 &middot; Simulators</h2>
+  <p class="where">two tiles and the flip rate</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/advisor/src/test/snapshots/images/com.aicfo.feature.advisor_SimulatorsScreenshotTest_prepay_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/simulators.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/simulators.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/simulators.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> two tiles plus a table of what the comparison assumes</div><div><b>v4 vs v2:</b> adds the assumptions table naming which numbers are yours</div><div><b>v4 vs v3:</b> adds the tiles and the assumption sourcing</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>The answer and its size as the KPI, then the two options as tiles, then what the comparison assumes.</li><li>Assumptions as a range control, so the answer can be stress-tested in one tap.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Kite and Groww both make assumptions adjustable in place; a comparison you cannot re-run is an opinion.</li><li>The assumptions table names which numbers are the app's and which are the user's — a distinction P-03 cares about.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>18 &middot; Opportunity</h2>
+  <p class="where">scored, with the capacity gate above it</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/market/src/test/snapshots/images/com.aicfo.feature.market_OpportunityScreenshotTest_scored_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/opportunity.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/opportunity.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/opportunity.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the capacity verdict sits in the KPI block beside the score</div><div><b>v4 vs v2:</b> raises the failing gate into the headline block</div><div><b>v4 vs v3:</b> same framing; v4 puts the verdict beside the score instead of below it</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Score out of what was possible, with the capacity verdict as a badge in the same block.</li><li>Signals and capacity checks as two tables; the hit rate stated with its sample size.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>This screen looks most like a trading app and is the one that must least behave like one. The failing capacity check is in the KPI block so it cannot be scrolled past.</li><li>&ldquo;72 of 85 possible&rdquo; refuses the false precision of a score out of 100 when a signal had no data.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>19 &middot; Vehicles</h2>
+  <p class="where">predictions as dated rows</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/vehicle/src/test/snapshots/images/com.aicfo.feature.vehicle_VehiclesScreenshotTest_loaded_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/vehicles.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/vehicles.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/vehicles.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> next service and cost become two KPIs and your logs are shown as evidence</div><div><b>v4 vs v2:</b> adds the logs, which v2 keeps in a disclosure</div><div><b>v4 vs v3:</b> adds the logs table; v3 keeps them in the trail</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Next service and its likely cost as two KPIs; what is due as a table; your own logs beneath.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>The logs are shown because they are the evidence: a prediction from readings the user entered is arguable, one from nowhere is not.</li><li>&ldquo;75 days overdue&rdquo; is a badge with a number, never a red dot.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>20 &middot; Analysis</h2>
+  <p class="where">new · Groww's analysis tab</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/analysis.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> No counterpart. All three lower versions can compute every figure here and none of them puts the answer in a picture.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>A range control, spend against the user's own median, a chart with the festival week marked, and a breakdown by category, nature, account or merchant.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>v1 can compute every one of these figures and shows none of them together. &ldquo;Where did it go?&rdquo; is the second question any finance app is asked and the one it currently cannot answer in a picture.</li><li>Comparing against the user's own median rather than a benchmark keeps the app out of judging how somebody lives.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>21 &middot; Reports</h2>
+  <p class="where">new · the Reports tab</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/reports.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> No counterpart. §33's export sits in settings in all three; none of them produces a statement a person can read.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Monthly statement, the need/want/invest split, a tax summary marked <i>draft</i>, and the full JSON export.</li><li>A year-to-date split as three bars with their shares.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Groww and Coin both earn trust by making statements easy to produce. v1 has §33's export buried in settings and no human-readable statement at all.</li><li>The tax summary is labelled a draft because the app is not a filing tool, and saying so is the difference between useful and reckless.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>22 &middot; Alerts</h2>
+  <p class="where">new · the notification inbox</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/alerts.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> Closest in v3, which turns alerts into queue items on Now and keeps the taken ones in Settled. v4 keeps the inbox separate so the home screen stays an instrument.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Every interruption the app has made, grouped by day, with what it was about and whether it acted.</li><li>Filters including <b>Muted</b>, and the policy stated at the foot.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>The app has a notification engine (§17.2, AI-NTF) and no screen where its decisions can be reviewed. An alert you missed is currently gone.</li><li>An inbox is also the honest place to mute: the user sees what they would stop receiving before they stop it.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>23 &middot; Quickactions</h2>
+  <p class="where">new · the long-press sheet</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/quickactions.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> Closest in v3's capture key, which reaches one action. This sheet reaches six, none of which moves money.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Six actions from anywhere: add, scan, confirm drafts, affordability, add a goal, log a reading.</li><li>A line stating that nothing in the sheet moves money.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Every one of these apps has a one-gesture path to its primary action. Here the primary action is capture, and the sheet makes the rarer ones reachable without a hunt.</li><li>The disclaimer belongs on the sheet because this is the one surface that looks like a payments menu.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>24 &middot; Receipt review</h2>
+  <p class="where">the duplicate as a banner, merge as the primary</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_ReceiptReviewScreenshotTest_duplicate_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/receipt.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/receipt.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/receipt.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the read total is a KPI and the duplicate is a banner in the warning tone</div><div><b>v4 vs v2:</b> same decision, in the denser chrome, with the fields as rows</div><div><b>v4 vs v3:</b> a banner rather than an item, because v4 has no queue to add it to</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>The read total as the KPI, the duplicate warning in the warning tone above the fields, and the fields as rows.</li><li>Merge is the sticky primary; save separately is the alternative.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Defaulting to the safe option is error prevention, and the expensive mistake here is counting a receipt twice.</li><li>A field the scan was unsure of carries a badge, so the flag is a word as well as a colour.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>25 &middot; Bank-alert drafts</h2>
+  <p class="where">drafts as rows with per-draft actions</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_SmsDraftsScreenshotTest_drafts_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/sms.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/item-drafts.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/sms.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> confidence becomes a percentage and the month's accepted count is shown</div><div><b>v4 vs v2:</b> adds the percentage and the running count; v2 states confidence as a word</div><div><b>v4 vs v3:</b> stays a destination rather than an item on Now</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Waiting and added-this-month as two KPIs; each draft a row with its confidence as a number.</li><li>Actions sit under each draft — confirm, edit, not mine.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>A percentage is more honest than a word for a parser's confidence, and this audience reads percentages all day.</li><li>Per draft, never bulk: the review is the feature, and P-07 means the app may not import on the user's behalf.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>26 &middot; Categories</h2>
+  <p class="where">a table with this month's spend</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/categories/src/test/snapshots/images/com.aicfo.feature.categories_CategoriesScreenshotTest_loaded_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/categories.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/categories.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/categories.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> adds this month's spend per category and filter chips by nature</div><div><b>v4 vs v2:</b> adds the amounts; v2 shows structure only</div><div><b>v4 vs v3:</b> adds amounts to v3's counts</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Each category with its spend this month, its nature and its transaction count; filter chips by nature.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Counts and amounts make the taxonomy auditable — a category with two transactions is a candidate for merging, which is invisible in v1.</li><li>The nature column is what makes the Reports split possible, so it is shown where it is set.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>27 &middot; Account editor</h2>
+  <p class="where">the EMI the terms produce</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_loanTerms_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/accountEditor.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/accountEditor.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/accountEditor.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the derived EMI is the KPI and the terms are rows</div><div><b>v4 vs v2:</b> same idea; the split of the first payment is shown beside it</div><div><b>v4 vs v3:</b> same as v3, minus the trail, plus the first-payment split</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>The derived EMI as the KPI with its first-payment split; the terms as rows; a line saying where this account shows up next.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>A form whose output is a schedule should show the schedule — the user can tell a wrong rate from a right one by looking at the EMI.</li><li>Saying it becomes a dated claim and a step in the order is how a form teaches the model of the app.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>28 &middot; Assistant</h2>
+  <p class="where">answers that carry their tools</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/chat/src/test/snapshots/images/com.aicfo.feature.chat_ChatScreenshotTest_answered_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/ask.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/ask.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/ask.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the trace is monospace and the answer carries actions</div><div><b>v4 vs v2:</b> adds actions on the answer: remind me, add to buy list</div><div><b>v4 vs v3:</b> same actions; v4 types the trace as machine output</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>A conversation with the composer pinned; the trace under each answer in monospace; actions that turn an answer into a reminder or a buy-list entry.</li><li>A refusal offers the adjacent capability.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>The trace is in monospace because it is machine provenance, and typography is the cheapest way to say &ldquo;this is not prose&rdquo;.</li><li>AI-ARC-004 is the safety case, so what the answer was built from travels with it.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>29 &middot; Settings</h2>
+  <p class="where">state visible without opening a row</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/settings.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/you.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/settings.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the money plan becomes the KPI and state sits in a right-hand column</div><div><b>v4 vs v2:</b> adds the state column and the alerts summary</div><div><b>v4 vs v3:</b> the same tables; v4 adds export and alerts rows</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>The money plan as the KPI, because everything else is derived from it; two tables with state on the right.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Right-aligned state turns a settings list into something auditable at a glance, which is what the privacy posture deserves.</li><li>Erase keeps the negative tone in the list, so the destructive row is identifiable before it is opened.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>30 &middot; Consents</h2>
+  <p class="where">purpose, dates and consequence per row</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_ConsentsScreenshotTest_mixed_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/consents.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/consents.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/consents.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> purpose, dates and consequence per row, plus a row for what is never collected</div><div><b>v4 vs v2:</b> adds the never-collected row — stating what the app does not do</div><div><b>v4 vs v3:</b> adds the never-collected row to v3's shape</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Each consent with what it does, since when, and what stops if it is withdrawn.</li><li>Crash reports are listed as never collected, because there is no server.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Listing a thing the app does <i>not</i> do is the cheapest trust the design can buy, and it pre-empts the question.</li><li>Both dates stay on a withdrawn consent — this is a ledger, not a switchboard (P-01, DPDP).</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>31 &middot; Erase everything</h2>
+  <p class="where">scope first, then what it cannot reach</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_EraseScreenshotTest_untouched_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/erase.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/erase.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/erase.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> counts as the figure, the caveat in the warning tone, one destructive action</div><div><b>v4 vs v2:</b> same scope; v4 puts the counts in the KPI block</div><div><b>v4 vs v3:</b> same as v3, including the settled-decision count</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>The counts as the figure; the caveat in the warning tone; the confirmation and PIN as rows; one destructive button.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>&ldquo;Everything&rdquo; is not a scope. Counts are, and the settled-decision count is included because the user should know that record dies too.</li><li>The negative role is used once in the whole app, which is what keeps it meaning <i>stop</i>.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>32 &middot; Onboarding</h2>
+  <p class="where">the promise, then what will be asked</p>
+  <div class="quad"><figure><img class="sm" src="../../../feature/onboarding/src/test/snapshots/images/com.aicfo.feature.onboarding_OnboardingScreenshotTest_welcome_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/onboarding.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/onboarding.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/onboarding.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> the promise is a KPI and the three questions are a table with what each is used for</div><div><b>v4 vs v2:</b> says what each answer is used for, and that changing one tells you what moved</div><div><b>v4 vs v3:</b> no queue to preview, so it shows the questions themselves</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>The privacy position as the KPI, the three questions as a table with what each is used for, and two actions.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>Showing the questions before asking them is how a setup flow earns two minutes of attention.</li><li>&ldquo;You can change every answer later, and the app will tell you what moved&rdquo; is the sentence that makes the first screen safe to say yes to.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>33 &middot; App lock</h2>
+  <p class="where">a keypad, nothing else</p>
+  <div class="quad"><figure><img class="sm" src="../../../app/src/test/snapshots/images/com.aicfo.app.lock_LockScreenshotTest_locked_light.png"><figcaption><b>v1</b></figcaption></figure><figure><img class="sm" src="../redesign/shots/lock.png"><figcaption><b>v2</b></figcaption></figure><figure><img class="sm" src="../redesign-v3/shots/lock.png"><figcaption><b>v3</b></figcaption></figure><figure class="lead"><img class="lg" src="shots/lock.png"><figcaption><b>v4</b> &mdash; the instrument panel</figcaption></figure></div>
+  <div class="deltas"><div><b>v4 vs v1:</b> same keypad, with the lock state in the KPI block</div><div><b>v4 vs v2:</b> identical in substance — none of the three disagrees about this screen</div><div><b>v4 vs v3:</b> identical in substance; only the chrome differs</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>Status, tries left, four dots and a full-bleed keypad; fingerprint is a key on the pad.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>The same argument v2 and v3 make — a text field summons the keyboard that hides the action at 200% font — reached through v4's denser chrome.</li><li>Nothing else is on the screen, because the threat §23.1 names is someone else holding the phone.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>34 &middot; Help</h2>
+  <p class="where">new · how this works</p>
+  <div class="quad"><figure class="lead"><img class="lg" style="height:132mm" src="shots/help.png"><figcaption><b>v4</b> &mdash; new in this design</figcaption></figure></div>
+  <div class="deltas"><div><b>Against the lower versions:</b> No counterpart. The promises are argued in all three documents and stated to the user in none of the designs until here.</div></div>
+  <div class="cols">
+    <div><h4>What it does</h4><ul><li>The four promises, each with how to check it, then the fourteen questions people actually ask.</li></ul></div>
+    <div><h4>Why, and what it borrows</h4><ul><li>An app that claims its figures are checkable should say where the check is. This screen is where P-02, P-03 and P-07 are stated in the user's own language.</li><li>It ships on the device, so it works in airplane mode like everything else — a help centre that needs a network would contradict the product.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>What v4 risks</h2>
+  <table>
+    <tr><th style="width:40mm">Risk</th><th>Why it is real</th><th style="width:46mm">What would have to be true</th></tr>
+    <tr><td><b>Density versus 200% font</b></td><td>This is the most text-per-screen of the three designs, and a two-column row at 200% becomes four lines. The accessibility bar is not negotiable here — it is screenshot-tested.</td><td>Every row reflows to stacked at large font, and the baselines prove it in four languages before anyone commits.</td></tr>
+    <tr><td><b>Charts are not accessible on their own</b></td><td>A line is invisible to a screen reader, meaningless in the privacy blur, and useless in greyscale.</td><td>Every chart's figures stated in text beside it — which v4 does, and which must stay true when a chart is added later.</td></tr>
+    <tr><td><b>The trading idiom carries pressure</b></td><td>Range controls and sparklines invite frequent checking; that is what they are for in a broker app. This app has no trades to earn from and a rule against pushing decisions.</td><td>No streaks, no nudges, no badge counts beyond real ones, and an alerts policy that stays at three kinds.</td></tr>
+    <tr><td><b>It is the most to build</b></td><td>Charts, a watchlist with persistence, search over several stores, a reports generator and an alerts inbox are all new surfaces, not re-layouts.</td><td>A staged plan: the KPI/table layer first (re-layout only), charts second, watchlist and search third.</td></tr>
+    <tr><td><b>Complexity for a user who does not want it</b></td><td>Someone who opens the app monthly does not need an instrument, and will find it busy.</td><td>The watchlist can hold one row, and the home screen degrades to v2's shape when it does.</td></tr>
+  </table>
+
+  <h3>Choosing between the three</h3>
+  <ul>
+    <li><b class="lead">v2</b> if the goal is comprehension for an occasional user, and the team wants the
+      smallest change that fixes the shipped screens.</li>
+    <li><b class="lead">v3</b> if the goal is behaviour — fewer missed due dates, more decisions taken — and
+      the team can afford the decision log that makes it honest.</li>
+    <li><b class="lead">v4</b> if the goal is engagement by competence: the user already reads Kite or Groww,
+      and will read this. It is also the only one of the three that lets the user decide what the home
+      screen holds.</li>
+    <li><b class="lead">The hybrid worth naming:</b> v2's hierarchy on each screen, v3's <i>Now</i> as the
+      first tab, and v4's watchlist, charts and search. They are compatible: v2 is about one screen, v3 about
+      what the app asks of you, v4 about how much it is willing to show. Only the home screen has to choose.</li>
+  </ul>
+  <div class="rule">Everything in all three documents is a proposal. The tokens are unchanged, the engines are
+    unchanged, and nothing here has touched a line of application code. What any of them would need before
+    being built is an ADR for the navigation change, and baselines re-recorded in light, dark and 200% font.</div>
+</section>
+
+</body>
+</html>

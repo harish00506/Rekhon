@@ -1,0 +1,1926 @@
+{
+ "360": {
+  "account-editor": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 21,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹39,043",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "accounts": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 34,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹12,48,300",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "add": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹1,240",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "advisor": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹70,000",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "ahead": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 36,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "17 Oct"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹1,800",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "alerts": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 32,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "3",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "allocation": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "The black line marks 10% gold"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "25%",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "analysis": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹61,427",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "ask": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 22,
+    "t": "Ask about your money",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "budgets": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 29,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,640",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "card": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "31% of your limit used"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,420",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "categories": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 23,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "28 kinds",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "consents": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 21,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "1 of 4",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "decided": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "6 of 11",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "emergency": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "0"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "2½ months",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "erase": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 16,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "1,284",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "goal-detail": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "Oct 2026"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "Nov 2028",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "goals": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹30,000",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "growth": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "Oct 2025"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "+₹53,160",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "help": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 23,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "4 promises",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "holdings": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 23,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹9,41,160",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "later": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,420",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "lock": {
+   "font": true,
+   "h1": 1,
+   "tabs": 0,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 30,
+    "t": "Use fingerprint",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "me": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 23,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 22,
+    "t": "Me",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "onboarding": {
+   "font": true,
+   "h1": 1,
+   "tabs": 0,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 17,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "3 questions",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "opportunity": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 25,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "Not yet",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "order": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 34,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹25,000",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "pinned": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 22,
+    "t": "What shows on Today?",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "quick": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 17,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 22,
+    "t": "What do you want to do?",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "quiet": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 24,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "Nothing",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "receipt": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 21,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹365.80",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "reports": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 24,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹4,21,980",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "search": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 24,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "14",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "simulators": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹2,21,162",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "sms": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "2",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "today-dark": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 26,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "1 Oct"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,420",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "today": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 26,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "1 Oct"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,420",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "txns": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 29,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹61,427",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "vehicles": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 26,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "1 thing is late",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "why": {
+   "font": true,
+   "h1": 1,
+   "tabs": 0,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 22,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹9,800",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  }
+ },
+ "390": {
+  "account-editor": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 21,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹39,043",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "accounts": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 34,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹12,48,300",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "add": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹1,240",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "advisor": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹70,000",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "ahead": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 36,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "17 Oct"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹1,800",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "alerts": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 32,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "3",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "allocation": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "The black line marks 10% gold"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "25%",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "analysis": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹61,427",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "ask": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 22,
+    "t": "Ask about your money",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "budgets": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 29,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,640",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "card": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "31% of your limit used"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,420",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "categories": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 23,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "28 kinds",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "consents": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 21,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "1 of 4",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "decided": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "6 of 11",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "emergency": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 20,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "0"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "2½ months",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "erase": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 16,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "1,284",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "goal-detail": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "Oct 2026"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "Nov 2028",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "goals": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹30,000",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "growth": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "Oct 2025"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "+₹53,160",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "help": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 23,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "4 promises",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "holdings": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 23,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹9,41,160",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "later": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,420",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "lock": {
+   "font": true,
+   "h1": 1,
+   "tabs": 0,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 30,
+    "t": "Use fingerprint",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "me": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 23,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 22,
+    "t": "Me",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "onboarding": {
+   "font": true,
+   "h1": 1,
+   "tabs": 0,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 17,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "3 questions",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "opportunity": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 25,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "Not yet",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "order": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 34,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹25,000",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "pinned": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 22,
+    "t": "What shows on Today?",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "quick": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 17,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 22,
+    "t": "What do you want to do?",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "quiet": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 24,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "Nothing",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "receipt": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 21,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹365.80",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "reports": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 24,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹4,21,980",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "search": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 24,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "14",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "simulators": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 18,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹2,21,162",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "sms": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 27,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "2",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "today-dark": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 26,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "1 Oct"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,420",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "today": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 1,
+   "overflow": 0,
+   "wide": [],
+   "texts": 26,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 13,
+    "t": "1 Oct"
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹18,420",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "txns": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 29,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹61,427",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "vehicles": {
+   "font": true,
+   "h1": 1,
+   "tabs": 5,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 26,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "1 thing is late",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  },
+  "why": {
+   "font": true,
+   "h1": 1,
+   "tabs": 0,
+   "filled": 0,
+   "overflow": 0,
+   "wide": [],
+   "texts": 22,
+   "minText": {
+    "px": 14,
+    "t": "9:41"
+   },
+   "minAxis": {
+    "px": 99,
+    "t": ""
+   },
+   "biggest": {
+    "px": 40,
+    "t": "₹9,800",
+    "inAnswer": true
+   },
+   "lowContrast": [],
+   "smallTargets": []
+  }
+ }
+}
