@@ -26,6 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -178,6 +179,44 @@ class SettingsViewModelTest {
 
             assertFalse(appLock.enabled.value)
             assertTrue("a stale PIN left behind is a lock the user did not choose", pins.stored == null)
+        }
+
+    /**
+     * Input:  the lock on, then the fingerprint switch turned on and off again.
+     * Output: asserts the stored flag follows the switch and the screen reads it back from the store.
+     * Changelog: 2026-12-09 — Created with the fingerprint switch.
+     */
+    @Test
+    fun `the fingerprint switch writes the flag and the screen follows the store`() =
+        runTest {
+            appLock.enabled.value = true
+            val vm = viewModel()
+
+            vm.onEvent(SettingsEvent.BiometricToggled(enabled = true))
+            assertTrue(appLock.biometric.value)
+            assertTrue(vm.uiState.value.biometricEnabled)
+
+            vm.onEvent(SettingsEvent.BiometricToggled(enabled = false))
+            assertFalse(appLock.biometric.value)
+            assertFalse(vm.uiState.value.biometricEnabled)
+        }
+
+    /**
+     * Input:  a fingerprint switch whose write fails.
+     * Output: asserts the banner shows and the switch stays where the store says it is.
+     * Changelog: 2026-12-09 — Created with the fingerprint switch.
+     */
+    @Test
+    fun `a failed fingerprint write raises the banner and leaves the switch off`() =
+        runTest {
+            appLock.enabled.value = true
+            appLock.biometricFailure = AppError.Storage("IOException")
+            val vm = viewModel()
+
+            vm.onEvent(SettingsEvent.BiometricToggled(enabled = true))
+
+            assertFalse(vm.uiState.value.biometricEnabled)
+            assertTrue(vm.uiState.value.errorCode != null)
         }
 
     // --- the money plan ---------------------------------------------------------------------------
@@ -662,10 +701,12 @@ class SettingsViewModelTest {
 
     private class FakeAppLockStore : AppLockStore {
         val enabled = MutableStateFlow(false)
+        val biometric = MutableStateFlow(false)
+        var biometricFailure: AppError? = null
         val order = mutableListOf<String>()
 
         override fun observe(): Flow<Result<AppLockSettings, AppError>> =
-            enabled.map { Ok(AppLockSettings(enabled = it)) }
+            combine(enabled, biometric) { on, finger -> Ok(AppLockSettings(enabled = on, biometricEnabled = finger)) }
 
         override suspend fun setEnabled(enabled: Boolean): Result<Unit, AppError> {
             order += "setEnabled"
@@ -673,7 +714,11 @@ class SettingsViewModelTest {
             return Ok(Unit)
         }
 
-        override suspend fun setBiometricEnabled(enabled: Boolean): Result<Unit, AppError> = Ok(Unit)
+        override suspend fun setBiometricEnabled(enabled: Boolean): Result<Unit, AppError> {
+            biometricFailure?.let { return Err(it) }
+            biometric.value = enabled
+            return Ok(Unit)
+        }
 
         override suspend fun setAutoLockTimeoutSeconds(seconds: Int): Result<Unit, AppError> = Ok(Unit)
 

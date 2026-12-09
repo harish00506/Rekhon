@@ -250,6 +250,7 @@ private fun ConsentSection(
  * The app lock, and the PIN it needs before it can be turned on (SEC-002).
  * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-08-29 — Created for FR-SET-001.
+ *            2026-12-09 — The fingerprint switch, shown while the lock is on.
  */
 @Composable
 private fun AppLockSection(
@@ -285,6 +286,14 @@ private fun AppLockSection(
                 checked = uiState.appLockEnabled,
                 onCheckedChange = { onEvent(SettingsEvent.AppLockToggled(it)) },
             )
+            // Only while the lock is on: with no lock there is nothing for a fingerprint to open.
+            if (uiState.appLockEnabled) {
+                ToggleRow(
+                    label = stringResource(R.string.settings_biometric_toggle),
+                    checked = uiState.biometricEnabled,
+                    onCheckedChange = { onEvent(SettingsEvent.BiometricToggled(it)) },
+                )
+            }
         }
     }
 }

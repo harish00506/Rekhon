@@ -167,6 +167,9 @@ internal class FakeAppLockStore(
     /** Whether the lock ended up enabled. */
     val enabled: Boolean get() = state.value.enabled
 
+    /** Whether fingerprint unlock ended up enabled (2026-12-09). */
+    val biometricEnabled: Boolean get() = state.value.biometricEnabled
+
     override fun observe(): Flow<Result<AppLockSettings, AppError>> = state.map { Ok(it) }
 
     override suspend fun setEnabled(enabled: Boolean): Result<Unit, AppError> =

@@ -98,6 +98,7 @@ class SettingsViewModel
                 is SettingsEvent.ConsentToggled -> toggleConsent(event.feature, event.granted)
                 is SettingsEvent.PinChanged -> _uiState.update { it.copy(pinText = event.value, fieldError = null) }
                 is SettingsEvent.AppLockToggled -> toggleAppLock(event.enabled)
+                is SettingsEvent.BiometricToggled -> toggleBiometric(event.enabled)
                 SettingsEvent.DismissError -> _uiState.update { it.copy(errorCode = null, fieldError = null) }
                 is SettingsEvent.LanguageChosen -> chooseLanguage(event.language)
                 is SettingsEvent.Backup -> backupActions.onBackupEvent(event)
@@ -189,12 +190,20 @@ class SettingsViewModel
                 .launchIn(viewModelScope)
         }
 
-        /** Keeps the lock switch in step with the stored flag. Input: none. Output: none. */
+        /**
+         * Keeps the lock and fingerprint switches in step with the stored flags.
+         * Changelog: 2026-12-09 — also carries the fingerprint flag. Input: none. Output: none.
+         */
         private fun observeAppLock() {
             appLockStore.observe()
                 .onEach { result ->
-                    val enabled = (result as? Ok)?.value?.enabled == true
-                    _uiState.update { it.copy(appLockEnabled = enabled) }
+                    val stored = (result as? Ok)?.value
+                    _uiState.update {
+                        it.copy(
+                            appLockEnabled = stored?.enabled == true,
+                            biometricEnabled = stored?.biometricEnabled == true,
+                        )
+                    }
                 }
                 .catch { cause -> raise(cause.toAppError()) }
                 .launchIn(viewModelScope)
@@ -279,6 +288,21 @@ class SettingsViewModel
                     is Ok -> _uiState.update { it.copy(pinText = "", fieldError = null, errorCode = null) }
                     is Err -> raise(outcome.error)
                 }
+            }
+        }
+
+        /**
+         * Turns fingerprint unlock on or off (SEC-002).
+         * Why:    not flipped optimistically, like [toggleConsent]: the switch moves when the stored
+         *         flag does, so it never claims a state the lock screen is not using.
+         * Result: the flag is written and [observeAppLock] re-emits; a failure raises the banner.
+         * Input:  [enabled] — the state the user asked for. Output: none.
+         * Changelog: 2026-12-09 — Created: nothing could turn fingerprint unlock on before.
+         */
+        private fun toggleBiometric(enabled: Boolean) {
+            viewModelScope.launch {
+                val outcome = appLockStore.setBiometricEnabled(enabled)
+                if (outcome is Err) raise(outcome.error)
             }
         }
 

@@ -25,6 +25,7 @@
     <string name="settings_lock_title">ஆப்பைப் பூட்டு</string>
     <string name="settings_lock_body">ஆப் திறக்கும்போது PIN அல்லது கைரேகையைக் கேட்கட்டும்.</string>
     <string name="settings_lock_toggle">ஆப்பைத் திறக்க PIN கட்டாயம்</string>
+    <string name="settings_biometric_toggle">முதலில் கைரேகையால் திறக்கவும் (PIN-உம் வேலை செய்யும்)</string>
     <string name="settings_pin">புதிய PIN (குறைந்தது 4 இலக்கம்)</string>
     <string name="settings_pin_required">பூட்டை இயக்கும் முன் குறைந்தது 4 இலக்கங்களை எழுதுங்கள்.</string>
     <string name="settings_backup_title">மறைகுறியாக்கப்பட்ட காப்புப்பிரதி</string>

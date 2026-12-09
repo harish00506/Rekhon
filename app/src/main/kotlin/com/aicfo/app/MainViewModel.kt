@@ -38,6 +38,7 @@ import javax.inject.Inject
  * Changelog: 2026-07-25 — Created for issue 2.1.
  *            2026-07-28 — Issue 2.4: demo mode decides the start destination and drives the banner.
  *            2026-08-08 — Issue 4.1: calls `CategoryRepository.ensureSeeded` at cold start.
+ *            2026-12-09 — `refreshStartDestination`: the lock rebuilds the graph, so it re-reads.
  *
  * **Why the category seed is called from here, of all places.** A profile with no categories cannot
  * use FR-TXN-002's "amount → category suggestion → save", and the three obvious seeding sites all
@@ -113,20 +114,52 @@ class MainViewModel
 
         init {
             viewModelScope.launch {
-                // A read failure falls back to onboarding: re-running it overwrites settings the
-                // user can change again, whereas opening a dashboard for a profile that may not
-                // exist strands them with no way back into first-run setup.
-                val onboarded = settingsStore.observe().first().getOrNull()?.isOnboarded == true
-                // Demo first: someone who left the app mid-demo has no profile, so the onboarding
-                // flag is false for them and reading it alone would send them back to the welcome
-                // screen with their sample data still loaded.
-                val inDemo = demoMode.isActive.first()
-                _startDestination.value =
-                    if (onboarded || inDemo) CfoRoute.Dashboard else CfoRoute.Onboarding
+                _startDestination.value = decideStartDestination()
                 // Issue 4.1: after the destination, never before it — seeding is not what the user is
                 // waiting for, and a slow or failed write must not hold the app on a blank surface.
                 categories.ensureSeeded()
             }
+        }
+
+        /**
+         * Reads the stored flags again, because the graph is about to be rebuilt from them.
+         *
+         * Why:    the app lock (SEC-002) takes the whole graph out of composition while locked and
+         *         builds a new one on unlock, from [startDestination]. That value was read once at
+         *         cold start, so a user who finished onboarding after the app opened was sent back
+         *         to the welcome form on every unlock until the process died (device report
+         *         2026-12-09). The one-read rule still holds *while a graph exists*; this runs only
+         *         when there is no graph to disturb.
+         * What:   called by the activity when the locked content leaves composition.
+         * Result: [startDestination] goes to `null` (the blank surface, as at cold start) and then
+         *         to the destination the flags on disk now give.
+         * Changelog: 2026-12-09 — Created: unlocking after onboarding reopened onboarding.
+         * Input:  none. Output: none; the result arrives through [startDestination].
+         */
+        fun refreshStartDestination() {
+            _startDestination.value = null
+            viewModelScope.launch { _startDestination.value = decideStartDestination() }
+        }
+
+        /**
+         * Works out where the graph should start from what is stored on disk.
+         *
+         * Why:    shared by the cold start and [refreshStartDestination], so both answer the same way.
+         * Result: [CfoRoute.Dashboard] for an onboarded profile or a demo in progress, otherwise
+         *         [CfoRoute.Onboarding].
+         * Changelog: 2026-12-09 — Extracted from `init` so an unlock can ask again.
+         * Input:  none. Output: the start route.
+         */
+        private suspend fun decideStartDestination(): CfoRoute {
+            // A read failure falls back to onboarding: re-running it overwrites settings the
+            // user can change again, whereas opening a dashboard for a profile that may not
+            // exist strands them with no way back into first-run setup.
+            val onboarded = settingsStore.observe().first().getOrNull()?.isOnboarded == true
+            // Demo first: someone who left the app mid-demo has no profile, so the onboarding
+            // flag is false for them and reading it alone would send them back to the welcome
+            // screen with their sample data still loaded.
+            val inDemo = demoMode.isActive.first()
+            return if (onboarded || inDemo) CfoRoute.Dashboard else CfoRoute.Onboarding
         }
 
         /**

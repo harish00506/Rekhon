@@ -39,6 +39,7 @@
     <string name="settings_lock_title">Lock the app</string>
     <string name="settings_lock_body">Ask for a PIN or your fingerprint when the app opens.</string>
     <string name="settings_lock_toggle">Require a PIN to open the app</string>
+    <string name="settings_biometric_toggle">Unlock with fingerprint first (PIN still works)</string>
     <string name="settings_pin">New PIN (at least 4 digits)</string>
     <string name="settings_pin_required">Enter at least 4 digits before turning the lock on.</string>
     <!-- The encrypted backup (issue 8.1; SEC-005). The irrecoverability sentence is the one

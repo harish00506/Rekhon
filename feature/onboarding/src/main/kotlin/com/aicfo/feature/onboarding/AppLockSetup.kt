@@ -37,11 +37,16 @@ class AppLockSetup
          *         lock switched on whose `setPin` then failed would leave the user staring at a
          *         prompt no PIN opens, on an app they have just finished setting up. This ordering
          *         makes the worst case a lock that is off — which they can simply turn on again.
-         * What:   `setPin` then `setEnabled(true)`, or nothing at all when the step was declined.
+         *         Fingerprint unlock is switched on with it (2026-12-09): the lock screen offers it
+         *         first only when the phone has a strong fingerprint enrolled, so on a phone without
+         *         one the flag changes nothing, and the PIN always remains the fallback.
+         * What:   `setPin`, `setEnabled(true)`, then `setBiometricEnabled(true)`; or nothing at all
+         *         when the step was declined.
          * Result: `Ok(Unit)` when there was nothing to do or both writes succeeded; the first
          *         failure otherwise, which stops the caller before anything is marked complete.
          * Input:  [enabled] — whether the user asked for a lock; [pin] — what they typed.
          * Output: `Result<Unit, AppError>`.
+         * Changelog: 2026-12-09 — also turns fingerprint unlock on.
          */
         suspend fun apply(
             enabled: Boolean,
@@ -50,6 +55,8 @@ class AppLockSetup
             if (!enabled) {
                 Ok(Unit)
             } else {
-                pinVerifier.setPin(pin).flatMap { appLockStore.setEnabled(true) }
+                pinVerifier.setPin(pin)
+                    .flatMap { appLockStore.setEnabled(true) }
+                    .flatMap { appLockStore.setBiometricEnabled(true) }
             }
     }

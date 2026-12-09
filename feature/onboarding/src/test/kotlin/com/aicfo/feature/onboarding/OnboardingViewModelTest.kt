@@ -401,7 +401,8 @@ class OnboardingViewModelTest {
 
     /**
      * Input:  the lock enabled with a matching PIN, then the flow finished.
-     * Output: asserts the PIN is stored and the lock is on — the step's whole purpose.
+     * Output: asserts the PIN is stored and the lock is on — the step's whole purpose — and that
+     *         fingerprint unlock is on with it, so a phone with a fingerprint opens with it first.
      */
     @Test
     fun `enabling the lock stores the PIN and turns the lock on`() {
@@ -414,6 +415,7 @@ class OnboardingViewModelTest {
 
         assertEquals("135790", pinVerifier.storedPin)
         assertTrue(appLock.enabled)
+        assertTrue("a new lock offers the fingerprint first", appLock.biometricEnabled)
     }
 
     /**

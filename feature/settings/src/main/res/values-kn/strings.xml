@@ -25,6 +25,7 @@
     <string name="settings_lock_title">ಆ್ಯಪ್ ಅನ್ನು ಲಾಕ್ ಮಾಡಿ</string>
     <string name="settings_lock_body">ಆ್ಯಪ್ ತೆರೆಯುವಾಗ PIN ಅಥವಾ ಬೆರಳಚ್ಚು ಕೇಳಲಿ.</string>
     <string name="settings_lock_toggle">ಆ್ಯಪ್ ತೆರೆಯಲು PIN ಕಡ್ಡಾಯ</string>
+    <string name="settings_biometric_toggle">ಮೊದಲು ಬೆರಳಚ್ಚಿನಿಂದ ತೆರೆಯಿರಿ (PIN ಕೂಡ ಕೆಲಸ ಮಾಡುತ್ತದೆ)</string>
     <string name="settings_pin">ಹೊಸ PIN (ಕನಿಷ್ಠ 4 ಅಂಕಿ)</string>
     <string name="settings_pin_required">ಲಾಕ್ ಆನ್ ಮಾಡುವ ಮೊದಲು ಕನಿಷ್ಠ 4 ಅಂಕಿ ಬರೆಯಿರಿ.</string>
     <string name="settings_backup_title">ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಬ್ಯಾಕಪ್</string>

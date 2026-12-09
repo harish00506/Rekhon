@@ -150,6 +150,11 @@ process start
                     │   Wraps the graph, is NOT a destination inside it. No deep link,
                     │   restored back stack or otherwise reaches a screen without passing it.
                     │
+                    ├─ RereadStartWhenLocked   onDispose (lock shown, not a config change)
+                    │      → MainViewModel.refreshStartDestination()  → null → re-read flags
+                    │   (2026-12-09: the graph is rebuilt on every unlock, so it must not reuse
+                    │   the cold-start answer — onboarding reappeared after unlock)
+                    │
                     └─ MainViewModel.startDestination : StateFlow<CfoRoute?>
                         │   null until the stored onboarding flag is read — the surface stays
                         │   empty rather than guessing, so a returning user never sees the
@@ -177,7 +182,16 @@ AppLockGate ─ uiState
 ├─ sessionLock.isUnlocked                  → UNLOCKED   → content() → ViewModels may inject the DB
 ├─ !stored.enabled  (session not yet open) → CHECKING   → nothing; init's unlock() follows
 └─ else                                    → LOCKED     → LockScreen
+                                                          └─ FingerprintFirst(canUseBiometric)
+                                                             → BiometricPrompt opens by itself;
+                                                               "Use PIN"/cancel → PIN pad, no
+                                                               failed attempt (2026-12-09)
 ```
+
+`canUseBiometric` = a class-3 sensor is enrolled ∧ `AppLockSettings.biometricEnabled`. The flag is
+written by `AppLockSetup.apply` (a new lock, in onboarding) and by Settings → App lock →
+`SettingsEvent.BiometricToggled → appLockStore.setBiometricEnabled`. Nothing wrote it before
+2026-12-09.
 
 Until 2026-11-28 the lock-off branch returned `UNLOCKED` directly and raced `init`; when it won, the
 launch crashed in `provideDatabase` (2 of 12 fresh installs on the emulator — session

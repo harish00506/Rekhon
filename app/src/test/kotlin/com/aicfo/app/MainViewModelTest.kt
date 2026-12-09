@@ -49,6 +49,7 @@ import org.junit.Test
  *            2026-07-28 — Issue 2.4: demo mode also decides the start destination.
  *            2026-08-08 — Issue 4.1: the category seed is called from here, so whether it is called
  *            at all — and what a failed one does to the start destination — is pinned here too.
+ *            2026-12-09 — the re-read the lock triggers: after onboarding, before it, unreadable.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
@@ -217,6 +218,73 @@ class MainViewModelTest {
             }
         }
 
+    /**
+     * Input:  a fresh install opened on onboarding, which the user then finishes; then the lock.
+     * Output: asserts the re-read blanks the surface and then opens the dashboard. This is the
+     *         device report of 2026-12-09: the lock rebuilt the graph from the cold-start answer, so
+     *         every unlock after finishing onboarding showed the first-run form again.
+     */
+    @Test
+    fun `a re-read after onboarding finishes opens the dashboard`() =
+        runTest {
+            val settings = StubSettingsStore(Ok(SettingsSnapshot()))
+            val viewModel = viewModel(settings)
+
+            viewModel.startDestination.test {
+                assertEquals(CfoRoute.Onboarding, awaitItem())
+
+                settings.answer = Ok(SettingsSnapshot(onboardingCompletedAtUtcMillis = 1_800_000_000_000L))
+                viewModel.refreshStartDestination()
+
+                assertEquals(null, awaitItem())
+                assertEquals(CfoRoute.Dashboard, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    /**
+     * Input:  a profile still not onboarded when the lock appears.
+     * Output: asserts the re-read lands on onboarding again: it changes the answer only when the
+     *         stored flags changed.
+     */
+    @Test
+    fun `a re-read before onboarding finishes stays on onboarding`() =
+        runTest {
+            val viewModel = viewModel(StubSettingsStore(Ok(SettingsSnapshot())))
+
+            viewModel.startDestination.test {
+                assertEquals(CfoRoute.Onboarding, awaitItem())
+
+                viewModel.refreshStartDestination()
+
+                assertEquals(null, awaitItem())
+                assertEquals(CfoRoute.Onboarding, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    /**
+     * Input:  an onboarded profile whose store then cannot be read when the lock appears.
+     * Output: asserts the re-read follows the cold-start rule and falls back to onboarding.
+     */
+    @Test
+    fun `a re-read of an unreadable store falls back to onboarding`() =
+        runTest {
+            val settings = StubSettingsStore(Ok(SettingsSnapshot(onboardingCompletedAtUtcMillis = 1L)))
+            val viewModel = viewModel(settings)
+
+            viewModel.startDestination.test {
+                assertEquals(CfoRoute.Dashboard, awaitItem())
+
+                settings.answer = Err(AppError.Storage("IOException"))
+                viewModel.refreshStartDestination()
+
+                assertEquals(null, awaitItem())
+                assertEquals(CfoRoute.Onboarding, awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
     // --- the category seed (issue 4.1, FR-SET-001) ------------------------------------------------
 
     /**
@@ -312,7 +380,7 @@ class MainViewModelTest {
  * Changelog: 2026-07-25 — Created for issue 2.1.
  */
 private class StubSettingsStore(
-    private val answer: Result<SettingsSnapshot, AppError>,
+    var answer: Result<SettingsSnapshot, AppError>,
 ) : SettingsStore {
     override fun observe(): Flow<Result<SettingsSnapshot, AppError>> = flowOf(answer)
 

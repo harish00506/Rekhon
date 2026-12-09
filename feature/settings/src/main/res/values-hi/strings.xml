@@ -25,6 +25,7 @@
     <string name="settings_lock_title">ऐप को लॉक करें</string>
     <string name="settings_lock_body">ऐप खुलते समय PIN या आपकी उंगली का निशान माँगें।</string>
     <string name="settings_lock_toggle">ऐप खोलने के लिए PIN ज़रूरी हो</string>
+    <string name="settings_biometric_toggle">पहले फ़िंगरप्रिंट से खोलें (PIN भी काम करेगा)</string>
     <string name="settings_pin">नया PIN (कम से कम 4 अंक)</string>
     <string name="settings_pin_required">लॉक चालू करने से पहले कम से कम 4 अंक लिखें।</string>
     <string name="settings_backup_title">एन्क्रिप्टेड बैकअप</string>

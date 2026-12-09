@@ -26,6 +26,7 @@ import com.aicfo.core.datastore.LanguageSetting
  * @property typicalSavingsText what the user usually saves, as typed; blank means not supplied.
  * @property consents every per-feature consent and whether it is currently granted (P-01).
  * @property appLockEnabled whether the app lock is on.
+ * @property biometricEnabled whether the lock screen offers the fingerprint first (2026-12-09).
  * @property pinText the PIN being set, when the user is turning the lock on; never persisted here.
  * @property isLoading whether the first read has landed.
  * @property errorCode a failure to show in the banner, or `null`.
@@ -42,6 +43,7 @@ data class SettingsUiState(
     val typicalSavingsText: String = "",
     val consents: Map<ConsentFeature, Boolean> = emptyMap(),
     val appLockEnabled: Boolean = false,
+    val biometricEnabled: Boolean = false,
     val pinText: String = "",
     val isLoading: Boolean = true,
     val errorCode: String? = null,
@@ -137,6 +139,9 @@ sealed interface SettingsEvent {
 
     /** Turn the app lock on (with the typed PIN) or off. */
     data class AppLockToggled(val enabled: Boolean) : SettingsEvent
+
+    /** Turn fingerprint unlock on or off; the PIN keeps working either way (2026-12-09). */
+    data class BiometricToggled(val enabled: Boolean) : SettingsEvent
 
     /** Dismiss the error banner. */
     data object DismissError : SettingsEvent

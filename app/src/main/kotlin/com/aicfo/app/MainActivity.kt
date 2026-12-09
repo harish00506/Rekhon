@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -141,6 +142,7 @@ class MainActivity : FragmentActivity() {
                                 // user must never see the welcome screen appear and vanish. This is a
                                 // disk read of one small file, so it is a frame or two, not a splash.
                                 val viewModel: MainViewModel = hiltViewModel()
+                                RereadStartWhenLocked(viewModel)
                                 val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
                                 startDestination?.let { AppContent(it, viewModel) }
                             }
@@ -398,3 +400,28 @@ private tailrec fun Context.findActivity(): Activity? =
 /** The bottom system-bar inset alone: the sides are already applied by the activity's Scaffold. */
 internal val BottomSystemInset: WindowInsets
     @Composable get() = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
+
+/**
+ * Asks [MainViewModel] to re-read where the app starts whenever the lock hides the graph.
+ *
+ * Why:  [AppLockGate] removes everything inside it while locked and composes a fresh graph on
+ *       unlock. The graph's start destination was read once at cold start, so someone who finished
+ *       onboarding in this process was put back on onboarding at every unlock (device report
+ *       2026-12-09). Leaving composition is the moment there is no graph to disturb.
+ * What: a `DisposableEffect` placed inside the gate; its `onDispose` runs when the lock appears.
+ * Result: the next graph starts from what is on disk now. A configuration change (rotation,
+ *       language) is skipped: the same destination still applies and the back stack is restored.
+ * Changelog: 2026-12-09 — Created.
+ * Input:  [viewModel] — the activity-scoped view model that owns the start destination.
+ * Output: none; composes nothing.
+ */
+@Composable
+private fun RereadStartWhenLocked(viewModel: MainViewModel) {
+    // The same walk as [AppContent]: `LocalContext` may be a wrapper rather than the Activity.
+    val activity = LocalContext.current.findActivity()
+    DisposableEffect(viewModel) {
+        onDispose {
+            if (activity?.isChangingConfigurations != true) viewModel.refreshStartDestination()
+        }
+    }
+}
