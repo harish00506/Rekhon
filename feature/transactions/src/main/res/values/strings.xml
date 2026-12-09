@@ -208,6 +208,8 @@
     -->
     <string name="add_txn_date">Date</string>
     <string name="add_txn_date_today">Today</string>
+    <string name="add_txn_date_yesterday">Yesterday</string>
+    <string name="add_txn_date_other">Other day</string>
     <string name="add_txn_date_confirm">Set date</string>
     <!--
       FR-TXN-001's "date-time". "Now" rather than a clock time when nothing has been picked on
@@ -386,6 +388,15 @@
         <item quantity="other">%1$d messages to check</item>
     </plurals>
     <string name="add_txn_details">Add merchant or note</string>
+    <string name="add_txn_details_split">Add merchant, note or split</string>
+    <string name="add_txn_hint_amount">Type an amount to save.</string>
+    <string name="add_txn_hint_destination">Choose the account the money goes to.</string>
+    <string name="add_txn_summary_expense">%1$s spent, %2$s.</string>
+    <string name="add_txn_summary_expense_category">%1$s spent on %2$s, %3$s.</string>
+    <string name="add_txn_summary_income">%1$s received, %2$s.</string>
+    <string name="add_txn_summary_transfer">%1$s moved to %2$s, %3$s.</string>
+    <string name="add_txn_summary_today">today</string>
+    <string name="add_txn_summary_yesterday">yesterday</string>
     <string name="sms_consent_off_open">Turn it on</string>
     <string name="transactions_row_more">More actions</string>
 </resources>

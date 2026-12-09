@@ -4478,6 +4478,36 @@ interface VehicleDao {
         nowUtcMillis: Long,
     )
 
+    /**
+     * Result: one odometer reading soft-deleted (DB-002), so a mistyped figure stops steering the
+     *         rate while the archive keeps it. Input: [profileId]; [id]; [nowUtcMillis].
+     * Changelog: 2026-12-08 — Created: the vehicle screen can now take back a reading.
+     */
+    @Query(
+        "UPDATE vehicle_odometer SET deleted_at_utc_millis = :nowUtcMillis, updated_at_utc_millis = :nowUtcMillis " +
+            "WHERE profile_id = :profileId AND id = :id",
+    )
+    suspend fun softDeleteOdometer(
+        profileId: String,
+        id: String,
+        nowUtcMillis: Long,
+    )
+
+    /**
+     * Result: one service soft-deleted (DB-002); the next interval and the price index stop using
+     *         it. Input: [profileId]; [id]; [nowUtcMillis].
+     * Changelog: 2026-12-08 — Created: the vehicle screen can now take back a service.
+     */
+    @Query(
+        "UPDATE vehicle_service SET deleted_at_utc_millis = :nowUtcMillis, updated_at_utc_millis = :nowUtcMillis " +
+            "WHERE profile_id = :profileId AND id = :id",
+    )
+    suspend fun softDeleteService(
+        profileId: String,
+        id: String,
+        nowUtcMillis: Long,
+    )
+
     /** Result: every vehicle row — the archive's read. Input: [profileId]. */
     @Query("SELECT * FROM vehicle WHERE profile_id = :profileId")
     suspend fun allVehicles(profileId: String): List<VehicleEntity>

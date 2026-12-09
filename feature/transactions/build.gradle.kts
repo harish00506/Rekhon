@@ -29,6 +29,8 @@ tasks.withType<Test>()
         exclude("**/*FlowTest.class")
         // 2026-12-04: the receipt's date field (Robolectric Compose, same reason).
         exclude("**/ReceiptDateFieldTest.class")
+        // A Compose UI test like the two above; the summary line above Save (2026-12-08).
+        exclude("**/AddTransactionSummaryTest.class")
     }
 
 dependencies {

@@ -17,13 +17,11 @@ import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.vehicle.OdometerReading
 import com.aicfo.domain.engines.vehicle.PredictedOutflow
 import com.aicfo.domain.engines.vehicle.RenewalItem
-import com.aicfo.domain.engines.vehicle.RenewalRecord
 import com.aicfo.domain.engines.vehicle.ServiceRecord
 import com.aicfo.domain.engines.vehicle.Vehicle
 import com.aicfo.domain.engines.vehicle.VehicleClass
 import com.aicfo.domain.engines.vehicle.VehicleEngine
 import com.aicfo.domain.engines.vehicle.VehicleInput
-import com.aicfo.domain.engines.vehicle.VehiclePrediction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -72,12 +70,15 @@ interface VehicleRepository {
      * Why:    one row per reading, and one reading per day: correcting today's figure replaces it
      *         rather than adding a second, which would weight the median towards that day.
      * Result: `Ok(Unit)`; `Err(Validation("vehicle.odometer"))` for a negative distance.
-     * Input:  [vehicleId]; [isoDate]; [km]. Output: `Result<Unit, AppError>`.
+     * Input:  [vehicleId]; [isoDate]; [km]; [replacingId] — the reading being corrected, or `null`
+     *         for a new one. Output: `Result<Unit, AppError>`.
+     * Changelog: 2026-12-08 — [replacingId] added, so a reading can be edited in place.
      */
     suspend fun logOdometer(
         vehicleId: String,
         isoDate: String,
         km: Long,
+        replacingId: String? = null,
     ): Result<Unit, AppError>
 
     /**
@@ -85,8 +86,9 @@ interface VehicleRepository {
      * Why:    it is the clock the next interval runs from **and** the evidence for what a service
      *         costs this household, so it is one write that moves both the date and the price.
      * Result: `Ok(Unit)`; `Err(Validation("vehicle.serviceCost"))` for a negative bill.
-     * Input:  [vehicleId]; [isoDate]; [odometerKm]; [cost]; [note].
-     * Output: `Result<Unit, AppError>`.
+     * Input:  [vehicleId]; [isoDate]; [odometerKm]; [cost]; [note]; [replacingId] — the service
+     *         being corrected, or `null` for a new one. Output: `Result<Unit, AppError>`.
+     * Changelog: 2026-12-08 — [replacingId] added, so a service can be edited in place.
      */
     @Suppress("LongParameterList") // one per column of a service record; a wrapper type would hide it
     suspend fun logService(
@@ -95,6 +97,7 @@ interface VehicleRepository {
         odometerKm: Long,
         cost: Money,
         note: String? = null,
+        replacingId: String? = null,
     ): Result<Unit, AppError>
 
     /**
@@ -120,6 +123,30 @@ interface VehicleRepository {
     suspend fun removeVehicle(vehicleId: String): Result<Unit, AppError>
 
     /**
+     * Renames a vehicle or corrects its class.
+     * Why:    a vehicle added as a hatchback that is really an SUV is predicted on the wrong
+     *         intervals and prices; before this the only fix was to remove it and lose the link
+     *         between it and its history (screen review 2026-12-08).
+     * Result: `Ok(Unit)`; `Err(Validation("vehicle.label"))` for a blank name;
+     *         `Err(NotFound)` for an id that is not on this profile's list.
+     * Input:  [vehicleId]; [label]; [vehicleClass]. Output: `Result<Unit, AppError>`.
+     * Changelog: 2026-12-08 — Created.
+     */
+    suspend fun updateVehicle(
+        vehicleId: String,
+        label: String,
+        vehicleClass: VehicleClass,
+    ): Result<Unit, AppError>
+
+    /**
+     * Takes back one reading or service.
+     * Result: `Ok(Unit)`; a **soft** delete (DB-002) — the prediction stops using it, the archive
+     *         keeps it. Input: [record]. Output: `Result<Unit, AppError>`.
+     * Changelog: 2026-12-08 — Created.
+     */
+    suspend fun removeRecord(record: VehicleRecord): Result<Unit, AppError>
+
+    /**
      * What the forecast should carry for every vehicle (§12 into 9.2's horizon).
      * Why:    a flow rather than a one-shot read, because the forecast subscribes: recording an
      *         odometer reading moves the next service, which moves the ninety-day picture, and the
@@ -130,20 +157,6 @@ interface VehicleRepository {
      */
     fun observePredictedOutflows(): Flow<List<VehicleOutflow>>
 }
-
-/**
- * One vehicle and what the engine says about it.
- * Input:  [vehicle] — as recorded; [prediction] — as of today; [readings] and [services] — the
- *         history behind it, so the screen can show the working (P-02).
- * Output: an immutable value.
- * Changelog: 2026-09-26 — Created for issue 10.4.
- */
-data class VehicleEntry(
-    val vehicle: Vehicle,
-    val prediction: VehiclePrediction,
-    val readings: List<OdometerReading>,
-    val services: List<ServiceRecord>,
-)
 
 /**
  * One predicted cost, with the vehicle it belongs to.
@@ -224,6 +237,7 @@ internal class StoredVehicleRepository(
         vehicleId: String,
         isoDate: String,
         km: Long,
+        replacingId: String?,
     ): Result<Unit, AppError> =
         withContext(dispatchers.io) {
             if (km < 0L) {
@@ -233,7 +247,8 @@ internal class StoredVehicleRepository(
                     val now = clock.nowUtcMillis()
                     database.vehicleDao().upsertOdometer(
                         VehicleOdometerEntity(
-                            id = idGenerator.newId("odometer"),
+                            // The same id replaces the row (REPLACE), which is what an edit is.
+                            id = replacingId ?: idGenerator.newId("odometer"),
                             profileId = activeProfileId.first(),
                             vehicleId = vehicleId,
                             readIsoDate = isoDate,
@@ -252,6 +267,7 @@ internal class StoredVehicleRepository(
         odometerKm: Long,
         cost: Money,
         note: String?,
+        replacingId: String?,
     ): Result<Unit, AppError> =
         withContext(dispatchers.io) {
             if (cost < Money.ZERO) {
@@ -261,7 +277,7 @@ internal class StoredVehicleRepository(
                     val now = clock.nowUtcMillis()
                     database.vehicleDao().upsertService(
                         VehicleServiceEntity(
-                            id = idGenerator.newId("service"),
+                            id = replacingId ?: idGenerator.newId("service"),
                             profileId = activeProfileId.first(),
                             vehicleId = vehicleId,
                             servicedIsoDate = isoDate,
@@ -307,6 +323,43 @@ internal class StoredVehicleRepository(
             }
         }
 
+    override suspend fun updateVehicle(
+        vehicleId: String,
+        label: String,
+        vehicleClass: VehicleClass,
+    ): Result<Unit, AppError> =
+        withContext(dispatchers.io) {
+            val dao = database.vehicleDao()
+            val existing = dao.findVehicle(activeProfileId.first(), vehicleId)
+            when {
+                label.isBlank() -> Err(AppError.Validation(FIELD_LABEL))
+                existing == null || existing.deletedAtUtcMillis != null -> Err(AppError.NotFound)
+                else ->
+                    runCatchingToResult {
+                        dao.upsertVehicle(
+                            existing.copy(
+                                label = label.trim(),
+                                vehicleClass = vehicleClass.name,
+                                updatedAtUtcMillis = clock.nowUtcMillis(),
+                            ),
+                        )
+                    }
+            }
+        }
+
+    override suspend fun removeRecord(record: VehicleRecord): Result<Unit, AppError> =
+        withContext(dispatchers.io) {
+            runCatchingToResult {
+                val dao = database.vehicleDao()
+                val profileId = activeProfileId.first()
+                val now = clock.nowUtcMillis()
+                when (record) {
+                    is VehicleRecord.Reading -> dao.softDeleteOdometer(profileId, record.id, now)
+                    is VehicleRecord.Service -> dao.softDeleteService(profileId, record.id, now)
+                }
+            }
+        }
+
     override fun observePredictedOutflows(): Flow<List<VehicleOutflow>> =
         observeVehicles().map { entries ->
             entries.flatMap { entry ->
@@ -339,29 +392,25 @@ internal class StoredVehicleRepository(
                     vehicle = vehicle,
                     readings = readingValues,
                     services = serviceValues,
-                    renewals = renewals.mapNotNull { renewalOf(it) },
-                    todayIsoDate = today(),
+                    renewals = renewals.mapNotNull(VehicleRows::renewal),
+                    // The profile's own today (TIM-001/TIM-002): a service due "today" must mean
+                    // the user's today, not the device's UTC day.
+                    todayIsoDate = clock.today().toString(),
                     nowUtcMillis = clock.nowUtcMillis(),
                 ),
             )
         return when (prediction) {
-            is Ok -> VehicleEntry(vehicle, prediction.value, readingValues, serviceValues)
+            is Ok ->
+                VehicleEntry(
+                    vehicle = vehicle,
+                    prediction = prediction.value,
+                    readings = readingValues,
+                    services = serviceValues,
+                    records = VehicleRows.records(readings, services),
+                )
             is Err -> null
         }
     }
-
-    /** Result: a renewal row as the engine's value, or `null` for an unknown item. */
-    private fun renewalOf(row: VehicleRenewalEntity): RenewalRecord? =
-        RenewalItem.entries.firstOrNull { it.name == row.item }?.let { item ->
-            RenewalRecord(item, row.lastDoneIsoDate, row.lastCostMinor?.let(::Money))
-        }
-
-    /**
-     * Result: today as an ISO date in the profile's own zone (TIM-001/TIM-002).
-     * Why:    a service due "today" must mean the user's today, not the device's UTC day.
-     * Input:  none. Output: `yyyy-MM-dd`.
-     */
-    private fun today(): String = clock.today().toString()
 
     private companion object {
         const val FIELD_LABEL = "vehicle.label"

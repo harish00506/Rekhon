@@ -4,6 +4,7 @@
         translated and so an engine never writes a sentence (P-03).
   What: §12's vehicle screen (issue 10.4).
   Changelog: 2026-09-26 — Created for issue 10.4.
+             2026-12-08 — Edit and delete, log tabs, renewal form, calendar dates.
 -->
 <resources>
     <string name="vehicles_title">Your vehicles</string>
@@ -37,18 +38,52 @@
         <item quantity="other">%d days</item>
     </plurals>
 
-    <string name="vehicles_log_action">Record something</string>
+    <string name="vehicles_log_action">Record or edit</string>
     <string name="vehicles_log_hide">Hide</string>
     <string name="vehicles_odometer_km">Odometer now (km)</string>
-    <string name="vehicles_odometer_date">Read on (YYYY-MM-DD)</string>
+    <string name="vehicles_odometer_date">Read on</string>
     <string name="vehicles_odometer_action">Save reading</string>
     <string name="vehicles_service_cost">What the service cost (₹)</string>
     <string name="vehicles_service_km">Odometer at the service (km)</string>
-    <string name="vehicles_service_date">Serviced on (YYYY-MM-DD)</string>
+    <string name="vehicles_service_date">Serviced on</string>
     <string name="vehicles_service_action">Save service</string>
-    <string name="vehicles_insurance_action">Insurance renewed today</string>
-    <string name="vehicles_puc_action">PUC done today</string>
+    <string name="vehicles_odometer_update">Update reading</string>
+    <string name="vehicles_service_update">Update service</string>
+    <string name="vehicles_editing_note">Correcting the entry from %1$s.</string>
+
+    <string name="vehicles_tab_reading">Reading</string>
+    <string name="vehicles_tab_service">Service</string>
+    <string name="vehicles_tab_renewal">Renewal</string>
+    <string name="vehicles_renewal_insurance">Insurance</string>
+    <string name="vehicles_renewal_puc">PUC</string>
+    <string name="vehicles_renewal_date">Renewed on</string>
+    <string name="vehicles_renewal_cost">What it cost (₹, optional)</string>
+    <string name="vehicles_renewal_action">Save renewal</string>
+    <string name="vehicles_date_confirm">OK</string>
+
+    <string name="vehicles_history_title">History</string>
+    <string name="vehicles_history_empty">Nothing recorded yet.</string>
+    <plurals name="vehicles_history_show_all">
+        <item quantity="one">Show all %d</item>
+        <item quantity="other">Show all %d</item>
+    </plurals>
+    <string name="vehicles_record_reading">Odometer %1$s km</string>
+    <string name="vehicles_record_service">Service, %1$s at %2$s km</string>
+    <string name="vehicles_record_being_edited">%1$s, being edited</string>
+    <string name="vehicles_record_more">More actions for the entry from %1$s</string>
+    <string name="vehicles_record_edit">Edit</string>
+    <string name="vehicles_record_delete">Delete</string>
+    <string name="vehicles_record_delete_title">Delete this entry?</string>
+    <string name="vehicles_record_delete_body">The prediction stops using it. It stays in your backup.</string>
+
+    <string name="vehicles_more_actions">More actions for %1$s</string>
+    <string name="vehicles_edit">Edit name and kind</string>
+    <string name="vehicles_edit_save">Save changes</string>
+    <string name="vehicles_cancel">Cancel</string>
     <string name="vehicles_remove">Remove</string>
+    <string name="vehicles_remove_title">Remove %1$s?</string>
+    <string name="vehicles_remove_body">It leaves this list and the forecast. Its readings and services stay in your backup.</string>
+    <string name="vehicles_confirm_remove">Remove</string>
 
     <string name="vehicles_history">%1$s recorded.</string>
     <plurals name="vehicles_readings">

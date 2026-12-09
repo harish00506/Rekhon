@@ -27,6 +27,7 @@ tasks.withType<Test>()
     .matching { it.name.contains("Release") }
     .configureEach {
         exclude("**/VehiclesScreenTest.class")
+        exclude("**/VehiclesEditScreenTest.class")
     }
 
 dependencies {

@@ -96,6 +96,8 @@
     <string name="add_txn_error_lines">வரிகளின் கூட்டுத்தொகை மொத்தத் தொகைக்குச் சமமாக இருக்க வேண்டும்.</string>
     <string name="add_txn_date">தேதி</string>
     <string name="add_txn_date_today">இன்று</string>
+    <string name="add_txn_date_yesterday">நேற்று</string>
+    <string name="add_txn_date_other">வேறு நாள்</string>
     <string name="add_txn_date_confirm">தேதியை அமை</string>
     <string name="add_txn_time_now">இப்போது</string>
     <string name="add_txn_time_confirm">நேரத்தை அமை</string>
@@ -178,6 +180,15 @@
         <item quantity="other">சரிபார்க்க %1$d செய்திகள்</item>
     </plurals>
     <string name="add_txn_details">கடை அல்லது குறிப்பைச் சேர்</string>
+    <string name="add_txn_details_split">கடை, குறிப்பு அல்லது பிரிப்பைச் சேர்</string>
+    <string name="add_txn_hint_amount">சேமிக்க தொகையை உள்ளிடுங்கள்.</string>
+    <string name="add_txn_hint_destination">பணம் செல்லும் கணக்கைத் தேர்வுசெய்யுங்கள்.</string>
+    <string name="add_txn_summary_expense">%1$s செலவு, %2$s.</string>
+    <string name="add_txn_summary_expense_category">%2$s-க்கு %1$s செலவு, %3$s.</string>
+    <string name="add_txn_summary_income">%1$s வரவு, %2$s.</string>
+    <string name="add_txn_summary_transfer">%1$s %2$s-க்கு மாற்றப்பட்டது, %3$s.</string>
+    <string name="add_txn_summary_today">இன்று</string>
+    <string name="add_txn_summary_yesterday">நேற்று</string>
     <string name="sms_consent_off_open">இயக்கு</string>
     <string name="transactions_row_more">மேலும் விருப்பங்கள்</string>
 </resources>

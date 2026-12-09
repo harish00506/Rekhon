@@ -26,9 +26,11 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  * What: a horizontally scrolling row of selectable pills.
  * Result: `CfoSegmentedTabs(labels, selectedIndex, onSelect)`.
  * Changelog: 2026-11-25 — Created.
+ *            2026-12-08 — [isEnabled]: Add transaction's Transfer pill is off with one account.
  *
- * Input:  [labels]; [selectedIndex]; [onSelect] — called with the tapped index; [modifier].
- * Output: the tabs; each is announced as a tab with its selected state.
+ * Input:  [labels]; [selectedIndex]; [onSelect] — called with the tapped index; [modifier];
+ *         [isEnabled] — whether the pill at an index accepts a tap; all do by default.
+ * Output: the tabs; each is announced as a tab with its selected and enabled state.
  */
 @Composable
 fun CfoSegmentedTabs(
@@ -36,6 +38,7 @@ fun CfoSegmentedTabs(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    isEnabled: (Int) -> Boolean = { true },
 ) {
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
@@ -44,15 +47,21 @@ fun CfoSegmentedTabs(
     ) {
         labels.forEachIndexed { index, label ->
             val selected = index == selectedIndex
+            val enabled = isEnabled(index)
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = tabText(selected),
+                color = if (enabled) tabText(selected) else tabText(selected).copy(alpha = DISABLED_ALPHA),
                 modifier =
                     Modifier
                         .clip(RoundedCornerShape(CfoDimens.radiusXl))
                         .background(tabFill(selected))
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(index) })
+                        .selectable(
+                            selected = selected,
+                            enabled = enabled,
+                            role = Role.Tab,
+                            onClick = { onSelect(index) },
+                        )
                         .defaultMinSize(minHeight = CfoDimens.minTouchTarget)
                         .padding(horizontal = TabPaddingH, vertical = TabPaddingV),
             )
@@ -69,6 +78,9 @@ private fun tabFill(selected: Boolean) =
 @Composable
 private fun tabText(selected: Boolean) =
     if (selected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurfaceVariant
+
+/** Material's disabled-content opacity, so an unavailable pill reads as off, not as faint text. */
+private const val DISABLED_ALPHA = 0.38f
 
 /** The pill's inner padding — the design's `px-5 py-3`. */
 private val TabPaddingH = CfoDimens.spaceMd + CfoDimens.spaceXs

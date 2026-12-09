@@ -663,7 +663,12 @@ DashboardScreen → "Your vehicles" → VehiclesScreen
 ├─ LogOdometer(day, km)            → vehicle_odometer            one row per day (unique index)
 ├─ LogService(day, km, cost)       → vehicle_service             the clock AND the price evidence
 ├─ SetRenewal(item, day, cost?)    → vehicle_renewal             one row per item per vehicle
+├─ EditVehicle → SaveVehicle       → updateVehicle(id, label, class)   findVehicle → upsert; NotFound if removed
+├─ EditRecord → Log*(…replacingId) → same id upserted (REPLACE)  a correction, not a second row
+├─ RemoveRecord(record)            → softDeleteOdometer | softDeleteService   DB-002; asks first
+├─ Remove(vehicle)                 → softDeleteVehicle           ⋮ menu, asks first
 └─ observeVehicles()               → VehicleRepository — ARC-005
+      VehicleRows.records()        → VehicleEntry.records, id'd history newest first (the screen's edit list)
       combine(vehicles, odometer, services, renewals)
       → VehicleEngine.predict()    domain/engines/vehicle — pure (AI-VEH)
             kmPerMonth = median pairwise slope, 12-month window       (VEH-PREDICT)
@@ -1879,6 +1884,9 @@ Reports           ReportsScreen (DashboardViewModel) → cash flow, plan vs outc
 You (Settings)    … → Consents · Erase · DataExport (ArchiveHost + ArchiveSection, unchanged)
 AddTransaction    save Ok → RecentSaves.announce(UndoableSave(rowId | null for a transfer)) → back
                   capture row → ReceiptReview | SmsDrafts
+                  date chips: Today | Yesterday → ScheduleEvent.DateSelected (no dialog);
+                              Other day → DatePickerOpened (2026-12-08)
+                  "Add merchant, note or split" → OptionalDetails → SplitToggle/SplitEditor
 SmsDrafts         consent off → "Turn it on" → Consents (never the system dialog directly)
 ```
 

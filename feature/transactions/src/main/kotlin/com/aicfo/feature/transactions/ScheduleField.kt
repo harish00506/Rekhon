@@ -2,12 +2,16 @@ package com.aicfo.feature.transactions
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,12 +19,10 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.common.Clock
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.theme.CfoDimens
 import java.time.Instant
 import java.time.LocalDate
@@ -56,46 +58,78 @@ import java.time.ZoneOffset
  *         `Clock` is the only sanctioned source of the answer (TIM-001).
  * Result: the composition. Input: [uiState], [onEvent]. Output: none.
  * Changelog: 2026-08-03 — Created for issue 3.4 (FR-TXN-010).
+ *            2026-12-08 — Today / Yesterday / Other day chips instead of one date button
+ *                         (screen review 2026-12-08; Hick, Fitts). "Today" still sends `null`.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ScheduleField(
     uiState: AddTransactionUiState,
     onEvent: (AddTransactionEvent) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val yesterday = uiState.todayInProfileZone.minusDays(1)
+    val otherDay = uiState.bookedOn?.takeIf { it != yesterday }
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
         Text(text = stringResource(R.string.add_txn_date), style = MaterialTheme.typography.bodyMedium)
-        CfoSecondaryButton(
-            // `toString()` gives ISO `yyyy-MM-dd`, which is the format `dayHeader` localises — the
-            // same one the list headers go through, so the button and the header agree.
-            text =
-                uiState.bookedOn
-                    ?.let { TransactionLabels.dayHeader(it.toString()) }
-                    ?: stringResource(R.string.add_txn_date_today),
-            onClick = { onEvent(ScheduleEvent.DatePickerOpened) },
-        )
-        // FR-TXN-001 says "date-time". The time sits beside the date rather than on a row of its
-        // own, so the two read as one answer to "when?" and neither costs vertical space the
-        // ≤ 3-tap form does not have.
-        CfoSecondaryButton(
-            text =
-                when {
-                    uiState.bookedAt != null -> TransactionLabels.timeOfDay(uiState.bookedAt)
-                    // Today with nothing picked: the instant will be *now*, and a clock time printed
-                    // here would be stale by the second the user read it.
-                    uiState.bookedAtLabelIsNow -> stringResource(R.string.add_txn_time_now)
-                    // A future day with nothing picked starts at midnight — a fixed, real value, so
-                    // it is shown rather than hidden behind a second meaning of the word "now".
-                    else -> TransactionLabels.timeOfDay(LocalTime.MIDNIGHT)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+            FilterChip(
+                selected = uiState.bookedOn == null,
+                onClick = { onEvent(ScheduleEvent.DateSelected(uiState.todayInProfileZone)) },
+                label = { Text(stringResource(R.string.add_txn_date_today)) },
+            )
+            // Most back-dated entries are yesterday's spend, typed the next morning: one tap, not a
+            // calendar (screen review 2026-12-08; Hick, Fitts).
+            FilterChip(
+                selected = uiState.bookedOn == yesterday,
+                onClick = { onEvent(ScheduleEvent.DateSelected(yesterday)) },
+                label = { Text(stringResource(R.string.add_txn_date_yesterday)) },
+            )
+            FilterChip(
+                selected = otherDay != null,
+                onClick = { onEvent(ScheduleEvent.DatePickerOpened) },
+                // `toString()` gives ISO `yyyy-MM-dd`, the format `dayHeader` localises — the same
+                // one the list headers go through, so the chip and the header agree.
+                label = {
+                    Text(
+                        otherDay?.let { TransactionLabels.dayHeader(it.toString()) }
+                            ?: stringResource(R.string.add_txn_date_other),
+                    )
                 },
-            onClick = { onEvent(ScheduleEvent.TimePickerOpened) },
-        )
+                leadingIcon = { Icon(CfoIcons.Plan, contentDescription = null) },
+            )
+            TimeChip(uiState, onEvent)
+        }
     }
     ScheduleDatePicker(uiState = uiState, onEvent = onEvent)
     ScheduleTimePicker(uiState = uiState, onEvent = onEvent)
+}
+
+/**
+ * The time, beside the days, so "when?" reads as one answer.
+ * Why:    FR-TXN-001 says "date-time"; the time costs the common path nothing because it reads
+ *         "Now" until touched.
+ * Result: a chip that opens the time picker. Input: [uiState]; [onEvent]. Output: none.
+ * Changelog: 2026-12-08 — Split out of [ScheduleField] when the day became chips.
+ */
+@Composable
+private fun TimeChip(
+    uiState: AddTransactionUiState,
+    onEvent: (AddTransactionEvent) -> Unit,
+) {
+    val label =
+        when {
+            uiState.bookedAt != null -> TransactionLabels.timeOfDay(uiState.bookedAt)
+            // Today with nothing picked: the instant will be *now*, and a clock time printed here
+            // would be stale by the second the user read it.
+            uiState.bookedAtLabelIsNow -> stringResource(R.string.add_txn_time_now)
+            // Another day with nothing picked starts at midnight — a fixed, real value, so it is
+            // shown rather than hidden behind a second meaning of the word "now".
+            else -> TransactionLabels.timeOfDay(LocalTime.MIDNIGHT)
+        }
+    AssistChip(
+        onClick = { onEvent(ScheduleEvent.TimePickerOpened) },
+        label = { Text(label) },
+    )
 }
 
 /**

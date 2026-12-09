@@ -91,6 +91,8 @@ class AddTransactionScreenshotTest {
             accounts = listOf(account()),
             selectedAccountId = "account:1",
             categories = CATEGORIES,
+            // Loaded, as the user sees it: the line above Save is silent while loading (2026-12-08).
+            isLoading = false,
         )
 
     /** Result: an amount typed and a category chosen — one tap from saved. Output: the state. */

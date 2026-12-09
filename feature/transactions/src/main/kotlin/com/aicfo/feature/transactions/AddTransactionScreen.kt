@@ -41,6 +41,7 @@ import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoFieldRow
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoSegmentedTabs
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
@@ -104,6 +105,7 @@ fun AddTransactionScreen(
  *            2026-08-07 — Issue 3.9: the "From your bank messages" action.
  *            2026-11-29 — Laws-of-UX review (ADR-0085): capture first, Save pinned and full width,
  *            the Cancel button removed (the close control cancels), details folded.
+ *            2026-12-08 — A summary or hint above Save; direction as pills; date chips; split folded.
  */
 @Composable
 fun AddTransactionContent(
@@ -143,6 +145,9 @@ fun AddTransactionContent(
             CaptureAlternatives(captureRoutes)
             FormFields(uiState, onEvent)
         }
+        // Beside Save, not up in the form: what Save will do, or why it cannot yet (screen review
+        // 2026-12-08; feedback, proximity).
+        SaveSummary(uiState, modifier = Modifier.padding(horizontal = CfoDimens.spaceMd))
         CfoButton(
             text = stringResource(R.string.add_txn_save),
             onClick = { onEvent(AddTransactionEvent.Save) },
@@ -178,8 +183,7 @@ private fun FormFields(
     // Issue 3.4: below the pickers rather than above them, so the ≤ 3-tap path never scrolls past
     // it (FR-TXN-002), and pre-filled with today so it costs that path nothing.
     ScheduleField(uiState = uiState, onEvent = onEvent)
-    SplitToggle(uiState = uiState, onEvent = onEvent)
-    SplitEditor(uiState = uiState, onEvent = onEvent)
+    // The split switch lives in the fold since 2026-12-08: the rarest choice on the form.
     OptionalDetails(uiState = uiState, onEvent = onEvent)
 }
 
@@ -216,49 +220,35 @@ private fun AmountField(
 }
 
 /**
- * Expense, income or transfer, as a three-option single choice.
+ * Expense, income or transfer, as the app's pill tabs.
  * Why:    a toggle rather than asking the user to type a minus sign. For the two one-account
  *         directions this is where "250, expense" becomes −25000 paise; for a transfer it is where
  *         the form changes shape, because a transfer needs a second account and has no category.
  *         Expense stays the default and stays first, so FR-TXN-002's common path is untouched.
  *
  *         **Transfer is disabled with one account** (issue 3.2): there is nowhere to move money to,
- *         and a control that accepts a tap and then refuses to save explains nothing. `FlowRow`
- *         because three labels do not fit on one line at 200% font.
+ *         and a control that accepts a tap and then refuses to save explains nothing.
  *
- *         `selectable` on the **Row**, not the `RadioButton`: a 20dp control beside inert text is
- *         under the 48dp minimum and is announced to a screen reader as two unrelated things.
+ *         Pills, not radio buttons, since 2026-12-08: each option is a 48dp target rather than a
+ *         20dp circle beside text, and it is the control Transactions and Accounts already use to
+ *         choose between kinds (screen review 2026-12-08; Fitts, Jakob). The pills scroll sideways
+ *         rather than wrap at 200% font.
  * Result: the composition. Input: [uiState], [onEvent]. Output: none.
  * Changelog: 2026-08-02 — Created for issue 3.1.
  *            2026-08-02 — Issue 3.2: a third option, and the boolean became `TransactionDirection`.
+ *            2026-12-08 — Radio buttons became `CfoSegmentedTabs`.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DirectionToggle(
     uiState: AddTransactionUiState,
     onEvent: (AddTransactionEvent) -> Unit,
 ) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
-        DIRECTION_LABELS.forEach { (direction, label) ->
-            val enabled = direction != TransactionDirection.TRANSFER || uiState.canTransfer
-            Row(
-                modifier =
-                    Modifier
-                        .selectable(
-                            selected = uiState.direction == direction,
-                            enabled = enabled,
-                            role = Role.RadioButton,
-                            onClick = { onEvent(AddTransactionEvent.DirectionChanged(direction)) },
-                        )
-                        .padding(vertical = CfoDimens.spaceXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-            ) {
-                RadioButton(selected = uiState.direction == direction, onClick = null, enabled = enabled)
-                Text(text = stringResource(label), style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
+    CfoSegmentedTabs(
+        labels = DIRECTION_LABELS.map { (_, label) -> stringResource(label) },
+        selectedIndex = DIRECTION_LABELS.indexOfFirst { (direction, _) -> direction == uiState.direction },
+        onSelect = { index -> onEvent(AddTransactionEvent.DirectionChanged(DIRECTION_LABELS[index].first)) },
+        isEnabled = { index -> DIRECTION_LABELS[index].first != TransactionDirection.TRANSFER || uiState.canTransfer },
+    )
 }
 
 /**

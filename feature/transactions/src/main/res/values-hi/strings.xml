@@ -96,6 +96,8 @@
     <string name="add_txn_error_lines">लाइनों का जोड़ कुल राशि के बराबर होना चाहिए।</string>
     <string name="add_txn_date">तारीख</string>
     <string name="add_txn_date_today">आज</string>
+    <string name="add_txn_date_yesterday">कल</string>
+    <string name="add_txn_date_other">दूसरा दिन</string>
     <string name="add_txn_date_confirm">तारीख तय करें</string>
     <string name="add_txn_time_now">अभी</string>
     <string name="add_txn_time_confirm">समय तय करें</string>
@@ -178,6 +180,15 @@
         <item quantity="other">जाँचने के लिए %1$d संदेश</item>
     </plurals>
     <string name="add_txn_details">दुकान या नोट जोड़ें</string>
+    <string name="add_txn_details_split">दुकान, नोट या बँटवारा जोड़ें</string>
+    <string name="add_txn_hint_amount">सहेजने के लिए राशि लिखें।</string>
+    <string name="add_txn_hint_destination">चुनें कि पैसा किस खाते में जाएगा।</string>
+    <string name="add_txn_summary_expense">%1$s खर्च, %2$s।</string>
+    <string name="add_txn_summary_expense_category">%2$s पर %1$s खर्च, %3$s।</string>
+    <string name="add_txn_summary_income">%1$s मिले, %2$s।</string>
+    <string name="add_txn_summary_transfer">%1$s %2$s में भेजे, %3$s।</string>
+    <string name="add_txn_summary_today">आज</string>
+    <string name="add_txn_summary_yesterday">कल</string>
     <string name="sms_consent_off_open">चालू करें</string>
     <string name="transactions_row_more">और विकल्प</string>
 </resources>

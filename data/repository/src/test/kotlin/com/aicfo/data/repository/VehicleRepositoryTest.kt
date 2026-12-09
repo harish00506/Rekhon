@@ -45,6 +45,7 @@ import java.time.ZoneId
  *       the profile scope, the soft delete, the refusals, and what the forecast is handed.
  * Result: a list that is about this household, and a prediction made in its own today.
  * Changelog: 2026-09-26 — Created for issue 10.4.
+ *            2026-12-08 — Edit and delete: records with ids, edits in place, rename, soft delete.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -246,6 +247,103 @@ class VehicleRepositoryTest {
         runTest(dispatcher) {
             assertTrue(repository.observePredictedOutflows().first().isEmpty())
             assertNull(repository.observeVehicles().first().firstOrNull())
+        }
+
+    @Test
+    fun `the history comes back as rows a person can point at, newest first`() =
+        runTest(dispatcher) {
+            val id = repository.addVehicle("Swift", VehicleClass.HATCHBACK).expectOk()
+            repository.logService(id, "2026-06-01", 40_000, Money(5_00_000L)).expectOk()
+            repository.logOdometer(id, "2026-08-02", 44_000).expectOk()
+
+            val records = repository.observeVehicles().first().single().records
+
+            assertEquals(listOf("2026-08-02", "2026-06-01"), records.map { it.isoDate })
+            assertEquals(44_000L, (records[0] as VehicleRecord.Reading).km)
+            assertEquals(Money(5_00_000L), (records[1] as VehicleRecord.Service).cost)
+        }
+
+    @Test
+    fun `a reading edited in place is corrected, not duplicated`() =
+        runTest(dispatcher) {
+            val id = repository.addVehicle("Swift", VehicleClass.HATCHBACK).expectOk()
+            repository.logOdometer(id, "2026-08-02", 4_400).expectOk()
+            val typo = repository.observeVehicles().first().single().records.single()
+
+            repository.logOdometer(id, "2026-08-03", 44_000, replacingId = typo.id).expectOk()
+
+            val records = repository.observeVehicles().first().single().records
+            assertEquals(listOf(VehicleRecord.Reading(typo.id, "2026-08-03", 44_000)), records)
+        }
+
+    @Test
+    fun `a service edited in place moves the price it feeds`() =
+        runTest(dispatcher) {
+            val id = repository.addVehicle("Swift", VehicleClass.HATCHBACK).expectOk()
+            repository.logService(id, "2026-06-01", 40_000, Money(50_000L)).expectOk()
+            val typo = repository.observeVehicles().first().single().records.single()
+
+            repository.logService(id, "2026-06-01", 40_000, Money(5_00_000L), replacingId = typo.id).expectOk()
+
+            val entry = repository.observeVehicles().first().single()
+            assertEquals(1, entry.services.size)
+            assertEquals(Money(5_00_000L), entry.services.single().cost)
+        }
+
+    @Test
+    fun `removing a record takes it out of the prediction and keeps it for the archive`() =
+        runTest(dispatcher) {
+            val id = repository.addVehicle("Swift", VehicleClass.HATCHBACK).expectOk()
+            repository.logOdometer(id, "2026-08-02", 44_000).expectOk()
+            repository.logService(id, "2026-06-01", 40_000, Money(5_00_000L)).expectOk()
+            val records = repository.observeVehicles().first().single().records
+
+            records.forEach { repository.removeRecord(it).expectOk() }
+
+            val entry = repository.observeVehicles().first().single()
+            assertTrue(entry.records.isEmpty())
+            assertTrue(entry.readings.isEmpty())
+            assertTrue(entry.services.isEmpty())
+            assertEquals("DB-002: soft delete", 1, database.vehicleDao().allOdometer(PROFILE).size)
+            assertEquals("DB-002: soft delete", 1, database.vehicleDao().allServices(PROFILE).size)
+        }
+
+    @Test
+    fun `renaming a vehicle and correcting its class keeps its history`() =
+        runTest(dispatcher) {
+            val id = repository.addVehicle("Swift", VehicleClass.HATCHBACK).expectOk()
+            repository.logOdometer(id, "2026-08-02", 44_000).expectOk()
+
+            repository.updateVehicle(id, "  Creta  ", VehicleClass.SUV).expectOk()
+
+            val entry = repository.observeVehicles().first().single()
+            assertEquals("Creta", entry.vehicle.label)
+            assertEquals(VehicleClass.SUV, entry.vehicle.vehicleClass)
+            assertEquals(1, entry.readings.size)
+        }
+
+    @Test
+    fun `an edit to a blank name, a missing vehicle or a removed one is refused`() =
+        runTest(dispatcher) {
+            val id = repository.addVehicle("Swift", VehicleClass.HATCHBACK).expectOk()
+
+            assertEquals(
+                AppError.Validation("vehicle.label"),
+                error(repository.updateVehicle(id, " ", VehicleClass.SUV)),
+            )
+            assertEquals(AppError.NotFound, error(repository.updateVehicle("vehicle:none", "X", VehicleClass.SUV)))
+            repository.removeVehicle(id).expectOk()
+            assertEquals(AppError.NotFound, error(repository.updateVehicle(id, "Back", VehicleClass.SUV)))
+            assertTrue("an edit must not resurrect a removed vehicle", repository.observeVehicles().first().isEmpty())
+        }
+
+    @Test
+    fun `another profile cannot rename this profile's vehicle`() =
+        runTest(dispatcher) {
+            val id = repository.addVehicle("Swift", VehicleClass.HATCHBACK).expectOk()
+            activeProfileId.value = "profile:other"
+
+            assertEquals(AppError.NotFound, error(repository.updateVehicle(id, "Mine", VehicleClass.SUV)))
         }
 
     // --- helpers ----------------------------------------------------------------------------------

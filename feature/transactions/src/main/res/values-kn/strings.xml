@@ -96,6 +96,8 @@
     <string name="add_txn_error_lines">ಸಾಲುಗಳ ಮೊತ್ತ ಒಟ್ಟು ಮೊತ್ತಕ್ಕೆ ಸಮನಾಗಿರಬೇಕು.</string>
     <string name="add_txn_date">ದಿನಾಂಕ</string>
     <string name="add_txn_date_today">ಇಂದು</string>
+    <string name="add_txn_date_yesterday">ನಿನ್ನೆ</string>
+    <string name="add_txn_date_other">ಬೇರೆ ದಿನ</string>
     <string name="add_txn_date_confirm">ದಿನಾಂಕ ನಿಗದಿಪಡಿಸಿ</string>
     <string name="add_txn_time_now">ಈಗ</string>
     <string name="add_txn_time_confirm">ಸಮಯ ನಿಗದಿಪಡಿಸಿ</string>
@@ -178,6 +180,15 @@
         <item quantity="other">ಪರಿಶೀಲಿಸಲು %1$d ಸಂದೇಶಗಳು</item>
     </plurals>
     <string name="add_txn_details">ಅಂಗಡಿ ಅಥವಾ ಟಿಪ್ಪಣಿ ಸೇರಿಸಿ</string>
+    <string name="add_txn_details_split">ಅಂಗಡಿ, ಟಿಪ್ಪಣಿ ಅಥವಾ ವಿಭಜನೆ ಸೇರಿಸಿ</string>
+    <string name="add_txn_hint_amount">ಉಳಿಸಲು ಮೊತ್ತವನ್ನು ಬರೆಯಿರಿ.</string>
+    <string name="add_txn_hint_destination">ಹಣ ಯಾವ ಖಾತೆಗೆ ಹೋಗಬೇಕೆಂದು ಆಯ್ಕೆಮಾಡಿ.</string>
+    <string name="add_txn_summary_expense">%1$s ಖರ್ಚು, %2$s.</string>
+    <string name="add_txn_summary_expense_category">%2$s ಗೆ %1$s ಖರ್ಚು, %3$s.</string>
+    <string name="add_txn_summary_income">%1$s ಬಂತು, %2$s.</string>
+    <string name="add_txn_summary_transfer">%1$s %2$s ಗೆ ವರ್ಗಾಯಿಸಲಾಗಿದೆ, %3$s.</string>
+    <string name="add_txn_summary_today">ಇಂದು</string>
+    <string name="add_txn_summary_yesterday">ನಿನ್ನೆ</string>
     <string name="sms_consent_off_open">ಆನ್ ಮಾಡಿ</string>
     <string name="transactions_row_more">ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
 </resources>

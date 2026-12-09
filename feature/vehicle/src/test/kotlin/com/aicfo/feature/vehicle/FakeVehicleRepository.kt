@@ -1,6 +1,7 @@
 package com.aicfo.feature.vehicle
 
 import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.EngineProvenance
@@ -8,6 +9,7 @@ import com.aicfo.core.model.Money
 import com.aicfo.core.model.RuleCitation
 import com.aicfo.data.repository.VehicleEntry
 import com.aicfo.data.repository.VehicleOutflow
+import com.aicfo.data.repository.VehicleRecord
 import com.aicfo.data.repository.VehicleRepository
 import com.aicfo.domain.engines.vehicle.CostRange
 import com.aicfo.domain.engines.vehicle.DueBasis
@@ -33,6 +35,7 @@ import kotlinx.coroutines.flow.map
  * What: an editable list, plus a log of every write.
  * Result: a test can assert the paise a rupee field turned into, without a database.
  * Changelog: 2026-09-26 — Created for issue 10.4.
+ *            2026-12-08 — Update, record removal, replacingId, a settable refusal, records.
  */
 internal class FakeVehicleRepository : VehicleRepository {
     /** The list the screen renders. */
@@ -40,6 +43,9 @@ internal class FakeVehicleRepository : VehicleRepository {
 
     /** Every write, in order, as `"method:arguments"`. */
     val writes = mutableListOf<String>()
+
+    /** When set, the writes that honour it refuse with this error, so a test can see a refusal. */
+    var refusal: AppError? = null
 
     override fun observeVehicles(): Flow<List<VehicleEntry>> = entries
 
@@ -56,8 +62,10 @@ internal class FakeVehicleRepository : VehicleRepository {
         vehicleId: String,
         isoDate: String,
         km: Long,
+        replacingId: String?,
     ): Result<Unit, AppError> {
-        writes += "odometer:$vehicleId:$isoDate:$km"
+        writes += "odometer:$vehicleId:$isoDate:$km" + (replacingId?.let { ":replacing=$it" } ?: "")
+        refusal?.let { return Err(it) }
         return Ok(Unit)
     }
 
@@ -67,8 +75,10 @@ internal class FakeVehicleRepository : VehicleRepository {
         odometerKm: Long,
         cost: Money,
         note: String?,
+        replacingId: String?,
     ): Result<Unit, AppError> {
-        writes += "service:$vehicleId:$isoDate:$odometerKm:${cost.minor}"
+        writes += "service:$vehicleId:$isoDate:$odometerKm:${cost.minor}" +
+            (replacingId?.let { ":replacing=$it" } ?: "")
         return Ok(Unit)
     }
 
@@ -84,6 +94,21 @@ internal class FakeVehicleRepository : VehicleRepository {
 
     override suspend fun removeVehicle(vehicleId: String): Result<Unit, AppError> {
         writes += "remove:$vehicleId"
+        return Ok(Unit)
+    }
+
+    override suspend fun updateVehicle(
+        vehicleId: String,
+        label: String,
+        vehicleClass: VehicleClass,
+    ): Result<Unit, AppError> {
+        writes += "update:$vehicleId:$label:$vehicleClass"
+        refusal?.let { return Err(it) }
+        return Ok(Unit)
+    }
+
+    override suspend fun removeRecord(record: VehicleRecord): Result<Unit, AppError> {
+        writes += "removeRecord:${record.id}"
         return Ok(Unit)
     }
 
@@ -118,9 +143,16 @@ internal class FakeVehicleRepository : VehicleRepository {
                     ),
                 readings = listOf(OdometerReading("2026-08-02", 44_000)),
                 services = listOf(ServiceRecord("2026-06-01", 40_000, Money(5_00_000L))),
+                records = listOf(READING, SERVICE),
             )
 
         const val VEHICLE_ID = "vehicle:1"
+
+        /** The reading behind [entry], with its row id. */
+        val READING = VehicleRecord.Reading("odometer:1", "2026-08-02", 44_000)
+
+        /** The service behind [entry], with its row id. */
+        val SERVICE = VehicleRecord.Service("service:1", "2026-06-01", 40_000, Money(5_00_000L))
 
         private val ALERT =
             VehicleAlert(VehicleAlertKind.SERVICE_DUE, "2026-10-31", 12, Money(5_50_000L), "VEH-ALERTS")

@@ -2,10 +2,13 @@ package com.aicfo.feature.vehicle
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.Err
+import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.VehicleRecord
 import com.aicfo.data.repository.VehicleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,9 +29,13 @@ import javax.inject.Inject
  *       one arithmetic thing — rupees typed by a person become paise (MNY-001) — and nothing else.
  *       No date arithmetic, no interval, no cost: those are the engine's, and duplicating one here
  *       would be the second definition this project keeps removing.
- * What: subscribes to the vehicles, holds the form fields, and forwards writes.
- * Result: a `StateFlow<VehiclesUiState>` the screen renders.
+ * What: subscribes to the vehicles, forwards writes, and hands every other event to
+ *       [VehiclesFormReducer].
+ * Result: a `StateFlow<VehiclesUiState>` the screen renders. A form clears only once its write is
+ *         accepted, so a refusal leaves what was typed in place to be fixed.
  * Changelog: 2026-09-26 — Created for issue 10.4.
+ *            2026-12-08 — Edit a vehicle; correct or remove a record; a renewal with a date and a
+ *                         price; field updates moved to [VehiclesFormReducer].
  *
  * Input:  [repository]; [clock] — only to default a date field to today (TIM-001).
  * Output: the view model.
@@ -40,7 +47,8 @@ class VehiclesViewModel
         private val repository: VehicleRepository,
         private val clock: Clock,
     ) : ViewModel() {
-        private val _uiState = MutableStateFlow(VehiclesUiState(odometerDate = today(), serviceDate = today()))
+        private val _uiState =
+            MutableStateFlow(VehiclesUiState(odometerDate = today(), serviceDate = today(), renewalDate = today()))
 
         /** The screen's state. Input: none. Output: `StateFlow<VehiclesUiState>`. */
         val uiState: StateFlow<VehiclesUiState> = _uiState.asStateFlow()
@@ -51,42 +59,19 @@ class VehiclesViewModel
 
         /**
          * Handles one event from the screen.
-         * Result: the state moves, or a write runs and the subscription re-emits.
+         * Result: a write runs and the subscription re-emits, or the state moves.
          * Input: [event]. Output: none.
          */
         fun onEvent(event: VehiclesEvent) {
             when (event) {
                 VehiclesEvent.AddVehicle -> addVehicle()
+                VehiclesEvent.SaveVehicle -> saveVehicle()
                 is VehiclesEvent.LogOdometer -> logOdometer(event.vehicleId)
                 is VehiclesEvent.LogService -> logService(event.vehicleId)
                 is VehiclesEvent.SetRenewal -> setRenewal(event)
-                is VehiclesEvent.Remove -> run(repository::removeVehicle, event.vehicleId)
-                else -> typed(event)
-            }
-        }
-
-        /**
-         * The events that only move a field.
-         * Why:    split from [onEvent] so the branch that *writes* stays short enough to read —
-         *         and so a new field cannot quietly push a write past a complexity threshold.
-         * Result: the state moves. Input: [event]. Output: none.
-         */
-        private fun typed(event: VehiclesEvent) {
-            when (event) {
-                is VehiclesEvent.LabelChanged -> _uiState.update { it.copy(newLabel = event.label) }
-                is VehiclesEvent.ClassChanged -> _uiState.update { it.copy(newClass = event.vehicleClass) }
-                is VehiclesEvent.ToggleLog ->
-                    _uiState.update {
-                        it.copy(openVehicleId = if (it.openVehicleId == event.vehicleId) null else event.vehicleId)
-                    }
-                is VehiclesEvent.OdometerKmChanged -> _uiState.update { it.copy(odometerKm = digits(event.km)) }
-                is VehiclesEvent.OdometerDateChanged -> _uiState.update { it.copy(odometerDate = event.isoDate) }
-                is VehiclesEvent.ServiceCostChanged ->
-                    _uiState.update { it.copy(serviceCostRupees = digits(event.rupees)) }
-                is VehiclesEvent.ServiceOdometerChanged ->
-                    _uiState.update { it.copy(serviceOdometerKm = digits(event.km)) }
-                is VehiclesEvent.ServiceDateChanged -> _uiState.update { it.copy(serviceDate = event.isoDate) }
-                else -> Unit
+                is VehiclesEvent.Remove -> write({ repository.removeVehicle(event.vehicleId) })
+                is VehiclesEvent.RemoveRecord -> removeRecord(event.record)
+                else -> _uiState.update { VehiclesFormReducer.reduce(it, event) }
             }
         }
 
@@ -94,64 +79,83 @@ class VehiclesViewModel
         private fun addVehicle() {
             val state = _uiState.value
             if (!state.canAdd) return
-            viewModelScope.launch {
-                report(repository.addVehicle(state.newLabel, state.newClass))
-                _uiState.update { it.copy(newLabel = "") }
+            write({ repository.addVehicle(state.newLabel, state.newClass) }) { it.copy(newLabel = "") }
+        }
+
+        /** Saves the edited name and class, and closes the edit. Input: none. Output: none. */
+        private fun saveVehicle() {
+            val state = _uiState.value
+            val id = state.editingVehicleId ?: return
+            if (!state.canSaveVehicle) return
+            write({ repository.updateVehicle(id, state.editLabel, state.editClass) }) {
+                it.copy(editingVehicleId = null)
             }
         }
 
-        /** Records a reading and clears the distance field. Input: [vehicleId]. Output: none. */
+        /** Records or corrects a reading, then clears it. Input: [vehicleId]. Output: none. */
         private fun logOdometer(vehicleId: String) {
             val state = _uiState.value
             if (!state.canLogOdometer) return
-            viewModelScope.launch {
-                report(repository.logOdometer(vehicleId, state.odometerDate, state.odometerKm.toLong()))
-                _uiState.update { it.copy(odometerKm = "") }
-            }
+            write({
+                repository.logOdometer(vehicleId, state.odometerDate, state.odometerKm.toLong(), state.editingRecordId)
+            }) { it.copy(odometerKm = "", editingRecordId = null) }
         }
 
-        /** Records a service and clears its fields. Input: [vehicleId]. Output: none. */
+        /** Records or corrects a service, then clears it. Input: [vehicleId]. Output: none. */
         private fun logService(vehicleId: String) {
             val state = _uiState.value
             if (!state.canLogService) return
-            viewModelScope.launch {
-                report(
-                    repository.logService(
-                        vehicleId = vehicleId,
-                        isoDate = state.serviceDate,
-                        odometerKm = state.serviceOdometerKm.toLong(),
-                        cost = rupees(state.serviceCostRupees),
-                    ),
+            write({
+                repository.logService(
+                    vehicleId = vehicleId,
+                    isoDate = state.serviceDate,
+                    odometerKm = state.serviceOdometerKm.toLong(),
+                    cost = rupees(state.serviceCostRupees),
+                    replacingId = state.editingRecordId,
                 )
-                _uiState.update { it.copy(serviceCostRupees = "", serviceOdometerKm = "") }
-            }
+            }) { it.copy(serviceCostRupees = "", serviceOdometerKm = "", editingRecordId = null) }
         }
 
-        /** Records a renewal date and its price. Input: [event]. Output: none. */
+        /** Records a renewal date and its price, then clears the price. Input: [event]. Output: none. */
         private fun setRenewal(event: VehiclesEvent.SetRenewal) {
-            viewModelScope.launch {
-                report(
-                    repository.setRenewal(
-                        vehicleId = event.vehicleId,
-                        item = event.item,
-                        lastDoneIsoDate = event.isoDate,
-                        lastCost = event.costRupees.takeIf { it.isNotBlank() }?.let { rupees(digits(it)) },
-                    ),
+            if (event.isoDate.isBlank()) return
+            write({
+                repository.setRenewal(
+                    vehicleId = event.vehicleId,
+                    item = event.item,
+                    lastDoneIsoDate = event.isoDate,
+                    lastCost = event.costRupees.takeIf { it.isNotBlank() }?.let { rupees(digits(it)) },
                 )
+            }) { it.copy(renewalCostRupees = "") }
+        }
+
+        /**
+         * Takes back a record; if it was the one being corrected, the correction ends with it.
+         * Input: [record]. Output: none.
+         */
+        private fun removeRecord(record: VehicleRecord) {
+            write({ repository.removeRecord(record) }) {
+                val wasBeingCorrected = it.editingRecordId == record.id
+                if (wasBeingCorrected) VehiclesFormReducer.reduce(it, VehiclesEvent.CancelRecordEdit) else it
             }
         }
 
-        /** Runs a one-argument write and reports its refusal. Input: [write]; [id]. Output: none. */
-        private fun run(
-            write: suspend (String) -> Result<*, com.aicfo.core.common.AppError>,
-            id: String,
+        /**
+         * Runs one write; on success applies [onSuccess], and either way reports the refusal.
+         * Input: [block] — the write; [onSuccess] — what the state becomes once it is accepted.
+         * Output: none.
+         */
+        private fun write(
+            block: suspend () -> Result<*, AppError>,
+            onSuccess: (VehiclesUiState) -> VehiclesUiState = { it },
         ) {
-            viewModelScope.launch { report(write(id)) }
-        }
-
-        /** Result: the state carries the field a refusal named, or clears it. Input: [result]. */
-        private fun report(result: Result<*, com.aicfo.core.common.AppError>) {
-            _uiState.update { it.copy(errorCode = (result as? Err)?.error?.code) }
+            viewModelScope.launch {
+                val result = block()
+                _uiState.update { state ->
+                    val next = if (result is Ok) onSuccess(state) else state
+                    next.copy(errorCode = (result as? Err)?.error?.code)
+                }
+            }
         }
 
         /** Subscribes to the vehicles; a failure is a banner over the last good list. */
@@ -166,11 +170,5 @@ class VehiclesViewModel
         private fun today(): String = clock.today().toString()
     }
 
-/** Result: the digits of what was typed — a distance or an amount field holds a number or nothing. */
-private fun digits(typed: String): String = typed.filter(Char::isDigit)
-
 /** Result: whole rupees as paise (MNY-001). Input: [typed] — digits only. Output: [Money]. */
 private fun rupees(typed: String): Money = Money((typed.toLongOrNull() ?: 0L) * PAISE_PER_RUPEE)
-
-/** One rupee is a hundred paise. */
-private const val PAISE_PER_RUPEE = 100L

@@ -73,13 +73,16 @@ internal fun CaptureAlternatives(routes: CaptureRoutes) {
 }
 
 /**
- * The optional merchant and note, folded away until asked for (ADR-0085; Hick's law).
+ * The optional merchant, note and split, folded away until asked for (ADR-0085; Hick's law).
  * Why:    two optional fields on every entry made a four-field form look like a six-field one. They
  *         open with one tap, and stay open when either already holds text (an edit, or a draft
- *         filled from a receipt), so nothing typed is ever hidden.
+ *         filled from a receipt), so nothing typed is ever hidden. The split switch joined them on
+ *         2026-12-08: it is the rarest choice on the form and sat in the main column on every
+ *         categorised expense (progressive disclosure). It stays open while a split is on.
  * Result: the toggle, or the fields. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-08-02 — Created for issue 3.1 (as NoteFieldAndActions).
  *            2026-11-29 — Folded behind "Add merchant or note"; the buttons moved out (ADR-0085).
+ *            2026-12-08 — The split switch and editor moved in; the link names split when offered.
  */
 @Composable
 internal fun OptionalDetails(
@@ -87,8 +90,11 @@ internal fun OptionalDetails(
     onEvent: (AddTransactionEvent) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    if (!open && uiState.merchant.isEmpty() && uiState.note.isEmpty()) {
-        TextButton(onClick = { open = true }) { Text(stringResource(R.string.add_txn_details)) }
+    // Stays open whenever it holds something, so nothing typed or switched on is ever hidden.
+    val holdsSomething = uiState.merchant.isNotEmpty() || uiState.note.isNotEmpty() || uiState.isSplit
+    if (!open && !holdsSomething) {
+        val label = if (uiState.canSplit) R.string.add_txn_details_split else R.string.add_txn_details
+        TextButton(onClick = { open = true }) { Text(stringResource(label)) }
         return
     }
     // FR-TXN-001's payee/merchant. **Hidden for a transfer** — moving money between your own
@@ -109,4 +115,6 @@ internal fun OptionalDetails(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
+    SplitToggle(uiState = uiState, onEvent = onEvent)
+    SplitEditor(uiState = uiState, onEvent = onEvent)
 }

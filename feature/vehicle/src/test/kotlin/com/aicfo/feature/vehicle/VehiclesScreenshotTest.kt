@@ -20,6 +20,7 @@ import org.junit.Test
  * Result: a visual diff fails the build when the prediction cards, the evidence line or the "not
  *         booked" promise move unintentionally, and `docs/screens/SCREENS.md` has a current picture.
  * Changelog: 2026-10-17 — Created for ADR-0082 (every screen gets a render).
+ *            2026-12-08 — logOpen_light added for the edit and history rows.
  *
  * The entry is `FakeVehicleRepository.entry()`, the fixture `VehiclesScreenTest` renders, so both
  * tests look at the same screen.
@@ -65,6 +66,17 @@ class VehiclesScreenshotTest {
     @Test
     fun empty_light() {
         paparazzi.snapshot { Screen(VehiclesUiState(isLoaded = true), darkTheme = false) }
+    }
+
+    /**
+     * Input:  the log open on one vehicle, with its history (screen review 2026-12-08).
+     * Output: one form at a time under the tabs, and the history rows each with a ⋮ menu.
+     */
+    @Test
+    fun logOpen_light() {
+        paparazzi.snapshot {
+            Screen(loaded().copy(openVehicleId = FakeVehicleRepository.VEHICLE_ID), darkTheme = false)
+        }
     }
 
     /** Result: one vehicle with the engine's own predictions. Output: [VehiclesUiState]. */

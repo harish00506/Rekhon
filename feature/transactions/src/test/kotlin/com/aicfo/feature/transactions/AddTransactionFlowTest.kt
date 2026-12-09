@@ -44,6 +44,7 @@ import java.time.LocalTime
  * What: the tap count, what is preselected, and what is hidden when it has nothing to offer.
  * Result: a change that adds a required tap fails a test rather than a review.
  * Changelog: 2026-08-02 — Created for issue 3.1.
+ *            2026-12-08 — Date chips, split in the fold: the tests that encoded the old controls moved with them.
  *
  * On the JVM via Robolectric, following `:feature:accounts`'s `AccountsFlowTest`: the flow is
  * checked on every `test` run rather than only when an emulator happens to be up.
@@ -319,10 +320,13 @@ class AddTransactionFlowTest {
     }
 
     @Test
-    fun `the split toggle appears once an amount is entered`() {
+    fun `the split toggle is offered in the fold once an amount is entered`() {
         setContent(state = loadedState(amountText = "1000"))
 
-        compose.onNodeWithText(text(R.string.add_txn_split)).assertIsDisplayed()
+        // Screen review 2026-12-08: the rarest choice waits in the fold, which names it.
+        compose.onNodeWithText(text(R.string.add_txn_split)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.add_txn_details_split)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.add_txn_split)).performScrollTo().assertIsDisplayed()
         // Off by default — splitting is opt-in, so the common expense is untouched.
         compose.onNodeWithText(text(R.string.add_txn_split_remaining)).assertDoesNotExist()
     }
@@ -332,7 +336,8 @@ class AddTransactionFlowTest {
         val events = mutableListOf<AddTransactionEvent>()
         setContent(state = loadedState(amountText = "1000"), onEvent = { events += it })
 
-        compose.onNodeWithText(text(R.string.add_txn_split)).performClick()
+        compose.onNodeWithText(text(R.string.add_txn_details_split)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.add_txn_split)).performScrollTo().performClick()
 
         assertEquals(SplitEvent.SplitToggled(true), events.single())
     }
@@ -491,13 +496,36 @@ class AddTransactionFlowTest {
     }
 
     @Test
-    fun `tapping the date asks to open the picker rather than changing anything`() {
+    fun `Other day asks to open the picker rather than changing anything`() {
         val events = mutableListOf<AddTransactionEvent>()
         setContent(state = loadedState(amountText = "250"), onEvent = { events += it })
 
-        compose.onNodeWithText(text(R.string.add_txn_date_today)).performClick()
+        compose.onNodeWithText(text(R.string.add_txn_date_other)).performClick()
 
         assertEquals(listOf<AddTransactionEvent>(ScheduleEvent.DatePickerOpened), events)
+    }
+
+    @Test
+    fun `Yesterday and Today are one tap each, with no calendar`() {
+        // Screen review 2026-12-08 (Hick, Fitts): yesterday's spend typed the next morning is the
+        // common back-dated entry. Today sends today, which the reducer folds back to `null`.
+        val events = mutableListOf<AddTransactionEvent>()
+        val today = LocalDate.parse("2026-08-02")
+        setContent(
+            state = loadedState(amountText = "250").copy(todayInProfileZone = today),
+            onEvent = { events += it },
+        )
+
+        compose.onNodeWithText(text(R.string.add_txn_date_yesterday)).performClick()
+        compose.onNodeWithText(text(R.string.add_txn_date_today)).performClick()
+
+        assertEquals(
+            listOf<AddTransactionEvent>(
+                ScheduleEvent.DateSelected(LocalDate.parse("2026-08-01")),
+                ScheduleEvent.DateSelected(today),
+            ),
+            events,
+        )
     }
 
     @Test
@@ -507,7 +535,8 @@ class AddTransactionFlowTest {
             state = loadedState(amountText = "25000").copy(bookedOn = LocalDate.parse("2026-08-10")),
         )
 
-        compose.onNodeWithText(text(R.string.add_txn_date_today)).assertDoesNotExist()
+        // Today and Yesterday stay offered; the third chip names the chosen day instead of "Other day".
+        compose.onNodeWithText(text(R.string.add_txn_date_other)).assertDoesNotExist()
         compose.onNodeWithText("2026-08-10").assertDoesNotExist()
         compose.onNodeWithText(TransactionLabels.dayHeader("2026-08-10")).assertIsDisplayed()
     }
@@ -542,7 +571,7 @@ class AddTransactionFlowTest {
         setContent(state = loadedState(amountText = "250"), onEvent = { events += it })
 
         // ADR-0085: the optional details open with one tap first.
-        compose.onNodeWithText(text(R.string.add_txn_details)).performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.add_txn_details_split)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.add_txn_merchant)).performTextInput("Big Bazaar")
 
         assertTrue(events.any { it == AddTransactionEvent.MerchantChanged("Big Bazaar") })
