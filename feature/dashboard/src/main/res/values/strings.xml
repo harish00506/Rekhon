@@ -191,7 +191,6 @@
     -->
     <string name="dashboard_budget_status_label">Your budget this month</string>
     <string name="dashboard_budget_status_values">%1$s of %2$s spent</string>
-    <string name="dashboard_budget_status_empty">No budgets set yet.</string>
     <plurals name="dashboard_budget_alerts">
         <item quantity="one">%1$d category needs attention</item>
         <item quantity="other">%1$d categories need attention</item>
@@ -200,7 +199,6 @@
 
     <!-- Issue 5.1 — the recent-activity preview; the full ledger is "View transactions" above. -->
     <string name="dashboard_recent_activity_label">Recent activity</string>
-    <string name="dashboard_recent_activity_empty">No transactions yet.</string>
     <string name="dashboard_recent_activity_unnamed">Transaction</string>
 
     <!--
@@ -335,8 +333,6 @@
         amount is suggested until the app can compare them for you.</string>
     <string name="foo_reason_no_low_rate_debt">You have no low-rate debt.</string>
     <string name="dashboard_explore_label">Explore</string>
-    <string name="dashboard_budget_empty_action">Set a budget</string>
-    <string name="dashboard_add_transaction_action">Add a transaction</string>
     <string name="dashboard_see_all">See all</string>
     <string name="dashboard_sts_show_working">How is this worked out?</string>
     <string name="dashboard_sts_hide_working">Hide the working</string>

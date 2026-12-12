@@ -140,14 +140,12 @@
     <string name="dashboard_cash_flow_values">வந்தது %1$s, செலவானது %2$s</string>
     <string name="dashboard_budget_status_label">இந்த மாதம் உங்கள் பட்ஜெட்</string>
     <string name="dashboard_budget_status_values">%2$s இல் %1$s செலவானது</string>
-    <string name="dashboard_budget_status_empty">இன்னும் பட்ஜெட் அமைக்கப்படவில்லை.</string>
     <plurals name="dashboard_budget_alerts">
         <item quantity="one">%1$d வகைக்குக் கவனம் தேவை</item>
         <item quantity="other">%1$d வகைகளுக்குக் கவனம் தேவை</item>
     </plurals>
     <string name="dashboard_reason_rule">விதி %1$s v%2$s</string>
     <string name="dashboard_recent_activity_label">சமீபத்திய செயல்பாடு</string>
-    <string name="dashboard_recent_activity_empty">இன்னும் பரிவர்த்தனைகள் இல்லை.</string>
     <string name="dashboard_recent_activity_unnamed">பரிவர்த்தனை</string>
     <string name="dashboard_export_action">உங்கள் தரவை ஏற்றுமதி செய்</string>
     <string name="dashboard_import_action">காப்புப்பிரதியை இறக்குமதி செய்</string>
@@ -233,8 +231,6 @@
     <string name="foo_reason_low_rate_debt">இந்த விகிதத்தில் முன்கூட்டி அடைப்பதும் முதலீடு செய்வதும் உண்மையிலேயே சமபலம். ஆப் உங்களுக்காக ஒப்பிடும் வரை எந்தத் தொகையும் பரிந்துரைக்கப்படாது.</string>
     <string name="foo_reason_no_low_rate_debt">உங்களுக்குக் குறைந்த வட்டிக் கடன் இல்லை.</string>
     <string name="dashboard_explore_label">ஆராயுங்கள்</string>
-    <string name="dashboard_budget_empty_action">பட்ஜெட் அமை</string>
-    <string name="dashboard_add_transaction_action">பரிவர்த்தனையைச் சேர்</string>
     <string name="dashboard_see_all">எல்லாம் பார்</string>
     <string name="dashboard_sts_show_working">இது எப்படிக் கணக்கிடப்பட்டது?</string>
     <string name="dashboard_sts_hide_working">கணக்கை மறை</string>

@@ -69,6 +69,24 @@ colour…* unless the accent in use is already custom. A progress bar shows whil
   advice, capture), each under 500 lines. The old note argued against splitting *by epoch*; a split
   *by domain* answers "where is X bound?" by what X is about.
 
+## Third pass (2026-12-09): Home, from a full-height render
+
+- **Hick's law — no empty state that repeats the checklist.** `budgetTotals == null` and an empty
+  recent-activity list are exactly the conditions under which `SetupProgress` lists *Set your first
+  budget* and *Record your first spend*. So "Set a budget" and "Add a transaction" under those
+  sections were always a second button for a job the checklist row above already offered — the
+  same duplicate the 2026-12-04 pass removed from the hero. Both sections now draw nothing until
+  they have data; their four strings were removed in every locale.
+- **Common region and proximity — each insight in a card.** Loose on the page, one insight's
+  *Later · Dismiss* sat nearer the next insight's finding than its own.
+- **Consistency — the budget card's rule folds, and it gains "See all".** It was the one card on
+  Home printing `RULE-… v…` in the open; it now uses `CfoWorking` like the others (P-02: one tap
+  away). "See all" opens the Plan tab, as Recent activity's opens the ledger.
+- **Aesthetic-usability and Fitts — hero buttons stacked, full width.** Side by side, *Can I afford
+  this?* wrapped to two lines next to a one-line *Ask Rekhon*, worse in Tamil and Hindi.
+
+No navigation destination was added or removed; `DashboardActions` is unchanged.
+
 ## Still not changed, and why
 
 - **No engine, repository or schema change** beyond the `RecentSaves` channel, which stores nothing.

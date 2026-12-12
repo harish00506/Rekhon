@@ -140,14 +140,12 @@
     <string name="dashboard_cash_flow_values">मिला %1$s, खर्च %2$s</string>
     <string name="dashboard_budget_status_label">इस महीने आपका बजट</string>
     <string name="dashboard_budget_status_values">%2$s में से %1$s खर्च</string>
-    <string name="dashboard_budget_status_empty">अभी कोई बजट तय नहीं।</string>
     <plurals name="dashboard_budget_alerts">
         <item quantity="one">%1$d श्रेणी पर ध्यान चाहिए</item>
         <item quantity="other">%1$d श्रेणियों पर ध्यान चाहिए</item>
     </plurals>
     <string name="dashboard_reason_rule">नियम %1$s v%2$s</string>
     <string name="dashboard_recent_activity_label">हाल की गतिविधि</string>
-    <string name="dashboard_recent_activity_empty">अभी कोई लेन-देन नहीं।</string>
     <string name="dashboard_recent_activity_unnamed">लेन-देन</string>
     <string name="dashboard_export_action">अपना डेटा निर्यात करें</string>
     <string name="dashboard_import_action">बैकअप आयात करें</string>
@@ -233,8 +231,6 @@
     <string name="foo_reason_low_rate_debt">इस दर पर पहले चुकाना और निवेश करना सचमुच बराबरी की बात है। जब तक ऐप आपके लिए दोनों की तुलना न कर सके, कोई राशि नहीं सुझाई जाती।</string>
     <string name="foo_reason_no_low_rate_debt">आपके पास कम दर का कोई कर्ज़ नहीं है।</string>
     <string name="dashboard_explore_label">और देखें</string>
-    <string name="dashboard_budget_empty_action">बजट तय करें</string>
-    <string name="dashboard_add_transaction_action">लेन-देन जोड़ें</string>
     <string name="dashboard_see_all">सब देखें</string>
     <string name="dashboard_sts_show_working">यह कैसे निकला?</string>
     <string name="dashboard_sts_hide_working">हिसाब छिपाएँ</string>

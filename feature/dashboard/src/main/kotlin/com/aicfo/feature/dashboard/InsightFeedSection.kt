@@ -2,12 +2,15 @@ package com.aicfo.feature.dashboard
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
@@ -75,6 +78,7 @@ internal fun InsightFeedSection(
  * Result: the composition. Input: [card]; [onDismiss]; [onSnooze]. Output: none.
  * Changelog: 2026-09-20 — Created for issue 9.5.
  *            2026-12-03 — UI audit: the source line folds behind "How is this worked out?".
+ *            2026-12-09 — Drawn inside a CfoCard (law of common region).
  */
 @Composable
 private fun InsightCard(
@@ -82,38 +86,42 @@ private fun InsightCard(
     onDismiss: (String) -> Unit,
     onSnooze: (String) -> Unit,
 ) {
-    val insight = card.insight
-    Text(
-        text = finding(insight),
-        style = MaterialTheme.typography.bodyMedium,
-        color =
-            if (insight.severity == Severity.CRITICAL) {
-                CfoTheme.extendedColors.negative
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
-    )
-    Text(
-        text = stringResource(insight.type.action()),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    // The source folds behind a tap; the finding and what to do stay in view (UI audit 2026-12-03).
-    CfoWorking {
+    // 2026-12-09: each insight in its own card (common region). Loose on the page, one card's
+    // Later/Dismiss sat closer to the next card's finding than to its own.
+    CfoCard(modifier = Modifier.fillMaxWidth()) {
+        val insight = card.insight
         Text(
-            text =
-                stringResource(
-                    R.string.dashboard_insights_evidence,
-                    insight.sourceEngineId,
-                    insight.sourceEngineVersion,
-                    insight.citations.joinToString(", ") { "${it.ruleId} v${it.ruleVersion}" },
-                ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = finding(insight),
+            style = MaterialTheme.typography.bodyMedium,
+            color =
+                if (insight.severity == Severity.CRITICAL) {
+                    CfoTheme.extendedColors.negative
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
         )
-    }
-    Row {
-        TextButton(onClick = { onSnooze(card.id) }) { Text(stringResource(R.string.dashboard_insights_later)) }
-        TextButton(onClick = { onDismiss(card.id) }) { Text(stringResource(R.string.dashboard_insights_dismiss)) }
+        Text(
+            text = stringResource(insight.type.action()),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        // The source folds behind a tap; the finding and what to do stay in view (UI audit 2026-12-03).
+        CfoWorking {
+            Text(
+                text =
+                    stringResource(
+                        R.string.dashboard_insights_evidence,
+                        insight.sourceEngineId,
+                        insight.sourceEngineVersion,
+                        insight.citations.joinToString(", ") { "${it.ruleId} v${it.ruleVersion}" },
+                    ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row {
+            TextButton(onClick = { onSnooze(card.id) }) { Text(stringResource(R.string.dashboard_insights_later)) }
+            TextButton(onClick = { onDismiss(card.id) }) { Text(stringResource(R.string.dashboard_insights_dismiss)) }
+        }
     }
 }
 

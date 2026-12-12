@@ -1,7 +1,8 @@
 package com.aicfo.feature.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,20 +49,23 @@ internal fun MoneySummary(
     // the Money tab, whose subject it is (ADR-0085).
     CfoHeroCard(label = stringResource(R.string.dashboard_safe_to_spend_label)) {
         SafeToSpendSection(uiState.safeToSpend)
-        Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        // Stacked, full width (2026-12-09): side by side, "Can I afford this?" wrapped to two lines
+        // beside a one-line "Ask Rekhon" in English and worse in Hindi and Tamil
+        // (aesthetic-usability). Full width is also the larger target (Fitts's law).
+        Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
             // "Can I afford this?" needs a safe-to-spend figure to answer against; before one exists
             // the hero offers the single action that creates it, not three (Hick's law, ADR-0085).
             if (uiState.safeToSpend != null) {
                 CfoButton(
                     text = stringResource(R.string.dashboard_advisor_action),
                     onClick = actions.onNavigateToPurchaseAdvisor,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             CfoHeroSecondaryButton(
                 text = stringResource(R.string.dashboard_chat_action),
                 onClick = actions.onNavigateToChat,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

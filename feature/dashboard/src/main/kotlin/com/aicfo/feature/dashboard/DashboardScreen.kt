@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -22,8 +23,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoScreenHeader
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -143,23 +144,22 @@ fun DashboardContent(
  * Result: the card, or the empty-state line. Input: [uiState]. Output: none.
  * Changelog: 2026-08-15 — Created for issue 5.1.
  *            2026-11-29 — Laws-of-UX review: the empty state carries a button to the Plan tab.
+ *            2026-12-09 — Third pass (Hick's law): no empty state at all — with no budget the setup
+ *            checklist's "Set your first budget" row is already on screen, so this was a second
+ *            button for one job. "See all" in the header, as Recent activity has (consistency).
  */
 @Composable
 private fun BudgetStatusSection(
     uiState: DashboardUiState,
     actions: DashboardActions,
 ) {
-    CfoSectionHeader(title = stringResource(R.string.dashboard_budget_status_label))
-    val totals = uiState.budgetTotals
-    if (totals == null) {
-        // Laws-of-UX review: an empty state always carries the action that fills it (flow).
-        Text(text = stringResource(R.string.dashboard_budget_status_empty))
-        CfoSecondaryButton(
-            text = stringResource(R.string.dashboard_budget_empty_action),
-            onClick = actions.onNavigateToBudgets,
-        )
-        return
-    }
+    // Null exactly when SetupProgress lists BUDGET as open, so the checklist carries the action.
+    val totals = uiState.budgetTotals ?: return
+    CfoSectionHeader(
+        title = stringResource(R.string.dashboard_budget_status_label),
+        actionLabel = stringResource(R.string.dashboard_see_all),
+        onAction = actions.onNavigateToBudgets,
+    )
     Text(
         text =
             stringResource(
@@ -181,6 +181,7 @@ private fun BudgetStatusSection(
  * Result: the count and its citation, or nothing when there is nothing to warn about.
  * Input:  [alerts]. Output: none.
  * Changelog: 2026-08-15 — Created for issue 5.1.
+ *            2026-12-09 — The rule citation folds behind "How is this worked out?".
  */
 @Composable
 private fun BudgetAlertsLine(alerts: List<CategoryBudgetAlert>) {
@@ -191,11 +192,15 @@ private fun BudgetAlertsLine(alerts: List<CategoryBudgetAlert>) {
         color = CfoTheme.extendedColors.warning,
     )
     val citation = alerts.first().alert.provenance.evidence.firstOrNull() ?: return
-    Text(
-        text = stringResource(R.string.dashboard_reason_rule, citation.ruleId, citation.ruleVersion),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    // 2026-12-09: behind "How is this worked out?", as every other card on Home folds its rule
+    // (consistency); still one tap away (P-02).
+    CfoWorking {
+        Text(
+            text = stringResource(R.string.dashboard_reason_rule, citation.ruleId, citation.ruleVersion),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /**
@@ -207,26 +212,25 @@ private fun BudgetAlertsLine(alerts: List<CategoryBudgetAlert>) {
  * Output: none.
  * Changelog: 2026-08-15 — Created for issue 5.1.
  *            2026-11-29 — Laws-of-UX review: "See all" in the header; the empty state adds one.
+ *            2026-12-09 — Third pass: no empty state; the setup checklist carries the action.
+ *            2026-12-12 — Header tagged [TAG_RECENT_ACTIVITY] for the device smoke test.
  */
 @Composable
 private fun RecentActivitySection(
     uiState: DashboardUiState,
     actions: DashboardActions,
 ) {
-    val recent = uiState.recentActivity
+    // Empty exactly when SetupProgress lists FIRST_TRANSACTION as open: the checklist's "Record your
+    // first spend" row is the one way in (Hick's law, 2026-12-09), so nothing is drawn here.
+    val recent = uiState.recentActivity?.takeIf { it.isNotEmpty() } ?: return
     CfoSectionHeader(
         title = stringResource(R.string.dashboard_recent_activity_label),
-        actionLabel = if (recent.isNullOrEmpty()) null else stringResource(R.string.dashboard_see_all),
+        actionLabel = stringResource(R.string.dashboard_see_all),
         onAction = actions.onNavigateToTransactions,
+        // Home has two "See all" links (budgets, this one); the tag lets :app's smoke test pick
+        // the one that opens the ledger without depending on their order on screen.
+        modifier = Modifier.testTag(TAG_RECENT_ACTIVITY),
     )
-    if (recent.isNullOrEmpty()) {
-        Text(text = stringResource(R.string.dashboard_recent_activity_empty))
-        CfoSecondaryButton(
-            text = stringResource(R.string.dashboard_add_transaction_action),
-            onClick = actions.onNavigateToAddTransaction,
-        )
-        return
-    }
     recent.forEach { row ->
         val transaction = row.transaction
         CfoListRow(
@@ -284,3 +288,10 @@ data class DashboardActions(
     val onNavigateToDebts: () -> Unit,
     val onNavigateToTax: (() -> Unit)? = null,
 )
+
+/**
+ * Test tag on the recent-activity header, whose "See all" opens the transaction list.
+ * Why: `:app`'s `CfoSmokeTest` and `OfflineEndToEndTest` copy this literal (they cannot name
+ * another module's `internal` symbols); change both together.
+ */
+internal const val TAG_RECENT_ACTIVITY = "dashboard_recent_activity"

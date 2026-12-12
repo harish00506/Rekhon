@@ -1886,7 +1886,8 @@ Home (Dashboard)  SetupChecklist(SetupProgress.of(state)) → AddTransaction | B
                   hero → PurchaseAdvisor | Chat;  empty hero → no button (the checklist's income
                   row is the action, 2026-12-04)
                   NextBestRupeeCard → OrderOfOperations;  InsightFeed
-                  This month → Budgets (empty) | AddTransaction (empty) | Transactions ("See all")
+                  This month → Budgets ("See all") | Transactions ("See all"); each section hidden while
+                  empty — the checklist row is the action (2026-12-09, ADR-0085 third pass)
                   Explore → Debts · Tax (only if TaxMode.IS_ENABLED) · Goals · EmergencyFund
                   pull down → DashboardEvent.Refresh
 Money (Accounts)  → AccountEditor · Holdings · Allocation · Debts · Vehicles

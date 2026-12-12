@@ -140,14 +140,12 @@
     <string name="dashboard_cash_flow_values">ಬಂದದ್ದು %1$s, ಖರ್ಚಾದದ್ದು %2$s</string>
     <string name="dashboard_budget_status_label">ಈ ತಿಂಗಳ ನಿಮ್ಮ ಬಜೆಟ್</string>
     <string name="dashboard_budget_status_values">%2$s ರಲ್ಲಿ %1$s ಖರ್ಚಾಗಿದೆ</string>
-    <string name="dashboard_budget_status_empty">ಇನ್ನೂ ಬಜೆಟ್ ನಿಗದಿಯಾಗಿಲ್ಲ.</string>
     <plurals name="dashboard_budget_alerts">
         <item quantity="one">%1$d ವರ್ಗಕ್ಕೆ ಗಮನ ಬೇಕು</item>
         <item quantity="other">%1$d ವರ್ಗಗಳಿಗೆ ಗಮನ ಬೇಕು</item>
     </plurals>
     <string name="dashboard_reason_rule">ನಿಯಮ %1$s v%2$s</string>
     <string name="dashboard_recent_activity_label">ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆ</string>
-    <string name="dashboard_recent_activity_empty">ಇನ್ನೂ ವಹಿವಾಟುಗಳಿಲ್ಲ.</string>
     <string name="dashboard_recent_activity_unnamed">ವಹಿವಾಟು</string>
     <string name="dashboard_export_action">ನಿಮ್ಮ ಮಾಹಿತಿಯನ್ನು ರಫ್ತು ಮಾಡಿ</string>
     <string name="dashboard_import_action">ಬ್ಯಾಕಪ್ ಆಮದು ಮಾಡಿ</string>
@@ -233,8 +231,6 @@
     <string name="foo_reason_low_rate_debt">ಈ ದರದಲ್ಲಿ ಮೊದಲೇ ತೀರಿಸುವುದೂ ಹೂಡುವುದೂ ನಿಜಕ್ಕೂ ಸಮಬಲ. ಆ್ಯಪ್ ನಿಮಗಾಗಿ ಹೋಲಿಸುವವರೆಗೆ ಯಾವ ಮೊತ್ತವನ್ನೂ ಸೂಚಿಸಲಾಗುವುದಿಲ್ಲ.</string>
     <string name="foo_reason_no_low_rate_debt">ನಿಮಗೆ ಕಡಿಮೆ ದರದ ಸಾಲ ಇಲ್ಲ.</string>
     <string name="dashboard_explore_label">ಅನ್ವೇಷಿಸಿ</string>
-    <string name="dashboard_budget_empty_action">ಬಜೆಟ್ ನಿಗದಿಪಡಿಸಿ</string>
-    <string name="dashboard_add_transaction_action">ವಹಿವಾಟು ಸೇರಿಸಿ</string>
     <string name="dashboard_see_all">ಎಲ್ಲಾ ನೋಡಿ</string>
     <string name="dashboard_sts_show_working">ಇದನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಯಿತು?</string>
     <string name="dashboard_sts_hide_working">ಲೆಕ್ಕ ಮರೆಮಾಡಿ</string>

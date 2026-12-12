@@ -66,14 +66,26 @@ class DashboardFlowLawsTest {
     }
 
     @Test
-    fun `every empty state carries the action that fills it`() {
+    fun `every empty state's action is offered once, by the checklist`() {
         show(DashboardUiState(isLoading = false))
 
-        // Once: the checklist's income row. The hero's duplicate button went on 2026-12-04 (Hick).
+        // Once each: the checklist rows. The hero's duplicate went on 2026-12-04, the budget and
+        // recent-activity empty states' duplicates on 2026-12-09 (Hick's law).
         assertEquals(1, compose.onAllNodesWithText("Add this month's income").fetchSemanticsNodes().size)
-        compose.onNodeWithText("Set a budget").performScrollTo().performClick()
-        compose.onNodeWithText("Add a transaction").performScrollTo().performClick()
-        assertEquals(listOf("budgets", "add"), opened)
+        compose.onNodeWithText("Set a budget").assertDoesNotExist()
+        compose.onNodeWithText("Add a transaction").assertDoesNotExist()
+        compose.onNodeWithText("No budgets set yet.").assertDoesNotExist()
+        compose.onNodeWithText("Record your first spend").performScrollTo().performClick()
+        assertEquals(listOf("add"), opened)
+    }
+
+    @Test
+    fun `a set-up household reaches budgets from the budget card`() {
+        show(populatedDashboardState())
+
+        // 2026-12-09: "See all" on the budget card, as on Recent activity (internal consistency).
+        compose.onAllNodesWithText("See all")[0].performScrollTo().performClick()
+        assertEquals(listOf("budgets"), opened)
     }
 
     @Test
