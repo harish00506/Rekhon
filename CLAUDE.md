@@ -160,50 +160,10 @@ engine. Every row is versioned and cited by ID in evidence (AI-ARC-006). See `ai
 
 ### 8.1 Run SonarQube before every commit (ADR-0081)
 
-**Binding.** Before `git commit`, run the analysis and bring it to **zero open issues**:
-
-```bash
-SONAR_TOKEN=… SONAR_HOST_URL=… ./gradlew sonarAnalysis
-```
-
-- **`sonarAnalysis`, never bare `sonar`.** The bare task publishes from whatever is on disk:
-  a stale `lint-results-debug.xml` re-reports findings you already fixed, and coverage reads 0%.
-  `sonarAnalysis` re-runs every module's `lintDebug` and `koverXmlReport` first.
-- **Fix what it finds.** A finding is either a real defect (fix the code) or a rule that is wrong
-  for this file (switch it off in `build.gradle.kts`'s `sonar.issue.ignore.multicriteria` **with
-  the argument written beside the path** — never as a "won't fix" click in the server's database,
-  which no reviewer reads and a volume wipe erases). The bar for a new exclusion is the table in
-  [ADR-0081](docs/adr/0081-static-analysis-gets-a-server-and-the-first-run-was-vacuous.md) §3.
-- **Re-run until it is clean**, then commit. Code changed after the last analysis is code the
-  analysis never saw — including a test you rewrote to satisfy detekt.
-- **Check the denominator before believing a clean result.** The honest size of this repo is
-  **≈582 files / ≈51,400 ncloc**. An analysis reporting ~293 files or ~17,700 ncloc has silently
-  dropped every Android module and means nothing — this has already happened once (ADR-0081 §2,
-  `FLOW.md` §2.32).
-- **It is a pre-commit gate, not a build gate.** `sonar.skipProject` is true when `SONAR_TOKEN` is
-  unset, so ktlint, detekt, `lintDebug` and `:lint` remain the gates that work offline (P-04).
-  Local setup — container, port, credentials — is in ADR-0081.
-- **Agent-followed, not build-enforced** — the same honesty §10 applies to session records.
-  Nothing in Gradle or CI fails because somebody skipped it. This section says so rather than
-  implying a gate that does not exist; if you want it enforced, add a pre-commit hook or a CI job
-  with a server, and record that decision.
-
-## 9. Where things live
-
-```
-docs/init/*.pdf         the SRS (master blueprint, source of truth)
-docs/project-blueprint/ the as-built blueprint — 12 linked docs, 5 diagrams, a validator
-docs/templates/         ENGINE.md and other doc templates
-docs/adr/               Architecture Decision Records
-DECISIONS.md            project-wide decision index — why this approach, why this library (§10)
-FLOW.md                 how execution travels — entry points and call paths (§10)
-docs/sessions/          one file per working session — decisions, flow delta, quiz (§10)
-ai/                     runtime AI files the app LOADS (rules, workflow, tools, knowledge)
-.claude/skills/         project skills for recurring dev tasks (new-engine, add-rule, audit)
-.claude/commands/       slash-command dev workflows (/pre-merge, /new-feature)
-.github/workflows/      CI (build · test · lint · screenshot diff)
-:app :core:* :domain:* :data:* :ml:* :feature:* :sync:* :widget   (to be built, §21.2)
-```
+**Binding.** Before `git commit`, run `SONAR_TOKEN=… SONAR_HOST_URL=… ./gradlew sonarAnalysis` —
+**never bare `sonar`** — and re-run until it reports **zero open issues**. Agent-followed, not
+build-enforced. **Load the `sonar-analysis` skill before running it**: it holds the fix-vs-exclude
+rule, the denominator check (a "clean" run on ~half the files is vacuous) and the offline behaviour.
 
 ---
 
@@ -222,15 +182,6 @@ ai/                     runtime AI files the app LOADS (rules, workflow, tools, 
 | **`FLOW.md`** (root) | The whole project | A runtime call path changes — new entry point, new worker, reordered spine |
 | **`docs/sessions/YYYY-MM-DD-<slug>.md`** | One working session | Every session that changes code |
 
-`DECISIONS.md` is an **index**: when an ADR exists it gets one line and a link, never a restatement.
-The session file holds the full reasoning; the root file holds the pointer.
-
-**The session file has three sections, in this order:**
-
-1. **Decisions this session** — each decision with its full reasoning. The one-liners go up to
-   `DECISIONS.md`.
-2. **Flow changed this session** — the call chains added or altered, as arrow chains matching
-   `FLOW.md`'s style.
-3. **Code changed this session** — path → what it does now, one row each.
-
-Write it at the end of the session and commit it with the other docs. **No separate commit.**
+`DECISIONS.md` is an **index**: one line and a link per decision, never a restatement.
+Write the session file at the end of the session and commit it with the other docs — **no separate
+commit**. Its required three-section format is in the **`session-record` skill**; load it to write one.
