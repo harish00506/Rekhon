@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
  * Result: the app recolours the moment a valid code is applied — `AppThemeViewModel` observes the
  *         same store — and a malformed code is refused with the reason, never stored.
  * Changelog: 2026-11-25 — Created for the user-chosen accent colour.
+ *            2026-12-11 — Stores the "Hide amounts" switch (the privacy blur, issue 5.3).
  *
  * Input:  [settingsStore]; [state] — the screen's state; [scope] — the view model's scope.
  * Output: the actions object.
@@ -44,6 +45,8 @@ internal class AppearanceActions(
             is AppearanceEvent.AccentPresetChosen -> applyAccent(event.color)
             AppearanceEvent.ApplyAccent -> applyTypedAccent()
             AppearanceEvent.ResetAccent -> applyAccent(AccentPalette.DEFAULT)
+            // The same setting the header's eye button writes, so the two can never disagree.
+            is AppearanceEvent.HideAmountsChanged -> write { settingsStore.setPrivacyBlurEnabled(event.enabled) }
         }
     }
 
@@ -52,7 +55,7 @@ internal class AppearanceActions(
      * Why:    the card shows what is on disk, not what was last tapped — a write that failed must
      *         not leave the radio claiming a mode the app is not in. The field is filled from the
      *         store only while it is empty, so a code being typed is never overwritten mid-word.
-     * Result: [state] carries the stored mode and accent. Input: [settings] — `null` on a read
+     * Result: [state] carries the stored mode, accent and blur. Input: [settings] — `null` on a read
      *         failure, which keeps what the card had. Output: none.
      */
     fun onStored(settings: SettingsSnapshot?) {
@@ -62,6 +65,7 @@ internal class AppearanceActions(
             current.copy(
                 theme = settings.theme,
                 appliedAccentHex = settings.accentHex,
+                hideAmounts = settings.privacyBlurEnabled,
                 accentInput = current.accentInput.ifEmpty { applied.toHexString() },
             )
         }

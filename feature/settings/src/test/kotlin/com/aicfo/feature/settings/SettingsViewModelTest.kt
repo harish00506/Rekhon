@@ -620,6 +620,32 @@ class SettingsViewModelTest {
             assertEquals(ThemeSetting.LIGHT, model.uiState.value.appearance.theme)
         }
 
+    // --- Hide amounts (issue 5.3, the Settings door added 2026-12-11) ---
+
+    @Test
+    fun `the hide-amounts switch starts off and shows what is stored`() =
+        runTest {
+            assertEquals(false, viewModel().uiState.value.appearance.hideAmounts)
+
+            settings.setPrivacyBlurEnabled(true)
+
+            assertEquals(true, viewModel().uiState.value.appearance.hideAmounts)
+        }
+
+    @Test
+    fun `flipping the switch writes the same flag the header eye writes, both ways`() =
+        runTest {
+            val model = viewModel()
+
+            model.onEvent(AppearanceEvent.HideAmountsChanged(true))
+            assertEquals(true, settings.observe().first().getOrNull()!!.privacyBlurEnabled)
+            assertEquals(true, model.uiState.value.appearance.hideAmounts)
+
+            model.onEvent(AppearanceEvent.HideAmountsChanged(false))
+            assertEquals(false, settings.observe().first().getOrNull()!!.privacyBlurEnabled)
+            assertEquals(false, model.uiState.value.appearance.hideAmounts)
+        }
+
     /**
      * Stands in for the money writer, which none of these tests reaches: the validation path
      * short-circuits before it is called, and its own behaviour is covered by
@@ -643,7 +669,10 @@ class SettingsViewModelTest {
 
         override suspend fun setCurrencyCode(currencyCode: String): Result<Unit, AppError> = Ok(Unit)
 
-        override suspend fun setPrivacyBlurEnabled(enabled: Boolean): Result<Unit, AppError> = Ok(Unit)
+        override suspend fun setPrivacyBlurEnabled(enabled: Boolean): Result<Unit, AppError> {
+            snapshot.value = snapshot.value.copy(privacyBlurEnabled = enabled)
+            return Ok(Unit)
+        }
 
         override suspend fun setTheme(theme: ThemeSetting): Result<Unit, AppError> {
             snapshot.value = snapshot.value.copy(theme = theme)

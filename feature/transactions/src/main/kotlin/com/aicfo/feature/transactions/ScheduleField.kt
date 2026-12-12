@@ -2,7 +2,6 @@ package com.aicfo.feature.transactions
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
@@ -12,7 +11,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -60,6 +58,7 @@ import java.time.ZoneOffset
  * Changelog: 2026-08-03 — Created for issue 3.4 (FR-TXN-010).
  *            2026-12-08 — Today / Yesterday / Other day chips instead of one date button
  *                         (screen review 2026-12-08; Hick, Fitts). "Today" still sends `null`.
+ *            2026-12-11 — Drawn as a `DetailRow` inside the add screen's details card.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -69,8 +68,8 @@ internal fun ScheduleField(
 ) {
     val yesterday = uiState.todayInProfileZone.minusDays(1)
     val otherDay = uiState.bookedOn?.takeIf { it != yesterday }
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        Text(text = stringResource(R.string.add_txn_date), style = MaterialTheme.typography.bodyMedium)
+    // A row of the details card since 2026-12-11, with the same icon-and-label shape as the account.
+    DetailRow(icon = CfoIcons.Plan, label = stringResource(R.string.add_txn_date)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
             FilterChip(
                 selected = uiState.bookedOn == null,

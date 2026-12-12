@@ -129,4 +129,6 @@
     <string name="settings_accent_sample_glyph">ಅ</string>
     <string name="settings_data_export">ನಿಮ್ಮ ಮಾಹಿತಿ ರಫ್ತು ಅಥವಾ ಆಮದು</string>
     <string name="settings_accent_custom">ನಿಮ್ಮದೇ ಬಣ್ಣ…</string>
+    <string name="settings_hide_amounts_title">ಮೊತ್ತಗಳನ್ನು ಮರೆಮಾಡಿ</string>
+    <string name="settings_hide_amounts_body">ಯಾರಾದರೂ ನಿಮ್ಮ ಪರದೆಯನ್ನು ನೋಡುತ್ತಿರುವಾಗ, ಪ್ರತಿ ಅಂಕಿಯ ಬದಲು ₹•••• ತೋರಿಸಿ. ಮೇಲಿನ ಕಣ್ಣಿನ ಬಟನ್ ಕೂಡ ಇದನ್ನೇ ಮಾಡುತ್ತದೆ.</string>
 </resources>

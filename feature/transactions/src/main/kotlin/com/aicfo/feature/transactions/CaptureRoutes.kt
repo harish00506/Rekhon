@@ -1,19 +1,32 @@
 package com.aicfo.feature.transactions
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import androidx.compose.ui.semantics.Role
+import com.aicfo.core.designsystem.component.CfoIconTile
+import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /*
@@ -48,26 +61,40 @@ data class CaptureRoutes(
 
 /**
  * The two ways to have the form filled in for you (issues 3.8, 3.9).
- * Why:    **first, side by side, and small.** The laws-of-UX review (ADR-0085) found them last,
+ * Why:    **visible, side by side, and small.** The laws-of-UX review (ADR-0085) found them last,
  *         under Save — the fastest ways to record a spend were the ones least seen (serial-position
- *         effect). They now sit above the amount as one compact row. FR-TXN-002's three-tap typed
- *         path is unchanged: the amount field still takes focus on entry, so these cost it no tap.
+ *         effect). Since 2026-12-11 they are two icon chips centred under the amount, the way
+ *         payment apps offer "scan" beside the keypad: still above the fold, but no longer two big
+ *         buttons competing with the amount for the first look. FR-TXN-002's three-tap typed path is
+ *         unchanged: the amount field takes focus on entry, so these cost it no tap.
  * Result: the composition. Input: [routes]. Output: the rendered actions.
  * Changelog: 2026-08-07 — Created for issue 3.9.
  *            2026-11-29 — Moved to the top as one row (ADR-0085).
+ *            2026-12-11 — Two icon chips under the amount instead of two full-width buttons.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CaptureAlternatives(routes: CaptureRoutes) {
-    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm), modifier = Modifier.fillMaxWidth()) {
-        CfoSecondaryButton(
-            text = stringResource(R.string.add_txn_scan),
+    // FlowRow so the two chips stack, centred, at 200% font instead of squeezing each other.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm, Alignment.CenterHorizontally),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        AssistChip(
             onClick = routes.onScanReceipt,
-            modifier = Modifier.weight(1f),
+            label = { Text(stringResource(R.string.add_txn_scan)) },
+            leadingIcon = {
+                Icon(
+                    CfoIcons.Camera,
+                    contentDescription = null,
+                    Modifier.size(AssistChipDefaults.IconSize),
+                )
+            },
         )
-        CfoSecondaryButton(
-            text = stringResource(R.string.add_txn_review_sms),
+        AssistChip(
             onClick = routes.onReviewSms,
-            modifier = Modifier.weight(1f),
+            label = { Text(stringResource(R.string.add_txn_review_sms)) },
+            leadingIcon = { Icon(CfoIcons.Sms, contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) },
         )
     }
 }
@@ -83,6 +110,7 @@ internal fun CaptureAlternatives(routes: CaptureRoutes) {
  * Changelog: 2026-08-02 — Created for issue 3.1 (as NoteFieldAndActions).
  *            2026-11-29 — Folded behind "Add merchant or note"; the buttons moved out (ADR-0085).
  *            2026-12-08 — The split switch and editor moved in; the link names split when offered.
+ *            2026-12-11 — The link became a row of the details card.
  */
 @Composable
 internal fun OptionalDetails(
@@ -94,7 +122,7 @@ internal fun OptionalDetails(
     val holdsSomething = uiState.merchant.isNotEmpty() || uiState.note.isNotEmpty() || uiState.isSplit
     if (!open && !holdsSomething) {
         val label = if (uiState.canSplit) R.string.add_txn_details_split else R.string.add_txn_details
-        TextButton(onClick = { open = true }) { Text(stringResource(label)) }
+        OpenDetailsRow(label = stringResource(label), onClick = { open = true })
         return
     }
     // FR-TXN-001's payee/merchant. **Hidden for a transfer** — moving money between your own
@@ -117,4 +145,38 @@ internal fun OptionalDetails(
     )
     SplitToggle(uiState = uiState, onEvent = onEvent)
     SplitEditor(uiState = uiState, onEvent = onEvent)
+}
+
+/**
+ * The folded details, as the last row of the details card: a "+" tile, the label, a chevron.
+ * Why:    a bare text link at the foot of the form read as an afterthought; a row with the same
+ *         shape as the account and date rows above it reads as "one more thing you can set", as
+ *         settings lists do (2026-12-11). The whole row is the target, not just the words.
+ * Result: the row. Input: [label]; [onClick]. Output: none.
+ * Changelog: 2026-12-11 — Created.
+ */
+@Composable
+private fun OpenDetailsRow(
+    label: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(CfoDimens.radiusMd))
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(vertical = CfoDimens.spaceXs),
+    ) {
+        CfoIconTile(icon = CfoIcons.Add)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(CfoIcons.Chevron, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }

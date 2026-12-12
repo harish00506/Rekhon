@@ -1,6 +1,8 @@
 package com.aicfo.app
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -31,6 +33,7 @@ import org.junit.runner.RunWith
  * What: launches the real activity, then drives the demo → transactions → recurring-proposal path.
  * Result: the DoD's phase 8 has teeth for the first time.
  * Changelog: 2026-08-05 — Created for issue 3.7.
+ *            2026-12-12 — Anchors follow the Rekhon redesign: "Home", and Recent activity's "See all".
  *
  * **No `HiltAndroidRule` and no `HiltTestApplication`.** Those exist to *replace* bindings; this
  * test wants the opposite — the graph the user actually gets. The default `AndroidJUnitRunner` with
@@ -57,10 +60,10 @@ class CfoSmokeTest {
      */
     @Test
     fun theAppBootsItsRealGraphAndOpensTheEncryptedDatabase() {
-        compose.waitUntilAtLeastOneExists(hasText(ONBOARDING_HEADLINE).or(hasText(DASHBOARD)), TIMEOUT_MILLIS)
+        compose.waitUntilAtLeastOneExists(hasText(ONBOARDING_HEADLINE).or(hasText(HOME)), TIMEOUT_MILLIS)
 
         val onboarding = compose.onAllNodesWithTextCount(ONBOARDING_HEADLINE)
-        val dashboard = compose.onAllNodesWithTextCount(DASHBOARD)
+        val dashboard = compose.onAllNodesWithTextCount(HOME)
 
         assertTrue("expected either onboarding or the dashboard, saw neither", onboarding + dashboard > 0)
     }
@@ -92,7 +95,7 @@ class CfoSmokeTest {
      */
     @Test
     fun theRecurringSectionProposesASeriesFromTheRealLedger() {
-        compose.waitUntilAtLeastOneExists(hasText(ONBOARDING_HEADLINE).or(hasText(DASHBOARD)), TIMEOUT_MILLIS)
+        compose.waitUntilAtLeastOneExists(hasText(ONBOARDING_HEADLINE).or(hasText(HOME)), TIMEOUT_MILLIS)
 
         // The demo's sample ledger IS this test's fixture, and the only way into it is the
         // onboarding button. On a device whose app data already holds a real profile there is no
@@ -114,7 +117,7 @@ class CfoSmokeTest {
         // Its own budget, not TIMEOUT_MILLIS: this wait covers seeding three months of sample
         // ledger into an encrypted database, which is real work and much slower than the screen
         // transitions the shared timeout was sized for.
-        compose.waitUntilAtLeastOneExists(hasText(DASHBOARD), SEED_TIMEOUT_MILLIS)
+        compose.waitUntilAtLeastOneExists(hasText(HOME), SEED_TIMEOUT_MILLIS)
 
         // `performScrollTo` before the click, and it is the whole fix for what used to be a ~60%
         // flake. The dashboard is one scrolling column and this button lives at its foot: with the
@@ -126,7 +129,10 @@ class CfoSmokeTest {
         // It was intermittent rather than constant because the button's position depends on how
         // much of the demo has rendered above it — click early enough and it was still on-screen.
         // That is a race against layout, and scrolling the node into view is what settles it.
-        compose.onNodeWithText(VIEW_TRANSACTIONS).performScrollTo().performClick()
+        // Wait for the link itself: Home draws its title before the ledger loads, and the Recent
+        // activity section draws nothing while it is empty, so "Home" alone does not mean it is there.
+        compose.waitUntilAtLeastOneExists(LEDGER_LINK, SEED_TIMEOUT_MILLIS)
+        compose.onNode(LEDGER_LINK).performScrollTo().performClick()
 
         // Assert the navigation before waiting on its content. Without this, any future failure to
         // arrive here reads as "the proposal is missing" — which is what sent the last investigation
@@ -161,8 +167,25 @@ class CfoSmokeTest {
          */
         const val ONBOARDING_HEADLINE = "Your money, on your phone"
         const val ENTER_DEMO = "Explore with sample data"
-        const val DASHBOARD = "Dashboard"
-        const val VIEW_TRANSACTIONS = "View transactions"
+
+        /**
+         * The dashboard's title since the Rekhon redesign (`dashboard_title`, e75049c), which also
+         * labels its bottom tab. It read "Dashboard" before, and the test then waited 20 s for a word
+         * the app no longer shows.
+         */
+        const val HOME = "Home"
+
+        /**
+         * The ledger's way in from Home: "See all" on the Recent activity header. Home has a second
+         * "See all" (budgets), so the link is picked by its header's tag — a copy of
+         * `TAG_RECENT_ACTIVITY` in `:feature:dashboard`, which this module cannot import.
+         * Replaced "View transactions", which the redesign removed.
+         */
+        const val SEE_ALL = "See all"
+        const val RECENT_ACTIVITY_TAG = "dashboard_recent_activity"
+
+        /** Recent activity's "See all", which opens the transaction list. */
+        val LEDGER_LINK = hasText(SEE_ALL).and(hasParent(hasTestTag(RECENT_ACTIVITY_TAG)))
 
         /** From `transactions_title` — proves the tap actually navigated. */
         const val TRANSACTIONS_TITLE = "Transactions"

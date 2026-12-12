@@ -129,4 +129,6 @@
     <string name="settings_accent_sample_glyph">அ</string>
     <string name="settings_data_export">உங்கள் தரவை ஏற்றுமதி அல்லது இறக்குமதி செய்</string>
     <string name="settings_accent_custom">தனிப்பயன் நிறம்…</string>
+    <string name="settings_hide_amounts_title">தொகைகளை மறை</string>
+    <string name="settings_hide_amounts_body">யாராவது உங்கள் திரையைப் பார்க்கும்போது, ஒவ்வொரு எண்ணுக்கும் பதிலாக ₹•••• காட்டு. மேலே உள்ள கண் பொத்தானும் இதையே செய்யும்.</string>
 </resources>

@@ -121,6 +121,8 @@ internal fun SettingsContent(
         // money first, display choices next, things done once or rarely after, the destructive
         // one last. Language was first; it is chosen once, and the phone's language is the default.
         AppLockSection(uiState = uiState, onEvent = onEvent)
+        // Beside the lock: both keep figures from other eyes (issue 5.3; added 2026-12-11).
+        HideAmountsSection(hidden = uiState.appearance.hideAmounts, onEvent = onEvent)
         MoneySection(uiState = uiState, onEvent = onEvent)
         ConsentSection(uiState = uiState, onEvent = onEvent, onNavigateToConsents = actions.onNavigateToConsents)
         // Rekhon redesign (ADR-0083): light/dark and the accent hex, beside the other display choice.

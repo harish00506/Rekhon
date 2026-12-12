@@ -4,6 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -112,5 +114,36 @@ class AppearanceSectionTest {
         compose.onNodeWithText(text(R.string.settings_theme_light)).performClick()
 
         assertEquals(AppearanceEvent.ThemeChosen(ThemeSetting.LIGHT), events.single())
+    }
+
+    /** Input: [hidden]. Output: the hide-amounts card on screen, recording events. */
+    private fun showHideAmounts(hidden: Boolean) =
+        compose.setContent { CfoTheme { Column { HideAmountsSection(hidden = hidden, onEvent = { events += it }) } } }
+
+    @Test
+    fun `the hide-amounts switch shows its state and explains itself`() {
+        showHideAmounts(hidden = true)
+
+        compose.onNodeWithText(text(R.string.settings_hide_amounts_title)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.settings_hide_amounts_body)).assertIsDisplayed()
+        compose.onNodeWithTag(TAG_HIDE_AMOUNTS).assertIsOn()
+    }
+
+    @Test
+    fun `tapping the row anywhere turns hiding on`() {
+        showHideAmounts(hidden = false)
+
+        compose.onNodeWithTag(TAG_HIDE_AMOUNTS).assertIsOff().performClick()
+
+        assertEquals(AppearanceEvent.HideAmountsChanged(true), events.single())
+    }
+
+    @Test
+    fun `tapping it again turns hiding off`() {
+        showHideAmounts(hidden = true)
+
+        compose.onNodeWithText(text(R.string.settings_hide_amounts_title)).performClick()
+
+        assertEquals(AppearanceEvent.HideAmountsChanged(false), events.single())
     }
 }

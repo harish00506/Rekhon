@@ -174,4 +174,6 @@
     <string name="settings_accent_sample_glyph">Aa</string>
     <string name="settings_data_export">Export or import your data</string>
     <string name="settings_accent_custom">Custom colour…</string>
+    <string name="settings_hide_amounts_title">Hide amounts</string>
+    <string name="settings_hide_amounts_body">Show ₹•••• instead of every figure, for when someone can see your screen. The eye button at the top does the same.</string>
 </resources>

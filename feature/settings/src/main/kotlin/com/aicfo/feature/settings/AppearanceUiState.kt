@@ -17,10 +17,11 @@ import com.aicfo.core.designsystem.theme.accent.HexColorParse
  * What: the stored choices, the field text, and the last refusal.
  * Result: part of [SettingsUiState]; the derived properties drive the preview and the buttons.
  * Changelog: 2026-11-25 — Created for the user-chosen accent colour.
+ *            2026-12-11 — [hideAmounts]: the privacy blur's switch, mirrored from the header eye.
  *
  * Input:  [theme] — the stored mode; [appliedAccentHex] — the stored hex, `null` for mint;
  *         [accentInput] — the field text; [accentError] — set by Apply on a malformed code,
- *         cleared on the next keystroke.
+ *         cleared on the next keystroke; [hideAmounts] — the stored privacy blur (issue 5.3).
  * Output: an immutable value.
  */
 @Immutable
@@ -29,6 +30,7 @@ data class AppearanceUiState(
     val appliedAccentHex: String? = null,
     val accentInput: String = "",
     val accentError: HexColorError? = null,
+    val hideAmounts: Boolean = false,
 ) {
     /** The accent the app is drawn in right now. Result: the stored colour or mint. */
     val appliedAccent: HexColor get() = HexColor.parseOr(appliedAccentHex, AccentPalette.DEFAULT)
@@ -70,4 +72,9 @@ sealed interface AppearanceEvent : SettingsEvent {
 
     /** Returns to the design's mint. */
     data object ResetAccent : AppearanceEvent
+
+    /** Input: [enabled] — hide every amount (issue 5.3). Output: an event storing the blur. */
+    data class HideAmountsChanged(
+        val enabled: Boolean,
+    ) : AppearanceEvent
 }

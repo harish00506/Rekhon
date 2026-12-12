@@ -129,4 +129,6 @@
     <string name="settings_accent_sample_glyph">अ</string>
     <string name="settings_data_export">अपना डेटा निर्यात या आयात करें</string>
     <string name="settings_accent_custom">अपना रंग…</string>
+    <string name="settings_hide_amounts_title">राशि छिपाएँ</string>
+    <string name="settings_hide_amounts_body">जब कोई आपकी स्क्रीन देख सकता हो, तब हर आँकड़े की जगह ₹•••• दिखाएँ। ऊपर का आँख वाला बटन भी यही करता है।</string>
 </resources>

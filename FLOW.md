@@ -306,6 +306,10 @@ MainActivity.AppContent
 ├─ headerAction = { CfoPrivacyBlurToggle(blurred, onToggle) }   null on Onboarding / AddTransaction
 │   ⇡  onToggle → MainViewModel.setPrivacyBlur(enabled)
 │       └─ SettingsStore.setPrivacyBlurEnabled()   persists, then re-emits above
+├─ (2026-12-11) the same flag's second door, in Settings:
+│   HideAmountsSection switch → AppearanceEvent.HideAmountsChanged(enabled)
+│       └─ AppearanceActions → SettingsStore.setPrivacyBlurEnabled()   same write as the eye
+│   SettingsStore.observe() → AppearanceActions.onStored → appearance.hideAmounts → the switch
 └─ CompositionLocalProvider(LocalPrivacyBlur provides isBlurred,
                             LocalHeaderAction provides headerAction) {
        CfoNavHost(...)                        every destination, existing or added later

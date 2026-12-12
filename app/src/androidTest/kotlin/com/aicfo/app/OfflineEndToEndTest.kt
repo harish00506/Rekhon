@@ -1,6 +1,8 @@
 package com.aicfo.app
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -34,6 +36,7 @@ import org.junit.runner.RunWith
  *       transactions — then the archive export/import round-trip, still offline.
  * Result: P-04 is checked by the build rather than asserted in a comment.
  * Changelog: 2026-10-02 — Created for issue 12.4.
+ *            2026-12-12 — Anchors follow the Rekhon redesign: "Home", and Recent activity's "See all".
  *
  * **Airplane mode is toggled through `UiAutomation.executeShellCommand`**, which runs as the shell
  * user and so holds `WRITE_SECURE_SETTINGS` — the instrumentation process itself does not, and
@@ -95,7 +98,7 @@ class OfflineEndToEndTest {
         assertTrue("the test's own precondition: the radio must be off", isAirplaneModeOn())
 
         compose.waitUntilAtLeastOneExists(
-            hasText(ONBOARDING_HEADLINE).or(hasText(DASHBOARD)),
+            hasText(ONBOARDING_HEADLINE).or(hasText(HOME)),
             TIMEOUT_MILLIS,
         )
 
@@ -105,13 +108,16 @@ class OfflineEndToEndTest {
             compose.onNodeWithText(ENTER_DEMO).performScrollTo().performClick()
         }
 
-        compose.waitUntilAtLeastOneExists(hasText(DASHBOARD), SEED_TIMEOUT_MILLIS)
+        compose.waitUntilAtLeastOneExists(hasText(HOME), SEED_TIMEOUT_MILLIS)
 
         // A rendered rupee figure, not merely the heading: the dashboard draws its heading before the
         // engines have answered, so asserting the heading alone would pass against an empty screen.
         compose.waitUntilAtLeastOneExists(hasText(RUPEE, substring = true), TIMEOUT_MILLIS)
 
-        compose.onNodeWithText(VIEW_TRANSACTIONS).performScrollTo().performClick()
+        // Wait for the link itself: Home draws its title before the ledger loads, and the Recent
+        // activity section draws nothing while it is empty, so "Home" alone does not mean it is there.
+        compose.waitUntilAtLeastOneExists(LEDGER_LINK, SEED_TIMEOUT_MILLIS)
+        compose.onNode(LEDGER_LINK).performScrollTo().performClick()
         compose.waitUntilAtLeastOneExists(hasText(TRANSACTIONS_TITLE), TIMEOUT_MILLIS)
 
         assertTrue("the radio must still be off at the end of the flow", isAirplaneModeOn())
@@ -170,8 +176,25 @@ class OfflineEndToEndTest {
     private companion object {
         const val ONBOARDING_HEADLINE = "Your money, on your phone"
         const val ENTER_DEMO = "Explore with sample data"
-        const val DASHBOARD = "Dashboard"
-        const val VIEW_TRANSACTIONS = "View transactions"
+
+        /**
+         * The dashboard's title since the Rekhon redesign (`dashboard_title`, e75049c), which also
+         * labels its bottom tab. It read "Dashboard" before, and the test then waited 20 s for a word
+         * the app no longer shows.
+         */
+        const val HOME = "Home"
+
+        /**
+         * The ledger's way in from Home: "See all" on the Recent activity header. Home has a second
+         * "See all" (budgets), so the link is picked by its header's tag — a copy of
+         * `TAG_RECENT_ACTIVITY` in `:feature:dashboard`, which this module cannot import.
+         * Replaced "View transactions", which the redesign removed.
+         */
+        const val SEE_ALL = "See all"
+        const val RECENT_ACTIVITY_TAG = "dashboard_recent_activity"
+
+        /** Recent activity's "See all", which opens the transaction list. */
+        val LEDGER_LINK = hasText(SEE_ALL).and(hasParent(hasTestTag(RECENT_ACTIVITY_TAG)))
         const val TRANSACTIONS_TITLE = "Transactions"
 
         /** Any rendered amount. The dashboard draws its heading before the engines answer. */

@@ -1,50 +1,34 @@
 package com.aicfo.feature.transactions
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
-import com.aicfo.core.designsystem.component.CfoFieldRow
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSegmentedTabs
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
-import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
 
 /**
  * Capture one transaction (issue 3.1; FR-TXN-002, FR-TXN-001, ARC-004).
@@ -106,6 +90,7 @@ fun AddTransactionScreen(
  *            2026-11-29 — Laws-of-UX review (ADR-0085): capture first, Save pinned and full width,
  *            the Cancel button removed (the close control cancels), details folded.
  *            2026-12-08 — A summary or hint above Save; direction as pills; date chips; split folded.
+ *            2026-12-11 — Familiar-app layout; the capture routes moved into [FormFields].
  */
 @Composable
 fun AddTransactionContent(
@@ -142,8 +127,7 @@ fun AddTransactionContent(
             uiState.errorCode?.let { code ->
                 AddTransactionErrorBanner(code = code, onDismiss = { onEvent(AddTransactionEvent.DismissError) })
             }
-            CaptureAlternatives(captureRoutes)
-            FormFields(uiState, onEvent)
+            FormFields(uiState, onEvent, captureRoutes)
         }
         // Beside Save, not up in the form: what Save will do, or why it cannot yet (screen review
         // 2026-12-08; feedback, proximity).
@@ -158,18 +142,26 @@ fun AddTransactionContent(
 }
 
 /**
- * The typed form: amount first, then the choices, then the optional details.
- * Why:    split from [AddTransactionContent] for detekt's forty-line ceiling (§21.6).
- * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
+ * The form, top to bottom in the order other finance apps use: type, amount, the two automatic
+ * capture paths, categories, then one card of details.
+ * Why:    split from [AddTransactionContent] for detekt's forty-line ceiling (§21.6). The order is
+ *         the common-app layout the user asked for (2026-12-11): the type sits above the amount so
+ *         the figure is read already knowing whether it is money in or out, and account, date and
+ *         notes share one card instead of three bordered boxes. FR-TXN-002's path is unchanged —
+ *         the amount still takes focus on entry, and a category is one tap below it.
+ * Result: the composition. Input: [uiState]; [onEvent]; [captureRoutes]. Output: none.
  * Changelog: 2026-11-29 — Extracted when Save was pinned to the foot (ADR-0085).
+ *            2026-12-11 — Familiar-app order: tabs first, hero amount, capture chips, details card.
  */
 @Composable
 private fun FormFields(
     uiState: AddTransactionUiState,
     onEvent: (AddTransactionEvent) -> Unit,
+    captureRoutes: CaptureRoutes,
 ) {
-    AmountField(uiState = uiState, onEvent = onEvent)
     DirectionToggle(uiState = uiState, onEvent = onEvent)
+    AmountHero(uiState = uiState, onEvent = onEvent)
+    CaptureAlternatives(captureRoutes)
     if (uiState.hasNoAccount) {
         Text(
             text = stringResource(R.string.add_txn_no_account),
@@ -177,46 +169,15 @@ private fun FormFields(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
-    AccountPicker(uiState = uiState, onEvent = onEvent)
-    DestinationPicker(uiState = uiState, onEvent = onEvent)
     CategoryPicker(uiState = uiState, onEvent = onEvent)
-    // Issue 3.4: below the pickers rather than above them, so the ≤ 3-tap path never scrolls past
-    // it (FR-TXN-002), and pre-filled with today so it costs that path nothing.
-    ScheduleField(uiState = uiState, onEvent = onEvent)
-    // The split switch lives in the fold since 2026-12-08: the rarest choice on the form.
-    OptionalDetails(uiState = uiState, onEvent = onEvent)
-}
-
-/**
- * The amount field, focused on entry.
- * Why:    **the autofocus is load-bearing for FR-TXN-002**, not a nicety — without it the user's
- *         first tap goes on the field and the budget is three taps before they have chosen anything.
- *         `KeyboardType.Decimal` rather than `Number` because paise are entered after a decimal
- *         point; the sign is the toggle's job, so no minus key is needed here.
- * Result: the composition. Input: [uiState], [onEvent]. Output: none.
- * Changelog: 2026-08-02 — Created for issue 3.1.
- */
-@Composable
-private fun AmountField(
-    uiState: AddTransactionUiState,
-    onEvent: (AddTransactionEvent) -> Unit,
-) {
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
-
-    OutlinedTextField(
-        value = uiState.amountText,
-        onValueChange = { onEvent(AddTransactionEvent.AmountChanged(it)) },
-        label = { Text(stringResource(R.string.add_txn_amount)) },
-        placeholder = { Text(stringResource(R.string.add_txn_amount_hint)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        singleLine = true,
-        // Rekhon redesign (ADR-0083): the design's "ENTER AMOUNT" — the one figure on the screen,
-        // large and centred, with the rupee sign fixed in front.
-        textStyle = CfoHeroAmountTextStyle.copy(textAlign = TextAlign.Center),
-        prefix = { Text(stringResource(R.string.add_txn_rupee), style = CfoHeroAmountTextStyle) },
-        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-    )
+    CfoCard {
+        AccountPicker(uiState = uiState, onEvent = onEvent)
+        DestinationPicker(uiState = uiState, onEvent = onEvent)
+        // Issue 3.4: pre-filled with today so it costs the ≤ 3-tap path nothing (FR-TXN-002).
+        ScheduleField(uiState = uiState, onEvent = onEvent)
+        // The split switch lives in the fold since 2026-12-08: the rarest choice on the form.
+        OptionalDetails(uiState = uiState, onEvent = onEvent)
+    }
 }
 
 /**
@@ -237,18 +198,25 @@ private fun AmountField(
  * Changelog: 2026-08-02 — Created for issue 3.1.
  *            2026-08-02 — Issue 3.2: a third option, and the boolean became `TransactionDirection`.
  *            2026-12-08 — Radio buttons became `CfoSegmentedTabs`.
+ *            2026-12-11 — Centred above the amount.
  */
 @Composable
 private fun DirectionToggle(
     uiState: AddTransactionUiState,
     onEvent: (AddTransactionEvent) -> Unit,
 ) {
-    CfoSegmentedTabs(
-        labels = DIRECTION_LABELS.map { (_, label) -> stringResource(label) },
-        selectedIndex = DIRECTION_LABELS.indexOfFirst { (direction, _) -> direction == uiState.direction },
-        onSelect = { index -> onEvent(AddTransactionEvent.DirectionChanged(DIRECTION_LABELS[index].first)) },
-        isEnabled = { index -> DIRECTION_LABELS[index].first != TransactionDirection.TRANSFER || uiState.canTransfer },
-    )
+    // Centred, as a payment app's type switch is (2026-12-11).
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        CfoSegmentedTabs(
+            labels = DIRECTION_LABELS.map { (_, label) -> stringResource(label) },
+            selectedIndex = DIRECTION_LABELS.indexOfFirst { (direction, _) -> direction == uiState.direction },
+            onSelect = { index -> onEvent(AddTransactionEvent.DirectionChanged(DIRECTION_LABELS[index].first)) },
+            isEnabled = {
+                    index ->
+                DIRECTION_LABELS[index].first != TransactionDirection.TRANSFER || uiState.canTransfer
+            },
+        )
+    }
 }
 
 /**
@@ -263,141 +231,6 @@ private val DIRECTION_LABELS =
         TransactionDirection.INCOME to R.string.add_txn_income,
         TransactionDirection.TRANSFER to R.string.add_txn_transfer,
     )
-
-/**
- * Where a transfer's money is going (issue 3.2; FR-TXN-003).
- * Why:    shown **only for a transfer**, because it is the one direction with a second account. The
- *         source is absent from the options — the repository refuses a transfer to the account the
- *         money is leaving, and offering it here would invite the mistake rather than prevent it.
- *
- *         Nothing is preselected. Unlike the source account, there is no defensible default: the
- *         whole point of the choice is which of the user's other accounts the money lands in, and
- *         guessing would be as likely to be wrong as right.
- * Result: the composition, or nothing. Input: [uiState], [onEvent]. Output: none.
- * Changelog: 2026-08-02 — Created for issue 3.2.
- */
-@Composable
-private fun DestinationPicker(
-    uiState: AddTransactionUiState,
-    onEvent: (AddTransactionEvent) -> Unit,
-) {
-    if (!uiState.isTransfer) return
-
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        Text(
-            text = stringResource(R.string.add_txn_to_account),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        uiState.destinationChoices.forEach { account ->
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = account.id == uiState.toAccountId,
-                            role = Role.RadioButton,
-                            onClick = { onEvent(AddTransactionEvent.DestinationSelected(account.id)) },
-                        )
-                        .padding(vertical = CfoDimens.spaceXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-            ) {
-                RadioButton(selected = account.id == uiState.toAccountId, onClick = null)
-                Text(text = account.name, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}
-
-/**
- * Which account the money moved in.
- * Why:    **hidden entirely when there is one account**, which is the state most users are in after
- *         FR-ONB-001's fourth step. A picker with a single option costs a tap of FR-TXN-002's budget
- *         and answers a question the user has no choice about. The ViewModel has preselected the
- *         first account either way, so hiding this changes nothing about what is saved.
- *         **A transfer always shows it**, even with one account visible in the list, because "which
- *         account is this leaving?" is half the question a transfer asks and an unlabelled implicit
- *         source would make the destination picker meaningless (issue 3.2).
- * Result: the composition, or nothing. Input: [uiState], [onEvent]. Output: none.
- * Changelog: 2026-08-02 — Created for issue 3.1.
- *            2026-08-02 — Issue 3.2: always shown for a transfer, and labelled "From" there.
- */
-@Composable
-private fun AccountPicker(
-    uiState: AddTransactionUiState,
-    onEvent: (AddTransactionEvent) -> Unit,
-) {
-    if (uiState.accounts.size <= 1 && !uiState.isTransfer) return
-
-    // Rekhon redesign (ADR-0083): the design's "PAID FROM" card.
-    CfoFieldRow(
-        icon = CfoIcons.Bank,
-        label = stringResource(if (uiState.isTransfer) R.string.add_txn_from_account else R.string.add_txn_account),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        uiState.accounts.forEach { account ->
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(
-                            selected = account.id == uiState.selectedAccountId,
-                            role = Role.RadioButton,
-                            onClick = { onEvent(AddTransactionEvent.AccountSelected(account.id)) },
-                        )
-                        .padding(vertical = CfoDimens.spaceXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-            ) {
-                RadioButton(selected = account.id == uiState.selectedAccountId, onClick = null)
-                Text(text = account.name, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-    }
-}
-
-/**
- * FR-TXN-002's middle step — the category chips.
- * Why:    **hidden when the profile has no categories.** An empty picker reads as a broken one, and
- *         a control with no options must not sit in the tap budget. Tapping the selected chip again
- *         clears it, because a category chosen by mistake would otherwise be unclearable without
- *         leaving the screen.
- *
- *         Chips rather than a list: this is one tap of the three, so the options have to be visible
- *         and reachable without opening anything. `FlowRow` wraps them at any font scale.
- * Result: the composition, or nothing. Input: [uiState], [onEvent]. Output: none.
- * Changelog: 2026-08-02 — Created for issue 3.1.
- *            2026-08-10 — Issue 4.2: gained the suggestion line under the chips.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CategoryPicker(
-    uiState: AddTransactionUiState,
-    onEvent: (AddTransactionEvent) -> Unit,
-) {
-    if (!uiState.hasCategories) return
-
-    // Rekhon redesign (ADR-0083): the design's "CATEGORY" card.
-    CfoFieldRow(
-        icon = CfoIcons.Category,
-        label = stringResource(R.string.add_txn_category),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            uiState.categories.forEach { category ->
-                val selected = category.id == uiState.selectedCategoryId
-                FilterChip(
-                    selected = selected,
-                    onClick = {
-                        onEvent(AddTransactionEvent.CategorySelected(if (selected) null else category.id))
-                    },
-                    label = { Text(category.name) },
-                )
-            }
-        }
-        SuggestionNote(uiState.suggestion, onEvent)
-    }
-}
 
 /**
  * The add screen's error banner.
