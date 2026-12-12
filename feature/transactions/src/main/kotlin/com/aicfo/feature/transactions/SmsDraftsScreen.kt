@@ -7,13 +7,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -98,6 +98,8 @@ fun SmsDraftsScreen(
  * Output: the rendered screen.
  * Changelog: 2026-08-07 — Created for issue 3.9.
  *            2026-12-03 — The permission ask and the consents route grouped as [access] (ADR-0085).
+ *            2026-12-09 — The last "Add all" outcome, under whichever stage is showing.
+ *            2026-12-09 — A LazyColumn: a ~1,750-draft queue crashed the eager Column (OOM).
  */
 @Composable
 fun SmsDraftsContent(
@@ -107,34 +109,40 @@ fun SmsDraftsContent(
     access: SmsAccessActions,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(CfoDimens.spaceMd),
+    // 2026-12-09: a LazyColumn, not a verticalScroll Column. The re-scan for parser 1.1 queued ~1,750
+    // drafts, and composing every card at once ran the phone out of memory the moment "From SMS"
+    // opened. Lazy composes only the cards on screen, so the queue's length no longer matters.
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         // Rekhon redesign (ADR-0083): the design's top bar replaces the Done button at the foot.
-        CfoTopBar(title = stringResource(R.string.sms_title), onBack = onDone)
+        item { CfoTopBar(title = stringResource(R.string.sms_title), onBack = onDone) }
         // FR-ONB-003's promise, repeated where the data is, not left to an onboarding memory.
-        CfoScreenIntro(stringResource(R.string.sms_on_device))
+        item { CfoScreenIntro(stringResource(R.string.sms_on_device)) }
 
         when (uiState.stage) {
-            SmsDraftsStage.CONSENT_OFF -> ConsentOffCard(access.onOpenConsents)
-            SmsDraftsStage.PERMISSION_NEEDED -> PermissionCard(onGrant = access.onRequestPermission)
-            SmsDraftsStage.EMPTY -> EmptyCard(uiState = uiState, onEvent = onEvent)
-            SmsDraftsStage.REVIEW -> ReviewStage(uiState = uiState, onEvent = onEvent)
+            SmsDraftsStage.CONSENT_OFF -> item { ConsentOffCard(access.onOpenConsents) }
+            SmsDraftsStage.PERMISSION_NEEDED -> item { PermissionCard(onGrant = access.onRequestPermission) }
+            SmsDraftsStage.EMPTY -> item { EmptyCard(uiState = uiState, onEvent = onEvent) }
+            SmsDraftsStage.REVIEW -> reviewStage(uiState = uiState, onEvent = onEvent)
         }
+        // Outside the stages, so "Added 312" is still there when the list has emptied.
+        uiState.lastBulk?.let { outcome -> item { BulkOutcomeLine(outcome) } }
 
         uiState.errorCode?.let { code ->
-            // The code, mapped to copy at the UI edge — an AppError's own message is a non-localised
-            // fallback and may never be shown (§21.6).
-            Text(text = stringResource(R.string.sms_error, code), style = MaterialTheme.typography.bodyMedium)
-            CfoSecondaryButton(
-                text = stringResource(R.string.sms_dismiss_error),
-                onClick = { onEvent(SmsDraftsEvent.DismissError) },
-            )
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
+                    // The code, mapped to copy at the UI edge — an AppError's own message is a
+                    // non-localised fallback and may never be shown (§21.6).
+                    Text(text = stringResource(R.string.sms_error, code), style = MaterialTheme.typography.bodyMedium)
+                    CfoSecondaryButton(
+                        text = stringResource(R.string.sms_dismiss_error),
+                        onClick = { onEvent(SmsDraftsEvent.DismissError) },
+                    )
+                }
+            }
         }
     }
 }
@@ -142,24 +150,31 @@ fun SmsDraftsContent(
 /**
  * The review stage: the queue hero, the account picker and one card per draft.
  * Why:    split out of [SmsDraftsContent] for the 40-line limit when the Rekhon hero joined it.
- * Result: the composition. Input: [uiState], [onEvent]. Output: none.
+ * Result: lazy items; the drafts are keyed by id so an accepted draft leaving the list does not move
+ *         another card's typed edits. Input: [uiState], [onEvent]. Output: none.
  * Changelog: 2026-11-25 — Created.
+ *            2026-12-09 — The "Add all" card under the account picker.
+ *            2026-12-09 — Lazy items instead of a forEach, so a year's queue cannot crash the screen.
  */
-@Composable
-private fun ReviewStage(
+private fun LazyListScope.reviewStage(
     uiState: SmsDraftsUiState,
     onEvent: (SmsDraftsEvent) -> Unit,
 ) {
     // Rekhon redesign (ADR-0083): the design's "3 items to check" hero. The count is the number of
     // drafts on screen, nothing computed.
-    CfoHeroCard(label = stringResource(R.string.sms_queue_label), watermark = CfoIcons.Sms) {
-        Text(
-            text = pluralStringResource(R.plurals.sms_queue_count, uiState.drafts.size, uiState.drafts.size),
-            style = MaterialTheme.typography.headlineSmall,
-        )
+    item {
+        CfoHeroCard(label = stringResource(R.string.sms_queue_label), watermark = CfoIcons.Sms) {
+            Text(
+                text = pluralStringResource(R.plurals.sms_queue_count, uiState.drafts.size, uiState.drafts.size),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+        }
     }
-    AccountPicker(uiState = uiState, onEvent = onEvent)
-    uiState.drafts.forEach { draft ->
+    item { AccountPicker(uiState = uiState, onEvent = onEvent) }
+    if (uiState.bulkEligible.isNotEmpty()) item { AddAllCard(uiState = uiState, onEvent = onEvent) }
+    // 2026-12-09: a scan is reachable with drafts waiting too, not only from the empty card.
+    item { ScanControl(uiState = uiState, onEvent = onEvent) }
+    items(uiState.drafts, key = { it.id }) { draft ->
         DraftCard(
             draft = draft,
             edit = uiState.editFor(draft),
@@ -230,13 +245,7 @@ private fun EmptyCard(
                     stringResource(R.string.sms_empty_after_scan)
                 },
         )
-        if (uiState.isScanning) {
-            CircularProgressIndicator(
-                modifier = Modifier.semantics { contentDescription = SCANNING_DESCRIPTION },
-            )
-        } else {
-            CfoButton(text = stringResource(R.string.sms_scan), onClick = { onEvent(SmsDraftsEvent.Scan) })
-        }
+        ScanControl(uiState = uiState, onEvent = onEvent)
     }
 }
 
@@ -255,14 +264,18 @@ private fun AccountPicker(
     uiState: SmsDraftsUiState,
     onEvent: (SmsDraftsEvent) -> Unit,
 ) {
-    Text(text = stringResource(R.string.sms_account), style = MaterialTheme.typography.titleSmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
-        uiState.accounts.forEach { account ->
-            FilterChip(
-                selected = account.id == uiState.selectedAccountId,
-                onClick = { onEvent(SmsDraftsEvent.AccountSelected(account.id)) },
-                label = { Text(account.name) },
-            )
+    // Its own spaced Column since 2026-12-09: inside one lazy item the screen's spacedBy no longer
+    // reaches between the label and the chips.
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
+        Text(text = stringResource(R.string.sms_account), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
+            uiState.accounts.forEach { account ->
+                FilterChip(
+                    selected = account.id == uiState.selectedAccountId,
+                    onClick = { onEvent(SmsDraftsEvent.AccountSelected(account.id)) },
+                    label = { Text(account.name) },
+                )
+            }
         }
     }
 }
@@ -385,4 +398,4 @@ private fun DraftDetails(draft: SmsDraft) {
 private const val LOW_CONFIDENCE_DESCRIPTION = "sms-draft-low-confidence"
 
 /** The content description a test finds the scan spinner by. See [LOW_CONFIDENCE_DESCRIPTION]. */
-private const val SCANNING_DESCRIPTION = "sms-scanning"
+internal const val SCANNING_DESCRIPTION = "sms-scanning"

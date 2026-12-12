@@ -3337,12 +3337,14 @@ interface SmsDraftDao {
     /**
      * Observes this profile's drafts awaiting a decision.
      * Result: emits on every change; empty when nothing is pending, which is the ordinary state.
-     * Input:  [profileId]. Output: `Flow<List<SmsDraftEntity>>`, newest alert first — the order the
-     *         user thinks in, since the message that just arrived is the one they are looking for.
+     * Input:  [profileId]. Output: `Flow<List<SmsDraftEntity>>`, newest **day** first, then newest
+     *         alert within the day — the order the user thinks in. By `booked_on` since 2026-12-09:
+     *         a re-scan adds older alerts after newer ones, so `sms_id` alone no longer follows the
+     *         calendar once a year's alerts are re-read.
      */
     @Query(
         "SELECT * FROM sms_draft WHERE profile_id = :profileId AND status = 'pending' " +
-            "ORDER BY sms_id DESC",
+            "ORDER BY booked_on DESC, sms_id DESC",
     )
     fun observePending(profileId: String): Flow<List<SmsDraftEntity>>
 

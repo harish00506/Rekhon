@@ -142,8 +142,15 @@ enum class SmsDirection {
  *         engine in this codebase uses, kept identical on purpose.
  * Result: a [SmsEngine]. Input: none. Output: the engine.
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-09 — [VERSION], so the scan can tell when a newer parser should re-read.
  */
 object SmsEngineFactory {
+    /**
+     * The parser version every draft is stamped with (AI-ARC-006). Public because the inbox scan
+     * rewinds once when the installed version differs from the one that last scanned (2026-12-09).
+     */
+    const val VERSION = "1.1"
+
     /** Result: the production engine. Input: none. Output: [SmsEngine]. */
     fun create(): SmsEngine = DefaultSmsEngine()
 }

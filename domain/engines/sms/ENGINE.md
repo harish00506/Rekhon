@@ -48,7 +48,7 @@ interface SmsEngine {
   - `rules: SmsRules` — the rulebook gates, **injected** (ADR-0005).
 - **Output** — `SmsDraftFields?`: `amount: Money` (positive magnitude), `direction: DEBIT|CREDIT`,
   `bookedOn` (ISO `yyyy-MM-dd`), `counterparty: String?`, `accountTail: String?`, and `provenance`
-  (`engineId = sms-parser`, `engineVersion`, `computedAtUtcMillis`, `evidence = [RULE-SMS-PARSE@1.0]`,
+  (`engineId = sms-parser`, `engineVersion`, `computedAtUtcMillis`, `evidence = [RULE-SMS-PARSE@1.1]`,
   `inputWindow = bookedOn`, `confidenceBps`).
 
 **`Ok(null)` is the ordinary answer.** Most messages are not transactions, and modelling that as an
@@ -164,7 +164,7 @@ rules agree.
 
 The review screen shows what was read, flags a draft below `low_confidence_bps` as a word and a
 content description (not only a colour), and makes every field editable — the correction is what
-gets saved. The cited rule is `RULE-SMS-PARSE@1.0`.
+gets saved. The cited rule is `RULE-SMS-PARSE@1.1`.
 
 ## Tests
 
@@ -221,3 +221,4 @@ review screen, which is why nothing here is ever saved without a tap (P-07).
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-08-07 | Initial implementation for issue 3.9 from SRS §18/§23. `sent` and the `declined`/`failed` refusals were added within this version, before release, when the eval set was written against real templates. |
+| 1.1 | 2026-12-09 | Bank of Baroda, from the owner's inbox (2,884 alerts; 1,110 drafts before, 2,862 after). RULE-SMS-PARSE 1.1 adds `transferred`, `dr.`, `cr.` and the `avlbl`/`avlbal`/`avbl`/`available` balance labels. The engine reads `...1234` account tails, takes the payer after `by` and after `to:`/`from:` past a channel prefix (`ACHCR/`), never takes `UPI`/`NEFT`/an amount as a name, and keeps a VPA with dots whole. Two alerts that quote the transaction without a currency mark (`credited with 999.99 … AvlBal:Rs …`) now make no draft; 1.0 booked their **balance** as the amount. |

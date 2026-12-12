@@ -152,6 +152,19 @@ interface SettingsStore {
      * Output: `Result<Unit, AppError>`.
      */
     suspend fun setSmsScanCursor(smsId: Long): Result<Unit, AppError>
+
+    /**
+     * Records which SMS parser version last scanned the inbox (2026-12-09).
+     * Why:    a parser that learnt new bank wording re-reads the year once; this is how the scan knows
+     *         it has done so. **The default body only exists so the many test fakes of this interface
+     *         need not change**; the real store overrides it, and a fake that leaves it as a no-op
+     *         simply rewinds on every scan, which no fake-backed test of the scan relies on.
+     * Result: `Ok(Unit)` or `Err(Storage)`.
+     * Changelog: 2026-12-09 — Created.
+     * Input:  [version] — `SmsEngineFactory.VERSION` at the time of the scan.
+     * Output: `Result<Unit, AppError>`.
+     */
+    suspend fun setSmsScanEngineVersion(version: String): Result<Unit, AppError> = Ok(Unit)
 }
 
 /**
@@ -243,6 +256,9 @@ internal class DataStoreSettingsStore(
 
     override suspend fun setSmsScanCursor(smsId: Long): Result<Unit, AppError> =
         dataStore.update(dispatchers) { it.setSmsScanCursorId(smsId) }
+
+    override suspend fun setSmsScanEngineVersion(version: String): Result<Unit, AppError> =
+        dataStore.update(dispatchers) { it.setSmsScanEngineVersion(version) }
 }
 
 /**
@@ -294,6 +310,7 @@ internal fun CfoSettingsProto.toSnapshot(): SettingsSnapshot =
         // 0 is both proto3's default and this field's meaning of "nothing read yet", so unlike the
         // quick-setup seeds there is nothing to disambiguate — there is no inbox row with _ID 0.
         smsScanCursorId = smsScanCursorId,
+        smsScanEngineVersion = smsScanEngineVersion,
         // An unknown or empty tag reads as "follow the phone" rather than throwing — see
         // LanguageSetting.ofTag.
         language = LanguageSetting.ofTag(languageTag.takeIf { it.isNotEmpty() }),

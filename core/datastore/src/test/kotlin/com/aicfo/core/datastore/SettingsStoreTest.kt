@@ -352,6 +352,24 @@ class SettingsStoreTest {
         }
 
     /**
+     * Input:  a fresh store, then the SMS parser version recorded (2026-12-09).
+     * Output: asserts it reads back empty first and then as written, and survives a cursor write.
+     */
+    @Test
+    fun `the sms parser version round-trips and is independent of the cursor`() =
+        scope.runTest {
+            open()
+            assertEquals("", store.observe().first().getOrNull()!!.smsScanEngineVersion)
+
+            assertWritten(store.setSmsScanEngineVersion("1.1"))
+            assertWritten(store.setSmsScanCursor(42L))
+
+            val settings = store.observe().first().getOrNull()!!
+            assertEquals("1.1", settings.smsScanEngineVersion)
+            assertEquals(42L, settings.smsScanCursorId)
+        }
+
+    /**
      * Input:  the demo flag set on a store nobody has onboarded (issue 2.4, FR-ONB-004).
      * Output: asserts **nothing else** was written — no zone, no currency, no display name, no
      *         completion flag. This is the "without creating a profile" clause of FR-ONB-004

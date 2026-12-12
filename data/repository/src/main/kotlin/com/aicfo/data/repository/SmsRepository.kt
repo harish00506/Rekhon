@@ -237,6 +237,8 @@ data class SmsDraft(
  *         validation, the date/time stamping FR-TXN-010 needs and the sign/type invariant.
  * Result: the implementation injected into the review ViewModel and the scan worker.
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-09 — `scan` reads every unread batch through [SmsInboxScan], which rewinds to
+ *            the start of the year once when a newer parser is installed.
  *
  * Input:  [database] — the draft rows and the duplicate query; [transactions] — writes the ledger
  *         row; [reader] — the inbox (`:data:sms`); [engine] — the parser (P-03); [consents] — the
@@ -260,6 +262,9 @@ internal class RoomSmsRepository(
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
 ) : SmsRepository {
+    /** The cursor walk and the once-per-parser rewind (2026-12-09); see [SmsInboxScan]. */
+    private val inboxScan = SmsInboxScan(reader, settings, clock)
+
     override fun observeAccess(): Flow<SmsAccess> =
         consents.observe(ConsentFeature.SMS_PARSING)
             .map { consent ->
@@ -292,9 +297,8 @@ internal class RoomSmsRepository(
             // The gate, before anything touches the inbox. Not an error: a phone whose owner has
             // not opted in is the feature correctly doing nothing.
             if (!observeAccess().first().canScan) return@withContext Ok(0)
-            val cursor = settings.observe().first().let { (it as? Ok)?.value?.smsScanCursorId ?: 0L }
-            reader.readSince(cursor, SmsRepository.SCAN_BATCH)
-                .flatMap { messages -> runCatchingToResult { record(messages) } }
+            // 2026-12-09: every unread batch, from a cursor that rewinds once for a newer parser.
+            inboxScan.scan { messages -> runCatchingToResult { record(messages) } }
         }
 
     override suspend fun accept(

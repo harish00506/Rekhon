@@ -21,6 +21,7 @@ import org.junit.Test
  * What: the gates one at a time, then the readings, then determinism and the rulebook seam.
  * Result: every branch of `DefaultSmsEngine` is pinned by a message a bank actually sends.
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-09 — engine 1.1; the Bank of Baroda cases live in `BankOfBarodaSmsTest`.
  *
  * All fixtures are **anonymised templates**: real wording, invented account tails, merchants and
  * reference numbers. Nothing here came from a person's phone (P-01).
@@ -253,7 +254,7 @@ class SmsEngineTest {
         val draft = parse("Rs.350.00 debited from A/c XX9012 to ZOMATO. Bal Rs.8,450.00")!!
 
         assertEquals("sms-parser", draft.provenance.engineId)
-        assertEquals("1.0", draft.provenance.engineVersion)
+        assertEquals("1.1", draft.provenance.engineVersion)
         assertEquals(listOf(SmsRules.TRANSACTION_PARSE), draft.provenance.evidence)
         assertEquals(NOW, draft.provenance.computedAtUtcMillis)
     }

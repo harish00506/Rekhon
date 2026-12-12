@@ -116,6 +116,8 @@ enum class LanguageSetting(
  *         **independent of [isOnboarded]**, because the demo is reachable without a profile.
  *         [smsScanCursorId] — the highest inbox `_ID` already read (issue 3.9), `0` when nothing
  *         has been. Reset to `0` when the SMS consent is revoked, so a re-grant starts clean.
+ *         [smsScanEngineVersion] — the SMS parser version that last scanned, `""` when never
+ *         recorded (2026-12-09); a newer parser rewinds the scan once.
  *         [language] — issue 10.8: which of the shipped languages the app speaks, or
  *         [LanguageSetting.SYSTEM] to follow the phone.
  *         [accentHex] — the user's accent colour as stored (`#RRGGBB`), `null` for the default
@@ -133,6 +135,7 @@ data class SettingsSnapshot(
     val quickSetup: QuickSetupSeeds = QuickSetupSeeds(),
     val demoModeActive: Boolean = false,
     val smsScanCursorId: Long = 0L,
+    val smsScanEngineVersion: String = "",
     val language: LanguageSetting = LanguageSetting.SYSTEM,
     val accentHex: String? = null,
 ) {

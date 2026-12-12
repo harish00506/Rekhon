@@ -204,6 +204,26 @@ class SmsDraftsFlowTest {
         )
     }
 
+    // --- a year's queue (2026-12-09 crash) ------------------------------------------------------
+
+    @Test
+    fun `a year of drafts opens without crashing`() {
+        // The re-scan for parser 1.1 queued ~1,750 Bank of Baroda drafts. Drawn all at once in a
+        // verticalScroll Column, that is taller than Compose's Constraints can hold, and opening
+        // "From SMS" threw. The list must compose only what is on screen.
+        val drafts = (1..1_800).map { draft(id = "d$it") }
+        setContent(
+            SmsDraftsUiState(
+                access = SmsAccess(consentGranted = true, permissionGranted = true),
+                drafts = drafts,
+                accounts = listOf(ACCOUNT),
+                selectedAccountId = ACCOUNT.id,
+            ),
+        )
+
+        compose.onNodeWithText(text(R.string.sms_queue_label)).assertIsDisplayed()
+    }
+
     // --- helpers ------------------------------------------------------------------------------------
 
     /** Result: renders the stateless body. Input: [uiState] and the two callbacks. Output: none. */

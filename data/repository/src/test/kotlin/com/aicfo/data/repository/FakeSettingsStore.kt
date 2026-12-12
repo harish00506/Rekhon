@@ -98,6 +98,12 @@ internal class FakeSettingsStore : SettingsStore {
         return Ok(Unit)
     }
 
+    /** Stores the parser version that last scanned (2026-12-09), as the real store does. */
+    override suspend fun setSmsScanEngineVersion(version: String): Result<Unit, AppError> {
+        state.update { current -> current.copy(smsScanEngineVersion = version) }
+        return Ok(Unit)
+    }
+
     private companion object {
         /** An arbitrary fixed instant — no test asserts it, only that onboarding is marked done. */
         const val ONBOARDED_AT_MILLIS = 1_800_000_000_000L

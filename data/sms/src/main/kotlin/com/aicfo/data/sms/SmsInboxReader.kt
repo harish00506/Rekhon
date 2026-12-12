@@ -78,6 +78,17 @@ interface SmsInboxReader {
         afterId: Long,
         limit: Int,
     ): Result<List<SmsMessage>, AppError>
+
+    /**
+     * The newest inbox `_ID` received before an instant (2026-12-09).
+     * Why:    a newer parser re-reads from a date, but the scan's cursor is an id; this turns the one
+     *         into the other without reading every older message.
+     * Result: `Ok(id)`, or `Ok(0)` when nothing is older (re-read the whole inbox); a provider
+     *         failure is classified, never thrown.
+     * Changelog: 2026-12-09 — Created.
+     * Input:  [utcMillis] — the instant (TIM-001). Output: `Result<Long, AppError>`.
+     */
+    suspend fun lastIdBefore(utcMillis: Long): Result<Long, AppError>
 }
 
 /**

@@ -512,6 +512,9 @@ private class FakeSmsInboxReader : SmsInboxReader {
         failWith?.let { return Err(it) }
         return Ok(messages.filter { it.id > afterId }.sortedBy { it.id }.take(limit))
     }
+
+    override suspend fun lastIdBefore(utcMillis: Long): Result<Long, AppError> =
+        Ok(messages.filter { it.receivedAtUtcMillis < utcMillis }.maxOfOrNull { it.id } ?: 0L)
 }
 
 /**

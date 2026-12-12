@@ -191,4 +191,25 @@
     <string name="add_txn_summary_yesterday">ನಿನ್ನೆ</string>
     <string name="sms_consent_off_open">ಆನ್ ಮಾಡಿ</string>
     <string name="transactions_row_more">ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
+    <!-- "Add all" on the SMS review screen (2026-12-09). -->
+    <string name="sms_add_all_body">ಕೆಳಗಿನ ಎಲ್ಲಾ ಸ್ಪಷ್ಟ ಕರಡುಗಳನ್ನು ಮೇಲಿನ ಖಾತೆಗೆ ಸೇರಿಸುತ್ತದೆ. ಪರಿಶೀಲನೆಗೆ ಗುರುತಿಸಿದವು ಮತ್ತು ಈಗಾಗಲೇ ನಮೂದಿಸಿದ ವಹಿವಾಟಿನಂತೆ ಕಾಣುವವು ಇಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.</string>
+    <plurals name="sms_add_all">
+        <item quantity="one">%1$d ಕರಡನ್ನು %2$s ಗೆ ಸೇರಿಸಿ</item>
+        <item quantity="other">ಎಲ್ಲಾ %1$d ಕರಡುಗಳನ್ನು %2$s ಗೆ ಸೇರಿಸಿ</item>
+    </plurals>
+    <plurals name="sms_add_all_title">
+        <item quantity="one">%d ವಹಿವಾಟು ಸೇರಿಸಬೇಕೇ?</item>
+        <item quantity="other">%d ವಹಿವಾಟುಗಳನ್ನು ಸೇರಿಸಬೇಕೇ?</item>
+    </plurals>
+    <string name="sms_add_all_confirm_body">ಹೊರಹೋದ ಹಣ: %1$s. ಬಂದ ಹಣ: %2$s. ಖಾತೆ: %3$s. ಪ್ರತಿಯೊಂದೂ SMS ನಿಂದ ವಹಿವಾಟಾಗಿ ಉಳಿಸಲಾಗುತ್ತದೆ; ನಂತರ ಯಾವುದನ್ನಾದರೂ ಬದಲಿಸಬಹುದು ಅಥವಾ ಅಳಿಸಬಹುದು.</string>
+    <string name="sms_add_all_confirm">ಸೇರಿಸಿ</string>
+    <string name="sms_add_all_cancel">ರದ್ದುಮಾಡಿ</string>
+    <plurals name="sms_add_all_done">
+        <item quantity="one">%d ವಹಿವಾಟು ಸೇರಿಸಲಾಗಿದೆ.</item>
+        <item quantity="other">%d ವಹಿವಾಟುಗಳನ್ನು ಸೇರಿಸಲಾಗಿದೆ.</item>
+    </plurals>
+    <plurals name="sms_add_all_left">
+        <item quantity="one">ಪರಿಶೀಲಿಸಲು %d ಕರಡು ಉಳಿದಿದೆ.</item>
+        <item quantity="other">ಪರಿಶೀಲಿಸಲು %d ಕರಡುಗಳು ಉಳಿದಿವೆ.</item>
+    </plurals>
 </resources>

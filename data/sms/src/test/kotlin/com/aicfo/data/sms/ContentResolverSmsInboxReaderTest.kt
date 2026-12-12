@@ -98,6 +98,37 @@ class ContentResolverSmsInboxReaderTest {
             assertEquals(listOf("41"), provider.selectionArgs?.toList())
         }
 
+    // --- lastIdBefore (2026-12-09) ------------------------------------------------------------
+
+    /** Input: a date. Output: one column, a SQL date filter, newest first, one row. */
+    @Test
+    fun `lastIdBefore asks only for the id, filtered by date in SQL`() =
+        runTest {
+            provider.rows = listOf(arrayOf(41L))
+
+            assertEquals(Ok(41L), reader.lastIdBefore(1_767_205_800_000L))
+            assertEquals(listOf(Telephony.Sms._ID), provider.projection?.toList())
+            assertEquals("${Telephony.Sms.DATE} < ?", provider.selection)
+            assertEquals(listOf("1767205800000"), provider.selectionArgs?.toList())
+            assertEquals("${Telephony.Sms._ID} DESC LIMIT 1", provider.sortOrder)
+        }
+
+    /** Input: nothing older than the date. Output: `0`, meaning "re-read the whole inbox". */
+    @Test
+    fun `lastIdBefore is 0 when nothing is older`() =
+        runTest {
+            assertEquals(Ok(0L), reader.lastIdBefore(1_767_205_800_000L))
+        }
+
+    /** Input: a revoked permission. Output: a classified failure, not a crash. */
+    @Test
+    fun `lastIdBefore classifies a refusal`() =
+        runTest {
+            provider.refuse = true
+
+            assertTrue(reader.lastIdBefore(1_767_205_800_000L) is Err)
+        }
+
     @Test
     fun `it reads oldest first and bounds the batch`() =
         runTest {

@@ -17,6 +17,7 @@
 #       thirty real movements and twenty that merely mention money.
 # Result: a keyword edit that starts admitting adverts, or stops reading UPI payments, fails CI.
 # Changelog: 2026-08-07 — Created for issue 3.9.
+#            2026-12-09 — 1.1: eight Bank of Baroda layouts (six movements, two refusals), invented.
 #
 # **What this set does and does not prove.** It was written alongside the parser, so its score is
 # *not* an independent estimate of how the app performs against a real inbox — it is regression
@@ -40,7 +41,7 @@
 # expect=debit
 # amount=125000
 Rs.1250.00 debited from A/c XX4521 on 07-08-26 to SWIGGY. Ref 522100123456. Avl Bal Rs.45320.10. Not you? Call 18002586161
-# dataset-version: 1.0
+# dataset-version: 1.1
 #
 # Issue 12.2 (§21.5). Bump this whenever a case is added, removed or relabelled — every
 # accuracy figure in a CI log is reported against it, so a number from today can be compared
@@ -382,4 +383,52 @@ Add Rs.500 to your Wallet A/c XX5566 and get Rs.50 cashback. Apply now.
 # expect=none
 # amount=
 Card ending 1234 blocked. Last purchase of Rs.2,499.00 at AMAZON was declined.
+===
+
+# sender=VM-BOBTXN
+# expect=debit
+# amount=25000
+Rs.250 transferred from A/c ...4821 to:UPI/600011112222. Total Bal:Rs.10450.75CR. Avlbl Amt:Rs.10450.75(05-12-2026 18:20:11) - Bank of Baroda
+===
+
+# sender=JM-BOBTXN
+# expect=debit
+# amount=12050
+Rs.120.50 Dr. from A/C XXXXXX4821 and Cr. to paytm.s1a2b3@pty. Ref:600011113333. AvlBal:Rs5320.10(2026:12:05 09:15:42). Not you? Call 18005700/5000-BOB
+===
+
+# sender=VD-BOBTXN
+# expect=debit
+# amount=7500
+Rs 75.00 debited from A/C XXXXXX4821 and credited to shopqr12ab@paytm UPI Ref:600011114444. Not you? Call 18005700 -BOB
+===
+
+# sender=VM-BOBSMS
+# expect=credit
+# amount=1500000
+Rs.15000 Credited to A/c ...4821 thru NEFT UTR ABCD0123456789 by ACME TRADERS. Total Bal:Rs.25450.75CR. Avlbl Amt:Rs.25450.75(05-12-2026 11:02:09) - Bank of Baroda
+===
+
+# sender=JK-BOBSMS-S
+# expect=credit
+# amount=30000
+Dear BOB UPI User: Your account is credited with INR 300.00 on 2026-12-05 10:11:12 AM by UPI Ref No 600011115555; AvlBal: Rs4300.00 - BOB
+===
+
+# sender=VM-BOBSMS
+# expect=debit
+# amount=500000
+Rs.5000 withdrawn from A/c ...4821. Total Bal:Rs.5450.75CR. Avlbl Amt:Rs.5450.75(05-12-2026 12:00:00). If discrepancies contact Branch/Call 18005700 - Bank of Baroda
+===
+
+# sender=JX-BOBSMS-S
+# expect=none
+# amount=
+Dear BOB UPI User: Your account is credited with 300.00 on 2026-12-05 10:11:12 AM by UPI Ref No 600011115555 AvlBal:Rs 4300.00 - BOB
+===
+
+# sender=JD-BOBTXN
+# expect=none
+# amount=
+For upcoming mandate set for 2026-12-10 09:00:00 AM ,your A/C will be debited with 129.00 towards Example Media for the EXAMPLE, RRN 600011116666 -BOB
 ===

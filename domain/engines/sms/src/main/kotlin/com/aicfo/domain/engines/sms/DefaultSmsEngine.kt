@@ -28,6 +28,8 @@ import java.time.LocalDate
  * What: sender gate → ignore gate → direction gate → account-marker gate → amount gate → draft.
  * Result: a proposal for the review screen, or nothing. Nothing here writes (P-07).
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-09 — 1.1: account tails written `...1234`; payees after `by` and `to:`/`from:`,
+ *            past a channel prefix (`ACHCR/`, `UPI/`); never `UPI`, `NEFT` or an amount (Bank of Baroda).
  *
  * `internal` per ARC-003 — constructed only by [SmsEngineFactory].
  *
@@ -261,7 +263,7 @@ internal class DefaultSmsEngine : SmsEngine {
          * Stored with every draft, so a transaction accepted from an alert today can still be
          * explained after the parser is rewritten — which is the whole reason the field exists.
          */
-        const val ENGINE_VERSION = "1.0"
+        const val ENGINE_VERSION = SmsEngineFactory.VERSION
 
         /** One figure, and it was not the balance: the alert said what moved. */
         const val CLEAR_CONFIDENCE = 9_000
@@ -356,8 +358,9 @@ private val MARKED_AMOUNT =
  * Why:  shown to the user so they can tell which of their accounts the draft belongs to, and used by
  *       nothing else — the app does not store account numbers, so this is never matched against one.
  *       Matched on the lower-cased body, hence the lower-case `x`.
+ * Changelog: 2026-12-09 — `A/c ...1234`, Bank of Baroda's mask, as well as `XX` and `ending`.
  */
-private val ACCOUNT_TAIL = Regex("""(?:x{2,}|ending\s+)([0-9]{2,6})(?![0-9])""")
+private val ACCOUNT_TAIL = Regex("""(?:x{2,}|\.{2,}\s*|ending\s+)([0-9]{2,6})(?![0-9])""")
 
 /**
  * Where a payee name ends — the words that are never part of one (issue 3.9).
@@ -394,7 +397,13 @@ private val COUNTERPARTY =
     Regex(
         // `a-z` only, with IGNORE_CASE doing the rest: `A-Za-z` under that flag is the same set
         // written twice (kotlin:S5869).
-        """\b(?:to|at|vpa|from)\s+([a-z][a-z0-9@&.'* -]{2,40}?)""" +
-            """(?=\s+(?:${PAYEE_STOP_WORDS.joinToString("|")})\b|[.;]|$)""",
+        // `by` names the payer in a credit ("thru NEFT … by ZERODHA BROKING"); `to:`/`from:` take a
+        // colon; a channel prefix (`ACHCR/WIPRO`) is skipped; and a channel word or an amount is
+        // never a name ("by UPI Ref", "by Rs 500") — RULE-SMS-PARSE 1.1, 2026-12-09.
+        """\b(?:to|at|vpa|from|by)(?:\s*:\s*|\s+)(?:(?:achcr|apbcr|upi|neft|imps|cra)/)?""" +
+            """(?!(?:upi|neft|imps|rtgs|ref|rs|inr)\b)([a-z][a-z0-9@&.'* -]{2,40}?)""" +
+            // A full stop ends the name only before a space or the end: `paytm.d123@pty` is one
+            // VPA, not `paytm` (2026-12-09).
+            """(?=\s+(?:${PAYEE_STOP_WORDS.joinToString("|")})\b|;|\.(?:\s|$)|$)""",
         RegexOption.IGNORE_CASE,
     )

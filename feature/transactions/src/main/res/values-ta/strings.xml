@@ -191,4 +191,25 @@
     <string name="add_txn_summary_yesterday">நேற்று</string>
     <string name="sms_consent_off_open">இயக்கு</string>
     <string name="transactions_row_more">மேலும் விருப்பங்கள்</string>
+    <!-- "Add all" on the SMS review screen (2026-12-09). -->
+    <string name="sms_add_all_body">கீழே உள்ள தெளிவான வரைவுகள் அனைத்தையும் மேலே உள்ள கணக்கில் சேர்க்கும். சரிபார்க்கக் குறிக்கப்பட்டவை, ஏற்கெனவே பதிந்த பரிவர்த்தனை போலத் தெரிபவை இங்கேயே இருக்கும்.</string>
+    <plurals name="sms_add_all">
+        <item quantity="one">%1$d வரைவை %2$s இல் சேர்</item>
+        <item quantity="other">அனைத்து %1$d வரைவுகளையும் %2$s இல் சேர்</item>
+    </plurals>
+    <plurals name="sms_add_all_title">
+        <item quantity="one">%d பரிவர்த்தனையைச் சேர்க்கவா?</item>
+        <item quantity="other">%d பரிவர்த்தனைகளைச் சேர்க்கவா?</item>
+    </plurals>
+    <string name="sms_add_all_confirm_body">வெளியே சென்றது: %1$s. உள்ளே வந்தது: %2$s. கணக்கு: %3$s. ஒவ்வொன்றும் SMS பரிவர்த்தனையாகச் சேமிக்கப்படும்; பின்னர் எதையும் திருத்தலாம் அல்லது நீக்கலாம்.</string>
+    <string name="sms_add_all_confirm">சேர்</string>
+    <string name="sms_add_all_cancel">ரத்துசெய்</string>
+    <plurals name="sms_add_all_done">
+        <item quantity="one">%d பரிவர்த்தனை சேர்க்கப்பட்டது.</item>
+        <item quantity="other">%d பரிவர்த்தனைகள் சேர்க்கப்பட்டன.</item>
+    </plurals>
+    <plurals name="sms_add_all_left">
+        <item quantity="one">சரிபார்க்க %d வரைவு உள்ளது.</item>
+        <item quantity="other">சரிபார்க்க %d வரைவுகள் உள்ளன.</item>
+    </plurals>
 </resources>

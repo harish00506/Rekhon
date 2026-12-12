@@ -399,4 +399,25 @@
     <string name="add_txn_summary_yesterday">yesterday</string>
     <string name="sms_consent_off_open">Turn it on</string>
     <string name="transactions_row_more">More actions</string>
+    <!-- "Add all" on the SMS review screen (2026-12-09). -->
+    <string name="sms_add_all_body">Adds every clear draft below to the account above. Drafts marked for checking, and any that look like a transaction you already entered, stay here.</string>
+    <plurals name="sms_add_all">
+        <item quantity="one">Add %1$d draft to %2$s</item>
+        <item quantity="other">Add all %1$d drafts to %2$s</item>
+    </plurals>
+    <plurals name="sms_add_all_title">
+        <item quantity="one">Add %d transaction?</item>
+        <item quantity="other">Add %d transactions?</item>
+    </plurals>
+    <string name="sms_add_all_confirm_body">Money out: %1$s. Money in: %2$s. Account: %3$s. Each is saved as a transaction from SMS; you can edit or delete any of them later.</string>
+    <string name="sms_add_all_confirm">Add them</string>
+    <string name="sms_add_all_cancel">Cancel</string>
+    <plurals name="sms_add_all_done">
+        <item quantity="one">Added %d transaction.</item>
+        <item quantity="other">Added %d transactions.</item>
+    </plurals>
+    <plurals name="sms_add_all_left">
+        <item quantity="one">%d draft left to check.</item>
+        <item quantity="other">%d drafts left to check.</item>
+    </plurals>
 </resources>

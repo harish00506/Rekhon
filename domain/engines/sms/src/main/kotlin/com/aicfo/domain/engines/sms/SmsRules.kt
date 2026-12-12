@@ -16,6 +16,8 @@ import com.aicfo.core.model.RuleCitation
  *       open — which matters more here than for any other engine, because the keyword lists *are*
  *       the algorithm. Changing `ignore_keywords` changes what the app records as the user's money.
  * Changelog: 2026-08-07 — Created for issue 3.9 from rules-kb.json v1.8.0.
+ *            2026-12-09 — RULE-SMS-PARSE 1.1: Bank of Baroda wording — `transferred`, `dr.`, `cr.`
+ *            and the `avlbl`/`avlbal`/`avbl`/`available` balance labels (owner's inbox, 1,754 alerts unread).
  *
  * **Injected rather than read, so a test can move a keyword** and assert the parser moves with it —
  * which is also the seam the real loader will use when it lands, with no change to the engine.
@@ -45,9 +47,19 @@ import com.aicfo.core.model.RuleCitation
  */
 data class SmsRules(
     /** RULE-SMS-PARSE `debit_keywords`. `sent` is how every UPI app words an outgoing payment. */
-    val debitKeywords: List<String> = listOf("debited", "spent", "withdrawn", "paid", "purchase", "sent"),
+    val debitKeywords: List<String> =
+        listOf(
+            "debited",
+            "spent",
+            "withdrawn",
+            "paid",
+            "purchase",
+            "sent",
+            "transferred",
+            "dr.",
+        ),
     /** RULE-SMS-PARSE `credit_keywords`. */
-    val creditKeywords: List<String> = listOf("credited", "received", "deposited", "refund"),
+    val creditKeywords: List<String> = listOf("credited", "received", "deposited", "refund", "cr."),
     /** RULE-SMS-PARSE `ignore_keywords` — the refusals; see [SmsEngine]. */
     val ignoreKeywords: List<String> =
         listOf(
@@ -70,7 +82,10 @@ data class SmsRules(
     /** RULE-SMS-PARSE `account_marker_keywords`. */
     val accountMarkerKeywords: List<String> = listOf("a/c", "acct", "account", "ending", "xx"),
     /** RULE-SMS-PARSE `balance_keywords` — the figure after one of these is the balance, not the spend. */
-    val balanceKeywords: List<String> = listOf("bal", "balance", "limit", "lmt", "due", "outstanding"),
+    val balanceKeywords: List<String> =
+        listOf(
+            "bal", "balance", "limit", "lmt", "due", "outstanding", "avlbl", "avlbal", "avbl", "available",
+        ),
     /** RULE-SMS-PARSE `reject_numeric_senders` — a bank sends from a DLT header, never a mobile number. */
     val rejectNumericSenders: Boolean = true,
     /** RULE-SMS-PARSE `low_confidence_bps` — below this the review screen flags the draft. */
@@ -106,7 +121,7 @@ data class SmsRules(
 
     companion object {
         /** The rule every draft cites as its evidence (P-02, AI-ARC-006). */
-        val TRANSACTION_PARSE = RuleCitation("RULE-SMS-PARSE", "1.0")
+        val TRANSACTION_PARSE = RuleCitation("RULE-SMS-PARSE", "1.1")
     }
 }
 

@@ -191,4 +191,25 @@
     <string name="add_txn_summary_yesterday">कल</string>
     <string name="sms_consent_off_open">चालू करें</string>
     <string name="transactions_row_more">और विकल्प</string>
+    <!-- "Add all" on the SMS review screen (2026-12-09). -->
+    <string name="sms_add_all_body">नीचे दिए सभी साफ़ ड्राफ़्ट ऊपर वाले खाते में जोड़ता है। जाँच के लिए चिह्नित ड्राफ़्ट, और जो पहले से दर्ज लेन-देन जैसे दिखते हैं, यहीं रहते हैं।</string>
+    <plurals name="sms_add_all">
+        <item quantity="one">%1$d ड्राफ़्ट %2$s में जोड़ें</item>
+        <item quantity="other">सभी %1$d ड्राफ़्ट %2$s में जोड़ें</item>
+    </plurals>
+    <plurals name="sms_add_all_title">
+        <item quantity="one">%d लेन-देन जोड़ें?</item>
+        <item quantity="other">%d लेन-देन जोड़ें?</item>
+    </plurals>
+    <string name="sms_add_all_confirm_body">बाहर गया पैसा: %1$s। आया पैसा: %2$s। खाता: %3$s। हर एक SMS से लेन-देन के रूप में सहेजा जाएगा; बाद में आप किसी को भी बदल या हटा सकते हैं।</string>
+    <string name="sms_add_all_confirm">जोड़ें</string>
+    <string name="sms_add_all_cancel">रद्द करें</string>
+    <plurals name="sms_add_all_done">
+        <item quantity="one">%d लेन-देन जोड़ा गया।</item>
+        <item quantity="other">%d लेन-देन जोड़े गए।</item>
+    </plurals>
+    <plurals name="sms_add_all_left">
+        <item quantity="one">%d ड्राफ़्ट जाँचना बाकी है।</item>
+        <item quantity="other">%d ड्राफ़्ट जाँचने बाकी हैं।</item>
+    </plurals>
 </resources>

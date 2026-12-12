@@ -119,4 +119,10 @@ message CfoSettingsProto {
   // (#000000) are different bytes. A damaged value reads back as the default rather than crashing —
   // the theme is drawn before the lock screen, and a bad colour must never stop the app opening.
   string accent_hex = 19;
+
+  // The SMS parser version (`SmsEngine` 1.1, …) that last scanned the inbox (2026-12-09). When the
+  // installed parser is newer, the scan rewinds once to the start of the year and re-reads, because a
+  // parser that learnt a bank's wording should not leave that bank's earlier alerts behind the cursor.
+  // Empty means never recorded: either a fresh install or an install from before this field.
+  string sms_scan_engine_version = 20;
 }

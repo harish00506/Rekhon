@@ -939,13 +939,38 @@ internal class FakeSmsRepository : SmsRepository {
         return Ok(Unit)
     }
 
-    // Nothing in :feature:transactions calls these two: the merge offer is issue 3.9's repository
-    // concern and revocation belongs to the settings screen. Throwing rather than returning a
-    // plausible value means a test that starts to depend on one fails loudly.
+    /** Magnitudes (paise) the ledger "already holds", for "Add all"'s duplicate check (2026-12-09). */
+    var duplicateMagnitudes: Set<Long> = emptySet()
+
+    /** Every amount "Add all" asked about, so a test can assert the check ran before any write. */
+    val duplicateChecks: MutableList<Money> = mutableListOf()
+
+    // "Add all" (2026-12-09) is the one caller in :feature:transactions: it leaves a draft that
+    // looks like an existing entry for review. Revocation still belongs to the settings screen.
     override suspend fun findDuplicates(
         amount: Money,
         bookedOn: LocalDate,
-    ): Result<List<Transaction>, AppError> = smsUnsupported()
+    ): Result<List<Transaction>, AppError> {
+        duplicateChecks += amount
+        val magnitude = if (amount.minor < 0L) -amount.minor else amount.minor
+        if (magnitude !in duplicateMagnitudes) return Ok(emptyList())
+        return Ok(
+            listOf(
+                Transaction(
+                    id = "existing-$magnitude",
+                    accountId = "a1",
+                    amount = amount,
+                    occurredAtUtcMillis = 0L,
+                    bookedOn = bookedOn.toString(),
+                    categoryId = null,
+                    merchant = null,
+                    note = null,
+                    source = TransactionSource.MANUAL,
+                    type = TransactionType.EXPENSE,
+                ),
+            ),
+        )
+    }
 
     override suspend fun onConsentRevoked(): Result<Unit, AppError> = smsUnsupported()
 

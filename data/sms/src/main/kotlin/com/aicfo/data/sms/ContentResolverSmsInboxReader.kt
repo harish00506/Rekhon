@@ -64,6 +64,20 @@ internal class ContentResolverSmsInboxReader(
             }
         }
 
+    override suspend fun lastIdBefore(utcMillis: Long): Result<Long, AppError> =
+        withContext(dispatchers.io) {
+            runCatchingToResult {
+                // Only `_ID`, the one column the answer needs: no body or sender is read for this.
+                context.contentResolver.query(
+                    Telephony.Sms.Inbox.CONTENT_URI,
+                    arrayOf(Telephony.Sms._ID),
+                    "${Telephony.Sms.DATE} < ?",
+                    arrayOf(utcMillis.toString()),
+                    "${Telephony.Sms._ID} DESC LIMIT 1",
+                )?.use { if (it.moveToFirst()) it.getLong(0) else 0L } ?: 0L
+            }
+        }
+
     private companion object {
         /**
          * The four columns this app reads, and no others.

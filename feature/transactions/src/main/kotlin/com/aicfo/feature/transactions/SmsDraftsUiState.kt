@@ -19,6 +19,7 @@ import com.aicfo.data.repository.SmsDraft
  * What: one immutable value per screen, as ARC-004 requires.
  * Result: the state the ViewModel exposes as a `StateFlow`.
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-09 — "Add all": [bulkEligible], the confirm flag, the running flag and the outcome.
  *
  * Input:  [access] — the two independent permissions; [drafts] — what is waiting, newest first;
  *         [accounts] — what the money moved through, for the picker; [selectedAccountId];
@@ -37,6 +38,9 @@ data class SmsDraftsUiState(
     val lastScanFound: Int? = null,
     val edits: Map<String, SmsDraftEdit> = emptyMap(),
     val errorCode: String? = null,
+    val isConfirmingAddAll: Boolean = false,
+    val isAddingAll: Boolean = false,
+    val lastBulk: SmsBulkOutcome? = null,
 ) {
     /**
      * Which of the screen's four faces to show.
@@ -98,6 +102,16 @@ data class SmsDraftsUiState(
      * Input:  [draft]. Output: `Boolean`.
      */
     fun canAcceptDraft(draft: SmsDraft): Boolean = canAccept && editedAmount(draft) != null
+
+    /**
+     * The drafts "Add all" would take, before its duplicate check (2026-12-09): not flagged by the
+     * parser, and with a usable amount. One definition for the button's count and for the action.
+     */
+    val bulkEligible: List<SmsDraft>
+        get() = drafts.filter { !it.isLowConfidence && editedAmount(it) != null }
+
+    /** Whether "Add all" can be offered: an account, something eligible, and nothing running. */
+    val canAddAll: Boolean get() = canAccept && !isAddingAll && bulkEligible.isNotEmpty()
 }
 
 /**
@@ -179,4 +193,13 @@ sealed interface SmsDraftsEvent {
 
     /** Clear a failure so the user can try again. */
     data object DismissError : SmsDraftsEvent
+
+    /** "Add all" was tapped: ask for confirmation (2026-12-09). */
+    data object AddAllRequested : SmsDraftsEvent
+
+    /** The confirmation was accepted: add every clear draft to the selected account. */
+    data object AddAllConfirmed : SmsDraftsEvent
+
+    /** The confirmation was cancelled. */
+    data object AddAllCancelled : SmsDraftsEvent
 }

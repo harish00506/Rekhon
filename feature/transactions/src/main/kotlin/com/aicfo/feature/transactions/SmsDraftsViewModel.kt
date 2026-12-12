@@ -33,6 +33,7 @@ import javax.inject.Inject
  * What: exposes [uiState] and handles [SmsDraftsEvent]s.
  * Result: a bank alert becomes a transaction the user confirmed, tagged `sms` (FR-TXN-009).
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-09 — "Add all", through [SmsBulkAccept].
  *
  * **No message body ever reaches this class.** The repository hands over conclusions — an amount, a
  * direction, a payee — so there is nothing here that could be logged, put in a saved-state bundle,
@@ -50,6 +51,10 @@ class SmsDraftsViewModel
         private val accounts: AccountRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SmsDraftsUiState())
+        private val bulk = SmsBulkAccept(sms)
+
+        /** Whether this screen has already scanned on opening; see [observeAccess]. */
+        private var scannedOnOpen = false
 
         /** The screen's state. Result: emits the current [SmsDraftsUiState] and every update. */
         val uiState: StateFlow<SmsDraftsUiState> = _uiState.asStateFlow()
@@ -76,6 +81,9 @@ class SmsDraftsViewModel
                 is SmsDraftsEvent.Accept -> accept(event.draftId)
                 is SmsDraftsEvent.Dismiss -> dismiss(event.draftId)
                 SmsDraftsEvent.DismissError -> _uiState.update { it.copy(errorCode = null) }
+                SmsDraftsEvent.AddAllRequested -> _uiState.update { it.copy(isConfirmingAddAll = it.canAddAll) }
+                SmsDraftsEvent.AddAllCancelled -> _uiState.update { it.copy(isConfirmingAddAll = false) }
+                SmsDraftsEvent.AddAllConfirmed -> addAll()
             }
         }
 
@@ -84,11 +92,23 @@ class SmsDraftsViewModel
          * Why:    the consent can be revoked from the settings screen and the OS permission from
          *         Android's, both while this screen is open. Observing rather than reading once means
          *         the screen falls back to [SmsDraftsStage.CONSENT_OFF] the moment either goes.
-         * Result: fills `access`. Input: none. Output: none (collects on `viewModelScope`).
+         *
+         *         It also **scans once when the screen opens** with access in place (2026-12-09).
+         *         Before, the only "Check messages" button lived on the empty card, so a user with
+         *         drafts already waiting could not start a scan at all, and a newer parser's re-read
+         *         waited for the daily worker; the owner saw 49 old drafts and none of the year's.
+         * Result: fills `access`, and scans the first time it is usable. Input: none. Output: none.
+         * Changelog: 2026-12-09 — scans once on open.
          */
         private fun observeAccess() {
             sms.observeAccess()
-                .onEach { access -> _uiState.update { it.copy(access = access) } }
+                .onEach { access ->
+                    _uiState.update { it.copy(access = access) }
+                    if (access.canScan && !scannedOnOpen) {
+                        scannedOnOpen = true
+                        scan()
+                    }
+                }
                 .catch { failure -> _uiState.update { it.copy(errorCode = failure.toAppError().code) } }
                 .launchIn(viewModelScope)
         }
@@ -217,10 +237,32 @@ class SmsDraftsViewModel
         }
 
         /**
+         * Adds every clear draft to the selected account, after the user confirmed (2026-12-09).
+         * Why:    see [SmsBulkAccept]: flagged drafts and likely duplicates stay for review.
+         * Result: drafts become transactions; [SmsDraftsUiState.lastBulk] reports what happened, or
+         *         the banner shows the failure. Input: none (reads the state). Output: none.
+         * Changelog: 2026-12-09 — Created.
+         */
+        private fun addAll() {
+            val state = _uiState.value
+            val accountId = state.selectedAccountId
+            _uiState.update { it.copy(isConfirmingAddAll = false) }
+            if (accountId == null || !state.canAddAll) return
+            _uiState.update { it.copy(isAddingAll = true, errorCode = null) }
+            viewModelScope.launch {
+                when (val result = bulk.acceptAll(state, accountId)) {
+                    is Ok -> _uiState.update { it.copy(isAddingAll = false, lastBulk = result.value) }
+                    is Err -> _uiState.update { it.copy(isAddingAll = false, errorCode = result.error.code) }
+                }
+            }
+        }
+
+        /**
          * Says no to one draft, for good.
          * Result: the draft leaves the list and no later scan re-proposes it.
          * Input:  [draftId]. Output: none.
          */
+
         private fun dismiss(draftId: String) {
             viewModelScope.launch {
                 val result = sms.dismiss(draftId)
