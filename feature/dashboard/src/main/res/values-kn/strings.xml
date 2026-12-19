@@ -20,7 +20,6 @@
     <string name="dashboard_safe_to_spend_description">ಈ ತಿಂಗಳು ಖರ್ಚಿಗೆ ಸುರಕ್ಷಿತ</string>
     <string name="dashboard_spend_split_description">ಅಗತ್ಯ, ಬಯಕೆ ಮತ್ತು ಉಳಿತಾಯದ ನಡುವೆ ಖರ್ಚಿನ ಹಂಚಿಕೆ</string>
     <string name="dashboard_spend_split_empty">ಇನ್ನೂ ಅಗತ್ಯ, ಬಯಕೆ, ಉಳಿತಾಯ ಯೋಜನೆ ಇಲ್ಲ. ಇದು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿನ ‘ನಿಮ್ಮ ಮಾಸಿಕ ಹಣ’ದಿಂದ ಬರುತ್ತದೆ.</string>
-    <string name="dashboard_safe_to_spend_pending">ಇನ್ನೂ ಲೆಕ್ಕ ಹಾಕಿಲ್ಲ. ಈ ತಿಂಗಳ ಆದಾಯ ಸೇರಿಸಿ, ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.</string>
     <string name="dashboard_safe_to_spend_line">%1$s %2$s</string>
     <string name="dashboard_sts_income">ಆದಾಯ</string>
     <string name="dashboard_sts_buffer">ಮೀಸಲಾಗಿ ಇಟ್ಟದ್ದು</string>
@@ -136,6 +135,10 @@
     <string name="dashboard_insights_evidence">%1$s v%2$s ಇಂದ, %3$s</string>
     <string name="dashboard_insights_later">ಆಮೇಲೆ</string>
     <string name="dashboard_insights_dismiss">ಮುಚ್ಚಿ</string>
+    <string name="dashboard_insights_severity_critical">ತುರ್ತು</string>
+    <string name="dashboard_insights_severity_warning">ಹಾದಿ ತಪ್ಪಿದೆ</string>
+    <string name="dashboard_insights_severity_info">ತಿಳಿದಿರಲಿ</string>
+    <string name="dashboard_insights_more">ಈ ಸೂಚನೆಗೆ ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
     <string name="dashboard_cash_flow_label">ಈ ತಿಂಗಳ ನಗದು ಹರಿವು</string>
     <string name="dashboard_cash_flow_values">ಬಂದದ್ದು %1$s, ಖರ್ಚಾದದ್ದು %2$s</string>
     <string name="dashboard_budget_status_label">ಈ ತಿಂಗಳ ನಿಮ್ಮ ಬಜೆಟ್</string>
@@ -166,7 +169,6 @@
     <string name="dashboard_archive_write_failed">ಆ ಜಾಗಕ್ಕೆ ಬರೆಯಲಾಗಲಿಲ್ಲ. ಬೇರೆ ಕಡೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="dashboard_archive_failed">ಏನೋ ತಪ್ಪಾಯಿತು. ಈ ಸಾಧನದಲ್ಲಿ ಏನೂ ಬದಲಾಗಿಲ್ಲ.</string>
     <string name="dashboard_foo_title">ಉಳಿದ ಹಣ ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕು?</string>
-    <string name="dashboard_foo_pending">ನಿಮ್ಮ ಮುಂದಿನ ರೂಪಾಯಿ ಎಲ್ಲಿಗೆ ಹೋಗಬೇಕೆಂದು ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…</string>
     <string name="dashboard_foo_nothing">ಸದ್ಯಕ್ಕೆ ನಿಮ್ಮ ಹಣ ಎಲ್ಲಿಯೂ ಬೇಕಾಗಿಲ್ಲ.</string>
     <string name="dashboard_foo_idle">ಈ ತಿಂಗಳು %1$s ಮುಕ್ತವಾಗಿದೆ.</string>
     <string name="dashboard_foo_amount">ಈ ತಿಂಗಳ ಸಲಹೆ: %1$s</string>
@@ -233,6 +235,7 @@
     <string name="dashboard_explore_label">ಅನ್ವೇಷಿಸಿ</string>
     <string name="dashboard_see_all">ಎಲ್ಲಾ ನೋಡಿ</string>
     <string name="dashboard_sts_show_working">ಇದನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಯಿತು?</string>
+    <string name="dashboard_sts_meaning">%1$s ವರೆಗೆ ಖರ್ಚಿಗೆ, ಬಿಲ್‌ಗಳು, ಯೋಜಿತ ಉಳಿತಾಯ ಮತ್ತು ಮೀಸಲಿನ ನಂತರ.</string>
     <string name="dashboard_sts_hide_working">ಲೆಕ್ಕ ಮರೆಮಾಡಿ</string>
     <string name="dashboard_debts_action">ನಿಮ್ಮ ಸಾಲಗಳು</string>
     <string name="dashboard_tax_action">ಹಳೆಯ ಅಥವಾ ಹೊಸ ತೆರಿಗೆ ಪದ್ಧತಿ?</string>

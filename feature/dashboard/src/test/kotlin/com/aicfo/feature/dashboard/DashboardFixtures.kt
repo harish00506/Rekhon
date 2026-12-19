@@ -100,7 +100,7 @@ private fun safeToSpendFigure(): SafeToSpend =
 private fun budgetRow(): CategoryBudget =
     CategoryBudget(
         id = "budget:1",
-        category = Category(id = "category:groceries", name = "Groceries", nature = CategoryNature.NEED),
+        category = Category(id = "p1:category:groceries", name = "Groceries", nature = CategoryNature.NEED),
         status =
             BudgetStatus(
                 budgeted = Money(10_000_00L),
@@ -118,7 +118,7 @@ private fun budgetRow(): CategoryBudget =
 private fun alertRow(): CategoryBudgetAlert =
     CategoryBudgetAlert(
         budgetId = "budget:1",
-        category = Category(id = "category:groceries", name = "Groceries", nature = CategoryNature.NEED),
+        category = Category(id = "p1:category:groceries", name = "Groceries", nature = CategoryNature.NEED),
         alert =
             BudgetAlert(
                 band = BudgetAlertBand.WARN,
@@ -144,7 +144,7 @@ private fun transactionRow(): FilteredTransaction =
                 // fixture had already done the formatting the screen was failing to do. A
                 // fixture the repository could never produce proves nothing about the screen.
                 bookedOn = "2026-08-15",
-                categoryId = "category:groceries",
+                categoryId = "p1:category:groceries",
                 merchant = "Big Bazaar",
                 note = null,
                 source = TransactionSource.MANUAL,

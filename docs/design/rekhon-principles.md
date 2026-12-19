@@ -5,6 +5,7 @@
   What: the seven rules every screen in the app follows since ADR-0083, and the component for each.
   Result: a reviewer can hold any screen against this page; a new screen has a recipe.
   Changelog: 2026-11-25 — Created.
+             2026-12-19 — "The Home screen": seven rules from the fourth Home review (ADR-0085).
 -->
 
 # How a Rekhon screen is built
@@ -25,3 +26,20 @@ components live in `core/designsystem/.../component/`; a screen never styles the
 Colour comes only from the theme: `primaryContainer` is the user's accent as chosen (large fills),
 `primary` the readable accent (text, bars), `secondaryContainer` the pale tint, `secondary` ink.
 Money is always `CfoAmountText` — Inter, tabular, masked by the privacy blur.
+
+## The Home screen
+
+Home holds to the seven rules above and to seven of its own, from the fourth review of it
+([ADR-0085](../adr/0085-the-home-screen-keeps-five-blocks-and-every-tab-holds-what-its-name-says.md),
+fourth pass). Its blocks run: *Finish setting up* → Safe to spend → *What needs attention* →
+*This month* → *Explore*.
+
+| # | Home rule | How |
+|---|---|---|
+| A | **The hero is drawn only when it has a figure, and the figure carries its meaning.** With no figure there is no accent card: the checklist's *Add this month's income* is the way in. Under the figure, one line says what it means, built from the same result. | `MoneySummary`, `dashboard_sts_meaning` |
+| B | **One filled button on the whole page** — *Can I afford this?*. Everything else on Home is a text button or a row. | `CfoButton` once; `TextButton`, `CfoNavRow` |
+| C | **Every block has a heading.** The next-best-rupee card sits under *What needs attention* with the insights, and is drawn only once the engine has ranked something. | `NeedsYouSection` |
+| D | **An insight card is a pill, a finding, an action, its working and a ⋮.** The pill names the severity in a word; the finding is in body colour, never a paragraph in red; *Later* and *Dismiss* sit in the ⋮ menu. | `CfoStatusPill`, `CfoOverflowMenu` |
+| E | **Nothing is said twice.** A budget alert whose category already has an *over budget* insight is not repeated in *This month*. | `DashboardUiState.budgetAlertsNotInFeed` |
+| F | **"This month" is cards, a bar and icon rows.** The budget total is drawn as a bar; each recent transaction has its category's icon. | `CfoCard`, `CfoProgressBar`, `CfoListRow` + `CfoCategoryGlyph` |
+| G | **Amounts inside a sentence are whole rupees.** Headlines and sentences round half-even to the rupee; the ledger rows and the working keep the paise (P-02). | `maskedWholeAmount`, `CfoAmountText` |

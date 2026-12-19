@@ -20,7 +20,6 @@
     <string name="dashboard_safe_to_spend_description">இந்த மாதம் செலவழிக்கப் பாதுகாப்பானது</string>
     <string name="dashboard_spend_split_description">தேவை, விருப்பம், சேமிப்பு இடையே செலவின் பிரிவு</string>
     <string name="dashboard_spend_split_empty">இன்னும் தேவை, விருப்பம், சேமிப்புத் திட்டம் இல்லை. இது அமைப்புகளில் உள்ள ‘உங்கள் மாதப் பணம்’ பகுதியிலிருந்து வரும்.</string>
-    <string name="dashboard_safe_to_spend_pending">இன்னும் கணிக்கப்படவில்லை. இந்த மாத வருமானத்தைச் சேர்த்தால் இங்கே தெரியும்.</string>
     <string name="dashboard_safe_to_spend_line">%1$s %2$s</string>
     <string name="dashboard_sts_income">வருமானம்</string>
     <string name="dashboard_sts_buffer">இருப்பாக ஒதுக்கியது</string>
@@ -136,6 +135,10 @@
     <string name="dashboard_insights_evidence">%1$s v%2$s இலிருந்து, %3$s</string>
     <string name="dashboard_insights_later">பிறகு</string>
     <string name="dashboard_insights_dismiss">மூடு</string>
+    <string name="dashboard_insights_severity_critical">அவசரம்</string>
+    <string name="dashboard_insights_severity_warning">திட்டத்திலிருந்து விலகியது</string>
+    <string name="dashboard_insights_severity_info">தெரிந்துகொள்ள</string>
+    <string name="dashboard_insights_more">இந்தக் குறிப்புக்கான மேலும் செயல்கள்</string>
     <string name="dashboard_cash_flow_label">இந்த மாதப் பணப்புழக்கம்</string>
     <string name="dashboard_cash_flow_values">வந்தது %1$s, செலவானது %2$s</string>
     <string name="dashboard_budget_status_label">இந்த மாதம் உங்கள் பட்ஜெட்</string>
@@ -166,7 +169,6 @@
     <string name="dashboard_archive_write_failed">அந்த இடத்தில் எழுத முடியவில்லை. வேறு இடத்தில் முயலுங்கள்.</string>
     <string name="dashboard_archive_failed">ஏதோ தவறு நடந்தது. இந்தச் சாதனத்தில் எதுவும் மாறவில்லை.</string>
     <string name="dashboard_foo_title">மிச்சப் பணம் எங்கே போக வேண்டும்?</string>
-    <string name="dashboard_foo_pending">உங்கள் அடுத்த ரூபாய் எங்கே செல்ல வேண்டும் எனக் கணிக்கப்படுகிறது…</string>
     <string name="dashboard_foo_nothing">இப்போது உங்கள் பணம் எதற்கும் தேவைப்படவில்லை.</string>
     <string name="dashboard_foo_idle">இந்த மாதம் %1$s கட்டற்று உள்ளது.</string>
     <string name="dashboard_foo_amount">இந்த மாதப் பரிந்துரை: %1$s</string>
@@ -233,6 +235,7 @@
     <string name="dashboard_explore_label">ஆராயுங்கள்</string>
     <string name="dashboard_see_all">எல்லாம் பார்</string>
     <string name="dashboard_sts_show_working">இது எப்படிக் கணக்கிடப்பட்டது?</string>
+    <string name="dashboard_sts_meaning">%1$s வரை செலவழிக்க, பில்கள், திட்டமிட்ட சேமிப்பு மற்றும் இருப்புக்குப் பிறகு.</string>
     <string name="dashboard_sts_hide_working">கணக்கை மறை</string>
     <string name="dashboard_debts_action">உங்கள் கடன்கள்</string>
     <string name="dashboard_tax_action">பழைய அல்லது புதிய வரி முறை?</string>

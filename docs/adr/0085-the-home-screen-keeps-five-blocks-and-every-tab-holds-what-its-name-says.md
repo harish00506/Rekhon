@@ -6,6 +6,7 @@
   Result: a reader can see what moved where, which review finding each move answers, and what was
           deliberately not changed.
   Changelog: 2026-11-29 — Created.
+             2026-12-19 — Fourth pass: seven Home rules from a full-height review.
 -->
 
 # ADR-0085 — The home screen keeps five blocks, and every tab holds what its name says
@@ -87,11 +88,55 @@ colour…* unless the accent in use is already custom. A progress bar shows whil
 
 No navigation destination was added or removed; `DashboardActions` is unchanged.
 
+## Fourth pass (2026-12-19): seven Home rules, from a full-height render
+
+The owner asked for the Home design rules to be updated from a fresh review. A full-height render
+of the demo state (about 2.4 screens) was held against `rekhon-principles.md` and the screen-design
+skill. Ten findings, grouped into seven rules, now written as a Home section of
+[`docs/design/rekhon-principles.md`](../design/rekhon-principles.md) and pinned by
+`DashboardHomeRulesTest`, `InsightFeedSectionTest` and `SafeToSpendMeaningTest`.
+
+- **A — the hero only with a figure, and with its meaning.** The bare "₹34,600" now has a line
+  under it — *Yours to spend until 31 Aug, after bills, planned savings and your buffer* — built from
+  the same result's `inputWindow` (`SafeToSpendMeaning.periodEnd`); no engine change, no new number
+  (P-03). With no figure, no accent card is drawn: its "add this month's income" repeated the
+  checklist row above it, the duplicate the third pass removed elsewhere.
+- **B — one filled button on the page.** *Can I afford this?* stays filled; *Ask Rekhon* is a text
+  button (it is also on the quick-actions sheet); *See all steps* is a text button.
+- **C — every block has a heading.** The next-best-rupee card had none and read as part of the hero.
+  `NeedsYouSection` puts it and the insights under one *What needs attention*. The card's pending
+  state ("Working out where your next rupee should go…", shown to a new profile indefinitely, with
+  *See all steps* into an empty ranking) is gone: no ranking, no card. *Nothing to do* keeps its own
+  state, so "nothing shown" still never means "nothing to do".
+- **D — an insight card is a pill, a finding, an action, its working and a ⋮.** A CRITICAL finding
+  was a red paragraph whose meaning was only its colour; severity is now a word in `CfoStatusPill`
+  (*Urgent*, *Off track*, *Good to know*). *Later* and *Dismiss* moved into `CfoOverflowMenu`: three
+  cards had shown nine controls.
+- **E — nothing said twice.** "Dining is over its budget" was an insight and, lower down, "1 category
+  needs attention". `DashboardUiState.budgetAlertsNotInFeed` drops an alert whose category is the
+  subject of a BUDGET_OVERSPENT insight.
+- **F — "This month" is cards, a bar and icon rows.** The budget total is a `CfoCard` with a
+  `CfoProgressBar` (`BudgetTotals.fillFraction`, a drawing proportion as `:feature:budgets` uses);
+  recent activity rows sit in a card with their category's icon. To share the icons, `CategoryGlyph`
+  moved from `:feature:transactions` to `:core:designsystem` as `CfoCategoryGlyph` (two features →
+  shared). A row whose category is not seeded gets the receipt glyph, not a guess.
+- **G — amounts inside a sentence are whole rupees.** The second pass put headlines in whole
+  rupees; every sentence under them was still in paise. `maskedWholeAmount` (half-even, blur-aware,
+  now also behind `CfoHeadlineAmountText`) is used in the insight, next-best-rupee and budget
+  sentences. Ledger rows and the working keep the paise. The trade-off: an insight's exact paise are
+  no longer on Home; they are on the screen the insight is about.
+
+Unchanged: the five blocks and their order, `DashboardActions`, every navigation destination, every
+engine and repository. Two strings left (`dashboard_safe_to_spend_pending`, `dashboard_foo_pending`);
+five arrived (`dashboard_sts_meaning`, three severity words, `dashboard_insights_more`), in all four
+locales. The Hindi, Kannada and Tamil wording was written without a native reviewer, as the earlier
+locale strings were, and should be read by one.
+
 ## Still not changed, and why
 
 - **No engine, repository or schema change** beyond the `RecentSaves` channel, which stores nothing.
 - **No device run in this environment** — no emulator or `adb` is available; `/run` and `/verify`
-  remain to be done on a device.
+  remain to be done on a device. This holds for the fourth pass too.
 
 ## Consequences
 

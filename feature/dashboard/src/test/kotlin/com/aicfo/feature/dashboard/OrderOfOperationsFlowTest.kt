@@ -66,19 +66,24 @@ class OrderOfOperationsFlowTest {
             "A small buffer you can reach instantly stops the first surprise bill from landing on a credit card.",
         ).assertIsDisplayed()
         // min(₹50,000, ₹28,000) − ₹12,000 liquid = ₹16,000, and the ₹25,000 surplus covers it.
-        compose.onNodeWithText("Suggested this month: ₹16,000.00").assertIsDisplayed()
+        compose.onNodeWithText("Suggested this month: ₹16,000").assertIsDisplayed()
         compose.onNodeWithText("Rule FOO.STARTER_BUFFER v1.0").assertIsDisplayed()
 
         compose.onNodeWithText("See all steps").performClick()
         assertTrue("the card's button did not open the full order", opened)
     }
 
-    /** Input: no ranking yet. Output: a pending line — not an empty card, and not "nothing to do". */
+    /**
+     * Input:  no ranking yet.
+     * Output: no card at all — not a pending line a new profile would see indefinitely, and not
+     *         "nothing to do" (fourth Home review, ADR-0085 rule C, 2026-12-19).
+     */
     @Test
-    fun `before the first ranking the card says it is working it out`() {
+    fun `before the first ranking the card draws nothing`() {
         setCard(ranking = null)
 
-        compose.onNodeWithText("Working out where your next rupee should go…").assertIsDisplayed()
+        compose.onAllNodesWithText("Where should spare money go?").assertCountEquals(0)
+        compose.onAllNodesWithText("See all steps").assertCountEquals(0)
         compose.onAllNodesWithText("Nothing needs your money right now.").assertCountEquals(0)
     }
 
@@ -88,7 +93,7 @@ class OrderOfOperationsFlowTest {
         setCard(rank(doneHouseholdInput()))
 
         compose.onNodeWithText("Nothing needs your money right now.").assertIsDisplayed()
-        compose.onNodeWithText("₹15,000.00 is free this month.").assertIsDisplayed()
+        compose.onNodeWithText("₹15,000 is free this month.").assertIsDisplayed()
     }
 
     /** Input: a top action with no surplus to pour. Output: what the stage still needs, not ₹0. */
@@ -96,8 +101,8 @@ class OrderOfOperationsFlowTest {
     fun `with no surplus the card shows what is still needed instead of a zero`() {
         setCard(rank(cardDebtInput().copy(monthlySurplus = null, surplusBasis = SurplusBasis.NONE)))
 
-        compose.onNodeWithText("Still needed: ₹16,000.00").assertIsDisplayed()
-        compose.onAllNodesWithText("Suggested this month: ₹0.00").assertCountEquals(0)
+        compose.onNodeWithText("Still needed: ₹16,000").assertIsDisplayed()
+        compose.onAllNodesWithText("Suggested this month: ₹0").assertCountEquals(0)
     }
 
     // --- the full order -----------------------------------------------------------------------

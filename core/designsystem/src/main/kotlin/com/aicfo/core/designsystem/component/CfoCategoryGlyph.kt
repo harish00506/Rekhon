@@ -1,7 +1,6 @@
-package com.aicfo.feature.transactions
+package com.aicfo.core.designsystem.component
 
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.aicfo.core.designsystem.component.CfoCategoryIcons
 import com.aicfo.core.model.Category
 
 /**
@@ -21,11 +20,13 @@ import com.aicfo.core.model.Category
  *       Entries are tried in order, so a more specific meaning sits above a broader one.
  * Result: [forCategory] gives the icon, or `null`.
  * Changelog: 2026-12-11 — Created.
+ *            2026-12-19 — Moved from :feature:transactions to :core:designsystem and made public:
+ *            Home's recent-activity rows draw the same icons (used by two features, so shared).
  *
  * Input:  [seedKey] — the `category_defaults` key, `null` for a glyph with no seeded category;
  *         [stems] — lowercase word prefixes; [icon] — the glyph.
  */
-internal enum class CategoryGlyph(
+enum class CfoCategoryGlyph(
     val seedKey: String?,
     val stems: List<String>,
     val icon: ImageVector,
@@ -87,20 +88,20 @@ internal enum class CategoryGlyph(
 
         /**
          * Result: the glyph whose seed key ends the id after `:category:`, or `null`.
-         * Input: [id] — a category id. Output: `CategoryGlyph?`.
+         * Input: [id] — a category id. Output: `CfoCategoryGlyph?`.
          * Changelog: 2026-12-11 — Created.
          */
-        fun bySeedKey(id: String): CategoryGlyph? {
+        fun bySeedKey(id: String): CfoCategoryGlyph? {
             val key = id.substringAfterLast(SEED_MARKER, missingDelimiterValue = "")
             return entries.firstOrNull { it.seedKey != null && it.seedKey == key }
         }
 
         /**
          * Result: the first glyph, in declaration order, with a stem matching a word of [name].
-         * Input: [name] — any language; only Latin-letter words can match. Output: `CategoryGlyph?`.
+         * Input: [name] — any language; only Latin-letter words can match. Output: `CfoCategoryGlyph?`.
          * Changelog: 2026-12-11 — Created.
          */
-        fun byName(name: String): CategoryGlyph? {
+        fun byName(name: String): CfoCategoryGlyph? {
             val words = name.lowercase().split(NON_LETTERS).filter { it.isNotEmpty() }
             return entries.firstOrNull { glyph -> words.any { word -> glyph.stems.any { word.matches(it) } } }
         }

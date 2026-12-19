@@ -9,6 +9,7 @@ import com.aicfo.data.repository.FeedInsight
 import com.aicfo.data.repository.FilteredTransaction
 import com.aicfo.domain.engines.forecast.CashFlowForecast
 import com.aicfo.domain.engines.healthscore.HealthScore
+import com.aicfo.domain.engines.insight.InsightType
 import com.aicfo.domain.engines.nature.NatureBreakdown
 import com.aicfo.domain.engines.orderofoperations.OrderOfOperations
 import com.aicfo.domain.engines.safetospend.SafeToSpend
@@ -193,6 +194,27 @@ data class DashboardUiState(
                 spent = planned.fold(Money.ZERO) { running, row -> running + row.status.spent },
             )
         }
+
+    /**
+     * The budget alerts Home still needs to mention, once the insight feed has spoken.
+     * Why:    the fourth Home review (ADR-0085, rule E) found "Dining is over its budget" as an
+     *         insight card and again, a few lines down, as "1 category needs attention". An alert
+     *         whose category already has a BUDGET_OVERSPENT insight in [insights] is that same
+     *         warning said twice; the insight is the fuller of the two, so it stays.
+     * Result: [budgetAlerts] minus those whose category is the subject of an overspent insight
+     *         (the insight engine puts the category id in `subject`). Order is kept.
+     * Input:  none — reads [budgetAlerts] and [insights]. Output: `List<CategoryBudgetAlert>`.
+     * Changelog: 2026-12-19 — Created for the fourth Home review.
+     */
+    val budgetAlertsNotInFeed: List<CategoryBudgetAlert>
+        get() {
+            val covered =
+                insights
+                    .filter { it.insight.type == InsightType.BUDGET_OVERSPENT }
+                    .mapNotNull { it.insight.subject }
+                    .toSet()
+            return budgetAlerts.filterNot { it.category.id in covered }
+        }
 }
 
 /**
@@ -254,7 +276,25 @@ sealed interface ArchiveUiState {
 data class BudgetTotals(
     val budgeted: Money,
     val spent: Money,
-)
+) {
+    /**
+     * How full Home's budget bar is drawn.
+     * Why:    a drawing proportion, not a figure anyone reads (P-03) — the card prints the two
+     *         amounts. Worked on `Long` paise; only the final ratio is a float, because a layout
+     *         weight is one. `:feature:budgets`' `fillFraction` makes the same choice per row.
+     * Result: spent ÷ budgeted, clamped to 0..1; nothing budgeted is drawn full once anything is
+     *         spent, empty otherwise.
+     * Input:  none. Output: [Float].
+     * Changelog: 2026-12-19 — Created for the fourth Home review (rule F).
+     */
+    fun fillFraction(): Float {
+        if (budgeted.minor <= 0L) return if (spent.minor > 0L) 1f else 0f
+        return (spent.minor.toDouble() / budgeted.minor).toFloat().coerceIn(0f, 1f)
+    }
+
+    /** Whether more has been spent than was budgeted. Output: [Boolean]. Changelog: 2026-12-19 — Created. */
+    val isOver: Boolean get() = spent > budgeted
+}
 
 /**
  * The needs/wants/savings split behind the dashboard's proportion bar.

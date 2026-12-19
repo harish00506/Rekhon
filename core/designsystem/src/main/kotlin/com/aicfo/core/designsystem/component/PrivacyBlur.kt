@@ -58,6 +58,34 @@ fun maskedAmount(amount: Money): String =
     if (LocalPrivacyBlur.current) maskOf(amount) else MoneyFormatter.format(amount)
 
 /**
+ * [maskedAmount] to the nearest rupee — the form an amount takes inside a sentence on Home.
+ *
+ * Why:  the fourth Home review (ADR-0085, rule G) found the hero in whole rupees and every sentence
+ *       under it in paise ("₹1,20,000.00 short"), two formats on one page. A sentence reads the
+ *       rupees; the paise stay in the ledger rows and the working (P-02). Composable for the reason
+ *       [maskedAmount] is: it must see [LocalPrivacyBlur] without a flag threaded to every caller.
+ * What: [wholeOrMask] with the blur read from the composition.
+ * Result: `₹34,600`, or the fixed-width mask when the blur is on.
+ * Input:  [amount] — `Long` paise (MNY-001). Output: the display string.
+ * Changelog: 2026-12-19 — Created for the fourth Home review.
+ */
+@Composable
+@ReadOnlyComposable
+fun maskedWholeAmount(amount: Money): String = wholeOrMask(amount, LocalPrivacyBlur.current)
+
+/**
+ * The decision behind [maskedWholeAmount], with the blur passed in.
+ * Why:    a plain function so a JVM test can pin both branches without a composition.
+ * Result: the mask when [blurred], else [MoneyFormatter.formatWhole] (half-even, CLAUDE.md §3).
+ * Input:  [amount]; [blurred] — whether amounts are hidden. Output: [String].
+ * Changelog: 2026-12-19 — Created with [maskedWholeAmount].
+ */
+internal fun wholeOrMask(
+    amount: Money,
+    blurred: Boolean,
+): String = if (blurred) maskOf(amount) else MoneyFormatter.formatWhole(amount)
+
+/**
  * The masked form of an amount (issue 5.3; §23).
  *
  * Why:  kept as a name in this file — the fourteen `CfoAmountText` call sites and this module's own

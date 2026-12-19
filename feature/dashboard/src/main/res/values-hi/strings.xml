@@ -20,7 +20,6 @@
     <string name="dashboard_safe_to_spend_description">इस महीने खर्च के लिए सुरक्षित</string>
     <string name="dashboard_spend_split_description">खर्च का बँटवारा: ज़रूरतें, शौक और बचत</string>
     <string name="dashboard_spend_split_empty">अभी ज़रूरत, शौक और बचत की कोई योजना नहीं। यह सेटिंग्स में ‘आपका मासिक पैसा’ से आती है।</string>
-    <string name="dashboard_safe_to_spend_pending">अभी नहीं निकला। इस महीने की आमदनी जोड़ें, यह यहाँ दिखेगा।</string>
     <string name="dashboard_safe_to_spend_line">%1$s %2$s</string>
     <string name="dashboard_sts_income">आमदनी</string>
     <string name="dashboard_sts_buffer">बफ़र के लिए रोका गया</string>
@@ -136,6 +135,10 @@
     <string name="dashboard_insights_evidence">%1$s v%2$s से, %3$s</string>
     <string name="dashboard_insights_later">बाद में</string>
     <string name="dashboard_insights_dismiss">बंद करें</string>
+    <string name="dashboard_insights_severity_critical">ज़रूरी</string>
+    <string name="dashboard_insights_severity_warning">पटरी से हटा</string>
+    <string name="dashboard_insights_severity_info">जानने लायक</string>
+    <string name="dashboard_insights_more">इस सूचना के और विकल्प</string>
     <string name="dashboard_cash_flow_label">इस महीने का नकदी प्रवाह</string>
     <string name="dashboard_cash_flow_values">मिला %1$s, खर्च %2$s</string>
     <string name="dashboard_budget_status_label">इस महीने आपका बजट</string>
@@ -166,7 +169,6 @@
     <string name="dashboard_archive_write_failed">उस जगह लिखा नहीं जा सका। कोई और जगह आज़माएँ।</string>
     <string name="dashboard_archive_failed">कुछ गड़बड़ हो गई। इस डिवाइस पर कुछ नहीं बदला।</string>
     <string name="dashboard_foo_title">बचा पैसा कहाँ लगाएँ?</string>
-    <string name="dashboard_foo_pending">आपका अगला रुपया कहाँ जाना चाहिए, यह निकाला जा रहा है…</string>
     <string name="dashboard_foo_nothing">अभी आपके पैसे की कहीं ज़रूरत नहीं है।</string>
     <string name="dashboard_foo_idle">इस महीने %1$s खाली है।</string>
     <string name="dashboard_foo_amount">इस महीने सुझाव: %1$s</string>
@@ -233,6 +235,7 @@
     <string name="dashboard_explore_label">और देखें</string>
     <string name="dashboard_see_all">सब देखें</string>
     <string name="dashboard_sts_show_working">यह कैसे निकला?</string>
+    <string name="dashboard_sts_meaning">%1$s तक खर्च के लिए, बिलों, योजनागत बचत और बफ़र के बाद।</string>
     <string name="dashboard_sts_hide_working">हिसाब छिपाएँ</string>
     <string name="dashboard_debts_action">आपके कर्ज़</string>
     <string name="dashboard_tax_action">पुरानी या नई टैक्स व्यवस्था?</string>

@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.aicfo.core.designsystem.component.CfoCategoryGlyph
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Category
@@ -42,7 +43,7 @@ import com.aicfo.core.model.Category
  * Why:    **hidden when the profile has no categories**: an empty picker reads as a broken one.
  *         Tiles rather than text chips because that is how other finance apps show categories, and
  *         a 48dp circle is a bigger target than a chip (Fitts). Each tile shows the category's
- *         picture ([CategoryGlyph]; its initial when none fits) and a tick badge once selected, so
+ *         picture ([CfoCategoryGlyph]; its initial when none fits) and a tick badge once selected, so
  *         the choice is visible without colour. Tapping the selected tile again clears it.
  * Result: the section, or nothing. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-08-02 — Created for issue 3.1 (as chips).
@@ -122,7 +123,7 @@ private fun CategoryTile(
 }
 
 /**
- * The category's picture, or its initial when [CategoryGlyph] has none for it.
+ * The category's picture, or its initial when [CfoCategoryGlyph] has none for it.
  * Result: an icon or a letter, both hidden from accessibility (the name below is announced).
  * Input: [category]; [tint]. Output: none. Changelog: 2026-12-11 — Created.
  */
@@ -131,7 +132,7 @@ private fun CategoryMark(
     category: Category,
     tint: Color,
 ) {
-    val icon = remember(category.id, category.name) { CategoryGlyph.forCategory(category) }
+    val icon = remember(category.id, category.name) { CfoCategoryGlyph.forCategory(category) }
     if (icon != null) {
         Icon(imageVector = icon, contentDescription = null, tint = tint)
     } else {

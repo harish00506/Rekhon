@@ -15,7 +15,6 @@ import com.aicfo.core.designsystem.R
 import com.aicfo.core.designsystem.theme.CfoAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
-import com.aicfo.core.model.MoneyFormatter
 
 /**
  * Renders a monetary amount — the one component every screen in this app will use.
@@ -101,6 +100,7 @@ fun CfoAmountText(
  *         [style] — usually `CfoHeroAmountTextStyle`; [color] — the hero's on-colour, or `null`.
  * Output: the rendered figure.
  * Changelog: 2026-12-03 — Created (ADR-0085).
+ *            2026-12-19 — Formats through [maskedWholeAmount], shared with Home's sentences.
  */
 @Composable
 fun CfoHeadlineAmountText(
@@ -110,7 +110,7 @@ fun CfoHeadlineAmountText(
     style: TextStyle = CfoAmountTextStyle,
     color: Color? = null,
 ) {
-    val text = if (LocalPrivacyBlur.current) maskedAmount(amount) else MoneyFormatter.formatWhole(amount)
+    val text = maskedWholeAmount(amount)
     AmountLine(amount, text, modifier, contentDescription, textAlign = null, style = style, color = color)
 }
 

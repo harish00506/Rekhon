@@ -95,4 +95,29 @@ class PrivacyBlurTest {
 
         assertFalse(maskOf(amount) == MoneyFormatter.format(amount))
     }
+
+    /**
+     * Input:  amounts with paise, blur off.
+     * Output: asserts the whole-rupee form rounds half-even and drops the decimals (ADR-0085 rule G).
+     */
+    @Test
+    fun `whole amounts round half-even when the blur is off`() {
+        assertEquals("₹1,20,000", wholeOrMask(Money(1_20_000_00L), blurred = false))
+        assertEquals("₹2", wholeOrMask(Money(2_50L), blurred = false))
+        assertEquals("₹4", wholeOrMask(Money(3_50L), blurred = false))
+        assertEquals("-₹1,250", wholeOrMask(Money(-1_250_00L), blurred = false))
+        assertEquals("₹0", wholeOrMask(Money.ZERO, blurred = false))
+    }
+
+    /**
+     * Input:  the same amounts, blur on.
+     * Output: asserts the whole form masks exactly as the paise form does — no second, narrower mask
+     *         that would leak the magnitude.
+     */
+    @Test
+    fun `whole amounts mask to the same string as paise amounts`() {
+        listOf(1L, 2_50L, 1_20_000_00L, -1_250_00L).forEach {
+            assertEquals(maskOf(Money(it)), wholeOrMask(Money(it), blurred = true))
+        }
+    }
 }

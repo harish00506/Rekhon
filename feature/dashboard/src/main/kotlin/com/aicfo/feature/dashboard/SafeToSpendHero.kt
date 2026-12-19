@@ -1,7 +1,5 @@
 package com.aicfo.feature.dashboard
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,10 +14,9 @@ import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoHeadlineAmountText
 import com.aicfo.core.designsystem.component.CfoHeroCard
-import com.aicfo.core.designsystem.component.CfoHeroSecondaryButton
 import com.aicfo.core.designsystem.component.maskedAmount
-import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
+import com.aicfo.core.model.DateFormatter
 import com.aicfo.domain.engines.safetospend.SafeToSpend
 import com.aicfo.domain.engines.safetospend.SafeToSpendComponent
 
@@ -30,75 +27,74 @@ import com.aicfo.domain.engines.safetospend.SafeToSpendComponent
  *       the headline figures are one responsibility, the rest of the screen another.
  * Changelog: 2026-11-25 — Created (moved from DashboardScreen.kt, unchanged).
  *            2026-11-29 — Net worth moved to the Money tab; the working collapsed (ADR-0085).
+ *            2026-12-19 — Fourth Home review: no empty hero, a meaning line, one filled button.
  */
 
 /**
  * The headline figure.
  * Why:    split out of [DashboardContent] to stay within the 40-line function limit (§21.6).
- * Result: the summary cards. Input: [uiState]. Output: the composition.
+ * Result: the hero card, or nothing at all before there is a figure. Input: [uiState]; [actions].
+ * Output: the composition.
  * Changelog: 2026-07-25 — Created for issue 1.10.
  *            2026-08-16 — Issue 5.2: Safe-to-Spend became a real figure with a breakdown.
+ *            2026-12-19 — Fourth Home review (ADR-0085): no hero without a figure (rule A); "Ask
+ *            Rekhon" is a text button, so "Can I afford this?" is the page's one filled one (rule B).
  */
 @Composable
 internal fun MoneySummary(
     uiState: DashboardUiState,
     actions: DashboardActions,
 ) {
-    // Rekhon redesign (ADR-0083): safe-to-spend leads as the hero, in the user's accent, with the
-    // two questions it prompts — "can I afford it?" and "ask" — as its buttons. Net worth moved to
-    // the Money tab, whose subject it is (ADR-0085).
+    // Rule A (2026-12-19): an accent card with no figure in it was a hero with no answer, and its
+    // "add this month's income" repeated the checklist row above it. Safe-to-spend is null exactly
+    // when SetupProgress lists INCOME as open, so the checklist is the way in.
+    val safeToSpend = uiState.safeToSpend ?: return
     CfoHeroCard(label = stringResource(R.string.dashboard_safe_to_spend_label)) {
-        SafeToSpendSection(uiState.safeToSpend)
-        // Stacked, full width (2026-12-09): side by side, "Can I afford this?" wrapped to two lines
-        // beside a one-line "Ask Rekhon" in English and worse in Hindi and Tamil
-        // (aesthetic-usability). Full width is also the larger target (Fitts's law).
-        Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            // "Can I afford this?" needs a safe-to-spend figure to answer against; before one exists
-            // the hero offers the single action that creates it, not three (Hick's law, ADR-0085).
-            if (uiState.safeToSpend != null) {
-                CfoButton(
-                    text = stringResource(R.string.dashboard_advisor_action),
-                    onClick = actions.onNavigateToPurchaseAdvisor,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            CfoHeroSecondaryButton(
+        SafeToSpendSection(safeToSpend)
+        CfoButton(
+            text = stringResource(R.string.dashboard_advisor_action),
+            onClick = actions.onNavigateToPurchaseAdvisor,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // Rule B: one filled button per page. Ask Rekhon is also on the quick-actions sheet, so a
+        // text button here keeps it one tap away without a second big target in the hero.
+        TextButton(onClick = actions.onNavigateToChat, modifier = Modifier.fillMaxWidth()) {
+            Text(
                 text = stringResource(R.string.dashboard_chat_action),
-                onClick = actions.onNavigateToChat,
-                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
     }
 }
 
 /**
- * The figure, or the way to get one; the working is one tap away (ADR-0085; P-02, Miller's law).
- * Why:    seven lines of arithmetic and a rule ID under the headline made the one number the screen
- *         exists for compete with its own explanation. The working stays on the card — collapsed,
- *         behind "How is this worked out?" — so the figure can still be checked line by line.
- *         No "+" on the figure: it is a balance, not an inflow; a shortfall keeps its minus.
- * Result: the amount and the toggle, or the pending line (the checklist above carries the action).
- * Input:  [safeToSpend]. Output: none.
- * Changelog: 2026-11-29 — Working collapsed; empty state got its action (ADR-0085).
- *            2026-12-04 — Empty state's button removed; the checklist's income row is the action.
+ * The figure, the line that says what it means, and its working one tap away.
+ * Why:    split from [MoneySummary] to keep each composable short (§21.6).
+ * Result: the composition. Input: [safeToSpend] — the engine's result. Output: none.
+ * Changelog: 2026-08-16 — Created for issue 5.2.
+ *            2026-12-19 — The meaning line (rule A; screen-design move 2). No pending text: the
+ *            hero is no longer drawn without a figure.
  */
 @Composable
-private fun SafeToSpendSection(safeToSpend: SafeToSpend?) {
-    if (safeToSpend == null) {
-        // No button here: with no figure the income step is open, so the setup checklist directly
-        // above already offers "Add this month's income". Two identical buttons on one screen were
-        // two choices for one job (Laws of UX review 2026-12-03, Hick's Law).
-        Text(text = stringResource(R.string.dashboard_safe_to_spend_pending))
-        return
-    }
+private fun SafeToSpendSection(safeToSpend: SafeToSpend) {
+    val onHero = MaterialTheme.colorScheme.onPrimaryContainer
     CfoHeadlineAmountText(
         amount = safeToSpend.amount,
         contentDescription = stringResource(R.string.dashboard_safe_to_spend_description),
         style = CfoHeroAmountTextStyle,
         // On the hero the figure takes the on-accent colour: green or red on an arbitrary accent
         // has no contrast guarantee, and a shortfall's minus already says which way it goes (P-02).
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        color = onHero,
     )
+    // The meaning comes from the same result: the period the engine read, and the deductions its
+    // working lists. No number is made here (P-03).
+    SafeToSpendMeaning.periodEnd(safeToSpend.provenance.inputWindow)?.let { end ->
+        Text(
+            text = stringResource(R.string.dashboard_sts_meaning, DateFormatter.day(end)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = onHero,
+        )
+    }
     var open by rememberSaveable { mutableStateOf(false) }
     TextButton(onClick = { open = !open }) {
         Text(
@@ -106,7 +102,7 @@ private fun SafeToSpendSection(safeToSpend: SafeToSpend?) {
                 stringResource(
                     if (open) R.string.dashboard_sts_hide_working else R.string.dashboard_sts_show_working,
                 ),
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = onHero,
         )
     }
     if (open) Working(safeToSpend)

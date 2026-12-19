@@ -2,19 +2,22 @@ package com.aicfo.feature.dashboard
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoCard
-import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoMenuItem
+import com.aicfo.core.designsystem.component.CfoOverflowMenu
+import com.aicfo.core.designsystem.component.CfoStatusPill
+import com.aicfo.core.designsystem.component.CfoTone
 import com.aicfo.core.designsystem.component.CfoWorking
-import com.aicfo.core.designsystem.component.maskedAmount
-import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.designsystem.component.maskedWholeAmount
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.FeedInsight
@@ -35,8 +38,10 @@ import com.aicfo.domain.engines.insight.Severity
  * Result: nothing at all when the feed is empty — silence is the app agreeing that nothing needs
  *       attention, which is a claim worth making by saying nothing.
  * Changelog: 2026-09-20 — Created for issue 9.5.
+ *            2026-12-19 — The section heading moved to [NeedsYouSection], which also holds the
+ *            next-best-rupee card (fourth Home review, rule C).
  *
- * Input:  [insights]; [onDismiss] and [onSnooze] — the verdicts. Output: the composition.
+ * Input:  [uiState]; [onEvent] — the verdicts go up as events. Output: the composition.
  */
 @Composable
 internal fun InsightFeed(
@@ -63,22 +68,25 @@ internal fun InsightFeedSection(
     onDismiss: (String) -> Unit,
     onSnooze: (String) -> Unit,
 ) {
+    // The heading is NeedsYouSection's (2026-12-19); an empty feed still draws nothing.
     if (insights.isEmpty()) return
-    CfoSectionHeader(title = stringResource(R.string.dashboard_insights_label))
     insights.forEach { card ->
         InsightCard(card = card, onDismiss = onDismiss, onSnooze = onSnooze)
     }
 }
 
 /**
- * One card: the finding, where it came from, what to do, and the two ways to put it away.
- * Why:    the finding is coloured by severity — the negative colour only for a CRITICAL card, so
- *         "over budget by ₹1,250" does not shout as loudly as "money runs short on the 5th"
- *         (§14's anti-anxiety tone, applied to the feed).
+ * One card: how much it matters, the finding, what to do, its working, and a ⋮ to put it away.
+ * Why:    severity is a word in a pill (rekhon rule 5), toned so a CRITICAL card still reads as
+ *         more urgent than an over-budget one (§14's anti-anxiety tone). Until 2026-12-19 the whole
+ *         finding of a CRITICAL card was set in red — a paragraph of alarm whose meaning was only
+ *         the colour. Later and Dismiss moved into the ⋮: three cards had shown nine controls.
  * Result: the composition. Input: [card]; [onDismiss]; [onSnooze]. Output: none.
  * Changelog: 2026-09-20 — Created for issue 9.5.
  *            2026-12-03 — UI audit: the source line folds behind "How is this worked out?".
  *            2026-12-09 — Drawn inside a CfoCard (law of common region).
+ *            2026-12-19 — Fourth Home review (ADR-0085, rule D): severity pill, body-coloured
+ *            finding, Later/Dismiss in a ⋮ menu.
  */
 @Composable
 private fun InsightCard(
@@ -90,16 +98,8 @@ private fun InsightCard(
     // Later/Dismiss sat closer to the next card's finding than to its own.
     CfoCard(modifier = Modifier.fillMaxWidth()) {
         val insight = card.insight
-        Text(
-            text = finding(insight),
-            style = MaterialTheme.typography.bodyMedium,
-            color =
-                if (insight.severity == Severity.CRITICAL) {
-                    CfoTheme.extendedColors.negative
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
-        )
+        InsightCardTop(card = card, onDismiss = onDismiss, onSnooze = onSnooze)
+        Text(text = finding(insight), style = MaterialTheme.typography.bodyMedium)
         Text(
             text = stringResource(insight.type.action()),
             style = MaterialTheme.typography.bodySmall,
@@ -118,12 +118,64 @@ private fun InsightCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row {
-            TextButton(onClick = { onSnooze(card.id) }) { Text(stringResource(R.string.dashboard_insights_later)) }
-            TextButton(onClick = { onDismiss(card.id) }) { Text(stringResource(R.string.dashboard_insights_dismiss)) }
-        }
     }
 }
+
+/**
+ * The card's top line: the severity pill, and the ⋮ menu holding Later and Dismiss.
+ * Why:    split from [InsightCard] to keep it short (§21.6); the two verdicts are still one tap
+ *         behind the ⋮, and TalkBack reads the menu button by its description.
+ * Result: the composition. Input: [card]; [onDismiss]; [onSnooze]. Output: none.
+ * Changelog: 2026-12-19 — Created for the fourth Home review (rule D).
+ */
+@Composable
+private fun InsightCardTop(
+    card: FeedInsight,
+    onDismiss: (String) -> Unit,
+    onSnooze: (String) -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        val severity = card.insight.severity
+        CfoStatusPill(text = stringResource(severity.label()), tone = severity.tone())
+        Spacer(modifier = Modifier.weight(1f))
+        CfoOverflowMenu(
+            items =
+                listOf(
+                    CfoMenuItem(stringResource(R.string.dashboard_insights_later)) { onSnooze(card.id) },
+                    CfoMenuItem(stringResource(R.string.dashboard_insights_dismiss)) { onDismiss(card.id) },
+                ),
+            contentDescription = stringResource(R.string.dashboard_insights_more),
+        )
+    }
+}
+
+/**
+ * The pill's word for a severity.
+ * Why:    a `when`, so a new severity fails to compile until it has a word (P-02: never colour alone).
+ * Result: a string resource. Input: the receiver. Output: a resource id.
+ * Changelog: 2026-12-19 — Created for the fourth Home review (rule D).
+ */
+@StringRes
+internal fun Severity.label(): Int =
+    when (this) {
+        Severity.CRITICAL -> R.string.dashboard_insights_severity_critical
+        Severity.WARNING -> R.string.dashboard_insights_severity_warning
+        Severity.INFO -> R.string.dashboard_insights_severity_info
+    }
+
+/**
+ * The pill's tone for a severity.
+ * Why:    the colour only backs up the word: negative for money running out, warning for off track,
+ *         neutral for worth knowing.
+ * Result: a [CfoTone]. Input: the receiver. Output: [CfoTone].
+ * Changelog: 2026-12-19 — Created for the fourth Home review (rule D).
+ */
+internal fun Severity.tone(): CfoTone =
+    when (this) {
+        Severity.CRITICAL -> CfoTone.NEGATIVE
+        Severity.WARNING -> CfoTone.WARNING
+        Severity.INFO -> CfoTone.NEUTRAL
+    }
 
 /**
  * The finding, as a sentence built from the card's own figures.
@@ -131,11 +183,12 @@ private fun InsightCard(
  *         puts them together. Every amount goes through the privacy blur like any other.
  * Result: the sentence. Input: [insight]. Output: [String].
  * Changelog: 2026-09-20 — Created for issue 9.5.
+ *            2026-12-19 — Amounts in whole rupees: they sit in a sentence (rule G).
  */
 @Composable
 private fun finding(insight: Insight): String {
-    val amount = maskedAmount(insight.amount ?: Money.ZERO)
-    val secondary = maskedAmount(insight.secondary ?: Money.ZERO)
+    val amount = maskedWholeAmount(insight.amount ?: Money.ZERO)
+    val secondary = maskedWholeAmount(insight.secondary ?: Money.ZERO)
     val count = insight.quantity ?: 0
     return when (insight.type) {
         InsightType.CRUNCH_DAY ->

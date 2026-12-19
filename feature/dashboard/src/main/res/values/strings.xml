@@ -41,7 +41,6 @@
       each names the *reason* money is unavailable rather than the mechanism, because the whole
       point of the breakdown is that someone can check it against their own memory (P-02).
     -->
-    <string name="dashboard_safe_to_spend_pending">Not worked out yet. Add this month\'s income and it appears here.</string>
     <string name="dashboard_safe_to_spend_line">%1$s %2$s</string>
     <string name="dashboard_sts_income">Income</string>
     <string name="dashboard_sts_buffer">Held back as a buffer</string>
@@ -179,6 +178,10 @@
     <string name="dashboard_insights_evidence">From %1$s v%2$s, %3$s</string>
     <string name="dashboard_insights_later">Later</string>
     <string name="dashboard_insights_dismiss">Dismiss</string>
+    <string name="dashboard_insights_severity_critical">Urgent</string>
+    <string name="dashboard_insights_severity_warning">Off track</string>
+    <string name="dashboard_insights_severity_info">Good to know</string>
+    <string name="dashboard_insights_more">More actions for this insight</string>
 
     <!-- Issue 5.1 — this month's cash flow, beside the plan/actual pair above it. -->
     <string name="dashboard_cash_flow_label">This month\'s cash flow</string>
@@ -248,7 +251,6 @@
       as many words that nothing moves unless the user moves it.
     -->
     <string name="dashboard_foo_title">Where should spare money go?</string>
-    <string name="dashboard_foo_pending">Working out where your next rupee should go…</string>
     <string name="dashboard_foo_nothing">Nothing needs your money right now.</string>
     <string name="dashboard_foo_idle">%1$s is free this month.</string>
     <string name="dashboard_foo_amount">Suggested this month: %1$s</string>
@@ -335,6 +337,7 @@
     <string name="dashboard_explore_label">Explore</string>
     <string name="dashboard_see_all">See all</string>
     <string name="dashboard_sts_show_working">How is this worked out?</string>
+    <string name="dashboard_sts_meaning">Yours to spend until %1$s, after bills, planned savings and your buffer.</string>
     <string name="dashboard_sts_hide_working">Hide the working</string>
     <string name="dashboard_debts_action">Your debts</string>
     <string name="dashboard_tax_action">Old or new tax regime?</string>

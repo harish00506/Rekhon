@@ -44,6 +44,8 @@ tasks.withType<Test>()
         exclude("**/ReportsScreenTest.class")
         // 2026-12-04: the charts under Hide amounts (Robolectric Compose).
         exclude("**/ReportsChartsPrivacyTest.class")
+        // 2026-12-19: the seven Home rules (ADR-0085 fourth pass), for the same reason.
+        exclude("**/DashboardHomeRulesTest.class")
     }
 
 dependencies {

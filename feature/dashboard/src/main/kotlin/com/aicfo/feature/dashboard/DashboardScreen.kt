@@ -15,17 +15,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoAmountText
+import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoCategoryGlyph
+import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoListRow
+import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoTone
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
+import com.aicfo.core.designsystem.component.maskedWholeAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
@@ -87,6 +94,7 @@ fun DashboardScreen(
  *            2026-11-29 — Laws-of-UX review (ADR-0085): five blocks — setup checklist, hero, needs
  *            you, this month, explore. Analysis to the Reports tab, archive to the You tab, Refresh
  *            became pull-to-refresh.
+ *            2026-12-19 — Fourth Home review: the needs-you block under one heading.
  */
 @Composable
 fun DashboardContent(
@@ -122,12 +130,9 @@ fun DashboardContent(
         SetupChecklist(SetupProgress.of(uiState), actions)
         // One number, its working one tap away (Miller's law, P-02).
         MoneySummary(uiState, actions)
-        // "Needs you": the next best rupee, then the few insights that need a decision.
-        NextBestRupeeCard(
-            ranking = uiState.orderOfOperations,
-            onOpen = actions.onNavigateToOrderOfOperations,
-        )
-        InsightFeed(uiState = uiState, onEvent = onEvent)
+        // "Needs you", under one heading (rule C, 2026-12-19): the next best rupee, then the few
+        // insights that need a decision.
+        NeedsYouSection(uiState = uiState, onEvent = onEvent, actions = actions)
         // "This month": the two things checked daily. The analysis moved to the Reports tab.
         BudgetStatusSection(uiState, actions)
         RecentActivitySection(uiState, actions)
@@ -147,6 +152,8 @@ fun DashboardContent(
  *            2026-12-09 — Third pass (Hick's law): no empty state at all — with no budget the setup
  *            checklist's "Set your first budget" row is already on screen, so this was a second
  *            button for one job. "See all" in the header, as Recent activity has (consistency).
+ *            2026-12-19 — Fourth pass: in a card with a bar (rule F), whole rupees (rule G), and
+ *            only the alerts the insight feed has not raised (rule E).
  */
 @Composable
 private fun BudgetStatusSection(
@@ -160,16 +167,29 @@ private fun BudgetStatusSection(
         actionLabel = stringResource(R.string.dashboard_see_all),
         onAction = actions.onNavigateToBudgets,
     )
-    Text(
-        text =
+    // Rule F (2026-12-19): a card, and the total drawn as a bar, as the Plan tab draws each budget.
+    CfoCard(modifier = Modifier.fillMaxWidth()) {
+        val alerts = uiState.budgetAlertsNotInFeed
+        val values =
             stringResource(
                 R.string.dashboard_budget_status_values,
-                maskedAmount(totals.spent),
-                maskedAmount(totals.budgeted),
-            ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    BudgetAlertsLine(uiState.budgetAlerts)
+                maskedWholeAmount(totals.spent),
+                maskedWholeAmount(totals.budgeted),
+            )
+        Text(text = values, style = MaterialTheme.typography.bodyMedium)
+        CfoProgressBar(
+            fraction = totals.fillFraction(),
+            contentDescription = values,
+            tone =
+                when {
+                    totals.isOver -> CfoTone.NEGATIVE
+                    alerts.isNotEmpty() -> CfoTone.WARNING
+                    else -> CfoTone.ACCENT
+                },
+        )
+        // Rule E: an alert the insight feed above already raised is not said again here.
+        BudgetAlertsLine(alerts)
+    }
 }
 
 /**
@@ -214,6 +234,7 @@ private fun BudgetAlertsLine(alerts: List<CategoryBudgetAlert>) {
  *            2026-11-29 — Laws-of-UX review: "See all" in the header; the empty state adds one.
  *            2026-12-09 — Third pass: no empty state; the setup checklist carries the action.
  *            2026-12-12 — Header tagged [TAG_RECENT_ACTIVITY] for the device smoke test.
+ *            2026-12-19 — Rows in a card with category icons (fourth pass, rule F).
  */
 @Composable
 private fun RecentActivitySection(
@@ -231,22 +252,39 @@ private fun RecentActivitySection(
         // the one that opens the ledger without depending on their order on screen.
         modifier = Modifier.testTag(TAG_RECENT_ACTIVITY),
     )
-    recent.forEach { row ->
-        val transaction = row.transaction
-        CfoListRow(
-            title = transaction.merchant ?: stringResource(R.string.dashboard_recent_activity_unnamed),
-            // DateFormatter, not the raw field: `bookedOn` is a stored ISO string (TIM-002), and
-            // this rendered a literal "2026-08-15" to users until a 2026-08-16 review caught it.
-            supporting = DateFormatter.day(transaction.bookedOn),
-            trailing = {
-                CfoAmountText(
-                    amount = transaction.amount,
-                    contentDescription = maskedAmount(transaction.amount),
-                )
-            },
-        )
+    // Rule F (2026-12-19): rows in a card, each with its category's icon (rekhon rule 4).
+    CfoCard(modifier = Modifier.fillMaxWidth()) {
+        recent.forEach { row ->
+            val transaction = row.transaction
+            CfoListRow(
+                title = transaction.merchant ?: stringResource(R.string.dashboard_recent_activity_unnamed),
+                // DateFormatter, not the raw field: `bookedOn` is a stored ISO string (TIM-002), and
+                // this rendered a literal "2026-08-15" to users until a 2026-08-16 review caught it.
+                supporting = DateFormatter.day(transaction.bookedOn),
+                leadingIcon = recentRowIcon(transaction.categoryId),
+                trailing = {
+                    // A ledger row keeps the paise (rule G covers sentences, not rows).
+                    CfoAmountText(
+                        amount = transaction.amount,
+                        contentDescription = maskedAmount(transaction.amount),
+                    )
+                },
+            )
+        }
     }
 }
+
+/**
+ * The icon for a recent-activity row.
+ * Why:    the row carries only the category id, not its name, so the seeded key is what can be
+ *         matched ([CfoCategoryGlyph.bySeedKey]); a category the user made, or none yet, gets the
+ *         plain receipt glyph rather than a guess (a wrong picture misleads).
+ * Result: an icon, never `null`, so every row lines up. Input: [categoryId] — may be `null`.
+ * Output: [ImageVector].
+ * Changelog: 2026-12-19 — Created for the fourth Home review (rule F).
+ */
+private fun recentRowIcon(categoryId: String?): ImageVector =
+    categoryId?.let { CfoCategoryGlyph.bySeedKey(it)?.icon } ?: CfoIcons.Receipt
 
 /**
  * Where the dashboard's buttons go (ARC-001).

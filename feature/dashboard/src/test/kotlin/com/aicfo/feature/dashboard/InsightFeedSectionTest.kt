@@ -5,11 +5,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.aicfo.core.designsystem.component.CfoTone
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.data.repository.FeedInsight
+import com.aicfo.domain.engines.insight.Severity
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,6 +31,7 @@ import org.robolectric.RobolectricTestRunner
  *       of an empty feed.
  * Result: the feed's copy is checked on every `unitTests` run.
  * Changelog: 2026-09-20 — Created for issue 9.5.
+ *            2026-12-19 — Whole rupees, severity pills, verdicts behind the ⋮ (ADR-0085 fourth pass).
  */
 @RunWith(RobolectricTestRunner::class)
 class InsightFeedSectionTest {
@@ -47,8 +52,9 @@ class InsightFeedSectionTest {
                 3,
                 // Indian order since 2026-12-04, whatever the phone region.
                 "11 Oct 2026",
-                "₹1,200.00",
-                "₹5,000.00",
+                // Whole rupees inside a sentence since 2026-12-19 (ADR-0085 rule G).
+                "₹1,200",
+                "₹5,000",
             ),
         ).assertIsDisplayed()
     }
@@ -57,8 +63,8 @@ class InsightFeedSectionTest {
     fun `each card names its figure, and the engine and rule behind it`() {
         render(fixtureFeed())
 
-        compose.onNodeWithText(text(R.string.dashboard_insights_budget, "Dining", "₹1,250.00")).assertExists()
-        compose.onNodeWithText(text(R.string.dashboard_insights_emergency, "₹1,20,000.00", "₹6,500.00")).assertExists()
+        compose.onNodeWithText(text(R.string.dashboard_insights_budget, "Dining", "₹1,250")).assertExists()
+        compose.onNodeWithText(text(R.string.dashboard_insights_emergency, "₹1,20,000", "₹6,500")).assertExists()
         compose.onNodeWithText(text(R.string.dashboard_insights_evidence, "AI-FCT", "1.1", "RULE-FCT-CRUNCH v1.0"))
             .assertIsDisplayed()
         compose.onNodeWithText(text(R.string.dashboard_insights_evidence, "AI-EMF", "1.0", "RULE-EMF-COACH v1.0"))
@@ -93,18 +99,54 @@ class InsightFeedSectionTest {
     fun `both ways of putting a card away reach the caller with that card's row`() {
         render(fixtureFeed().take(1))
 
+        // Both sit behind the card's ⋮ since 2026-12-19 (rule D); each choice closes the menu.
+        compose.onNodeWithContentDescription(text(R.string.dashboard_insights_more)).performClick()
         compose.onNodeWithText(text(R.string.dashboard_insights_later)).performClick()
+        compose.onNodeWithContentDescription(text(R.string.dashboard_insights_more)).performClick()
         compose.onNodeWithText(text(R.string.dashboard_insights_dismiss)).performClick()
 
         assertEquals(listOf("i-crunch"), snoozed)
         assertEquals(listOf("i-crunch"), dismissed)
     }
 
+    /**
+     * Input:  the fixture feed — one CRITICAL card and the rest WARNING or INFO.
+     * Output: each card's severity is a word in a pill (rule D, P-02: never colour alone), and
+     *         Later/Dismiss are not on the card face until its ⋮ is opened.
+     */
+    @Test
+    fun `each card names its severity in words and keeps its verdicts in the menu`() {
+        val feed = fixtureFeed()
+        render(feed)
+
+        feed.map { it.insight.severity }.toSet().forEach { severity ->
+            val count = feed.count { it.insight.severity == severity }
+            assertEquals(
+                "pill for $severity",
+                count,
+                compose.onAllNodes(hasText(text(severity.label()))).fetchSemanticsNodes().size,
+            )
+        }
+        assertEquals(0, compose.onAllNodes(hasText(text(R.string.dashboard_insights_later))).fetchSemanticsNodes().size)
+        assertEquals(feed.size, menuButtons())
+    }
+
+    /** Input: each severity. Output: its pill tone — the colour only backs up the word. */
+    @Test
+    fun `severity tones run negative, warning, neutral`() {
+        assertEquals(CfoTone.NEGATIVE, Severity.CRITICAL.tone())
+        assertEquals(CfoTone.WARNING, Severity.WARNING.tone())
+        assertEquals(CfoTone.NEUTRAL, Severity.INFO.tone())
+    }
+
     @Test
     fun `an empty feed says nothing at all`() {
         render(emptyList())
 
-        assertEquals(0, compose.onAllNodes(hasText(text(R.string.dashboard_insights_label))).fetchSemanticsNodes().size)
+        assertEquals(0, menuButtons())
+        Severity.entries.forEach {
+            assertEquals(0, compose.onAllNodes(hasText(text(it.label()))).fetchSemanticsNodes().size)
+        }
     }
 
     private fun render(insights: List<FeedInsight>) {
@@ -121,6 +163,10 @@ class InsightFeedSectionTest {
         }
         openWorking()
     }
+
+    /** Result: how many ⋮ menu buttons are on screen. Output: [Int]. Changelog: 2026-12-19 — Created. */
+    private fun menuButtons(): Int =
+        compose.onAllNodesWithContentDescription(text(R.string.dashboard_insights_more)).fetchSemanticsNodes().size
 
     private fun text(
         id: Int,
