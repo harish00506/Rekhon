@@ -268,7 +268,7 @@ class RecurringEngineTest {
         val provenance = engine.detect(input(goldenLedger)).expectOk().first().provenance
 
         assertEquals("recurring-detector", provenance.engineId)
-        assertEquals("1.0", provenance.engineVersion)
+        assertEquals("1.1", provenance.engineVersion)
         assertEquals(NOW, provenance.computedAtUtcMillis)
         assertEquals(listOf(RecurringRules.SERIES_MATCH), provenance.evidence)
         assertEquals(

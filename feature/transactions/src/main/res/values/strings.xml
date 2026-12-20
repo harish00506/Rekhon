@@ -420,4 +420,18 @@
         <item quantity="one">%d draft left to check.</item>
         <item quantity="other">%d drafts left to check.</item>
     </plurals>
+
+    <!-- FR-TXN-005: editing a payee (2026-12-20). -->
+    <string name="transactions_detail_edit">Edit name, category or type</string>
+    <string name="transactions_edit_title">Edit transaction</string>
+    <string name="transactions_edit_name">Name</string>
+    <string name="transactions_edit_category">Category</string>
+    <string name="transactions_edit_type">Type</string>
+    <string name="transactions_edit_type_note">Changing the type moves your balance: money out becomes money in, or the other way round.</string>
+    <string name="transactions_edit_scope_single">Future SMS from “%1$s” will arrive under this name too.</string>
+    <string name="transactions_cadence_every_28_days">Every 28 days</string>
+    <plurals name="transactions_edit_scope">
+        <item quantity="one">Also changes %1$d other transaction from “%2$s”, its recurring payment, and future SMS from it.</item>
+        <item quantity="other">Also changes %1$d other transactions from “%2$s”, their recurring payment, and future SMS from it.</item>
+    </plurals>
 </resources>

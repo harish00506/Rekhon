@@ -26,6 +26,7 @@ import com.aicfo.core.database.dao.InvestmentHoldingDao
 import com.aicfo.core.database.dao.InvestmentLotDao
 import com.aicfo.core.database.dao.LoanDao
 import com.aicfo.core.database.dao.MarketCloseDao
+import com.aicfo.core.database.dao.MerchantEditDao
 import com.aicfo.core.database.dao.NetWorthSnapshotDao
 import com.aicfo.core.database.dao.NotificationLogDao
 import com.aicfo.core.database.dao.ProfileDao
@@ -254,6 +255,13 @@ abstract class CfoDatabase : RoomDatabase() {
      */
     abstract fun archiveDao(): ArchiveDao
 
+    /**
+     * Input: none. Output: the merchant-edit DAO (FR-TXN-005).
+     * Renames a payee across every row, and reads back what the user called a payee so a new
+     * import can arrive under that name. The `merchant_raw` column it reads is schema 34.
+     */
+    abstract fun merchantEditDao(): MerchantEditDao
+
     companion object {
         /**
          * Bump only alongside a hand-written migration and a test that proves data survives.
@@ -308,8 +316,11 @@ abstract class CfoDatabase : RoomDatabase() {
          * which is what makes the provenance "statement-grade" rather than just "imported".
          * `transactions.import_batch_id` points at it, nullable, because almost nothing is
          * imported.
+         * · **34 — `transactions.merchant_raw`** (FR-TXN-005). The payee name a row arrived
+         * with, kept once the user renames it, so the next SMS from the same payee arrives under
+         * the user's name. Nullable: no row was edited before this version.
          */
-        const val VERSION = 33
+        const val VERSION = 34
 
         /** The on-disk file name, inside app-private storage. */
         const val FILE_NAME = "cfo.db"

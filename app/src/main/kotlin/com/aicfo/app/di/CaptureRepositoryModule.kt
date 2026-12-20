@@ -12,6 +12,7 @@ import com.aicfo.data.repository.ArchiveRepository
 import com.aicfo.data.repository.AuditLogRepository
 import com.aicfo.data.repository.BackupRepository
 import com.aicfo.data.repository.DemoModeRepository
+import com.aicfo.data.repository.MerchantEditRepository
 import com.aicfo.data.repository.ReceiptRepository
 import com.aicfo.data.repository.RecentSaves
 import com.aicfo.data.repository.RecurringRepository
@@ -126,6 +127,23 @@ object CaptureRepositoryModule {
         dispatchers: DispatcherProvider,
         demoMode: DemoModeRepository,
     ): RecurringRepository = RepositoryFactory.recurring(database, engine, clock, dispatchers, demoMode.activeProfileId)
+
+    /**
+     * The payee editor (FR-TXN-005).
+     * Why:    renames a payee across the ledger and its recurring rules. The edited row names its
+     *         own profile, so this binding needs no demo flow; demo rows can only be edited in the
+     *         demo, and leave with it.
+     * Result: a [MerchantEditRepository]. Input: [database], [clock], [dispatchers].
+     * Output: the repository.
+     * Changelog: 2026-12-20 — Created.
+     */
+    @Provides
+    @Singleton
+    fun provideMerchantEditRepository(
+        database: CfoDatabase,
+        clock: Clock,
+        dispatchers: DispatcherProvider,
+    ): MerchantEditRepository = RepositoryFactory.merchantEdit(database, clock, dispatchers)
 
     /**
      * The receipt pipeline (issue 3.8; FR-OCR-001..006).

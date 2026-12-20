@@ -73,7 +73,7 @@ internal class DefaultRecurringEngine : RecurringEngine {
 
         val dates = sorted.map { LocalDate.parse(it.bookedOn) }
         val gaps = dates.zipWithNext { earlier, later -> ChronoUnit.DAYS.between(earlier, later) }
-        val cadence = classify(gaps, rules) ?: return null
+        val cadence = classify(dates, gaps, rules) ?: return null
 
         val medianAmount = sorted.map { it.amount }.representativeAmount()
         if (!sorted.all { it.amount.within(medianAmount, rules.amountTolerancePct) }) return null
@@ -106,18 +106,33 @@ internal class DefaultRecurringEngine : RecurringEngine {
      *         steps are needed: the median alone accepts too much, and matching every gap without
      *         first picking a target would need three passes.
      * Result: the [Cadence] whose nominal period every gap sits within tolerance of, or `null`.
-     * Input:  [gaps] — days between consecutive occurrences, in date order, never empty because the
-     *         caller has already required at least two occurrences; [rules] — the tolerances.
+     *
+     *         **The 28-day cycle is decided first, and only when the dates are not the same day of
+     *         each month.** 28 days sits inside the monthly tolerance, so without this step a
+     *         prepaid recharge was "monthly" and its next due date drifted. And February makes a
+     *         real monthly bill's gap exactly 28 days (25 Feb → 25 Mar), so a series is 28-day
+     *         only when every gap is 28 ± its tight tolerance **and** the day of the month moves,
+     *         **and there are at least two gaps**. One gap cannot tell them apart: a monthly
+     *         subscription that came a day early (5 Jun → 4 Jul, 29 days) looks exactly like one
+     *         recharge cycle. Two cycles drift the day of the month by four or more days, which
+     *         no monthly bill does; until then the series is judged as before 1.1.
+     * Result: the [Cadence] whose nominal period every gap sits within tolerance of, or `null`.
+     * Input:  [dates] — the occurrences, in order; [gaps] — days between consecutive occurrences,
+     *         never empty because the caller has already required at least two occurrences;
+     *         [rules] — the tolerances.
      * Output: [Cadence]?.
      * Changelog: 2026-08-05 — Created for issue 3.7.
+     *            2026-12-20 — The 28-day cycle, decided before the calendar cadences.
      */
     private fun classify(
+        dates: List<LocalDate>,
         gaps: List<Long>,
         rules: RecurringRules,
     ): Cadence? {
+        if (isFixedCycle(gaps, rules) && !isSameDayEachMonth(dates)) return Cadence.EVERY_28_DAYS
         val median = gaps.lowerMedian()
         val candidate =
-            Cadence.entries.firstOrNull { abs(median - it.periodDays) <= rules.toleranceDaysFor(it) }
+            CALENDAR_CADENCES.firstOrNull { abs(median - it.periodDays) <= rules.toleranceDaysFor(it) }
                 ?: return null
         val tolerance = rules.toleranceDaysFor(candidate)
         return candidate.takeIf { gaps.all { gap -> abs(gap - candidate.periodDays) <= tolerance } }
@@ -150,7 +165,41 @@ internal class DefaultRecurringEngine : RecurringEngine {
         return (BPS_FULL - penalty).coerceIn(0L, BPS_FULL.toLong()).toInt()
     }
 
+    /**
+     * Whether every gap is a 28-day recharge cycle.
+     * Why:    split from [classify] so the rule reads as one sentence there.
+     * Result: `true` when there are at least [MIN_CYCLE_GAPS] gaps and each is within the 28-day
+     *         tolerance of 28.
+     * Input:  [gaps]; [rules]. Output: [Boolean].
+     * Changelog: 2026-12-20 — Created (28-day cycle).
+     */
+    private fun isFixedCycle(
+        gaps: List<Long>,
+        rules: RecurringRules,
+    ): Boolean {
+        val cycle = Cadence.EVERY_28_DAYS
+        val tolerance = rules.toleranceDaysFor(cycle)
+        return gaps.size >= MIN_CYCLE_GAPS && gaps.all { gap -> abs(gap - cycle.periodDays) <= tolerance }
+    }
+
+    /**
+     * Whether each occurrence falls one calendar month after the one before.
+     * Why:    a monthly bill on the 25th has a 28-day gap across February; this is what keeps it
+     *         monthly. `plusMonths` clamps 31 Jan to 28 Feb, so month-end bills count too.
+     * Result: `true` when every date is exactly one calendar month after its predecessor.
+     * Input:  [dates] — in order. Output: [Boolean].
+     * Changelog: 2026-12-20 — Created (28-day cycle).
+     */
+    private fun isSameDayEachMonth(dates: List<LocalDate>): Boolean =
+        dates.zipWithNext().all { (earlier, later) -> earlier.plusMonths(1) == later }
+
     private companion object {
+        /** The cadences matched on the median gap; the 28-day cycle is decided before them. */
+        val CALENDAR_CADENCES = listOf(Cadence.WEEKLY, Cadence.MONTHLY, Cadence.YEARLY)
+
+        /** Gaps needed before a series can be called 28-day: one gap is a monthly bill's slip. */
+        const val MIN_CYCLE_GAPS = 2
+
         /** Stable identifier stored with every proposal (AI-ARC-003). */
         const val ENGINE_ID = "recurring-detector"
 
@@ -160,7 +209,7 @@ internal class DefaultRecurringEngine : RecurringEngine {
          * Stored with every proposal, so a rule the user confirmed today can still be explained
          * after the detector is rewritten — which is the whole reason the field exists.
          */
-        const val ENGINE_VERSION = "1.0"
+        const val ENGINE_VERSION = "1.1"
 
         /** 10 000 bps = 100% (MNY-002). */
         const val BPS_FULL = 10_000L
@@ -234,13 +283,17 @@ private fun Money.within(
  *         knowledge is needed.
  * Result: the projected next occurrence. Input: the receiver — the cadence; [from] — the last
  *         observed occurrence. Output: [LocalDate].
+ *         The 28-day cycle is the exception: a recharge's validity really is 28 days, so it
+ *         projects by `plusDays`.
  * Changelog: 2026-08-05 — Created for issue 3.7.
+ *            2026-12-20 — [Cadence.EVERY_28_DAYS].
  */
 private fun Cadence.advance(from: LocalDate): LocalDate =
     when (this) {
         Cadence.WEEKLY -> from.plusWeeks(1)
         Cadence.MONTHLY -> from.plusMonths(1)
         Cadence.YEARLY -> from.plusYears(1)
+        Cadence.EVERY_28_DAYS -> from.plusDays(periodDays.toLong())
     }
 
 /** The whole of an amount, as the multiplier that turns a percent band into a comparison. */

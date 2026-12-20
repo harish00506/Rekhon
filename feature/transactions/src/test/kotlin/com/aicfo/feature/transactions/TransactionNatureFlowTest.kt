@@ -84,7 +84,7 @@ class TransactionNatureFlowTest {
                     transaction = transaction(),
                     accountNames = emptyMap(),
                     nature = verdict(CategoryNature.NEED, "CLS-NAT-005"),
-                    onOverrideNature = { events += TransactionsEvent.NatureOverridden(it) },
+                    onEvent = { events += it },
                     onClose = {},
                 )
             }
@@ -110,7 +110,7 @@ class TransactionNatureFlowTest {
                     transaction = transaction(),
                     accountNames = emptyMap(),
                     nature = verdict(CategoryNature.NEED, "CLS-NAT-005"),
-                    onOverrideNature = { events += TransactionsEvent.NatureOverridden(it) },
+                    onEvent = { events += it },
                     onClose = {},
                 )
             }

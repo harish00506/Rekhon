@@ -212,4 +212,18 @@
         <item quantity="one">%d ड्राफ़्ट जाँचना बाकी है।</item>
         <item quantity="other">%d ड्राफ़्ट जाँचने बाकी हैं।</item>
     </plurals>
+
+    <!-- FR-TXN-005: editing a payee (2026-12-20). -->
+    <string name="transactions_detail_edit">नाम, श्रेणी या प्रकार बदलें</string>
+    <string name="transactions_edit_title">लेन-देन बदलें</string>
+    <string name="transactions_edit_name">नाम</string>
+    <string name="transactions_edit_category">श्रेणी</string>
+    <string name="transactions_edit_type">प्रकार</string>
+    <string name="transactions_edit_type_note">प्रकार बदलने से आपका बैलेंस बदलता है: खर्च आमदनी बन जाता है, या उल्टा।</string>
+    <string name="transactions_edit_scope_single">“%1$s” से आने वाले SMS भी इसी नाम से आएँगे।</string>
+    <string name="transactions_cadence_every_28_days">हर 28 दिन</string>
+    <plurals name="transactions_edit_scope">
+        <item quantity="one">“%2$s” का %1$d और लेन-देन, उसका नियमित भुगतान और आगे के SMS भी बदलेंगे।</item>
+        <item quantity="other">“%2$s” के %1$d और लेन-देन, उनका नियमित भुगतान और आगे के SMS भी बदलेंगे।</item>
+    </plurals>
 </resources>

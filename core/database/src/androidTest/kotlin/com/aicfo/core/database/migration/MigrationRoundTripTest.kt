@@ -2062,6 +2062,45 @@ class MigrationRoundTripTest {
     }
 
     /**
+     * Input:  a schema-33 database holding one SMS transaction named as the bank spells it.
+     * Output: asserts the row survives with a **null** `merchant_raw`, and that a rename can then
+     *         keep the original spelling beside the new name (FR-TXN-005).
+     *
+     * `null` is the assertion that matters: no row was edited before schema 34, and a default would
+     * claim every past payee had been renamed from itself.
+     */
+    @Test
+    fun migrate33To34_leavesHistoryUneditedAndKeepsTheOriginalSpelling() {
+        helper.createDatabase(TEST_DB, 33).use { old ->
+            old.execSQL(
+                "INSERT INTO transactions (id, profile_id, account_id, amount_minor, currency_code, " +
+                    "occurred_at_utc_millis, booked_on_iso_date, merchant, source, type, " +
+                    "created_at_utc_millis, updated_at_utc_millis) VALUES ('txn:sms', 'local', 'acc:1', " +
+                    "-19900, 'INR', 1790000000000, '2026-11-25', 'playstore@ybl', 'sms', 'expense', " +
+                    "1790000000000, 1790000000000)",
+            )
+        }
+
+        val migrated = helper.runMigrationsAndValidate(TEST_DB, 34, true, Migrations.MIGRATION_33_34)
+
+        migrated.query("SELECT merchant, merchant_raw FROM transactions WHERE id = 'txn:sms'").use { cursor ->
+            assertTrue("the existing transaction must survive", cursor.moveToFirst())
+            assertEquals("playstore@ybl", cursor.getString(0))
+            assertTrue("no row was edited before schema 34", cursor.isNull(1))
+        }
+
+        migrated.execSQL(
+            "UPDATE transactions SET merchant_raw = COALESCE(merchant_raw, merchant), merchant = 'Claude' " +
+                "WHERE id = 'txn:sms'",
+        )
+        migrated.query("SELECT merchant, merchant_raw FROM transactions WHERE id = 'txn:sms'").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("Claude", cursor.getString(0))
+            assertEquals("the spelling the next SMS will carry", "playstore@ybl", cursor.getString(1))
+        }
+    }
+
+    /**
      * Result: true when [sql] was refused by a constraint. Input: [db]; [sql]. Output: [Boolean].
      */
     private fun refuses(

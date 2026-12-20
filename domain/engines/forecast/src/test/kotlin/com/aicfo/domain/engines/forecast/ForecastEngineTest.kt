@@ -114,6 +114,17 @@ class ForecastEngineTest {
         )
     }
 
+    /** A 28-day recharge repeats every 28 days from its anchor, not on the same day each month. */
+    @Test
+    fun `a 28-day recharge repeats every 28 days`() {
+        val first = TODAY.plusDays(5)
+        val recharge = commitment("Jio", -299_00L, Cadence.EVERY_28_DAYS, first)
+
+        val dates = forecast(commitments = listOf(recharge)).scheduled.map { it.date }
+
+        assertEquals(listOf(5L, 33L, 61L, 89L).map { TODAY.plusDays(it) }, dates)
+    }
+
     @Test
     fun `nothing past the horizon is scheduled`() {
         val far = ScheduledItem(TODAY.plusDays(91), Money(-1_00L), "Later", ItemSource.FUTURE_DATED)

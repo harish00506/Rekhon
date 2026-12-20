@@ -148,6 +148,7 @@ internal object TransactionLabels {
      *      is named, and the `when` is exhaustive so a fourth cadence cannot ship unworded.
      * Result: a string resource id, always. Input: [cadence]. Output: `@StringRes Int`.
      * Changelog: 2026-08-05 — Created for issue 3.7 (FR-TXN-006).
+     *            2026-12-20 — The 28-day recharge cycle.
      */
     @StringRes
     fun cadenceName(cadence: Cadence): Int =
@@ -155,5 +156,6 @@ internal object TransactionLabels {
             Cadence.WEEKLY -> R.string.transactions_cadence_weekly
             Cadence.MONTHLY -> R.string.transactions_cadence_monthly
             Cadence.YEARLY -> R.string.transactions_cadence_yearly
+            Cadence.EVERY_28_DAYS -> R.string.transactions_cadence_every_28_days
         }
 }

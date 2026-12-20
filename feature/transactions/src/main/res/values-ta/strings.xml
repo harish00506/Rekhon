@@ -212,4 +212,18 @@
         <item quantity="one">சரிபார்க்க %d வரைவு உள்ளது.</item>
         <item quantity="other">சரிபார்க்க %d வரைவுகள் உள்ளன.</item>
     </plurals>
+
+    <!-- FR-TXN-005: editing a payee (2026-12-20). -->
+    <string name="transactions_detail_edit">பெயர், வகை அல்லது இனத்தை மாற்று</string>
+    <string name="transactions_edit_title">பரிவர்த்தனையை மாற்று</string>
+    <string name="transactions_edit_name">பெயர்</string>
+    <string name="transactions_edit_category">வகை</string>
+    <string name="transactions_edit_type">இனம்</string>
+    <string name="transactions_edit_type_note">இனத்தை மாற்றினால் உங்கள் இருப்பு மாறும்: செலவு வருமானமாகும், அல்லது நேர்மாறாக.</string>
+    <string name="transactions_edit_scope_single">“%1$s” இலிருந்து வரும் SMS களும் இதே பெயரில் வரும்.</string>
+    <string name="transactions_cadence_every_28_days">ஒவ்வொரு 28 நாளும்</string>
+    <plurals name="transactions_edit_scope">
+        <item quantity="one">“%2$s” இன் மேலும் %1$d பரிவர்த்தனை, அதன் தொடர் கட்டணம், வரும் SMS களும் மாறும்.</item>
+        <item quantity="other">“%2$s” இன் மேலும் %1$d பரிவர்த்தனைகள், அவற்றின் தொடர் கட்டணம், வரும் SMS களும் மாறும்.</item>
+    </plurals>
 </resources>

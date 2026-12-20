@@ -1919,6 +1919,41 @@ MainActivity.AppContent → UndoSnackbar → UndoSaveViewModel.saved.collect
              └─ "Removed. Nothing else changed." | "Could not undo — …"
 ```
 
+### 2.35 · Editing a payee, and a new import learning the edit (ADR-0086)
+
+**One edit, every row with that name.** The sheet sends only what changed; the repository writes it
+in one Room transaction.
+
+```
+TransactionDetailContent "Edit name, category or type"
+└─ TransactionsScreen.onEdit → TransactionsEvent.DetailDismissed
+                             → EditTransactionViewModel.onEvent(Opened(row))
+      └─ MerchantEditRepository.countSameName(id)    "Also changes 3 other transactions from …"
+   Save → EditTransactionUiState.toEdit(row)          name always; category/type only if changed
+      └─ MerchantEditRepository.apply(MerchantEdit)   withTransaction:
+         ├─ MerchantEditDao.renameMerchant            merchant_raw = COALESCE(merchant_raw, merchant)
+         ├─ MerchantEditDao.recategoriseMerchant      not transfers, not split parents
+         ├─ MerchantEditDao.retypeMerchant            expense|income only; sign flips with the type
+         └─ recurringRulesNamed(old) → delete + upsert under recurringRuleId(new name)
+   list, recurring proposals, dashboard → re-emit from their Room flows
+```
+
+**A new SMS from a renamed payee.** Every caller of `create` (SMS accept, Add all, receipt, the add
+screen) goes through the lookup.
+
+```
+TransactionRepository.create(draft)
+└─ learnedEditFor(draft, account.profileId)
+   ├─ MerchantEditDao.learnedEditFor(profile, LOWER(TRIM(draft.merchant)))   latest edited row
+   └─ draft.withLearnedEdit(row)        name always; automatic source → category + sign as learned;
+                                        manual → own category and sign, learned category fills a blank
+   → rowFor(...).copy(merchantRaw = original spelling)
+```
+
+**Recurring cadence (detector 1.1).** `classify`: 28 ± 1 on every gap, ≥ 2 gaps, and not the same
+day each month → `EVERY_28_DAYS`, next due `+28 days`; otherwise weekly / monthly / yearly as
+before. `HeuristicForecastEngine` projects it with `plusDays(28·k)`.
+
 ---
 
 ## 3 · Shape B — a background worker

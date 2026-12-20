@@ -137,7 +137,7 @@ data class InvestmentRules(
         val CITATIONS = listOf(GOLD_CAP, CRYPTO_CAP, CONCENTRATION)
 
         /** The rulebook file these thresholds were copied from, as `_meta.version`. */
-        const val RULEBOOK_VERSION = "1.25.0" // RULE-SMS-PARSE 1.1 restated it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.26.0" // RULE-RECUR-DETECT 1.1 raised it; no row mirrored here changed.
 
         /** `RULE-GOLD-CAP.cap_pct`. */
         private const val GOLD_CAP_PCT = 10

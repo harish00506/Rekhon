@@ -1733,6 +1733,25 @@ internal object Migrations {
             }
         }
 
+    /**
+     * 33 → 34: `transactions.merchant_raw`, the payee name a row arrived with (FR-TXN-005).
+     *
+     * Why:  editing a transaction's name renames every row with that name, and a new SMS from the
+     *       same payee must arrive under the new name. That needs the bank's spelling kept somewhere
+     *       once the visible name changes; keeping it on the row lets the ledger itself say what the
+     *       user called a payee, with no alias table to wipe, back up and keep in step.
+     * Result: the column exists. Nullable with no default: every existing row was never edited,
+     *       and `null` says exactly that. Additive only, so DB-003 holds.
+     * Input:  [db]. Output: none.
+     * Changelog: 2026-12-20 — Created (merchant edit).
+     */
+    val MIGRATION_33_34 =
+        object : Migration(VERSION_33, VERSION_34) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `transactions` ADD COLUMN `merchant_raw` TEXT")
+            }
+        }
+
     /** Every migration, in order, for `CfoDatabaseFactory` to register. */
     val ALL: Array<Migration> =
         arrayOf(
@@ -1768,6 +1787,7 @@ internal object Migrations {
             MIGRATION_30_31,
             MIGRATION_31_32,
             MIGRATION_32_33,
+            MIGRATION_33_34,
         )
 
     /** `appliance`'s columns (issue 13.2). Mirrors `ApplianceEntity`. */
@@ -1968,6 +1988,9 @@ internal object Migrations {
     private const val VERSION_32 = 32
 
     private const val VERSION_33 = 33
+
+    /** Schema 34: `transactions.merchant_raw` (merchant edit). */
+    private const val VERSION_34 = 34
 
     /**
      * `wishlist_item`'s columns (issue 10.2).

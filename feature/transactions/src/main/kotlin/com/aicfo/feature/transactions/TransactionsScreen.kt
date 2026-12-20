@@ -43,6 +43,7 @@ import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoTileButton
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.model.Transaction
 
 /**
  * The recent transactions, grouped by the day they were booked on (issue 3.1; ARC-004).
@@ -58,21 +59,24 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  *            2026-08-04 — Issue 3.6: FR-TXN-007 and FR-TXN-008 in full — search, the filter sheet,
  *            a paged list with day separators, multi-select and an undo snackbar. The 30-day window
  *            is gone; the rows arrive as `PagingData` rather than on the state.
+ *            2026-12-20 — FR-TXN-005: hosts the edit sheet, driven by [EditTransactionViewModel].
  *
  * **The screen is split across four files** (`TransactionsFilterUi`, `TransactionsBulkUi`,
  * `TransactionsScheduledUi`), each at the seam detekt's function-per-file ceiling forced and the
  * feature already drew: narrowing what the user sees, changing what they have, and the scheduled
  * rows that are not theirs yet.
  *
- * Input:  [modifier]; [viewModel]. Output: the rendered screen.
+ * Input:  [modifier]; [viewModel]; [editViewModel] — the edit sheet's state. Output: the rendered screen.
  */
 @Composable
 fun TransactionsScreen(
     onManageCategories: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TransactionsViewModel = hiltViewModel(),
+    editViewModel: EditTransactionViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val editState by editViewModel.uiState.collectAsStateWithLifecycle()
     // Two collections, because the paged rows are a stream and everything else is a value — see
     // `TransactionsViewModel.items`. `collectAsLazyPagingItems` is what drives page loading off the
     // list's scroll position (issue 3.6, FR-TXN-007).
@@ -83,7 +87,13 @@ fun TransactionsScreen(
         onEvent = viewModel::onEvent,
         onManageCategories = onManageCategories,
         modifier = modifier,
+        // FR-TXN-005: the detail sheet hands its row to the edit sheet and closes behind it.
+        onEdit = { transaction ->
+            viewModel.onEvent(TransactionsEvent.DetailDismissed)
+            editViewModel.onEvent(EditTransactionEvent.Opened(transaction))
+        },
     )
+    EditTransactionSheet(uiState = editState, onEvent = editViewModel::onEvent)
 }
 
 /**
@@ -91,9 +101,11 @@ fun TransactionsScreen(
  * Why:    stateless so a test can render every state — loading, empty, populated, failed — without
  *         Hilt or a database.
  * Result: the rendered content.
- * Input:  [uiState]; [modifier]. Output: the composition.
+ * Input:  [uiState]; [modifier]; [onEdit] — the detail sheet's Edit, with its row. Output: the composition.
  * Changelog: 2026-08-02 — Created for issue 3.1.
+ *            2026-12-20 — [onEdit] (FR-TXN-005).
  */
+@Suppress("LongParameterList") // Three of the six are the screen's exits: events, categories, edit.
 @Composable
 fun TransactionsContent(
     uiState: TransactionsUiState,
@@ -105,6 +117,7 @@ fun TransactionsContent(
     modifier: Modifier = Modifier,
     onEvent: (TransactionsEvent) -> Unit = {},
     onManageCategories: () -> Unit = {},
+    onEdit: (Transaction) -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     UndoSnackbar(uiState = uiState, hostState = snackbarHostState, onEvent = onEvent)
@@ -158,7 +171,7 @@ fun TransactionsContent(
         )
 
         // Issue 3.5: renders nothing until a row is tapped.
-        TransactionDetailSheet(uiState = uiState, onEvent = onEvent)
+        TransactionDetailSheet(uiState = uiState, onEvent = onEvent, onEdit = onEdit)
 
         // Issue 3.6: renders nothing until the filter button is tapped (FR-TXN-007).
         TransactionFilterSheet(uiState = uiState, onEvent = onEvent)

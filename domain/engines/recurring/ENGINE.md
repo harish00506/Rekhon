@@ -1,7 +1,7 @@
 # RecurringEngine — FR-TXN-006
 
 **SRS:** §5.3, §5.4, §17  ·  **Pipeline layer:** L3 (rules)  ·  **Module:** `:domain:engines:recurring`
-**Version:** 1.0  ·  **Status:** active
+**Version:** 1.1  ·  **Status:** active
 
 ## Why this engine exists
 
@@ -35,10 +35,10 @@ interface RecurringEngine {
   - `rules: RecurringRules` — the rulebook thresholds, **injected** (ADR-0005).
   - `nowUtcMillis: Long` — passed in, never read (TIM-001).
 - **Output** — `List<RecurringSeries>`, ordered by normalised merchant: `merchant` (the most recent
-  spelling), `cadence` (`WEEKLY | MONTHLY | YEARLY`), `medianAmount` (`Money`, signed paise),
+  spelling), `cadence` (`WEEKLY | MONTHLY | YEARLY | EVERY_28_DAYS`), `medianAmount` (`Money`, signed paise),
   `nextDueIsoDate` (ISO), `occurrences` (transaction ids, oldest first), and `provenance`
   (`engineId = recurring-detector`, `engineVersion`, `computedAtUtcMillis`, `evidence =
-  [RULE-RECUR-DETECT@1.0]`, `inputWindow = first..last`, `confidenceBps`).
+  [RULE-RECUR-DETECT@1.1]`, `inputWindow = first..last`, `confidenceBps`).
 
 `Ok(emptyList())` is the normal answer for a new profile, not an error. The only `Err` is
 `AppError.Unexpected` from a `bookedOn` that is not ISO — a malformed row must not crash a screen.
@@ -53,6 +53,12 @@ interface RecurringEngine {
 4. Gaps = whole days between consecutive dates. **Classify on the lower median gap**, then **verify
    every gap** against `|gap − periodDays| ≤ cadence_tolerance_days[cadence]`. Both steps are
    needed: the median alone accepts 1 Mar / 31 Mar / 30 Apr / 30 Jun as "monthly".
+   **Before that, the 28-day cycle** (1.1): if every gap is `28 ± every_28_days` **and** the dates
+   are not one calendar month apart, **and there are at least three occurrences**, the series is
+   `EVERY_28_DAYS`. One gap of 29 days is also what a monthly subscription that came a day early
+   looks like (the golden ledger's Netflix), so two recharges are still judged monthly; the third
+   makes it a 28-day series. The second test is what keeps
+   a bill on the 25th monthly across February, whose gap is exactly 28 days.
 5. `medianAmount` = the lower median **by magnitude** (`sortedBy { abs(minor) }`). Reject unless
    every amount satisfies `|amount − median| × 100 ≤ |median| × amount_tolerance_pct` —
    cross-multiplied, so there is no division and no floating point on a money path (MNY-001).
@@ -60,13 +66,14 @@ interface RecurringEngine {
    the same tolerance: the band is relative to this figure, so a signed median would have measured
    two outflows against the larger expense (a wider band) and two inflows of the same spread against
    the smaller (a narrower one), and a mirror-image ledger would have been judged differently.
-6. `nextDueIsoDate` = last occurrence advanced by `plusWeeks(1)` / `plusMonths(1)` / `plusYears(1)`.
+6. `nextDueIsoDate` = last occurrence advanced by `plusWeeks(1)` / `plusMonths(1)` / `plusYears(1)`,
+   or `plusDays(28)` for the 28-day cycle, whose validity really is a fixed number of days.
    Calendar arithmetic, **not** `plusDays(periodDays)`: 31 Jan + one month is 28 Feb, not 2 March.
 7. `confidenceBps` = `10000 − worstDeviation × 10000 / (tolerance + 1)`, clamped to `0..10000`
    (MNY-002). A perfectly regular series scores 10 000; one at the monthly tolerance edge scores
    2 000.
 
-`Cadence.periodDays` (7 / 30 / 365) is a **match target** for step 4 only. Step 6 is the only place
+`Cadence.periodDays` (7 / 30 / 365 / 28) is a **match target** for step 4 only. Step 6 is the only place
 that projects a date, and it uses `java.time`, which understands short months and leap years.
 
 ## Assumptions & guardrails
@@ -80,16 +87,17 @@ that projects a date, and it uses `java.time`, which understands short months an
   and the UI renders nothing rather than an empty-state apology. A *yearly* series needs two years
   of history before it can fire, so on a real profile it proposes nothing for a long time — that is
   honest, not a bug.
-- **Matching is on the normalised merchant string.** There is no merchant knowledge base and no
-  alias table; `NETFLIX.COM*4471` and `Netflix` are two merchants to this engine until issue 4.1
-  lands `merchant_id`.
+- **Matching is on the normalised merchant string.** There is no merchant knowledge base;
+  `NETFLIX.COM*4471` and `Netflix` are two merchants to this engine until the user renames one.
+  Since 2026-12-20 a rename in the transaction sheet rewrites every row's `merchant` (keeping the
+  original in `merchant_raw`), so a renamed payee's rows group as one series with no engine change.
 - It produces numbers and enums, never prose (P-03) and never orders (P-07).
 
 ## Rules / knowledge consumed
 
 | ID / file | What it provides |
 |-----------|------------------|
-| `RULE-RECUR-DETECT` (`ai/rules/rules-kb.json`) | `min_occurrences: 2`, `amount_tolerance_pct: 5`, `cadence_tolerance_days: {weekly: 2, monthly: 4, yearly: 10}` |
+| `RULE-RECUR-DETECT` (`ai/rules/rules-kb.json`) | `min_occurrences: 2`, `amount_tolerance_pct: 5`, `cadence_tolerance_days: {weekly: 2, monthly: 4, yearly: 10, every_28_days: 1}` |
 
 Mirrored as `RecurringRules` per **ADR-0005** because nothing in the app loads `ai/` yet.
 `RulebookDriftTest` fails the build if the two disagree — verified to bite by tampering with the
@@ -99,7 +107,7 @@ rulebook and watching it go red (2026-08-05).
 
 The proposal card shows the merchant, the median amount, the cadence, and **the dates of the
 occurrences that matched** — the very rows the proposal came from, not a count. `occurrences` holds
-transaction ids precisely so the card can point at them. The cited rule is `RULE-RECUR-DETECT@1.0`.
+transaction ids precisely so the card can point at them. The cited rule is `RULE-RECUR-DETECT@1.1`.
 
 ## Tests
 
@@ -123,3 +131,4 @@ transaction ids precisely so the card can point at them. The cited rule is `RULE
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-08-05 | Initial implementation from SRS §5.3 (FR-TXN-006), issue 3.7. |
+| 1.1 | 2026-12-20 | `EVERY_28_DAYS` for prepaid recharges (RULE-RECUR-DETECT 1.1, tolerance 1 day). A 28-day series used to read as monthly and its next due date drifted 2–3 days a month. A monthly bill keeps its cadence across February because the day of the month does not move. |

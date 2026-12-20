@@ -14,6 +14,7 @@ import com.aicfo.core.model.RuleCitation
  * What: one field per `RULE-RECUR-DETECT` parameter, each carrying the rule id it came from.
  * Result: every number in the detector is attributable to a rulebook row a reviewer can open.
  * Changelog: 2026-08-05 — Created for issue 3.7 from rules-kb.json v1.7.0.
+ *            2026-12-20 — [cycle28ToleranceDays] for the 28-day recharge cycle (rule 1.1).
  *
  * **Injected rather than read, so a test can move a threshold** and assert the engine moves with
  * it — which is also the seam the real loader will use when it lands, with no change to the engine.
@@ -22,7 +23,10 @@ import com.aicfo.core.model.RuleCitation
  *         amount may sit from the series median, as a whole percent (MNY-002 keeps it integer, so
  *         there is no floating-point comparison anywhere in the detector);
  *         [weeklyToleranceDays] / [monthlyToleranceDays] / [yearlyToleranceDays] — how far a gap
- *         between consecutive occurrences may sit from the nominal period, in whole days.
+ *         between consecutive occurrences may sit from the nominal period, in whole days;
+ *         [cycle28ToleranceDays] — the same for the 28-day cycle Indian prepaid recharges run on.
+ *         Kept tight (one day) because 28 also sits inside the monthly tolerance; see
+ *         `DefaultRecurringEngine.classify` for how the two are told apart.
  * Output: an immutable value.
  */
 data class RecurringRules(
@@ -36,6 +40,8 @@ data class RecurringRules(
     val monthlyToleranceDays: Int = 4,
     /** RULE-RECUR-DETECT `cadence_tolerance_days.yearly`. */
     val yearlyToleranceDays: Int = 10,
+    /** RULE-RECUR-DETECT `cadence_tolerance_days.every_28_days`. */
+    val cycle28ToleranceDays: Int = 1,
 ) {
     init {
         // FR-TXN-006 says "≥ 2 similar transactions", and one transaction is not a series under any
@@ -69,11 +75,12 @@ data class RecurringRules(
             Cadence.WEEKLY -> weeklyToleranceDays
             Cadence.MONTHLY -> monthlyToleranceDays
             Cadence.YEARLY -> yearlyToleranceDays
+            Cadence.EVERY_28_DAYS -> cycle28ToleranceDays
         }
 
     companion object {
         /** The rule every proposal cites as its evidence (P-02, AI-ARC-006). */
-        val SERIES_MATCH = RuleCitation("RULE-RECUR-DETECT", "1.0")
+        val SERIES_MATCH = RuleCitation("RULE-RECUR-DETECT", "1.1")
     }
 }
 
@@ -87,6 +94,8 @@ data class RecurringRules(
  * Result: carried on every [RecurringSeries] and mapped to copy by the UI — **never to copy here**,
  *         because `:domain:*` holds no user-visible strings (§21.6).
  * Changelog: 2026-08-05 — Created for issue 3.7.
+ *            2026-12-20 — [EVERY_28_DAYS], the prepaid recharge cycle. Before it, a 28-day
+ *            recharge matched MONTHLY and its next due date drifted two or three days a month.
  *
  * Input:  [periodDays] — the nominal gap in days. Monthly is 30 and yearly 365 on purpose: these
  *         are *match* targets compared against a tolerance, not calendar arithmetic. The actual
@@ -98,6 +107,9 @@ enum class Cadence(val periodDays: Int) {
     WEEKLY(DAYS_IN_WEEK),
     MONTHLY(DAYS_IN_NOMINAL_MONTH),
     YEARLY(DAYS_IN_NOMINAL_YEAR),
+
+    /** A fixed 28-day cycle — the validity most Indian prepaid mobile recharges run on. */
+    EVERY_28_DAYS(DAYS_IN_RECHARGE_CYCLE),
 }
 
 /** The whole of an amount, as the percent a tolerance is bounded by. */
@@ -110,6 +122,9 @@ private const val DAYS_IN_WEEK = 7
 private const val DAYS_IN_NOMINAL_MONTH = 30
 
 private const val DAYS_IN_NOMINAL_YEAR = 365
+
+/** A prepaid recharge's validity. Unlike the month it is exact, so it projects by `plusDays`. */
+private const val DAYS_IN_RECHARGE_CYCLE = 28
 
 /** Two occurrences is the shortest thing FR-TXN-006 calls a series. */
 private const val MIN_SERIES_LENGTH = 2

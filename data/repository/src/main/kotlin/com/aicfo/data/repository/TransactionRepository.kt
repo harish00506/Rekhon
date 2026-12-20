@@ -1247,13 +1247,32 @@ internal class RoomTransactionRepository(
                 val account =
                     database.accountDao().findWithBalance(validated.accountId, today)?.account
                         ?: return@runCatchingToResult null
-                val entity = rowFor(validated, account, stamps)
+                // FR-TXN-005: a payee the user renamed arrives under their name, category and type.
+                val learned = learnedEditFor(validated, account.profileId)
+                val entity = rowFor(learned.draft, account, stamps).copy(merchantRaw = learned.merchantRaw)
                 database.transactionDao().upsert(entity)
                 // No balance write: `account.current_balance_minor` is a cache nothing reads, and the
                 // row just inserted has already moved every derived balance (DB-001, ADR-0007).
                 entity.toTransaction()
             }.flatMapPresent()
         }
+    }
+
+    /**
+     * Looks up the user's last edit of this draft's payee and applies it (FR-TXN-005).
+     * Why:    the lookup is a DAO read, so it lives here; what to do with the answer is the pure
+     *         [withLearnedEdit], tested on its own.
+     * Result: the draft to store and its original spelling. Input: [draft] — validated;
+     *         [profileId] — the account's profile, the one the row will land in.
+     * Output: [LearnedDraft].
+     * Changelog: 2026-12-20 — Created (merchant edit).
+     */
+    private suspend fun learnedEditFor(
+        draft: TransactionDraft,
+        profileId: String,
+    ): LearnedDraft {
+        val learned = merchantKey(draft.merchant)?.let { database.merchantEditDao().learnedEditFor(profileId, it) }
+        return draft.withLearnedEdit(learned)
     }
 
     /**

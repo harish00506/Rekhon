@@ -567,6 +567,20 @@ object RepositoryFactory {
     ): RecurringRepository = RoomRecurringRepository(database, engine, clock, dispatchers, activeProfileId)
 
     /**
+     * Builds the payee editor (FR-TXN-005).
+     * Why:    the whole [database], because one edit spans `transactions` and `recurring_rule` and
+     *         commits as one transaction. No profile flow: the edited row names its own profile.
+     * Result: a [MerchantEditRepository]. Input: [database]; [clock] — the edit instant
+     *         (TIM-001); [dispatchers]. Output: the repository.
+     * Changelog: 2026-12-20 — Created.
+     */
+    fun merchantEdit(
+        database: CfoDatabase,
+        clock: Clock,
+        dispatchers: DispatcherProvider,
+    ): MerchantEditRepository = RoomMerchantEditRepository(database, clock, dispatchers)
+
+    /**
      * Builds the receipt pipeline (issue 3.8, FR-OCR-001..006).
      * Why:    takes the [recognizer], the [engine] and the [images] store rather than constructing
      *         any of them, for the same reason [recurring] does — each is behind its own factory and

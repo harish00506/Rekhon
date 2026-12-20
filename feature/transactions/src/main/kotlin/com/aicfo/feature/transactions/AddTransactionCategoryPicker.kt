@@ -50,7 +50,6 @@ import com.aicfo.core.model.Category
  *            2026-08-10 — Issue 4.2: the suggestion line under the chips.
  *            2026-12-11 — Chips became a tile grid; tiles gained category pictures.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CategoryPicker(
     uiState: AddTransactionUiState,
@@ -59,18 +58,40 @@ internal fun CategoryPicker(
     if (!uiState.hasCategories) return
     Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
         Text(text = stringResource(R.string.add_txn_category), style = MaterialTheme.typography.titleSmall)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-        ) {
-            uiState.categories.forEach { category ->
-                val selected = category.id == uiState.selectedCategoryId
-                CategoryTile(category = category, selected = selected) {
-                    onEvent(AddTransactionEvent.CategorySelected(if (selected) null else category.id))
-                }
-            }
-        }
+        CategoryTileGrid(
+            categories = uiState.categories,
+            selectedId = uiState.selectedCategoryId,
+            onSelect = { id -> onEvent(AddTransactionEvent.CategorySelected(id)) },
+        )
         SuggestionNote(uiState.suggestion, onEvent)
+    }
+}
+
+/**
+ * The category tiles, wrapped to the width available, one of them optionally selected.
+ * Why:    the add screen and the edit sheet (FR-TXN-005) pick a category the same way, so the
+ *         tiles are drawn once. Tapping the selected tile clears it.
+ * Result: the composition.
+ * Input:  [categories] — in the order to show; [selectedId] — the chosen id, or `null`;
+ *         [onSelect] — called with the tapped id, or `null` when the selected tile is tapped again.
+ * Output: none.
+ * Changelog: 2026-12-20 — Extracted from [CategoryPicker] for the edit sheet.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CategoryTileGrid(
+    categories: List<Category>,
+    selectedId: String?,
+    onSelect: (String?) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+    ) {
+        categories.forEach { category ->
+            val selected = category.id == selectedId
+            CategoryTile(category = category, selected = selected) { onSelect(if (selected) null else category.id) }
+        }
     }
 }
 

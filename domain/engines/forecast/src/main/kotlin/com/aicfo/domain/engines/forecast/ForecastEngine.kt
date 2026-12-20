@@ -101,11 +101,18 @@ data class Commitment(
     val source: ItemSource,
 )
 
-/** How often a [Commitment] repeats; the values `recurring_rule.cadence` stores. */
+/**
+ * How often a [Commitment] repeats; the values `recurring_rule.cadence` stores.
+ * Changelog: 2026-12-20 — [EVERY_28_DAYS], so a confirmed 28-day recharge rule projects on its
+ *            own cycle instead of being dropped by `ForecastRepository`'s name lookup.
+ */
 enum class Cadence {
     WEEKLY,
     MONTHLY,
     YEARLY,
+
+    /** A prepaid recharge's fixed 28-day validity (RULE-RECUR-DETECT 1.1). */
+    EVERY_28_DAYS,
 }
 
 /**

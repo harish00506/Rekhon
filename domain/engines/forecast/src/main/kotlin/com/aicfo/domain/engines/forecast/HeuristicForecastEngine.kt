@@ -111,6 +111,7 @@ internal class HeuristicForecastEngine : ForecastEngine {
                     Cadence.WEEKLY -> commitment.nextDue.plusWeeks(k)
                     Cadence.MONTHLY -> commitment.nextDue.plusMonths(k)
                     Cadence.YEARLY -> commitment.nextDue.plusYears(k)
+                    Cadence.EVERY_28_DAYS -> commitment.nextDue.plusDays(k * RECHARGE_CYCLE_DAYS)
                 }
             }
             .takeWhile { it <= end }
@@ -446,3 +447,6 @@ private fun ratio(
 ): BigDecimal = if (whole.signum() == 0 || part.signum() == 0) BigDecimal.ONE else part.divide(whole, MATH)
 
 private const val FULL_BPS_LONG = 10_000L
+
+/** A prepaid recharge's validity in days. Exact, unlike a month, so it projects by `plusDays`. */
+private const val RECHARGE_CYCLE_DAYS = 28L

@@ -64,6 +64,7 @@ class RulebookDriftTest {
         assertEquals(rules.weeklyToleranceDays, tolerances.intParam("weekly"))
         assertEquals(rules.monthlyToleranceDays, tolerances.intParam("monthly"))
         assertEquals(rules.yearlyToleranceDays, tolerances.intParam("yearly"))
+        assertEquals(rules.cycle28ToleranceDays, tolerances.intParam("every_28_days"))
     }
 
     /**

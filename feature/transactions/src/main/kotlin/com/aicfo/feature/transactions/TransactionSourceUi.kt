@@ -27,9 +27,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountText
+import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
-import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.Transaction
 import com.aicfo.domain.engines.nature.NatureVerdict
 
@@ -116,6 +116,7 @@ internal fun SourceFilterRow(
 internal fun TransactionDetailSheet(
     uiState: TransactionsUiState,
     onEvent: (TransactionsEvent) -> Unit,
+    onEdit: (Transaction) -> Unit = {},
 ) {
     val transaction = uiState.detail ?: return
 
@@ -128,9 +129,9 @@ internal fun TransactionDetailSheet(
             accountNames = uiState.accountNames,
             receipt = uiState.detailReceipt,
             nature = uiState.detailNature,
-            onDeleteReceipt = { id -> onEvent(TransactionsEvent.ReceiptDeleted(id)) },
-            onOverrideNature = { chosen -> onEvent(TransactionsEvent.NatureOverridden(chosen)) },
+            onEvent = onEvent,
             onClose = { onEvent(TransactionsEvent.DetailDismissed) },
+            onEdit = { onEdit(transaction) },
         )
     }
 }
@@ -146,12 +147,14 @@ internal fun TransactionDetailSheet(
  *         Optional fields are omitted rather than rendered empty (FR-TXN-001 makes every field but
  *         the amount optional), so the sheet is as short as the row is simple.
  * Result: the composition. Input: [transaction]; [accountNames] — id → display name; [receipt] —
- *         the decrypted image, or `null` for a row that has none (issue 3.8); [onDeleteReceipt] —
- *         FR-OCR-005's delete, defaulted to a no-op so a preview or a screenshot test needs neither;
- *         [onClose].
+ *         the decrypted image, or `null` for a row that has none (issue 3.8); [onEvent] — the
+ *         receipt delete (FR-OCR-005) and the nature override go up as screen events, defaulted to a
+ *         no-op so a preview or a screenshot test needs none; [onClose]; [onEdit] — FR-TXN-005.
  * Output: none.
  * Changelog: 2026-08-03 — Created for issue 3.5.
  *            2026-08-06 — Issue 3.8: the receipt, and the action that deletes it (FR-OCR-005).
+ *            2026-12-20 — FR-TXN-005: the Edit button, the sheet's one filled action; the receipt
+ *            and nature callbacks folded into [onEvent] to stay within seven parameters (Sonar S107).
  */
 @Suppress("LongParameterList")
 @Composable
@@ -161,8 +164,8 @@ internal fun TransactionDetailContent(
     onClose: () -> Unit,
     receipt: ReceiptImage? = null,
     nature: NatureVerdict? = null,
-    onDeleteReceipt: (String) -> Unit = {},
-    onOverrideNature: (CategoryNature?) -> Unit = {},
+    onEvent: (TransactionsEvent) -> Unit = {},
+    onEdit: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -200,10 +203,16 @@ internal fun TransactionDetailContent(
 
         // Issue 4.3: §8.3's "what did this money become?", above the receipt because it is a
         // property of the transaction rather than an attachment to it.
-        NatureSection(verdict = nature, onOverride = onOverrideNature)
+        NatureSection(verdict = nature, onOverride = { chosen -> onEvent(TransactionsEvent.NatureOverridden(chosen)) })
 
-        ReceiptSection(receipt = receipt, onDelete = onDeleteReceipt)
+        ReceiptSection(receipt = receipt, onDelete = { id -> onEvent(TransactionsEvent.ReceiptDeleted(id)) })
 
+        // FR-TXN-005: the one filled button — renaming a bank's spelling is why most people open this.
+        CfoButton(
+            text = stringResource(R.string.transactions_detail_edit),
+            onClick = onEdit,
+            modifier = Modifier.fillMaxWidth(),
+        )
         CfoSecondaryButton(text = stringResource(R.string.transactions_detail_close), onClick = onClose)
     }
 }

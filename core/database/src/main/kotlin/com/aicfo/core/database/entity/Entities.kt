@@ -401,6 +401,19 @@ data class TransactionEntity(
      */
     @ColumnInfo(name = "import_batch_id")
     val importBatchId: String? = null,
+    /**
+     * The payee name this row arrived with, kept once the user edits the name, category or type
+     * (schema 34, FR-TXN-005).
+     *
+     * Null until the first edit, then never overwritten: a second rename ("Claude" → "Anthropic")
+     * keeps the first spelling ("playstore@ybl"), because the bank's spelling is what the next SMS
+     * will carry. `MerchantEditRepository` reads it to give a new import the user's name, category
+     * and type, so the rename is learned from the ledger itself rather than a separate alias table.
+     *
+     * Changelog: 2026-12-20 — Created (merchant edit, schema 34).
+     */
+    @ColumnInfo(name = "merchant_raw")
+    val merchantRaw: String? = null,
 )
 
 /**

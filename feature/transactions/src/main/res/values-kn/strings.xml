@@ -212,4 +212,18 @@
         <item quantity="one">ಪರಿಶೀಲಿಸಲು %d ಕರಡು ಉಳಿದಿದೆ.</item>
         <item quantity="other">ಪರಿಶೀಲಿಸಲು %d ಕರಡುಗಳು ಉಳಿದಿವೆ.</item>
     </plurals>
+
+    <!-- FR-TXN-005: editing a payee (2026-12-20). -->
+    <string name="transactions_detail_edit">ಹೆಸರು, ವರ್ಗ ಅಥವಾ ಪ್ರಕಾರ ಬದಲಿಸಿ</string>
+    <string name="transactions_edit_title">ವಹಿವಾಟು ಬದಲಿಸಿ</string>
+    <string name="transactions_edit_name">ಹೆಸರು</string>
+    <string name="transactions_edit_category">ವರ್ಗ</string>
+    <string name="transactions_edit_type">ಪ್ರಕಾರ</string>
+    <string name="transactions_edit_type_note">ಪ್ರಕಾರ ಬದಲಿಸಿದರೆ ನಿಮ್ಮ ಬ್ಯಾಲೆನ್ಸ್ ಬದಲಾಗುತ್ತದೆ: ಖರ್ಚು ಆದಾಯವಾಗುತ್ತದೆ, ಅಥವಾ ಹಿಮ್ಮುಖವಾಗಿ.</string>
+    <string name="transactions_edit_scope_single">“%1$s” ನಿಂದ ಬರುವ SMS ಗಳೂ ಇದೇ ಹೆಸರಿನಲ್ಲಿ ಬರುತ್ತವೆ.</string>
+    <string name="transactions_cadence_every_28_days">ಪ್ರತಿ 28 ದಿನಗಳಿಗೆ</string>
+    <plurals name="transactions_edit_scope">
+        <item quantity="one">“%2$s” ನ ಇನ್ನೂ %1$d ವಹಿವಾಟು, ಅದರ ನಿಯಮಿತ ಪಾವತಿ ಮತ್ತು ಮುಂದಿನ SMS ಗಳೂ ಬದಲಾಗುತ್ತವೆ.</item>
+        <item quantity="other">“%2$s” ನ ಇನ್ನೂ %1$d ವಹಿವಾಟುಗಳು, ಅವುಗಳ ನಿಯಮಿತ ಪಾವತಿ ಮತ್ತು ಮುಂದಿನ SMS ಗಳೂ ಬದಲಾಗುತ್ತವೆ.</item>
+    </plurals>
 </resources>
