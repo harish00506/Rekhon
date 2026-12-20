@@ -23,8 +23,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoSegmentedTabs
+import com.aicfo.core.designsystem.component.maskedWholeAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.model.Money
 import com.aicfo.core.model.TransactionType
+import kotlin.math.abs
 
 /**
  * The edit sheet: rename a payee and give it a category and a type (FR-TXN-005).
@@ -88,6 +91,7 @@ internal fun EditTransactionContent(
         ScopeLine(uiState)
         TypeRow(uiState, onEvent)
         CategoryRow(uiState, onEvent)
+        PlanRow(uiState, onEvent)
         SaveActions(uiState, onEvent)
     }
 }
@@ -187,6 +191,41 @@ private fun CategoryRow(
             categories = uiState.categories,
             selectedId = uiState.categoryId,
             onSelect = { id -> onEvent(EditTransactionEvent.CategoryPicked(id)) },
+        )
+    }
+}
+
+/**
+ * The recharge plan field, with a line saying which rows it reaches.
+ * Why:    one payee can carry several recurring costs (Jio's 28- and 84-day plans, and add-ons).
+ *         The detector splits them by price on its own; this field is the user's override, and it
+ *         reaches every row of the payee at this exact amount, which the help line says before Save.
+ *         The amount goes through `maskedWholeAmount`, so it honours Hide amounts.
+ * Result: the row, or nothing for a transfer. Input: [uiState]; [onEvent]. Output: none.
+ * Changelog: 2026-12-20 — Created.
+ */
+@Composable
+private fun PlanRow(
+    uiState: EditTransactionUiState,
+    onEvent: (EditTransactionEvent) -> Unit,
+) {
+    val transaction = uiState.transaction?.takeIf { uiState.planEditable } ?: return
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
+        OutlinedTextField(
+            value = uiState.plan,
+            onValueChange = { onEvent(EditTransactionEvent.PlanChanged(it)) },
+            label = { Text(stringResource(R.string.transactions_edit_plan)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text =
+                stringResource(
+                    R.string.transactions_edit_plan_help,
+                    maskedWholeAmount(Money(abs(transaction.amount.minor))),
+                ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

@@ -429,9 +429,16 @@
     <string name="transactions_edit_type">Type</string>
     <string name="transactions_edit_type_note">Changing the type moves your balance: money out becomes money in, or the other way round.</string>
     <string name="transactions_edit_scope_single">Future SMS from “%1$s” will arrive under this name too.</string>
-    <string name="transactions_cadence_every_28_days">Every 28 days</string>
     <plurals name="transactions_edit_scope">
         <item quantity="one">Also changes %1$d other transaction from “%2$s”, its recurring payment, and future SMS from it.</item>
         <item quantity="other">Also changes %1$d other transactions from “%2$s”, their recurring payment, and future SMS from it.</item>
     </plurals>
+    <!-- 2026-12-20: recharge plans and any N-day cycle (RULE-RECUR-DETECT 1.2). -->
+    <string name="transactions_cadence_fixed_cycle">On a fixed cycle</string>
+    <plurals name="transactions_cadence_every_n_days">
+        <item quantity="one">Every %d day</item>
+        <item quantity="other">Every %d days</item>
+    </plurals>
+    <string name="transactions_edit_plan">Recharge plan (optional)</string>
+    <string name="transactions_edit_plan_help">Other recharges from this payee at %1$s are tagged too, and tracked as their own recurring payment.</string>
 </resources>

@@ -10,7 +10,10 @@ import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.RecurringRuleEntity
 import com.aicfo.core.database.entity.TransactionEntity
+import com.aicfo.core.model.Money
 import com.aicfo.core.model.TransactionType
+import com.aicfo.domain.engines.recurring.PLAN_SEPARATOR
+import com.aicfo.domain.engines.recurring.sameTierAs
 import kotlinx.coroutines.withContext
 
 /**
@@ -59,14 +62,18 @@ interface MerchantEditRepository {
  * Input:  [transactionId] — the tapped row, whose current name decides which rows match;
  *         [name] — the name to show, trimmed by the repository; [categoryId] — a new category, or
  *         `null` to leave each row's own; [type] — [TransactionType.EXPENSE] or
- *         [TransactionType.INCOME], or `null` to leave it. A transfer type is refused.
+ *         [TransactionType.INCOME], or `null` to leave it. A transfer type is refused;
+ *         [plan] — a recharge plan to tag this row and every row of the payee at the same amount
+ *         with, `""` to clear the tag, or `null` to leave it (schema 35).
  * Output: an immutable value.
+ * Changelog: 2026-12-20 — [plan].
  */
 data class MerchantEdit(
     val transactionId: String,
     val name: String,
     val categoryId: String? = null,
     val type: TransactionType? = null,
+    val plan: String? = null,
 )
 
 /**
@@ -146,7 +153,36 @@ internal class RoomMerchantEditRepository(
         edit.categoryId?.let { dao.recategoriseMerchant(row.profileId, newKey, it, now) }
         edit.type?.let { dao.retypeMerchant(row.profileId, newKey, it.storedValue, now) }
         if (oldKey != null) renameRecurringRules(row.profileId, oldKey, edit, now)
+        edit.plan?.let { plan -> tagPlan(row.id, edit.name, plan.trim().ifEmpty { null }, now) }
         return renamed
+    }
+
+    /**
+     * Tags every row of the payee at the edited row's amount with a recharge plan, or clears it.
+     * Why:    the amount is re-read after the type change, which may have flipped its sign. A rule
+     *         the user already confirmed for that price tier moves to the plan's name, or the tier
+     *         rule and the new plan's proposal would both count in the forecast.
+     * Result: none. Input: [rowId]; [name] — the payee as stored; [plan] — the tag, or `null` to
+     *         clear; [now]. Output: none.
+     */
+    private suspend fun tagPlan(
+        rowId: String,
+        name: String,
+        plan: String?,
+        now: Long,
+    ) {
+        val row = database.transactionDao().findById(rowId) ?: return
+        val key = merchantKey(name) ?: return
+        val dao = database.merchantEditDao()
+        dao.tagPlan(row.profileId, key, row.amountMinor, plan, now)
+        if (plan == null) return
+        val tierRules =
+            dao.recurringRulesNamed(row.profileId, key).filter { rule ->
+                merchantKey(rule.name) == key && Money(row.amountMinor).sameTierAs(Money(rule.amountMinor))
+            }
+        if (tierRules.isEmpty()) return
+        tierRules.forEach { dao.deleteRecurringRule(it.id) }
+        dao.upsertRecurringRules(tierRules.map { it.taggedAs("$name$PLAN_SEPARATOR$plan", now) })
     }
 
     /**
@@ -186,13 +222,31 @@ internal class RoomMerchantEditRepository(
 internal fun RecurringRuleEntity.renamedTo(
     edit: MerchantEdit,
     now: Long,
-): RecurringRuleEntity =
-    copy(
-        id = recurringRuleId(profileId, edit.name),
-        name = edit.name,
+): RecurringRuleEntity {
+    // A tagged plan's rule is "payee · plan": the payee changes, the plan stays.
+    val current = name.orEmpty()
+    val planSuffix = current.indexOf(PLAN_SEPARATOR).takeIf { it >= 0 }?.let { current.substring(it) }.orEmpty()
+    val newName = edit.name + planSuffix
+    return copy(
+        id = recurringRuleId(profileId, newName, Money(amountMinor).takeIf { planSuffix.isEmpty() }),
+        name = newName,
         categoryId = edit.categoryId ?: categoryId,
         updatedAtUtcMillis = now,
     )
+}
+
+/**
+ * This price-tier rule as a tagged plan's rule.
+ * Why:    keyed by the plan's name alone, as a tagged series is, so the detector's proposal for the
+ *         plan is already answered.
+ * Result: the rule to write. Input: the receiver; [label] — "payee · plan"; [now].
+ * Output: [RecurringRuleEntity].
+ * Changelog: 2026-12-20 — Created.
+ */
+internal fun RecurringRuleEntity.taggedAs(
+    label: String,
+    now: Long,
+): RecurringRuleEntity = copy(id = recurringRuleId(profileId, label), name = label, updatedAtUtcMillis = now)
 
 /**
  * The key a payee name is matched on everywhere: trimmed and lower-cased.

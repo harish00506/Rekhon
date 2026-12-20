@@ -414,6 +414,18 @@ data class TransactionEntity(
      */
     @ColumnInfo(name = "merchant_raw")
     val merchantRaw: String? = null,
+    /**
+     * The recharge plan the user tagged this row with ("₹299 · 28 days"), or null (schema 35,
+     * FR-TXN-006).
+     *
+     * One payee can carry several recurring costs — Jio's 28-day and 84-day plans, and data add-ons
+     * between them. The detector splits a payee into price tiers on its own; this tag is the user's
+     * override, so a plan stays one series through a price rise.
+     *
+     * Changelog: 2026-12-20 — Created.
+     */
+    @ColumnInfo(name = "recurring_plan")
+    val recurringPlan: String? = null,
 )
 
 /**

@@ -100,7 +100,7 @@ data class InterviewRules(
             )
 
         /** The rulebook file these values were copied from, as `_meta.version`. */
-        const val RULEBOOK_VERSION = "1.26.0" // RULE-RECUR-DETECT 1.1 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.27.0" // RULE-RECUR-DETECT 1.2 raised it; no row mirrored here changed.
 
         /** `RULE-PAI-LADDER` — how many questions a wish is worth. */
         val LADDER = RuleCitation("RULE-PAI-LADDER", "1.0")

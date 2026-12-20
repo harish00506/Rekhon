@@ -20,6 +20,7 @@ import org.junit.Test
  *       where a fixed height would clip the meaning line, which is the line the sheet exists for.
  * Result: a change to the sheet's layout shows up as a baseline diff in `verifyPaparazziDebug`.
  * Changelog: 2026-12-20 — Created. Demo data only.
+ *            2026-12-20 — With a recharge plan typed in.
  * Input: none. Output: PNG baselines.
  */
 class EditTransactionScreenshotTest {
@@ -85,6 +86,7 @@ class EditTransactionScreenshotTest {
                         Category("category:dining", "Dining out", CategoryNature.WANT),
                     ),
                 sameNameCount = 4,
+                plan = "Unlimited 28d",
             )
     }
 }

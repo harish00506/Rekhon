@@ -21,6 +21,7 @@ import com.aicfo.domain.engines.forecast.ForecastInput
 import com.aicfo.domain.engines.forecast.ForecastRules
 import com.aicfo.domain.engines.forecast.ItemSource
 import com.aicfo.domain.engines.forecast.ScheduledItem
+import com.aicfo.domain.engines.recurring.CadenceCode
 import com.aicfo.domain.engines.seasonality.CategoryMonthSpend
 import com.aicfo.domain.engines.seasonality.CategorySpend
 import com.aicfo.domain.engines.seasonality.SeasonalityEngine
@@ -325,13 +326,16 @@ internal class RoomForecastRepository(
      * Result: the commitment. Input: [rule]. Output: `Commitment?`.
      */
     private fun commitmentOf(rule: RecurringRuleEntity): Commitment? {
-        val cadence = Cadence.entries.firstOrNull { it.name.equals(rule.cadence, ignoreCase = true) } ?: return null
+        // 2026-12-20: through the detector's own code table, so `every_84_days` is read, not dropped.
+        val (detected, everyDays) = CadenceCode.decode(rule.cadence) ?: return null
+        val cadence = Cadence.entries.firstOrNull { it.name == detected.name } ?: return null
         return Commitment(
             label = rule.name,
             amount = Money(rule.amountMinor),
             cadence = cadence,
             nextDue = LocalDate.parse(rule.nextDueIsoDate),
             source = ItemSource.RECURRING_RULE,
+            everyDays = everyDays,
         )
     }
 

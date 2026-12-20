@@ -766,7 +766,7 @@ interface TransactionDao {
      * Output: `Flow<List<RecurringCandidateRow>>`.
      */
     @Query(
-        "SELECT id, merchant, amount_minor, booked_on_iso_date FROM transactions " +
+        "SELECT id, merchant, amount_minor, booked_on_iso_date, recurring_plan FROM transactions " +
             "WHERE profile_id = :profileId AND deleted_at_utc_millis IS NULL " +
             "AND merchant IS NOT NULL AND TRIM(merchant) <> '' AND transfer_id IS NULL " +
             "AND booked_on_iso_date >= :fromIsoDate AND booked_on_iso_date <= :toIsoDate " +
@@ -1459,6 +1459,18 @@ data class DayTotalRow(
 )
 
 /**
+ * One decided recurring rule, as the detector's exclusion reads it (FR-TXN-006, 2026-12-20).
+ * Why:  the name and the amount, because one payee can now hold several series told apart by price.
+ * Result: compared against each proposal's label and amount by `RecurringRepository`.
+ * Changelog: 2026-12-20 — Created.
+ * Input: [name] — trimmed and lower-cased; [amountMinor] — the rule's signed paise. Output: a projection.
+ */
+data class DecidedRuleRow(
+    @ColumnInfo(name = "name") val name: String,
+    @ColumnInfo(name = "amountMinor") val amountMinor: Long,
+)
+
+/**
  * One transaction as the recurring detector sees it (issue 3.7; FR-TXN-006).
  *
  * Why:  four columns, not a whole [TransactionEntity]. The detector matches on merchant, amount and
@@ -1478,6 +1490,8 @@ data class RecurringCandidateRow(
     @ColumnInfo(name = "merchant") val merchant: String?,
     @ColumnInfo(name = "amount_minor") val amountMinor: Long,
     @ColumnInfo(name = "booked_on_iso_date") val bookedOnIsoDate: String,
+    /** The tagged recharge plan, or null (schema 35): the detector's override for price tiers. */
+    @ColumnInfo(name = "recurring_plan") val recurringPlan: String? = null,
 )
 
 /**
@@ -2204,6 +2218,21 @@ interface RecurringRuleDao {
      */
     @Query("SELECT DISTINCT LOWER(name) FROM recurring_rule WHERE profile_id = :profileId AND name IS NOT NULL")
     fun observeDecidedNames(profileId: String): Flow<List<String>>
+
+    /**
+     * Observes every decided rule's name **and amount** (FR-TXN-006, 2026-12-20).
+     *
+     * Why:    one payee can now have several series — Jio's ₹299 and ₹719 plans. Matching on the
+     *         name alone, answering one would hide the other; the amount tells the tiers apart. The
+     *         same "no filter at all" reasoning as [observeDecidedNames] applies.
+     * Result: one row per rule, name trimmed and lower-cased.
+     * Input:  [profileId]. Output: `Flow<List<DecidedRuleRow>>`.
+     */
+    @Query(
+        "SELECT LOWER(TRIM(name)) AS name, amount_minor AS amountMinor FROM recurring_rule " +
+            "WHERE profile_id = :profileId AND name IS NOT NULL",
+    )
+    fun observeDecidedRules(profileId: String): Flow<List<DecidedRuleRow>>
 
     /**
      * Records that the user rejected a proposed series (issue 3.7; FR-TXN-006).

@@ -63,7 +63,7 @@ data class SafeToSpendRules(
          * change** and its own version stayed at 1.0. `_meta.version` describes the file, not this
          * row, so every typed mirror restates it whenever any rule is added.
          */
-        const val RULEBOOK_VERSION = "1.26.0" // RULE-RECUR-DETECT 1.1 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.27.0" // RULE-RECUR-DETECT 1.2 raised it; no row mirrored here changed.
 
         /**
          * `RULE-STS.income_basis` — the envelope total, falling back to the ledger's actual income.

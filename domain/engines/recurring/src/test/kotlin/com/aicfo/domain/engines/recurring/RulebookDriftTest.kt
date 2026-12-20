@@ -64,7 +64,18 @@ class RulebookDriftTest {
         assertEquals(rules.weeklyToleranceDays, tolerances.intParam("weekly"))
         assertEquals(rules.monthlyToleranceDays, tolerances.intParam("monthly"))
         assertEquals(rules.yearlyToleranceDays, tolerances.intParam("yearly"))
-        assertEquals(rules.cycle28ToleranceDays, tolerances.intParam("every_28_days"))
+    }
+
+    /** The steady-cycle thresholds match RULE-RECUR-DETECT 1.2's `fixed_cycle`. */
+    @Test
+    fun `the fixed-cycle thresholds match RULE-RECUR-DETECT`() {
+        val rules = RecurringRules()
+        val cycle = ruleBlock(RULE_ID).substringAfter("\"fixed_cycle\"")
+
+        assertEquals(rules.fixedCycleToleranceDays, cycle.intParam("tolerance_days"))
+        assertEquals(rules.fixedCycleMinGaps, cycle.intParam("min_gaps"))
+        assertEquals(rules.fixedCycleMinDays, cycle.intParam("min_days"))
+        assertEquals(rules.fixedCycleMaxDays, cycle.intParam("max_days"))
     }
 
     /**

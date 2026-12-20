@@ -271,6 +271,8 @@ data class Transaction(
      * `docs/adr/0010-future-dated-posting.md`.
      */
     val postedAtUtcMillis: Long? = null,
+    /** The recharge plan the user tagged this row with, or null (schema 35, FR-TXN-006). */
+    val recurringPlan: String? = null,
 ) {
     /** Whether this transaction's amount is attributed across more than one category. */
     val isSplit: Boolean get() = splits.isNotEmpty()

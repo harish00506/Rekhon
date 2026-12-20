@@ -1752,6 +1752,24 @@ internal object Migrations {
             }
         }
 
+    /**
+     * 34 → 35: `transactions.recurring_plan`, the recharge plan a row was tagged with (FR-TXN-006).
+     *
+     * Why:  one payee can carry several recurring costs (a 28-day and an 84-day plan, and add-ons in
+     *       between). The detector splits them by price on its own; the tag lets the user say which
+     *       rows are one plan when the price changes.
+     * Result: the column exists. Nullable with no default: no row was tagged before this version.
+     *       Additive only, so DB-003 holds.
+     * Input:  [db]. Output: none.
+     * Changelog: 2026-12-20 — Created.
+     */
+    val MIGRATION_34_35 =
+        object : Migration(VERSION_34, VERSION_35) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `transactions` ADD COLUMN `recurring_plan` TEXT")
+            }
+        }
+
     /** Every migration, in order, for `CfoDatabaseFactory` to register. */
     val ALL: Array<Migration> =
         arrayOf(
@@ -1788,6 +1806,7 @@ internal object Migrations {
             MIGRATION_31_32,
             MIGRATION_32_33,
             MIGRATION_33_34,
+            MIGRATION_34_35,
         )
 
     /** `appliance`'s columns (issue 13.2). Mirrors `ApplianceEntity`. */
@@ -1991,6 +2010,9 @@ internal object Migrations {
 
     /** Schema 34: `transactions.merchant_raw` (merchant edit). */
     private const val VERSION_34 = 34
+
+    /** Schema 35: `transactions.recurring_plan` (recharge plans). */
+    private const val VERSION_35 = 35
 
     /**
      * `wishlist_item`'s columns (issue 10.2).

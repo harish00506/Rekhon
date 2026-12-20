@@ -221,9 +221,16 @@
     <string name="transactions_edit_type">இனம்</string>
     <string name="transactions_edit_type_note">இனத்தை மாற்றினால் உங்கள் இருப்பு மாறும்: செலவு வருமானமாகும், அல்லது நேர்மாறாக.</string>
     <string name="transactions_edit_scope_single">“%1$s” இலிருந்து வரும் SMS களும் இதே பெயரில் வரும்.</string>
-    <string name="transactions_cadence_every_28_days">ஒவ்வொரு 28 நாளும்</string>
     <plurals name="transactions_edit_scope">
         <item quantity="one">“%2$s” இன் மேலும் %1$d பரிவர்த்தனை, அதன் தொடர் கட்டணம், வரும் SMS களும் மாறும்.</item>
         <item quantity="other">“%2$s” இன் மேலும் %1$d பரிவர்த்தனைகள், அவற்றின் தொடர் கட்டணம், வரும் SMS களும் மாறும்.</item>
     </plurals>
+    <!-- 2026-12-20: recharge plans and any N-day cycle (RULE-RECUR-DETECT 1.2). -->
+    <string name="transactions_cadence_fixed_cycle">நிலையான சுழற்சியில்</string>
+    <plurals name="transactions_cadence_every_n_days">
+        <item quantity="one">ஒவ்வொரு %d நாளும்</item>
+        <item quantity="other">ஒவ்வொரு %d நாட்களும்</item>
+    </plurals>
+    <string name="transactions_edit_plan">ரீசார்ஜ் திட்டம் (விருப்பம்)</string>
+    <string name="transactions_edit_plan_help">இந்த பெறுநரின் %1$s ரீசார்ஜ்களும் இந்தத் திட்டத்தில் சேரும், தனி தொடர் கட்டணமாகக் கண்காணிக்கப்படும்.</string>
 </resources>

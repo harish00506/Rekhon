@@ -138,17 +138,58 @@ interface MerchantEditDao {
      * Why:    a confirmed "playstore@ybl, monthly" rule must become "Claude, monthly", and a
      *         dismissed one must stay dismissed under the new name, or the detector would propose
      *         it again the moment the transactions were renamed.
+     *         A rule for a tagged plan is named "payee · plan" (schema 35), so it matches too.
      * Result: the rules, in id order. Input: [profileId]; [merchantKey]. Output: the rows.
      */
     @Query(
         "SELECT * FROM recurring_rule WHERE profile_id = :profileId " +
             "AND deleted_at_utc_millis IS NULL AND name IS NOT NULL " +
-            "AND LOWER(TRIM(name)) = :merchantKey ORDER BY id",
+            "AND (LOWER(TRIM(name)) = :merchantKey OR LOWER(TRIM(name)) LIKE :merchantKey || ' · %') " +
+            "ORDER BY id",
     )
     suspend fun recurringRulesNamed(
         profileId: String,
         merchantKey: String,
     ): List<RecurringRuleEntity>
+
+    /**
+     * Tags, or untags, every live row of a payee at one exact amount with a recharge plan.
+     * Why:    the user tags one ₹299 Jio recharge and means the ₹299 plan, so every ₹299 Jio row gets
+     *         it; the ₹719 rows and the ₹19 add-ons do not. Transfers are left alone.
+     * Result: rows changed. Input: [profileId]; [merchantKey]; [amountMinor] — signed paise, exact;
+     *         [plan] — the tag, or null to clear it; [nowUtcMillis]. Output: [Int].
+     */
+    @Query(
+        "UPDATE transactions SET recurring_plan = :plan, updated_at_utc_millis = :nowUtcMillis " +
+            "WHERE profile_id = :profileId AND deleted_at_utc_millis IS NULL " +
+            "AND merchant IS NOT NULL AND LOWER(TRIM(merchant)) = :merchantKey " +
+            "AND amount_minor = :amountMinor AND transfer_id IS NULL",
+    )
+    suspend fun tagPlan(
+        profileId: String,
+        merchantKey: String,
+        amountMinor: Long,
+        plan: String?,
+        nowUtcMillis: Long,
+    ): Int
+
+    /**
+     * The plan the user last gave this payee at this exact amount, for a new import.
+     * Why:    the next ₹299 SMS from Jio should arrive already tagged with the ₹299 plan.
+     * Result: the plan, or null. Input: [profileId]; [merchantKey] — the payee's name as it will be
+     *         stored, trimmed and lower-cased; [amountMinor] — signed paise. Output: [String]?.
+     */
+    @Query(
+        "SELECT recurring_plan FROM transactions WHERE profile_id = :profileId " +
+            "AND deleted_at_utc_millis IS NULL AND recurring_plan IS NOT NULL " +
+            "AND merchant IS NOT NULL AND LOWER(TRIM(merchant)) = :merchantKey " +
+            "AND amount_minor = :amountMinor ORDER BY updated_at_utc_millis DESC, id LIMIT 1",
+    )
+    suspend fun planFor(
+        profileId: String,
+        merchantKey: String,
+        amountMinor: Long,
+    ): String?
 
     /**
      * Removes a recurring rule whose id was derived from the old name.

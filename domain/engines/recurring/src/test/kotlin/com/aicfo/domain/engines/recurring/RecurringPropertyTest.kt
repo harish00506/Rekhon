@@ -107,7 +107,9 @@ class RecurringPropertyTest {
 
     @Test
     fun `every cadence has a tolerance and they are all under their own period`() {
-        Cadence.entries.forEach { cadence ->
+        // The N-day cycle has no period of its own; its tolerance is checked against min_days.
+        assertTrue(rules.fixedCycleToleranceDays < rules.fixedCycleMinDays)
+        RecurringRules.CALENDAR.forEach { cadence ->
             val tolerance = rules.toleranceDaysFor(cadence)
 
             assertTrue(

@@ -64,6 +64,12 @@ data class RecurringCandidate(
     val merchant: String,
     val amount: Money,
     val bookedOn: String,
+    /**
+     * The plan the user tagged this row with ("₹299 · 28 days"), or `null` (2026-12-20). Rows of one
+     * payee with the same plan form one series whatever their amounts; untagged rows are split into
+     * price tiers.
+     */
+    val plan: String? = null,
 )
 
 /**
@@ -117,7 +123,64 @@ data class RecurringSeries(
     val nextDueIsoDate: String,
     val occurrences: List<RecurringOccurrence>,
     val provenance: EngineProvenance,
-)
+    /** The steady gap in days when [cadence] is [Cadence.EVERY_N_DAYS], else `null` (2026-12-20). */
+    val everyDays: Int? = null,
+    /** The plan the occurrences were tagged with, or `null` for an automatic price tier (2026-12-20). */
+    val plan: String? = null,
+) {
+    /**
+     * What the series is called on its card and in its recurring rule: the payee, plus the plan when
+     * the user tagged one ("Jio · ₹299 plan"). User data, not copy, so it may live in the domain.
+     */
+    val label: String get() = plan?.let { "$merchant$PLAN_SEPARATOR$it" } ?: merchant
+
+    /** The stored cadence code: `weekly`, `monthly`, `yearly` or `every_<n>_days` (see [CadenceCode]). */
+    val cadenceCode: String get() = CadenceCode.encode(cadence, everyDays)
+}
+
+/** Between a payee and its plan in a [RecurringSeries.label] and a recurring rule's name. */
+const val PLAN_SEPARATOR = " · "
+
+/**
+ * The cadence as `recurring_rule.cadence` stores it (2026-12-20).
+ *
+ * Why:  an N-day cycle carries its length, which an enum name cannot. `every_28_days` is also what
+ *       the 1.1 detector wrote, so rules confirmed under it still read back.
+ * What: [encode] and [decode], one definition for the repository and the forecast.
+ * Result: a lower-case code, or the cadence and length it names.
+ * Changelog: 2026-12-20 — Created.
+ */
+object CadenceCode {
+    private val EVERY_N = Regex("every_(\\d+)_days")
+
+    /**
+     * The code for a cadence. Input: [cadence]; [everyDays] — required for [Cadence.EVERY_N_DAYS].
+     * Output: `weekly`, `monthly`, `yearly` or `every_<n>_days`.
+     */
+    fun encode(
+        cadence: Cadence,
+        everyDays: Int?,
+    ): String =
+        if (cadence == Cadence.EVERY_N_DAYS) {
+            "every_${requireNotNull(everyDays) { "EVERY_N_DAYS needs everyDays" }}_days"
+        } else {
+            cadence.name.lowercase()
+        }
+
+    /**
+     * The cadence a stored code names, with its length for an N-day cycle.
+     * Result: the pair, or `null` for a code no detector wrote. Input: [code]. Output: the pair or null.
+     */
+    fun decode(code: String): Pair<Cadence, Int?>? {
+        EVERY_N.matchEntire(code.trim().lowercase())?.let { match ->
+            val days = match.groupValues[1].toIntOrNull()?.takeIf { it > 0 } ?: return null
+            return Cadence.EVERY_N_DAYS to days
+        }
+        return Cadence.entries
+            .firstOrNull { it != Cadence.EVERY_N_DAYS && it.name.equals(code.trim(), ignoreCase = true) }
+            ?.let { it to null }
+    }
+}
 
 /**
  * One row that matched, as the proposal's evidence (P-02).

@@ -146,9 +146,11 @@ internal object TransactionLabels {
      * Why: the engine returns a [Cadence] enum and never copy — `:domain:*` holds no user-visible
      *      strings (§21.6) and could not translate one if it did. This is the only place a cadence
      *      is named, and the `when` is exhaustive so a fourth cadence cannot ship unworded.
+     *      An N-day cycle is worded by the card with its length ("Every 84 days", a plural); the
+     *      word here is the fallback for a cycle whose length is unknown.
      * Result: a string resource id, always. Input: [cadence]. Output: `@StringRes Int`.
      * Changelog: 2026-08-05 — Created for issue 3.7 (FR-TXN-006).
-     *            2026-12-20 — The 28-day recharge cycle.
+     *            2026-12-20 — The 28-day recharge cycle; then any N-day cycle.
      */
     @StringRes
     fun cadenceName(cadence: Cadence): Int =
@@ -156,6 +158,6 @@ internal object TransactionLabels {
             Cadence.WEEKLY -> R.string.transactions_cadence_weekly
             Cadence.MONTHLY -> R.string.transactions_cadence_monthly
             Cadence.YEARLY -> R.string.transactions_cadence_yearly
-            Cadence.EVERY_28_DAYS -> R.string.transactions_cadence_every_28_days
+            Cadence.EVERY_N_DAYS -> R.string.transactions_cadence_fixed_cycle
         }
 }

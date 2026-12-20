@@ -166,10 +166,12 @@ class RecurringEngineTest {
         val atEdge = twoAtBase + candidate("t:3", "Water", -1_050_00L, "2026-08-01")
         val pastEdge = twoAtBase + candidate("t:3", "Water", -1_050_01L, "2026-08-01")
 
-        assertEquals(1, engine.detect(input(atEdge)).expectOk().size)
-        assertTrue(
+        assertEquals(3, engine.detect(input(atEdge)).expectOk().single().occurrences.size)
+        // 1.2: past the edge, the odd bill is a price tier of its own instead of sinking the series.
+        assertEquals(
             "a wandering amount is not the same bill",
-            engine.detect(input(pastEdge)).expectOk().isEmpty(),
+            listOf("t:1", "t:2"),
+            engine.detect(input(pastEdge)).expectOk().single().occurrences.map { it.transactionId },
         )
     }
 
@@ -268,7 +270,7 @@ class RecurringEngineTest {
         val provenance = engine.detect(input(goldenLedger)).expectOk().first().provenance
 
         assertEquals("recurring-detector", provenance.engineId)
-        assertEquals("1.1", provenance.engineVersion)
+        assertEquals("1.2", provenance.engineVersion)
         assertEquals(NOW, provenance.computedAtUtcMillis)
         assertEquals(listOf(RecurringRules.SERIES_MATCH), provenance.evidence)
         assertEquals(

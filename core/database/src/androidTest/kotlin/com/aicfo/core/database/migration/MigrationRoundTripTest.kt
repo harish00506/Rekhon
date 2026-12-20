@@ -2101,6 +2101,36 @@ class MigrationRoundTripTest {
     }
 
     /**
+     * Input:  a schema-34 database holding one ₹299 recharge.
+     * Output: asserts the row survives untagged, and that it can then carry a recharge plan
+     *         (FR-TXN-006). `null` is the claim: no row was tagged before schema 35.
+     */
+    @Test
+    fun migrate34To35_leavesHistoryUntaggedAndCarriesAPlan() {
+        helper.createDatabase(TEST_DB, 34).use { old ->
+            old.execSQL(
+                "INSERT INTO transactions (id, profile_id, account_id, amount_minor, currency_code, " +
+                    "occurred_at_utc_millis, booked_on_iso_date, merchant, source, type, " +
+                    "created_at_utc_millis, updated_at_utc_millis) VALUES ('txn:jio', 'local', 'acc:1', " +
+                    "-29900, 'INR', 1790000000000, '2026-11-25', 'Jio', 'sms', 'expense', " +
+                    "1790000000000, 1790000000000)",
+            )
+        }
+
+        val migrated = helper.runMigrationsAndValidate(TEST_DB, 35, true, Migrations.MIGRATION_34_35)
+
+        migrated.query("SELECT recurring_plan FROM transactions WHERE id = 'txn:jio'").use { cursor ->
+            assertTrue("the existing transaction must survive", cursor.moveToFirst())
+            assertTrue("no row was tagged before schema 35", cursor.isNull(0))
+        }
+        migrated.execSQL("UPDATE transactions SET recurring_plan = 'Unlimited 28d' WHERE id = 'txn:jio'")
+        migrated.query("SELECT recurring_plan FROM transactions WHERE id = 'txn:jio'").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("Unlimited 28d", cursor.getString(0))
+        }
+    }
+
+    /**
      * Result: true when [sql] was refused by a constraint. Input: [db]; [sql]. Output: [Boolean].
      */
     private fun refuses(

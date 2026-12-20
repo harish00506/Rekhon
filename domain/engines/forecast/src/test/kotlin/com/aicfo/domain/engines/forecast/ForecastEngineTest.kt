@@ -118,7 +118,7 @@ class ForecastEngineTest {
     @Test
     fun `a 28-day recharge repeats every 28 days`() {
         val first = TODAY.plusDays(5)
-        val recharge = commitment("Jio", -299_00L, Cadence.EVERY_28_DAYS, first)
+        val recharge = commitment("Jio", -299_00L, Cadence.EVERY_N_DAYS, first).copy(everyDays = 28)
 
         val dates = forecast(commitments = listOf(recharge)).scheduled.map { it.date }
 

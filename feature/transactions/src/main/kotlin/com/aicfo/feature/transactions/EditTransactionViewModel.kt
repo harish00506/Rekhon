@@ -64,6 +64,7 @@ class EditTransactionViewModel
                 is EditTransactionEvent.Opened -> open(event.transaction)
                 is EditTransactionEvent.NameChanged -> _uiState.update { it.copy(name = event.name, errorCode = null) }
                 is EditTransactionEvent.CategoryPicked -> _uiState.update { it.copy(categoryId = event.categoryId) }
+                is EditTransactionEvent.PlanChanged -> _uiState.update { it.copy(plan = event.plan) }
                 is EditTransactionEvent.TypePicked ->
                     _uiState.update { if (it.typeEditable) it.copy(type = event.type) else it }
                 EditTransactionEvent.Saved -> save()
@@ -84,6 +85,7 @@ class EditTransactionViewModel
                     categoryId = transaction.categoryId,
                     type = editableType(transaction),
                     categories = it.categories,
+                    plan = transaction.recurringPlan.orEmpty(),
                 )
             }
             viewModelScope.launch {
@@ -129,10 +131,13 @@ internal fun editableType(transaction: Transaction): TransactionType? =
     }
 
 /**
- * The edit to send: the name always, category and type only when changed.
+ * The edit to send: the name always, category, type and plan only when changed.
+ * Why:    the plan is sent as typed when it changed, so clearing the field sends `""`, which the
+ *         repository reads as "untag"; an untouched field sends `null` and leaves every row's tag.
  * Result: a [MerchantEdit]. Input: the receiver — the sheet's state; [transaction] — the row.
  * Output: [MerchantEdit].
  * Changelog: 2026-12-20 — Created.
+ *            2026-12-20 — The recharge plan.
  */
 internal fun EditTransactionUiState.toEdit(transaction: Transaction): MerchantEdit =
     MerchantEdit(
@@ -140,4 +145,5 @@ internal fun EditTransactionUiState.toEdit(transaction: Transaction): MerchantEd
         name = name.trim(),
         categoryId = categoryId.takeIf { it != transaction.categoryId },
         type = type.takeIf { it != transaction.type },
+        plan = plan.trim().takeIf { it != transaction.recurringPlan.orEmpty() },
     )

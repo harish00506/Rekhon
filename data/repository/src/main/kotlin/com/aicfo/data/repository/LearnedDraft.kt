@@ -12,12 +12,16 @@ import com.aicfo.core.model.TransactionType
  * Why:    `TransactionRepository.create` must store both the name the user chose and the bank's
  *         spelling (`merchant_raw`), so the next import of that spelling can be renamed too.
  * Result: what `create` writes. Input: [draft] — the draft to store; [merchantRaw] — the incoming
- *         spelling when an edit was applied, else `null`. Output: an immutable value.
+ *         spelling when an edit was applied, else `null`; [plan] — a learned recharge plan.
+ *         Output: an immutable value.
  * Changelog: 2026-12-20 — Created (merchant edit).
+ *            2026-12-20 — [plan].
  */
 internal data class LearnedDraft(
     val draft: TransactionDraft,
     val merchantRaw: String?,
+    /** The recharge plan to tag the row with, learned from the payee at this amount (schema 35). */
+    val plan: String? = null,
 )
 
 /**

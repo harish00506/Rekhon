@@ -1950,9 +1950,23 @@ TransactionRepository.create(draft)
    → rowFor(...).copy(merchantRaw = original spelling)
 ```
 
-**Recurring cadence (detector 1.1).** `classify`: 28 ± 1 on every gap, ≥ 2 gaps, and not the same
-day each month → `EVERY_28_DAYS`, next due `+28 days`; otherwise weekly / monthly / yearly as
-before. `HeuristicForecastEngine` projects it with `plusDays(28·k)`.
+**Recurring series (detector 1.2, ADR-0087).**
+
+```
+RecurringRepository.observeSuggestions
+├─ observeRecurringCandidates  (+ recurring_plan)      ┐
+├─ observeDecidedRules         (name, amount)          ┘ combine
+└─ RecurringEngine.detect
+   ├─ group by payee → seriesGroups: tagged plans | price tiers (sign, 5% of the tier's first)
+   ├─ CadenceClassifier: steady N-day (≥2 gaps, ±1 of the midpoint, 5..400, not ~same day each
+   │                     month; 7 → WEEKLY, 365 → YEARLY) → else calendar on the median gap
+   └─ RecurringSeries(label = payee | "payee · plan", everyDays, cadenceCode = every_<n>_days)
+   → filterNot { decided.any(series.isAnsweredBy(name, amount)) }
+confirm/dismiss → recurring_rule(id = recurringRuleId(label, tier amount | none), cadence = code)
+ForecastRepository.commitmentOf → CadenceCode.decode → Commitment(EVERY_N_DAYS, everyDays) → plusDays(n·k)
+MerchantEditRepository.apply(plan) → tagPlan(payee, exact amount) → tier rule → "payee · plan"
+TransactionRepository.create → learnedEditFor → planFor(payee, amount) → recurring_plan
+```
 
 ---
 

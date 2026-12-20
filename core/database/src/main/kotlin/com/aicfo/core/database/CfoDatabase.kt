@@ -319,8 +319,10 @@ abstract class CfoDatabase : RoomDatabase() {
          * · **34 — `transactions.merchant_raw`** (FR-TXN-005). The payee name a row arrived
          * with, kept once the user renames it, so the next SMS from the same payee arrives under
          * the user's name. Nullable: no row was edited before this version.
+         * · **35 — `transactions.recurring_plan`** (FR-TXN-006). The recharge plan a row was
+         * tagged with, so one payee's plans are tracked as separate recurring series.
          */
-        const val VERSION = 34
+        const val VERSION = 35
 
         /** The on-disk file name, inside app-private storage. */
         const val FILE_NAME = "cfo.db"

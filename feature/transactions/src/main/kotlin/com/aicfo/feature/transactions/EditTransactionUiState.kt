@@ -15,12 +15,14 @@ import com.aicfo.core.model.TransactionType
  *         save is running or failed.
  * Result: rendered by `EditTransactionSheet`; `null` [transaction] means the sheet is closed.
  * Changelog: 2026-12-20 — Created.
+ *            2026-12-20 — [plan] and [planEditable] (recharge plans).
  *
  * Input:  [transaction] — the tapped row, or `null` when closed; [name] — as typed;
  *         [categoryId] — the chosen category, or `null` for none; [type] — `EXPENSE` or `INCOME`,
  *         or `null` when the row's type cannot be edited; [categories] — the pickable list;
  *         [sameNameCount] — live rows sharing the payee name, including this one, or `null` until
- *         counted; [saving] — a save is in flight; [errorCode] — `AppError.code` of a failed save.
+ *         counted; [saving] — a save is in flight; [errorCode] — `AppError.code` of a failed save;
+ *         [plan] — the recharge plan as typed, `""` for none (schema 35).
  * Output: an immutable value.
  */
 @Immutable
@@ -33,7 +35,11 @@ data class EditTransactionUiState(
     val sameNameCount: Int? = null,
     val saving: Boolean = false,
     val errorCode: String? = null,
+    val plan: String = "",
 ) {
+    /** Whether the plan field is shown: a transfer leg is not a recharge. */
+    val planEditable: Boolean get() = transaction != null && transaction.transferId == null
+
     /** Whether the Save button is live: a name to save and no save already running. */
     val canSave: Boolean get() = name.isNotBlank() && !saving
 
@@ -59,6 +65,9 @@ sealed interface EditTransactionEvent {
 
     /** A category tile was tapped; `null` when the selected one was tapped again. */
     data class CategoryPicked(val categoryId: String?) : EditTransactionEvent
+
+    /** The recharge plan field changed to [plan]. */
+    data class PlanChanged(val plan: String) : EditTransactionEvent
 
     /** The Expense / Income choice changed. */
     data class TypePicked(val type: TransactionType) : EditTransactionEvent

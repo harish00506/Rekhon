@@ -1249,7 +1249,9 @@ internal class RoomTransactionRepository(
                         ?: return@runCatchingToResult null
                 // FR-TXN-005: a payee the user renamed arrives under their name, category and type.
                 val learned = learnedEditFor(validated, account.profileId)
-                val entity = rowFor(learned.draft, account, stamps).copy(merchantRaw = learned.merchantRaw)
+                val entity =
+                    rowFor(learned.draft, account, stamps)
+                        .copy(merchantRaw = learned.merchantRaw, recurringPlan = learned.plan)
                 database.transactionDao().upsert(entity)
                 // No balance write: `account.current_balance_minor` is a cache nothing reads, and the
                 // row just inserted has already moved every derived balance (DB-001, ADR-0007).
@@ -1262,7 +1264,9 @@ internal class RoomTransactionRepository(
      * Looks up the user's last edit of this draft's payee and applies it (FR-TXN-005).
      * Why:    the lookup is a DAO read, so it lives here; what to do with the answer is the pure
      *         [withLearnedEdit], tested on its own.
-     * Result: the draft to store and its original spelling. Input: [draft] — validated;
+     *         2026-12-20: also the recharge plan the payee carries at this exact amount, so the next
+     *         ₹299 Jio SMS arrives tagged with the ₹299 plan.
+     * Result: the draft to store, its original spelling and its plan. Input: [draft] — validated;
      *         [profileId] — the account's profile, the one the row will land in.
      * Output: [LearnedDraft].
      * Changelog: 2026-12-20 — Created (merchant edit).
@@ -1271,8 +1275,11 @@ internal class RoomTransactionRepository(
         draft: TransactionDraft,
         profileId: String,
     ): LearnedDraft {
-        val learned = merchantKey(draft.merchant)?.let { database.merchantEditDao().learnedEditFor(profileId, it) }
-        return draft.withLearnedEdit(learned)
+        val dao = database.merchantEditDao()
+        val learned = draft.withLearnedEdit(merchantKey(draft.merchant)?.let { dao.learnedEditFor(profileId, it) })
+        // After the rename and the sign: the plan is keyed by the name and amount the row will carry.
+        val plan = merchantKey(learned.draft.merchant)?.let { dao.planFor(profileId, it, learned.draft.amount.minor) }
+        return learned.copy(plan = plan)
     }
 
     /**
@@ -1863,6 +1870,7 @@ internal fun TransactionEntity.toTransaction(): Transaction? {
         type = parsedType,
         transferId = transferId,
         postedAtUtcMillis = postedAtUtcMillis,
+        recurringPlan = recurringPlan,
     )
 }
 

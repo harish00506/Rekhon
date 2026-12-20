@@ -153,6 +153,45 @@ class EditTransactionViewModelTest {
         assertEquals(0, EditTransactionUiState().otherRows)
     }
 
+    /** The plan field opens with the row's tag and is sent only when it changed. */
+    @Test
+    fun `a plan is prefilled and sent only when changed`() {
+        val viewModel = EditTransactionViewModel(edits, transactions)
+        viewModel.onEvent(EditTransactionEvent.Opened(playstore().copy(recurringPlan = "Unlimited 28d")))
+        assertEquals("Unlimited 28d", viewModel.uiState.value.plan)
+
+        viewModel.onEvent(EditTransactionEvent.Saved)
+        viewModel.onEvent(EditTransactionEvent.Opened(playstore()))
+        viewModel.onEvent(EditTransactionEvent.PlanChanged(" ₹299 · 28 days "))
+        viewModel.onEvent(EditTransactionEvent.Saved)
+
+        assertEquals(listOf(null, "₹299 · 28 days"), edits.applied.map { it.plan })
+    }
+
+    /** Clearing a tagged plan sends an empty plan, which the repository reads as "untag". */
+    @Test
+    fun `clearing a plan sends an empty plan`() {
+        val viewModel = EditTransactionViewModel(edits, transactions)
+        viewModel.onEvent(EditTransactionEvent.Opened(playstore().copy(recurringPlan = "Unlimited 28d")))
+
+        viewModel.onEvent(EditTransactionEvent.PlanChanged(""))
+        viewModel.onEvent(EditTransactionEvent.Saved)
+
+        assertEquals("", edits.applied.single().plan)
+    }
+
+    /** A transfer leg offers no plan. */
+    @Test
+    fun `a transfer offers no plan`() {
+        val viewModel = EditTransactionViewModel(edits, transactions)
+        viewModel.onEvent(
+            EditTransactionEvent.Opened(playstore().copy(type = TransactionType.TRANSFER_OUT, transferId = "x:1")),
+        )
+
+        assertFalse(viewModel.uiState.value.planEditable)
+        assertFalse(EditTransactionUiState().planEditable)
+    }
+
     /** Result: a ViewModel opened on the playstore row. Output: [EditTransactionViewModel]. */
     private fun opened(): EditTransactionViewModel =
         EditTransactionViewModel(edits, transactions).also {

@@ -12,6 +12,7 @@ import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.RecurringRuleEntity
 import com.aicfo.core.database.entity.TransactionEntity
 import com.aicfo.core.database.entity.TransactionSplitEntity
+import com.aicfo.core.model.Money
 import com.aicfo.core.model.TransactionType
 import com.aicfo.domain.engines.recurring.Cadence
 import com.aicfo.domain.engines.recurring.RecurringEngineFactory
@@ -120,7 +121,7 @@ class MerchantEditRepositoryTest {
 
             val series = recurring().observeSuggestions().first().single()
             assertEquals("Jio", series.merchant)
-            assertEquals(Cadence.EVERY_28_DAYS, series.cadence)
+            assertEquals(Cadence.EVERY_N_DAYS to 28, series.cadence to series.everyDays)
         }
 
     // --- recurring rules -------------------------------------------------------------------------
@@ -135,7 +136,15 @@ class MerchantEditRepositoryTest {
             repository.apply(MerchantEdit("t:1", "Claude", categoryId = "c:subs")).ok()
 
             val rules = rulesNamed("claude")
-            assertEquals(listOf(recurringRuleId(PROFILE, "Claude")), rules.map { it.id })
+            assertEquals(
+                "keyed by its price tier",
+                listOf(
+                    recurringRuleId(PROFILE, "Claude", Money(-100_00L)),
+                ),
+                rules.map {
+                    it.id
+                },
+            )
             assertEquals("c:subs", rules.single().categoryId)
             assertEquals(emptyList<RecurringRuleEntity>(), rulesNamed("playstore@ybl"))
         }

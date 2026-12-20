@@ -4,10 +4,13 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
@@ -134,6 +137,28 @@ class EditTransactionFlowTest {
         compose.onNodeWithText("Subscriptions").performScrollTo().performClick()
 
         assertEquals(EditTransactionEvent.CategoryPicked("c:subs"), events.last())
+    }
+
+    /** The plan field says which rows it reaches, and sends what is typed. */
+    @Test
+    fun `the plan field names the price it reaches and sends the plan`() {
+        render(state())
+
+        compose.onNodeWithText(
+            text(R.string.transactions_edit_plan_help).format("₹199"),
+        ).performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText(text(R.string.transactions_edit_plan)) and hasSetTextAction()).performScrollTo()
+            .performTextInput("28d")
+
+        assertEquals(EditTransactionEvent.PlanChanged("28d"), events.last())
+    }
+
+    /** A transfer shows no plan field. */
+    @Test
+    fun `a transfer shows no plan field`() {
+        render(state().copy(transaction = playstore().copy(type = TransactionType.TRANSFER_OUT, transferId = "x:1")))
+
+        assertTrue(compose.onAllNodesWithText(text(R.string.transactions_edit_plan)).isEmpty())
     }
 
     // --- fixtures ----------------------------------------------------------------------------------

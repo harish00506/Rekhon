@@ -111,7 +111,7 @@ internal class HeuristicForecastEngine : ForecastEngine {
                     Cadence.WEEKLY -> commitment.nextDue.plusWeeks(k)
                     Cadence.MONTHLY -> commitment.nextDue.plusMonths(k)
                     Cadence.YEARLY -> commitment.nextDue.plusYears(k)
-                    Cadence.EVERY_28_DAYS -> commitment.nextDue.plusDays(k * RECHARGE_CYCLE_DAYS)
+                    Cadence.EVERY_N_DAYS -> commitment.nextDue.plusDays(k * cycleDays(commitment))
                 }
             }
             .takeWhile { it <= end }
@@ -448,5 +448,12 @@ private fun ratio(
 
 private const val FULL_BPS_LONG = 10_000L
 
-/** A prepaid recharge's validity in days. Exact, unlike a month, so it projects by `plusDays`. */
-private const val RECHARGE_CYCLE_DAYS = 28L
+/**
+ * An N-day commitment's cycle length, in days.
+ * Why:    a prepaid validity is exact, unlike a month, so it projects by `plusDays`; a missing or
+ *         non-positive length cannot advance a date, so it is a programmer error, not a default.
+ * Result: the length. Input: [commitment] — an [Cadence.EVERY_N_DAYS] commitment. Output: [Long].
+ * Changelog: 2026-12-20 — Created.
+ */
+private fun cycleDays(commitment: Commitment): Long =
+    requireNotNull(commitment.everyDays?.takeIf { it > 0 }) { "EVERY_N_DAYS needs a positive everyDays" }.toLong()

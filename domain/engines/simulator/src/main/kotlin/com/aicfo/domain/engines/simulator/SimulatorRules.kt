@@ -35,7 +35,7 @@ data class SimulatorRules(
         private const val MAX_SEARCH_STEPS = 200
 
         /** The rulebook file these values were copied from, as `_meta.version`. */
-        const val RULEBOOK_VERSION = "1.26.0" // RULE-RECUR-DETECT 1.1 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.27.0" // RULE-RECUR-DETECT 1.2 raised it; no row mirrored here changed.
 
         /** `RULE-PREPAY-VS-INVEST` — the loan's rate against an after-tax return, with the breakeven. */
         val PREPAY_VS_INVEST = RuleCitation("RULE-PREPAY-VS-INVEST", "1.0")

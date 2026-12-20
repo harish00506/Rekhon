@@ -1,7 +1,7 @@
 # RecurringEngine — FR-TXN-006
 
 **SRS:** §5.3, §5.4, §17  ·  **Pipeline layer:** L3 (rules)  ·  **Module:** `:domain:engines:recurring`
-**Version:** 1.1  ·  **Status:** active
+**Version:** 1.2  ·  **Status:** active
 
 ## Why this engine exists
 
@@ -35,10 +35,10 @@ interface RecurringEngine {
   - `rules: RecurringRules` — the rulebook thresholds, **injected** (ADR-0005).
   - `nowUtcMillis: Long` — passed in, never read (TIM-001).
 - **Output** — `List<RecurringSeries>`, ordered by normalised merchant: `merchant` (the most recent
-  spelling), `cadence` (`WEEKLY | MONTHLY | YEARLY | EVERY_28_DAYS`), `medianAmount` (`Money`, signed paise),
+  spelling), `cadence` (`WEEKLY | MONTHLY | YEARLY | EVERY_N_DAYS`, with `everyDays` for the last), `plan` (the user's tag, or null), `label` (payee, or "payee · plan"), `medianAmount` (`Money`, signed paise),
   `nextDueIsoDate` (ISO), `occurrences` (transaction ids, oldest first), and `provenance`
   (`engineId = recurring-detector`, `engineVersion`, `computedAtUtcMillis`, `evidence =
-  [RULE-RECUR-DETECT@1.1]`, `inputWindow = first..last`, `confidenceBps`).
+  [RULE-RECUR-DETECT@1.2]`, `inputWindow = first..last`, `confidenceBps`).
 
 `Ok(emptyList())` is the normal answer for a new profile, not an error. The only `Err` is
 `AppError.Unexpected` from a `bookedOn` that is not ISO — a malformed row must not crash a screen.
@@ -49,6 +49,11 @@ interface RecurringEngine {
    can recognise, so it is not something to propose.
 2. Group by `merchant.trim().lowercase()`; iterate the groups in sorted key order (P-08: the same
    rows must propose the same series in the same order).
+   **1.2: split each payee** (`seriesGroups`) into one group per **tagged plan** (rows the user
+   tagged with `plan`, case-insensitive; no amount test, so a price rise stays one plan) and one per
+   **price tier** among untagged rows — sorted by sign then magnitude, cut wherever the next amount
+   is outside `amount_tolerance_pct` of the tier's first. A ₹19 add-on between ₹299 recharges is a
+   tier of its own and drops out instead of rejecting the whole payee.
 3. Sort each group by `(bookedOn, transactionId)`. Reject if `size < min_occurrences`.
 4. Gaps = whole days between consecutive dates. **Classify on the lower median gap**, then **verify
    every gap** against `|gap − periodDays| ≤ cadence_tolerance_days[cadence]`. Both steps are
@@ -97,7 +102,7 @@ that projects a date, and it uses `java.time`, which understands short months an
 
 | ID / file | What it provides |
 |-----------|------------------|
-| `RULE-RECUR-DETECT` (`ai/rules/rules-kb.json`) | `min_occurrences: 2`, `amount_tolerance_pct: 5`, `cadence_tolerance_days: {weekly: 2, monthly: 4, yearly: 10, every_28_days: 1}` |
+| `RULE-RECUR-DETECT` (`ai/rules/rules-kb.json`) | `min_occurrences: 2`, `amount_tolerance_pct: 5`, `cadence_tolerance_days: {weekly: 2, monthly: 4, yearly: 10}`, `fixed_cycle: {tolerance_days: 1, min_gaps: 2, min_days: 5, max_days: 400}` |
 
 Mirrored as `RecurringRules` per **ADR-0005** because nothing in the app loads `ai/` yet.
 `RulebookDriftTest` fails the build if the two disagree — verified to bite by tampering with the
@@ -107,7 +112,7 @@ rulebook and watching it go red (2026-08-05).
 
 The proposal card shows the merchant, the median amount, the cadence, and **the dates of the
 occurrences that matched** — the very rows the proposal came from, not a count. `occurrences` holds
-transaction ids precisely so the card can point at them. The cited rule is `RULE-RECUR-DETECT@1.1`.
+transaction ids precisely so the card can point at them. The cited rule is `RULE-RECUR-DETECT@1.2`.
 
 ## Tests
 
@@ -131,4 +136,5 @@ transaction ids precisely so the card can point at them. The cited rule is `RULE
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-08-05 | Initial implementation from SRS §5.3 (FR-TXN-006), issue 3.7. |
+| 1.2 | 2026-12-20 | One payee splits into tagged plans and price tiers; `EVERY_28_DAYS` becomes `EVERY_N_DAYS` — any steady 5–400-day cycle, ±1 day, centred on the midpoint of the gaps, ≥ 3 payments, not about the same day each month (RULE-RECUR-DETECT 1.2). A steady 7 stays WEEKLY and 365 YEARLY. The stored code is `every_<n>_days`, which also reads 1.1's `every_28_days`. |
 | 1.1 | 2026-12-20 | `EVERY_28_DAYS` for prepaid recharges (RULE-RECUR-DETECT 1.1, tolerance 1 day). A 28-day series used to read as monthly and its next due date drifted 2–3 days a month. A monthly bill keeps its cadence across February because the day of the month does not move. |

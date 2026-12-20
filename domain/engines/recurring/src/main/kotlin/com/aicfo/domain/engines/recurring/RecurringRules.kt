@@ -14,19 +14,23 @@ import com.aicfo.core.model.RuleCitation
  * What: one field per `RULE-RECUR-DETECT` parameter, each carrying the rule id it came from.
  * Result: every number in the detector is attributable to a rulebook row a reviewer can open.
  * Changelog: 2026-08-05 — Created for issue 3.7 from rules-kb.json v1.7.0.
- *            2026-12-20 — [cycle28ToleranceDays] for the 28-day recharge cycle (rule 1.1).
+ *            2026-12-20 — The 28-day recharge cycle (rule 1.1).
+ *            2026-12-20 — Rule 1.2: the 28-day cycle generalised to any steady N-day cycle
+ *            ([fixedCycleToleranceDays], [fixedCycleMinGaps], [fixedCycleMinDays],
+ *            [fixedCycleMaxDays]); a payee's amounts are split into price tiers by
+ *            [amountTolerancePct] before a series is looked for.
  *
  * **Injected rather than read, so a test can move a threshold** and assert the engine moves with
  * it — which is also the seam the real loader will use when it lands, with no change to the engine.
  *
  * Input:  [minOccurrences] — FR-TXN-006's "≥ 2"; [amountTolerancePct] — how far one occurrence's
- *         amount may sit from the series median, as a whole percent (MNY-002 keeps it integer, so
- *         there is no floating-point comparison anywhere in the detector);
+ *         amount may sit from its tier, as a whole percent (MNY-002 keeps it integer);
  *         [weeklyToleranceDays] / [monthlyToleranceDays] / [yearlyToleranceDays] — how far a gap
- *         between consecutive occurrences may sit from the nominal period, in whole days;
- *         [cycle28ToleranceDays] — the same for the 28-day cycle Indian prepaid recharges run on.
- *         Kept tight (one day) because 28 also sits inside the monthly tolerance; see
- *         `DefaultRecurringEngine.classify` for how the two are told apart.
+ *         may sit from the nominal period, in whole days; [fixedCycleToleranceDays] — how far a gap
+ *         may sit from the series' own steady gap (prepaid recharges: 28, 56, 84 days…);
+ *         [fixedCycleMinGaps] — gaps needed before a steady gap is believed (one gap is also what a
+ *         monthly bill that came a day early looks like); [fixedCycleMinDays] /
+ *         [fixedCycleMaxDays] — the range of steady gaps that count as a cycle.
  * Output: an immutable value.
  */
 data class RecurringRules(
@@ -40,8 +44,14 @@ data class RecurringRules(
     val monthlyToleranceDays: Int = 4,
     /** RULE-RECUR-DETECT `cadence_tolerance_days.yearly`. */
     val yearlyToleranceDays: Int = 10,
-    /** RULE-RECUR-DETECT `cadence_tolerance_days.every_28_days`. */
-    val cycle28ToleranceDays: Int = 1,
+    /** RULE-RECUR-DETECT `fixed_cycle.tolerance_days`. */
+    val fixedCycleToleranceDays: Int = 1,
+    /** RULE-RECUR-DETECT `fixed_cycle.min_gaps`. */
+    val fixedCycleMinGaps: Int = 2,
+    /** RULE-RECUR-DETECT `fixed_cycle.min_days`. */
+    val fixedCycleMinDays: Int = 5,
+    /** RULE-RECUR-DETECT `fixed_cycle.max_days`. */
+    val fixedCycleMaxDays: Int = 400,
 ) {
     init {
         // FR-TXN-006 says "≥ 2 similar transactions", and one transaction is not a series under any
@@ -54,33 +64,43 @@ data class RecurringRules(
         }
         // Checked as a group: a tolerance wide enough to swallow its own period would classify a
         // gap of zero days as that cadence, which is how a detector starts proposing nonsense.
-        Cadence.entries.forEach { cadence ->
+        CALENDAR.forEach { cadence ->
             val tolerance = toleranceDaysFor(cadence)
             require(tolerance in 0 until cadence.periodDays) {
                 "${cadence.name} tolerance must be under its ${cadence.periodDays}-day period, was $tolerance"
             }
         }
+        require(fixedCycleMinGaps >= 1) { "fixedCycleMinGaps must be at least 1, was $fixedCycleMinGaps" }
+        require(fixedCycleToleranceDays in 0 until fixedCycleMinDays) {
+            "fixedCycleToleranceDays must be under fixedCycleMinDays ($fixedCycleMinDays), was $fixedCycleToleranceDays"
+        }
+        require(fixedCycleMinDays <= fixedCycleMaxDays) {
+            "fixedCycleMinDays ($fixedCycleMinDays) must not exceed fixedCycleMaxDays ($fixedCycleMaxDays)"
+        }
     }
 
     /**
-     * How far a gap may sit from one cadence's nominal period.
-     * Why:    the three tolerances are separate fields because the rulebook holds them separately,
-     *         but every caller wants them keyed by cadence — so the mapping lives here once rather
-     *         than as a `when` in the engine and a second `when` in the tests.
+     * How far a gap may sit from one cadence's period.
+     * Why:    the tolerances are separate fields because the rulebook holds them separately, but
+     *         every caller wants them keyed by cadence — so the mapping lives here once.
      * Result: whole days. Input: [cadence]. Output: [Int].
      * Changelog: 2026-08-05 — Created for issue 3.7.
+     *            2026-12-20 — The fixed N-day cycle.
      */
     fun toleranceDaysFor(cadence: Cadence): Int =
         when (cadence) {
             Cadence.WEEKLY -> weeklyToleranceDays
             Cadence.MONTHLY -> monthlyToleranceDays
             Cadence.YEARLY -> yearlyToleranceDays
-            Cadence.EVERY_28_DAYS -> cycle28ToleranceDays
+            Cadence.EVERY_N_DAYS -> fixedCycleToleranceDays
         }
 
     companion object {
         /** The rule every proposal cites as its evidence (P-02, AI-ARC-006). */
-        val SERIES_MATCH = RuleCitation("RULE-RECUR-DETECT", "1.1")
+        val SERIES_MATCH = RuleCitation("RULE-RECUR-DETECT", "1.2")
+
+        /** The cadences with a nominal period, matched on the median gap. */
+        val CALENDAR: List<Cadence> = listOf(Cadence.WEEKLY, Cadence.MONTHLY, Cadence.YEARLY)
     }
 }
 
@@ -90,17 +110,17 @@ data class RecurringRules(
  * Why:    an enum, not a string, so the engine cannot emit a cadence no screen knows how to render
  *         and no screen can invent one the engine never produces. [periodDays] lives here because
  *         it is the cadence's definition, not the engine's opinion of it.
- * What:   the three cadences this issue detects, with the nominal gap each one means.
+ * What:   three calendar cadences, and a steady cycle of a series' own length.
  * Result: carried on every [RecurringSeries] and mapped to copy by the UI — **never to copy here**,
  *         because `:domain:*` holds no user-visible strings (§21.6).
  * Changelog: 2026-08-05 — Created for issue 3.7.
- *            2026-12-20 — [EVERY_28_DAYS], the prepaid recharge cycle. Before it, a 28-day
- *            recharge matched MONTHLY and its next due date drifted two or three days a month.
+ *            2026-12-20 — `EVERY_28_DAYS`, the prepaid recharge cycle.
+ *            2026-12-20 — Replaced by [EVERY_N_DAYS]: Jio, Airtel and Vi sell 28-, 56-, 84- and
+ *            longer plans, and one fixed number covered only the first.
  *
  * Input:  [periodDays] — the nominal gap in days. Monthly is 30 and yearly 365 on purpose: these
- *         are *match* targets compared against a tolerance, not calendar arithmetic. The actual
- *         next-due date is computed with `LocalDate.plusMonths`/`plusYears`, which does understand
- *         February.
+ *         are *match* targets compared against a tolerance, not calendar arithmetic. **0 for
+ *         [EVERY_N_DAYS]**, whose length is the series' own `RecurringSeries.everyDays`.
  * Output: an enum constant.
  */
 enum class Cadence(val periodDays: Int) {
@@ -108,23 +128,20 @@ enum class Cadence(val periodDays: Int) {
     MONTHLY(DAYS_IN_NOMINAL_MONTH),
     YEARLY(DAYS_IN_NOMINAL_YEAR),
 
-    /** A fixed 28-day cycle — the validity most Indian prepaid mobile recharges run on. */
-    EVERY_28_DAYS(DAYS_IN_RECHARGE_CYCLE),
+    /** A steady cycle of `RecurringSeries.everyDays` days — a prepaid plan's validity. */
+    EVERY_N_DAYS(0),
 }
 
 /** The whole of an amount, as the percent a tolerance is bounded by. */
 private const val PCT_TOTAL = 100
 
 /** The three nominal periods. Match targets for classifying a gap, never used to project a date
- * — `DefaultRecurringEngine.advance` uses `java.time`, which knows about February. */
+ * (calendar arithmetic does that). */
 private const val DAYS_IN_WEEK = 7
 
 private const val DAYS_IN_NOMINAL_MONTH = 30
 
 private const val DAYS_IN_NOMINAL_YEAR = 365
-
-/** A prepaid recharge's validity. Unlike the month it is exact, so it projects by `plusDays`. */
-private const val DAYS_IN_RECHARGE_CYCLE = 28
 
 /** Two occurrences is the shortest thing FR-TXN-006 calls a series. */
 private const val MIN_SERIES_LENGTH = 2

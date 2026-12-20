@@ -56,7 +56,8 @@ internal fun LazyListScope.recurringSection(
     uiState.suggestions.forEach { series ->
         // Keyed by merchant, which is what the repository's exclusion is keyed by too: answering one
         // card removes exactly the proposal that key names, with no index to go stale.
-        item(key = "$RECURRING_SECTION_KEY:${series.merchant}") {
+        // Label and amount since 2026-12-20: one payee can hold several plans (Jio ₹299 and ₹719).
+        item(key = "$RECURRING_SECTION_KEY:${series.label}:${series.medianAmount.minor}") {
             SuggestionCard(
                 series = series,
                 onConfirm = { onEvent(RecurringEvent.Confirm(series)) },
@@ -99,7 +100,8 @@ private fun SuggestionCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = series.merchant, style = MaterialTheme.typography.titleSmall)
+                // The label: the payee, plus the plan the user tagged ("Jio · Unlimited 28d").
+                Text(text = series.label, style = MaterialTheme.typography.titleSmall)
                 // Through CfoAmountText, never interpolated into a string: Indian digit grouping
                 // (₹1,23,456.78) lives in MoneyFormatter and nowhere else (P-06).
                 CfoAmountText(amount = series.medianAmount)
@@ -133,7 +135,10 @@ private fun SuggestionCard(
  */
 @Composable
 private fun EvidenceLine(series: RecurringSeries) {
-    val cadence = stringResource(TransactionLabels.cadenceName(series.cadence))
+    // "Every 84 days" for a prepaid plan, with its own length; the calendar word otherwise.
+    val cadence =
+        series.everyDays?.let { days -> pluralStringResource(R.plurals.transactions_cadence_every_n_days, days, days) }
+            ?: stringResource(TransactionLabels.cadenceName(series.cadence))
     val count =
         pluralStringResource(
             R.plurals.transactions_recurring_occurrences,

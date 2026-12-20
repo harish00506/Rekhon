@@ -9,6 +9,7 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.core.database.dao.DecidedRuleRow
 import com.aicfo.core.database.dao.RecurringCandidateRow
 import com.aicfo.core.database.entity.RecurringRuleEntity
 import com.aicfo.core.model.Money
@@ -16,6 +17,7 @@ import com.aicfo.domain.engines.recurring.RecurringCandidate
 import com.aicfo.domain.engines.recurring.RecurringEngine
 import com.aicfo.domain.engines.recurring.RecurringInput
 import com.aicfo.domain.engines.recurring.RecurringSeries
+import com.aicfo.domain.engines.recurring.isAnsweredBy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 /**
  * Proposes recurring series, and records what the user decided (issue 3.7; FR-TXN-006, ARC-005).
@@ -103,6 +106,8 @@ interface RecurringRepository {
  * Why:    ARC-003 — one public interface, an internal implementation, assembled by the DI graph.
  * Result: the implementation injected into the transactions ViewModel.
  * Changelog: 2026-08-05 — Created for issue 3.7.
+ *            2026-12-20 — Proposals carry tagged plans; decisions match on name and amount;
+ *            rules are keyed by tier and store the full cadence code.
  *
  * Input:  [database] — taken whole because the read spans `transactions` and `recurring_rule`;
  *         [engine] — finds every pattern (P-03); [clock] — supplies the window and every stamped
@@ -129,8 +134,8 @@ internal class RoomRecurringRepository(
                 val from = today.minusDays(RecurringRepository.LOOKBACK_DAYS).toString()
                 combine(
                     database.transactionDao().observeRecurringCandidates(profileId, from, today.toString()),
-                    database.recurringRuleDao().observeDecidedNames(profileId),
-                ) { rows, decided -> suggest(rows, decided.toSet()) }
+                    database.recurringRuleDao().observeDecidedRules(profileId),
+                ) { rows, decided -> suggest(rows, decided) }
             }
             .flowOn(dispatchers.io)
 
@@ -151,12 +156,16 @@ internal class RoomRecurringRepository(
      *         right degradation for a feature nobody asked for — losing the whole transactions
      *         screen to it would not be.
      * Result: the series to propose.
-     * Input:  [rows] — the candidate projection; [decided] — lower-cased merchant names the user
-     *         has already confirmed, dismissed or deleted a rule for. Output: `List<RecurringSeries>`.
+     *
+     *         2026-12-20: matched on name **and** amount (`isAnsweredBy`), because one payee can now
+     *         hold several series — answering Jio's ₹299 plan must not hide its ₹719 plan.
+     * Input:  [rows] — the candidate projection, with each row's tagged plan; [decided] — every rule
+     *         the user has confirmed, dismissed or deleted, by name and amount.
+     * Output: `List<RecurringSeries>`.
      */
     private fun suggest(
         rows: List<RecurringCandidateRow>,
-        decided: Set<String>,
+        decided: List<DecidedRuleRow>,
     ): List<RecurringSeries> {
         val candidates =
             rows.map { row ->
@@ -166,10 +175,13 @@ internal class RoomRecurringRepository(
                     merchant = row.merchant.orEmpty(),
                     amount = Money(row.amountMinor),
                     bookedOn = row.bookedOnIsoDate,
+                    plan = row.recurringPlan,
                 )
             }
         val detected = engine.detect(RecurringInput(candidates, nowUtcMillis = clock.nowUtcMillis())).getOrNull()
-        return detected.orEmpty().filterNot { it.merchant.trim().lowercase() in decided }
+        return detected.orEmpty().filterNot { series ->
+            decided.any { rule -> series.isAnsweredBy(rule.name, Money(rule.amountMinor)) }
+        }
     }
 
     /**
@@ -193,13 +205,16 @@ internal class RoomRecurringRepository(
                 database.recurringRuleDao().upsertAll(
                     listOf(
                         RecurringRuleEntity(
-                            id = recurringRuleId(profileId, series.merchant),
+                            // The label, so Jio's plans are "Jio" (a price tier, keyed by amount
+                            // too) or "Jio · Unlimited 28d" (a tagged plan) and never collide.
+                            id = recurringRuleId(profileId, series.label, series.tierAmount()),
                             profileId = profileId,
-                            name = series.merchant,
+                            name = series.label,
                             amountMinor = series.medianAmount.minor,
                             // Lower-cased: the column holds a code, not copy. The UI maps it to a
                             // word through `TransactionLabels`, so a translation never reaches here.
-                            cadence = series.cadence.name.lowercase(),
+                            // `every_84_days` for an N-day plan (CadenceCode); the 1.1 code still reads.
+                            cadence = series.cadenceCode,
                             nextDueIsoDate = series.nextDueIsoDate,
                             // FR-TXN-009 provenance: this rule came from the detector, not from
                             // quick setup and not from the user typing it in.
@@ -229,11 +244,23 @@ internal class RoomRecurringRepository(
  *         It also removes an `IdGenerator` from the repository — a derived key is reproducible in a
  *         test by construction (P-08), with nothing to inject.
  * Result: a stable id. Input: [profileId]; [merchant] — normalised to the same lower-cased key
- *         `observeDecidedNames` matches on, so case alone cannot mint a second rule.
+ *         `observeDecidedNames` matches on, so case alone cannot mint a second rule;
+ *         [tierAmount] — for an automatic price tier, its amount, so Jio's ₹299 and ₹719 plans get
+ *         two rules; `null` for a tagged plan, whose name already says which plan it is.
  * Output: [String].
  * Changelog: 2026-08-05 — Created for issue 3.7.
+ *            2026-12-20 — [tierAmount]: one payee can hold several series.
  */
 internal fun recurringRuleId(
     profileId: String,
     merchant: String,
-): String = "$profileId:recurring:${merchant.trim().lowercase()}"
+    tierAmount: Money? = null,
+): String = "$profileId:recurring:${merchant.trim().lowercase()}" + tierAmount?.let { ":${abs(it.minor)}" }.orEmpty()
+
+/**
+ * The amount a proposal's rule id is keyed by: its median for an automatic price tier, none for a
+ * tagged plan (whose label already names it).
+ * Result: the amount, or `null`. Input: the receiver. Output: [Money]?.
+ * Changelog: 2026-12-20 — Created.
+ */
+internal fun RecurringSeries.tierAmount(): Money? = medianAmount.takeIf { plan == null }

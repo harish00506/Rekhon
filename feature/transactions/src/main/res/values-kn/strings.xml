@@ -221,9 +221,16 @@
     <string name="transactions_edit_type">ಪ್ರಕಾರ</string>
     <string name="transactions_edit_type_note">ಪ್ರಕಾರ ಬದಲಿಸಿದರೆ ನಿಮ್ಮ ಬ್ಯಾಲೆನ್ಸ್ ಬದಲಾಗುತ್ತದೆ: ಖರ್ಚು ಆದಾಯವಾಗುತ್ತದೆ, ಅಥವಾ ಹಿಮ್ಮುಖವಾಗಿ.</string>
     <string name="transactions_edit_scope_single">“%1$s” ನಿಂದ ಬರುವ SMS ಗಳೂ ಇದೇ ಹೆಸರಿನಲ್ಲಿ ಬರುತ್ತವೆ.</string>
-    <string name="transactions_cadence_every_28_days">ಪ್ರತಿ 28 ದಿನಗಳಿಗೆ</string>
     <plurals name="transactions_edit_scope">
         <item quantity="one">“%2$s” ನ ಇನ್ನೂ %1$d ವಹಿವಾಟು, ಅದರ ನಿಯಮಿತ ಪಾವತಿ ಮತ್ತು ಮುಂದಿನ SMS ಗಳೂ ಬದಲಾಗುತ್ತವೆ.</item>
         <item quantity="other">“%2$s” ನ ಇನ್ನೂ %1$d ವಹಿವಾಟುಗಳು, ಅವುಗಳ ನಿಯಮಿತ ಪಾವತಿ ಮತ್ತು ಮುಂದಿನ SMS ಗಳೂ ಬದಲಾಗುತ್ತವೆ.</item>
     </plurals>
+    <!-- 2026-12-20: recharge plans and any N-day cycle (RULE-RECUR-DETECT 1.2). -->
+    <string name="transactions_cadence_fixed_cycle">ನಿಗದಿತ ಚಕ್ರದಲ್ಲಿ</string>
+    <plurals name="transactions_cadence_every_n_days">
+        <item quantity="one">ಪ್ರತಿ %d ದಿನಕ್ಕೆ</item>
+        <item quantity="other">ಪ್ರತಿ %d ದಿನಗಳಿಗೆ</item>
+    </plurals>
+    <string name="transactions_edit_plan">ರೀಚಾರ್ಜ್ ಯೋಜನೆ (ಐಚ್ಛಿಕ)</string>
+    <string name="transactions_edit_plan_help">ಈ ಪಾವತಿದಾರರ %1$s ಮೊತ್ತದ ಇತರ ರೀಚಾರ್ಜ್‌ಗಳಿಗೂ ಇದೇ ಯೋಜನೆ ಸೇರುತ್ತದೆ ಮತ್ತು ಪ್ರತ್ಯೇಕ ನಿಯಮಿತ ಪಾವತಿಯಾಗಿ ಟ್ರ್ಯಾಕ್ ಆಗುತ್ತದೆ.</string>
 </resources>

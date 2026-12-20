@@ -401,7 +401,7 @@ engines:
     name: Recurring Series Detection
     layer: L2
     module: ":domain:engines:recurring"
-    version: "1.1"
+    version: "1.2"
     # Issue 3.7. It proposes only (P-07) — a series becomes a `recurring_rule` row when the user
     # confirms it, never before.
     contract: "flat transaction list -> proposed series {cadence, amount, next due, occurrences} with evidence"
