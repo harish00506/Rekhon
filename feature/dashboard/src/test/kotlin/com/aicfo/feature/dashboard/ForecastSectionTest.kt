@@ -50,7 +50,6 @@ class ForecastSectionTest {
         compose.onNodeWithText(
             text(
                 R.string.dashboard_forecast_lowest,
-                MoneyFormatter.format(lowest.p50),
                 DateFormatter.day(lowest.date.toString()),
                 MoneyFormatter.format(lowest.p10),
                 MoneyFormatter.format(lowest.p90),

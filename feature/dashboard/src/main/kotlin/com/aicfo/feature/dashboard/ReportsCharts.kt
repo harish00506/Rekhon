@@ -42,18 +42,6 @@ import com.aicfo.domain.engines.stream.StreamProfile
  *            (a score, not an amount) still draws.
  */
 
-/** Needs in the accent, not in red: a need is not a bad thing. */
-@Composable
-private fun needsColor(): Color = MaterialTheme.colorScheme.primary
-
-/** Wants in amber. */
-@Composable
-private fun wantsColor(): Color = CfoTheme.extendedColors.warning
-
-/** Savings or what was kept, in green. */
-@Composable
-private fun keptColor(): Color = CfoTheme.extendedColors.positive
-
 /**
  * Received against spent, as two bars on one scale.
  * Why:    "is more going out than coming in?" is the question this section answers; two bars of
@@ -99,19 +87,20 @@ private fun LabelledBar(
 }
 
 /**
- * Needs, wants and a third share as one bar with a legend.
+ * Needs, wants and a third share as one bar; the ledger rows under it are its key.
  * Why:    the plan (needs/wants/savings) and the month as it happened (needs/wants/kept) have the
  *         same shape, so one chart serves both and they read alike.
- * Result: a proportion bar and its key. Changelog: 2026-12-03 — Created.
- * Input:  [needs], [wants], [third] — the three shares in minor units; [thirdLabel] — "Savings" or
- *         "Kept"; [description] — what TalkBack reads. Output: none.
+ * Result: a proportion bar.
+ * Changelog: 2026-12-03 — Created.
+ *            2026-12-21 — Legend replaced by ledger rows.
+ * Input:  [needs], [wants], [third] — the three shares in minor units; [description] — what
+ *         TalkBack reads. Output: none.
  */
 @Composable
 internal fun NeedsWantsBar(
     needs: Long,
     wants: Long,
     third: Long,
-    @StringRes thirdLabel: Int,
     @StringRes description: Int,
 ) {
     if (LocalPrivacyBlur.current) return // hides the shape with the amounts; see CashFlowBars
@@ -124,25 +113,20 @@ internal fun NeedsWantsBar(
             ),
         contentDescription = stringResource(description),
     )
-    CfoLegendRow {
-        CfoLegendItem(needsColor(), stringResource(R.string.reports_legend_needs))
-        CfoLegendItem(wantsColor(), stringResource(R.string.reports_legend_wants))
-        CfoLegendItem(keptColor(), stringResource(thirdLabel))
-    }
 }
 
 /**
- * Fixed, semi-fixed and flexible as one bar, in three shades of the accent.
+ * Fixed, semi-fixed and flexible as one bar, in [streamColors]; the rows under it are its key.
  * Why:    the three loads are degrees of one thing, so one hue at three strengths, not three hues.
- * Result: a proportion bar and its key. Changelog: 2026-12-03 — Created.
+ * Result: a proportion bar.
+ * Changelog: 2026-12-03 — Created.
+ *            2026-12-21 — Legend replaced by ledger rows.
  * Input:  [profile] — the stream engine's typical month. Output: none.
  */
 @Composable
 internal fun StreamsBar(profile: StreamProfile) {
     if (LocalPrivacyBlur.current) return // hides the shape with the amounts; see CashFlowBars
-    val fixed = MaterialTheme.colorScheme.primary
-    val semi = fixed.copy(alpha = SEMI_ALPHA)
-    val flexible = fixed.copy(alpha = FLEXIBLE_ALPHA)
+    val (fixed, semi, flexible) = streamColors()
     CfoProportionBar(
         segments =
             listOf(
@@ -152,11 +136,6 @@ internal fun StreamsBar(profile: StreamProfile) {
             ),
         contentDescription = stringResource(R.string.reports_streams_chart_description),
     )
-    CfoLegendRow {
-        CfoLegendItem(fixed, stringResource(R.string.reports_legend_fixed))
-        CfoLegendItem(semi, stringResource(R.string.reports_legend_semi_fixed))
-        CfoLegendItem(flexible, stringResource(R.string.reports_legend_flexible))
-    }
 }
 
 /**
@@ -246,8 +225,6 @@ internal fun bufferNearBand(
 ): Boolean = buffer >= bandLow - (bandHigh - bandLow) / 2
 
 private const val MIN_DAYS = 2
-private const val SEMI_ALPHA = 0.6f
-private const val FLEXIBLE_ALPHA = 0.3f
 private const val BAND_ALPHA = 0.2f
 
 /** §14's scale: the score is out of 1,000. */

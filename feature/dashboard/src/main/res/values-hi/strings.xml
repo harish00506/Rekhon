@@ -29,14 +29,12 @@
     <string name="dashboard_sts_goals">योजनागत बचत</string>
     <string name="dashboard_sts_shortfall">योजना से आगे</string>
     <string name="dashboard_actual_label">इस महीने, असल में</string>
-    <string name="dashboard_actual_values">ज़रूरतें %1$s, शौक %2$s, रखा %3$s</string>
     <string name="dashboard_actual_debt_note">कर्ज़ की अदायगी अलग दिखाई जाती है और अभी उसे खर्च में नहीं गिना जाता।</string>
     <string name="dashboard_streams_label">हर महीने, आम तौर पर</string>
-    <string name="dashboard_streams_values">तय %1$s, अर्ध-तय %2$s, लचीला %3$s</string>
     <string name="dashboard_streams_estimate">कुछ हद तक अनुमान: इसमें से कुछ का दो महीने से कम का इतिहास है। जैसे-जैसे आप दर्ज करेंगे, यह बेहतर होता जाएगा।</string>
     <string name="dashboard_streams_rules">नियम: %1$s</string>
     <string name="dashboard_forecast_label">अगले 90 दिन</string>
-    <string name="dashboard_forecast_lowest">सबसे निचला स्तर: %2$s को %1$s (संभवतः %3$s और %4$s के बीच)</string>
+    <string name="dashboard_forecast_lowest">सबसे कम अनुमानित बैलेंस, %1$s को। संभवतः %2$s और %3$s के बीच।</string>
     <string name="dashboard_forecast_no_crunch">हर दिन आपके %1$s के बफ़र से ऊपर रहता है।</string>
     <plurals name="dashboard_forecast_crunch">
         <item quantity="one">%1$d दिन आपके %2$s के बफ़र से नीचे, पहला %3$s को।</item>
@@ -141,6 +139,8 @@
     <string name="dashboard_insights_more">इस सूचना के और विकल्प</string>
     <string name="dashboard_cash_flow_label">इस महीने का नकदी प्रवाह</string>
     <string name="dashboard_cash_flow_values">मिला %1$s, खर्च %2$s</string>
+    <string name="reports_cash_flow_left">इस महीने बचा। %1$s</string>
+    <string name="reports_cash_flow_overspent">आए से ज़्यादा खर्च हुआ। %1$s</string>
     <string name="dashboard_budget_status_label">इस महीने आपका बजट</string>
     <string name="dashboard_budget_status_values">%2$s में से %1$s खर्च</string>
     <plurals name="dashboard_budget_alerts">

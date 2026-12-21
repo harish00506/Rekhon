@@ -4,6 +4,9 @@ import androidx.compose.material3.Surface
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.Money
+import com.aicfo.data.repository.CashFlowSummary
+import com.aicfo.domain.engines.nature.NatureBreakdown
 import org.junit.Rule
 import org.junit.Test
 
@@ -14,6 +17,7 @@ import org.junit.Test
  * What: Reports populated (light, dark); the fresh-household dashboard with its checklist.
  * Result: a visual diff fails the build when either layout moves unintentionally.
  * Changelog: 2026-11-29 — Created (ADR-0085).
+ *            2026-12-21 — Reports redesign: 200% font and overspent baselines.
  */
 class ReportsScreenshotTest {
     @get:Rule
@@ -36,6 +40,26 @@ class ReportsScreenshotTest {
         paparazzi.snapshot { CfoTheme(darkTheme = true) { Surface { ReportsContent(populatedDashboardState(), {}) } } }
     }
 
+    /** Input: 200% font. Output: ledger labels wrap and no amount is clipped. */
+    @Test
+    fun reports_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { CfoTheme(darkTheme = false) { Surface { ReportsContent(populatedDashboardState(), {}) } } }
+    }
+
+    /** Input: a month with outcomes and more spent than received. Output: the words and the rows. */
+    @Test
+    fun reports_overspent() {
+        val state =
+            populatedDashboardState().copy(
+                cashFlow = CashFlowSummary(Money(30_000_00L), Money(32_450_00L), Money(-2_450_00L)),
+                spendSplit = null,
+                natureBreakdown =
+                    NatureBreakdown(needs = Money(18_000_00L), wants = Money(9_450_00L), invested = Money(5_000_00L)),
+            )
+        paparazzi.snapshot { CfoTheme(darkTheme = false) { Surface { ReportsContent(state, {}) } } }
+    }
+
     /** Input: a household that has set nothing up. Output: the checklist and the empty-state buttons. */
     @Test
     fun dashboardFirstRun_light() {
@@ -44,6 +68,10 @@ class ReportsScreenshotTest {
                 Surface { DashboardContent(DashboardUiState(isLoading = false), {}, noActions()) }
             }
         }
+    }
+
+    private companion object {
+        const val LARGE_FONT_SCALE = 2f
     }
 
     private fun noActions() = DashboardActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {})

@@ -39,8 +39,14 @@ class StreamLoadSectionTest {
     fun `the three figures and the rules that fired are shown`() {
         render(classify(fixtureStreams()))
 
-        compose.onNodeWithText(text(R.string.dashboard_streams_values, "₹25,000.00", "₹1,840.00", "₹0.00"))
-            .assertIsDisplayed()
+        // Each load has its own ledger row (2026-12-21); TalkBack reads name and amount together.
+        listOf(
+            R.string.reports_legend_fixed to "₹25,000.00",
+            R.string.reports_legend_semi_fixed to "₹1,840.00",
+            R.string.reports_legend_flexible to "₹0.00",
+        ).forEach { (label, amount) ->
+            compose.onNode(hasText(text(label)) and hasText(amount)).assertIsDisplayed()
+        }
         compose.onNodeWithText(
             text(R.string.dashboard_streams_rules, "CLS-STR-001 v1.0, CLS-STR-004 v1.0, CLS-CAT-003 v1.0"),
         )

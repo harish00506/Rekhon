@@ -29,14 +29,12 @@
     <string name="dashboard_sts_goals">திட்டமிட்ட சேமிப்பு</string>
     <string name="dashboard_sts_shortfall">திட்டத்தைத் தாண்டி</string>
     <string name="dashboard_actual_label">இந்த மாதம், உண்மையில்</string>
-    <string name="dashboard_actual_values">தேவைகள் %1$s, விருப்பங்கள் %2$s, சேமித்தது %3$s</string>
     <string name="dashboard_actual_debt_note">கடன் திருப்பிச் செலுத்தல் தனியாகக் காட்டப்படுகிறது; இப்போதைக்கு அது செலவாகக் கணக்கிடப்படவில்லை.</string>
     <string name="dashboard_streams_label">ஒவ்வொரு மாதமும், வழக்கமாக</string>
-    <string name="dashboard_streams_values">நிலையானது %1$s, அரை-நிலையானது %2$s, நெகிழ்வானது %3$s</string>
     <string name="dashboard_streams_estimate">ஓரளவு மதிப்பீடு: இவற்றில் சிலவற்றுக்கு இரு மாதங்களுக்கும் குறைவான வரலாறே உள்ளது. நீங்கள் மேலும் பதிவு செய்யச் செய்ய இது மேம்படும்.</string>
     <string name="dashboard_streams_rules">விதிகள்: %1$s</string>
     <string name="dashboard_forecast_label">அடுத்த 90 நாட்கள்</string>
-    <string name="dashboard_forecast_lowest">மிகக் குறைந்த நிலை: %2$s அன்று %1$s (பெரும்பாலும் %3$s முதல் %4$s வரை)</string>
+    <string name="dashboard_forecast_lowest">எதிர்பார்க்கப்படும் மிகக் குறைந்த இருப்பு, %1$s அன்று. பெரும்பாலும் %2$s முதல் %3$s வரை.</string>
     <string name="dashboard_forecast_no_crunch">ஒவ்வொரு நாளும் உங்கள் %1$s இருப்புக்கு மேலேயே இருக்கிறது.</string>
     <plurals name="dashboard_forecast_crunch">
         <item quantity="one">%1$d நாள் உங்கள் %2$s இருப்புக்குக் கீழே, முதலாவது %3$s அன்று.</item>
@@ -141,6 +139,8 @@
     <string name="dashboard_insights_more">இந்தக் குறிப்புக்கான மேலும் செயல்கள்</string>
     <string name="dashboard_cash_flow_label">இந்த மாதப் பணப்புழக்கம்</string>
     <string name="dashboard_cash_flow_values">வந்தது %1$s, செலவானது %2$s</string>
+    <string name="reports_cash_flow_left">இந்த மாதம் மீதம். %1$s</string>
+    <string name="reports_cash_flow_overspent">வந்ததை விட அதிகம் செலவானது. %1$s</string>
     <string name="dashboard_budget_status_label">இந்த மாதம் உங்கள் பட்ஜெட்</string>
     <string name="dashboard_budget_status_values">%2$s இல் %1$s செலவானது</string>
     <plurals name="dashboard_budget_alerts">

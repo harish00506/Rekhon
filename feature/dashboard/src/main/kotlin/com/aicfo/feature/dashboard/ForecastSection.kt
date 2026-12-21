@@ -1,16 +1,13 @@
 package com.aicfo.feature.dashboard
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoHeadlineAmountText
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
-import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.domain.engines.forecast.CashFlowForecast
@@ -39,27 +36,31 @@ import com.aicfo.domain.engines.forecast.ScheduledItem
  *            2026-12-03 — UI audit: the 90 days drawn as a band chart against the buffer.
  *
  * Input:  [forecast] — or `null`. Output: the composition.
+ * Changelog: 2026-12-21 — Reports redesign: drawn as a report card.
  */
 @Composable
 internal fun ForecastSection(forecast: CashFlowForecast?) {
     val lowest = forecast?.lowest ?: return
 
-    // A tight group, so a section's header sits with its own lines; the Reports column puts the
-    // wide gap between sections. Spacing, not a card: these are facts, not items (UI audit 2026-12-03).
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        CfoSectionHeader(title = stringResource(R.string.dashboard_forecast_label))
-        ForecastChart(forecast)
+    ReportCard(title = stringResource(R.string.dashboard_forecast_label)) {
+        // Neutral ink: a positive balance can still be below the buffer, so sign green would
+        // read as good news. The crunch line below says which it is.
+        CfoHeadlineAmountText(
+            amount = lowest.p50,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         Text(
             text =
                 stringResource(
                     R.string.dashboard_forecast_lowest,
-                    maskedAmount(lowest.p50),
                     DateFormatter.day(lowest.date.toString()),
                     maskedAmount(lowest.p10),
                     maskedAmount(lowest.p90),
                 ),
             style = MaterialTheme.typography.bodyMedium,
         )
+        ForecastChart(forecast)
         CrunchLine(forecast)
         // The lowest point and the crunch stay in view; the components, the seasonal terms, the next
         // items and the provenance fold behind a tap (UI audit 2026-12-03: "text heavy").

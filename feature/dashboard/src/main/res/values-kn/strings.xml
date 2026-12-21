@@ -29,14 +29,12 @@
     <string name="dashboard_sts_goals">ಯೋಜಿತ ಉಳಿತಾಯ</string>
     <string name="dashboard_sts_shortfall">ಯೋಜನೆಯನ್ನು ಮೀರಿ</string>
     <string name="dashboard_actual_label">ಈ ತಿಂಗಳು, ನಿಜವಾಗಿ</string>
-    <string name="dashboard_actual_values">ಅಗತ್ಯ %1$s, ಬಯಕೆ %2$s, ಉಳಿಸಿದ್ದು %3$s</string>
     <string name="dashboard_actual_debt_note">ಸಾಲದ ಮರುಪಾವತಿಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ತೋರಿಸಲಾಗಿದೆ ಮತ್ತು ಸದ್ಯಕ್ಕೆ ಅದನ್ನು ಖರ್ಚು ಎಂದು ಎಣಿಸಿಲ್ಲ.</string>
     <string name="dashboard_streams_label">ಪ್ರತಿ ತಿಂಗಳು, ಸಾಮಾನ್ಯವಾಗಿ</string>
-    <string name="dashboard_streams_values">ನಿಗದಿತ %1$s, ಅರೆ-ನಿಗದಿತ %2$s, ಹೊಂದಿಕೊಳ್ಳುವ %3$s</string>
     <string name="dashboard_streams_estimate">ಭಾಗಶಃ ಅಂದಾಜು: ಇದರಲ್ಲಿ ಕೆಲವಕ್ಕೆ ಎರಡು ತಿಂಗಳಿಗಿಂತ ಕಡಿಮೆ ಇತಿಹಾಸವಿದೆ. ನೀವು ಹೆಚ್ಚು ದಾಖಲಿಸಿದಂತೆ ಇದು ಸುಧಾರಿಸುತ್ತದೆ.</string>
     <string name="dashboard_streams_rules">ನಿಯಮಗಳು: %1$s</string>
     <string name="dashboard_forecast_label">ಮುಂದಿನ 90 ದಿನಗಳು</string>
-    <string name="dashboard_forecast_lowest">ಅತ್ಯಂತ ಕಡಿಮೆ ಮಟ್ಟ: %2$s ರಂದು %1$s (ಬಹುಶಃ %3$s ಮತ್ತು %4$s ನಡುವೆ)</string>
+    <string name="dashboard_forecast_lowest">ಅತ್ಯಂತ ಕಡಿಮೆ ನಿರೀಕ್ಷಿತ ಬಾಕಿ, %1$s ರಂದು. ಬಹುಶಃ %2$s ಮತ್ತು %3$s ನಡುವೆ.</string>
     <string name="dashboard_forecast_no_crunch">ಪ್ರತಿ ದಿನವೂ ನಿಮ್ಮ %1$s ಮೀಸಲಿಗಿಂತ ಮೇಲೆ ಉಳಿಯುತ್ತದೆ.</string>
     <plurals name="dashboard_forecast_crunch">
         <item quantity="one">%1$d ದಿನ ನಿಮ್ಮ %2$s ಮೀಸಲಿಗಿಂತ ಕೆಳಗೆ, ಮೊದಲನೆಯದು %3$s ರಂದು.</item>
@@ -141,6 +139,8 @@
     <string name="dashboard_insights_more">ಈ ಸೂಚನೆಗೆ ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
     <string name="dashboard_cash_flow_label">ಈ ತಿಂಗಳ ನಗದು ಹರಿವು</string>
     <string name="dashboard_cash_flow_values">ಬಂದದ್ದು %1$s, ಖರ್ಚಾದದ್ದು %2$s</string>
+    <string name="reports_cash_flow_left">ಈ ತಿಂಗಳು ಉಳಿದದ್ದು. %1$s</string>
+    <string name="reports_cash_flow_overspent">ಬಂದದ್ದಕ್ಕಿಂತ ಹೆಚ್ಚು ಖರ್ಚಾಗಿದೆ. %1$s</string>
     <string name="dashboard_budget_status_label">ಈ ತಿಂಗಳ ನಿಮ್ಮ ಬಜೆಟ್</string>
     <string name="dashboard_budget_status_values">%2$s ರಲ್ಲಿ %1$s ಖರ್ಚಾಗಿದೆ</string>
     <plurals name="dashboard_budget_alerts">

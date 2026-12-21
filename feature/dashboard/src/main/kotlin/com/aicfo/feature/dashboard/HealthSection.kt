@@ -1,15 +1,11 @@
 package com.aicfo.feature.dashboard
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.CfoWorking
-import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.healthscore.HealthScore
 import com.aicfo.domain.engines.healthscore.Pillar
 import com.aicfo.domain.engines.healthscore.PillarScore
@@ -34,19 +30,17 @@ import kotlin.math.absoluteValue
  *            2026-12-03 — UI audit: the score as a ring and each pillar as a bar.
  *
  * Input:  [health] — or `null`. Output: the composition.
+ * Changelog: 2026-12-21 — Reports redesign: drawn as a report card.
  */
 @Composable
 internal fun HealthSection(health: HealthScore?) {
     health ?: return
-    // A tight group, so a section's header sits with its own lines; the Reports column puts the
-    // wide gap between sections. Spacing, not a card: these are facts, not items (UI audit 2026-12-03).
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        CfoSectionHeader(title = stringResource(R.string.dashboard_health_label))
+    ReportCard(title = stringResource(R.string.dashboard_health_label)) {
         val score = health.score
         val band = health.band
         if (score == null || band == null) {
             Note(stringResource(R.string.dashboard_health_empty))
-            return@Column
+            return@ReportCard
         }
         HealthGraphic(
             health = health,

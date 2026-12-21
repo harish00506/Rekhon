@@ -1,14 +1,13 @@
 package com.aicfo.feature.dashboard
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoHeadlineAmountText
+import com.aicfo.core.designsystem.component.LocalPrivacyBlur
 import com.aicfo.core.designsystem.component.maskedAmount
-import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
 
 /*
@@ -32,28 +31,30 @@ import com.aicfo.core.model.Money
  *            2026-07-27 — Issue 2.3: real figures plus the empty state.
  *            2026-12-03 — UI audit: renders as one tightly spaced group.
  *            2026-12-03 — UI audit: the bar gains a legend; needs drawn in the accent, not red.
+ *            2026-12-21 — A card with one ledger row per share.
  */
 @Composable
 internal fun SpendSplitSection(uiState: DashboardUiState) {
-    // A tight group, so a section's header sits with its own lines; the Reports column puts the
-    // wide gap between sections. Spacing, not a card: these are facts, not items (UI audit 2026-12-03).
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        CfoSectionHeader(title = stringResource(R.string.dashboard_spend_split_label))
+    ReportCard(title = stringResource(R.string.dashboard_spend_split_label)) {
         val split = uiState.spendSplit
         if (split == null) {
             Text(
                 text = stringResource(R.string.dashboard_spend_split_empty),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            return@Column
+            return@ReportCard
         }
-        // With a legend now, and needs in the accent rather than red (UI audit 2026-12-03).
         NeedsWantsBar(
             needs = split.needsMinor,
             wants = split.wantsMinor,
             third = split.savingsMinor,
-            thirdLabel = R.string.reports_legend_savings,
             description = R.string.dashboard_spend_split_description,
+        )
+        NeedsWantsRows(
+            needs = Money(split.needsMinor),
+            wants = Money(split.wantsMinor),
+            third = Money(split.savingsMinor),
+            thirdLabel = R.string.reports_legend_savings,
         )
     }
 }
@@ -78,32 +79,25 @@ internal fun SpendSplitSection(uiState: DashboardUiState) {
  * Changelog: 2026-08-10 — Created for issue 4.3.
  *            2026-12-03 — UI audit: renders as one tightly spaced group.
  *            2026-12-03 — UI audit: drawn as a bar with a legend.
+ *            2026-12-21 — A card with one ledger row per share.
  */
 @Composable
 internal fun ActualSpendSection(uiState: DashboardUiState) {
     val breakdown = uiState.natureBreakdown
     if (breakdown == null || breakdown.isEmpty) return
 
-    // A tight group, so a section's header sits with its own lines; the Reports column puts the
-    // wide gap between sections. Spacing, not a card: these are facts, not items (UI audit 2026-12-03).
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        CfoSectionHeader(title = stringResource(R.string.dashboard_actual_label))
-        Text(
-            text =
-                stringResource(
-                    R.string.dashboard_actual_values,
-                    maskedAmount(breakdown.needs),
-                    maskedAmount(breakdown.wants),
-                    maskedAmount(breakdown.invested),
-                ),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+    ReportCard(title = stringResource(R.string.dashboard_actual_label)) {
         NeedsWantsBar(
             needs = breakdown.needs.minor,
             wants = breakdown.wants.minor,
             third = breakdown.invested.minor,
-            thirdLabel = R.string.reports_legend_kept,
             description = R.string.reports_actual_chart_description,
+        )
+        NeedsWantsRows(
+            needs = breakdown.needs,
+            wants = breakdown.wants,
+            third = breakdown.invested,
+            thirdLabel = R.string.reports_legend_kept,
         )
         if (breakdown.liabilities != Money.ZERO) {
             Text(
@@ -124,23 +118,48 @@ internal fun ActualSpendSection(uiState: DashboardUiState) {
  * Changelog: 2026-08-15 — Created for issue 5.1.
  *            2026-12-03 — UI audit: renders as one tightly spaced group.
  *            2026-12-03 — UI audit: received and spent drawn as bars.
+ *            2026-12-21 — A card that leads with the month's net.
  */
 @Composable
 internal fun CashFlowSection(uiState: DashboardUiState) {
     val flow = uiState.cashFlow ?: return
-    // A tight group, so a section's header sits with its own lines; the Reports column puts the
-    // wide gap between sections. Spacing, not a card: these are facts, not items (UI audit 2026-12-03).
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        CfoSectionHeader(title = stringResource(R.string.dashboard_cash_flow_label))
-        Text(
-            text =
-                stringResource(
-                    R.string.dashboard_cash_flow_values,
-                    maskedAmount(flow.income),
-                    maskedAmount(flow.expense),
-                ),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+    ReportCard(title = stringResource(R.string.dashboard_cash_flow_label)) {
+        // The page's one answer: what is left of this month's money. `net` is the repository's
+        // figure, not a subtraction done here (P-03).
+        CfoHeadlineAmountText(amount = flow.net, style = MaterialTheme.typography.displaySmall)
+        val values =
+            stringResource(
+                R.string.dashboard_cash_flow_values,
+                maskedAmount(flow.income),
+                maskedAmount(flow.expense),
+            )
+        // In words as well as the minus sign; not under Hide amounts, where it would tell an
+        // onlooker the very thing the blur hides (P-01).
+        val meaning =
+            when {
+                LocalPrivacyBlur.current -> values
+                flow.net < Money.ZERO -> stringResource(R.string.reports_cash_flow_overspent, values)
+                else -> stringResource(R.string.reports_cash_flow_left, values)
+            }
+        Text(text = meaning, style = MaterialTheme.typography.bodyMedium)
         CashFlowBars(income = flow.income, expense = flow.expense)
     }
+}
+
+/**
+ * The needs, wants and third-share rows under a split bar.
+ * Why:    the plan and the outcome list the same three figures; one function keeps them alike.
+ * Result: three ledger rows. Changelog: 2026-12-21 — Created.
+ * Input:  [needs], [wants], [third]; [thirdLabel] — "Savings" or "Kept". Output: none.
+ */
+@Composable
+private fun NeedsWantsRows(
+    needs: Money,
+    wants: Money,
+    third: Money,
+    @StringRes thirdLabel: Int,
+) {
+    LedgerRow(stringResource(R.string.reports_legend_needs), needs, needsColor())
+    LedgerRow(stringResource(R.string.reports_legend_wants), wants, wantsColor())
+    LedgerRow(stringResource(thirdLabel), third, keptColor())
 }

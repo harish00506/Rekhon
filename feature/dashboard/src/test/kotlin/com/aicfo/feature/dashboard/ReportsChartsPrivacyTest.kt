@@ -74,7 +74,6 @@ class ReportsChartsPrivacyTest {
                         needs = 20_000_00L,
                         wants = 15_000_00L,
                         third = 5_000_00L,
-                        thirdLabel = R.string.reports_legend_kept,
                         description = R.string.reports_actual_chart_description,
                     )
                 }

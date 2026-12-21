@@ -50,6 +50,7 @@ fun ReportsScreen(
  * Result: the rendered screen. Input: [uiState]; [onManageCategories]; [modifier]. Output: none.
  * Changelog: 2026-11-29 — Created (ADR-0085).
  *            2026-12-03 — UI audit: a wider gap between sections, which now group by spacing.
+ *            2026-12-21 — Redesign: each section is a card, so the gap between them tightens.
  */
 @Composable
 internal fun ReportsContent(
@@ -59,7 +60,7 @@ internal fun ReportsContent(
 ) {
     Column(
         modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
-        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceLg),
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         CfoScreenHeader(title = stringResource(R.string.reports_title))
         if (uiState.isLoading) {
