@@ -1,4 +1,5 @@
 // :core:network — the HTTP edge, and the only module in this repo that can open a socket
+// (the price feed, issue 6.5; and the opt-in Sarvam chat call, ADR-0088)
 // (issue 6.5; §16, §22). Cert-pinned to our own backend proxy: market prices come through it and
 // are never scraped on-device (EXT-001).
 //

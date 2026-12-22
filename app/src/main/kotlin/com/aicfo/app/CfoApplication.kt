@@ -3,6 +3,7 @@ package com.aicfo.app
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.aicfo.app.cloud.CloudAssistGate
 import com.aicfo.app.di.ProfileZoneProvider
 import com.aicfo.app.notification.CfoNotifications
 import com.aicfo.app.sms.SmsConsentWatcher
@@ -60,6 +61,15 @@ class CfoApplication : Application(), Configuration.Provider {
     @Inject
     lateinit var widgetBlurWatcher: WidgetBlurWatcher
 
+    /**
+     * Keeps the cloud-assistant consent in memory (ADR-0088; P-01).
+     *
+     * Started here so the answer is known before the first chat question, and so a consent
+     * withdrawn on any screen stops the next cloud call.
+     */
+    @Inject
+    lateinit var cloudAssistGate: CloudAssistGate
+
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
 
@@ -102,6 +112,7 @@ class CfoApplication : Application(), Configuration.Provider {
         profileZoneProvider.start()
         smsConsentWatcher.start()
         widgetBlurWatcher.start()
+        cloudAssistGate.start()
         // Before any notification is sent, so the channel is in system settings for a user who wants
         // to turn it down in advance. Re-creating an existing channel is a no-op (issue 4.5).
         CfoNotifications.createChannels(this)

@@ -78,7 +78,7 @@ internal fun ConsentsContent(
                 }
             }
         }
-        uiState.rows.forEach { row -> ConsentCard(row, onEvent) }
+        uiState.rows.forEach { row -> ConsentCard(row, uiState.cloudKey, onEvent) }
         Text(stringResource(R.string.consents_nothing_leaves), style = MaterialTheme.typography.labelSmall)
     }
 }
@@ -90,10 +90,12 @@ internal fun ConsentsContent(
  *         on.
  * Result: the card. Input: [row]; [onEvent]. Output: none.
  * Changelog: 2026-10-01 — Created for issue 11.3.
+ *            2026-12-22 — ADR-0088: the Sarvam key and the cloud call count.
  */
 @Composable
 private fun ConsentCard(
     row: ConsentRow,
+    cloudKey: CloudKeyUiState,
     onEvent: (ConsentsEvent) -> Unit,
 ) {
     CfoCard {
@@ -106,6 +108,8 @@ private fun ConsentCard(
             )
             Text(stringResource(row.feature.whenWithdrawn()), style = MaterialTheme.typography.bodySmall)
             Text(historyOf(row), style = MaterialTheme.typography.labelMedium)
+            // ADR-0088: the cloud assistant needs the user's own key as well as this consent.
+            if (row.feature == ConsentFeature.CLOUD_LLM) CloudKeySection(cloudKey, onEvent)
             if (row.granted) {
                 CfoSecondaryButton(
                     text = stringResource(R.string.consents_withdraw),

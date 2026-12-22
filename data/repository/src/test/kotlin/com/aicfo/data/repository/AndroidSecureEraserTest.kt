@@ -199,7 +199,8 @@ class AndroidSecureEraserTest {
             }
             // And the count, so that adding a fourth module's secrets without adding them here
             // fails rather than passing because the three it does cover are still covered.
-            assertEquals(3, composed.keystoreAliases.size)
+            // ADR-0088 added the fourth: the cloud-assistant key's master key in :core:crypto.
+            assertEquals(4, composed.keystoreAliases.size)
         }
 
     /**

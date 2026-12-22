@@ -13,6 +13,7 @@ package com.aicfo.core.model
  * Result: an answerable "was there a burst of failed unlocks last Tuesday?" with nothing private
  *       stored to answer it.
  * Changelog: 2026-07-26 — Created for issue 2.2 (SEC-002).
+ *            2026-12-22 — ADR-0088: CLOUD_LLM_CALL (CHT-005).
  *   2026-09-18 — Issue 8.1 added [BACKUP_CREATED]; issue 8.2 added [BACKUP_RESTORED].
  *   2026-10-01 — Issue 11.4 added [DATA_ERASED].
  *
@@ -67,6 +68,13 @@ enum class AuditEvent {
      * has an answer, and an attacker who steals the device learns nothing from it.
      */
     DATA_ERASED,
+
+    /**
+     * The assistant sent one prompt to the cloud model (ADR-0088; CHT-005). Recorded for every
+     * attempt, answered or not, because what CHT-005 promises the user is a count of times data
+     * left the phone. Never the prompt, the figures or the reply.
+     */
+    CLOUD_LLM_CALL,
 }
 
 /**

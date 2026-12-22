@@ -20,7 +20,7 @@
     <string name="settings_consents_body">ನೀವು ಆನ್ ಮಾಡುವವರೆಗೆ ಎಲ್ಲವೂ ಆಫ್. ಇವುಗಳಲ್ಲಿ ಒಂದೂ ಆನ್ ಆಗಿಲ್ಲದಿದ್ದರೆ ನಿಮ್ಮ ಹಣದ ಯಾವ ಮಾಹಿತಿಯೂ ಈ ಸಾಧನದಿಂದ ಹೊರಹೋಗುವುದಿಲ್ಲ.</string>
     <string name="consent_sms_parsing">ಈ ಸಾಧನದ ಬ್ಯಾಂಕ್ ಸಂದೇಶಗಳನ್ನು ಓದಿ</string>
     <string name="consent_market_data">ಚಿನ್ನ, ಕ್ರಿಪ್ಟೊ ಮತ್ತು ಫಂಡ್ ಬೆಲೆಗಳನ್ನು ತನ್ನಿ</string>
-    <string name="consent_cloud_llm">ಕ್ಲೌಡ್ ಸಹಾಯಕನನ್ನು ಕೇಳಿ</string>
+    <string name="consent_cloud_llm">Sarvam ಅನ್ನು ಕೇಳಿ (ಕ್ಲೌಡ್ ಸಹಾಯಕ)</string>
     <string name="consent_cloud_backup">ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಬ್ಯಾಕಪ್‌ಗಳನ್ನು ಈ ಸಾಧನದ ಹೊರಗೆ ಉಳಿಸಿ</string>
     <string name="settings_lock_title">ಆ್ಯಪ್ ಅನ್ನು ಲಾಕ್ ಮಾಡಿ</string>
     <string name="settings_lock_body">ಆ್ಯಪ್ ತೆರೆಯುವಾಗ PIN ಅಥವಾ ಬೆರಳಚ್ಚು ಕೇಳಲಿ.</string>
@@ -83,8 +83,8 @@
     <string name="consent_sms_parsing_withdrawn">ಮತ್ತೆ ಯಾವ ಸಂದೇಶವೂ ಓದಲ್ಪಡುವುದಿಲ್ಲ, ಮತ್ತು ನಿಮ್ಮ ಸಂದೇಶಗಳಿಂದ ಈವರೆಗೆ ಓದಿದ್ದೆಲ್ಲವನ್ನೂ ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="consent_market_data_purpose">ನಿಮ್ಮ ಹೂಡಿಕೆಗಳ ಮೌಲ್ಯ ಕಟ್ಟಲು ಚಿನ್ನ, ಕ್ರಿಪ್ಟೊ ಮತ್ತು ಫಂಡ್ ಬೆಲೆಗಳನ್ನು ತರುತ್ತದೆ. ಬೆಲೆ-ಕೀಲಿ ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ — ಯಾವ ಮೊತ್ತವೂ ಅಲ್ಲ, ನಿಮ್ಮ ಬಳಿ ಏನಿದೆ ಎಂಬುದೂ ಅಲ್ಲ.</string>
     <string name="consent_market_data_withdrawn">ಮತ್ತೆ ಯಾವ ಬೆಲೆಯೂ ತರಲಾಗುವುದಿಲ್ಲ. ಈಗಾಗಲೇ ಉಳಿಸಿದ ಬೆಲೆಗಳು ಎಷ್ಟು ಹಳೆಯವು ಎಂಬ ಗುರುತಿನೊಂದಿಗೆ ಉಳಿಯುತ್ತವೆ.</string>
-    <string name="consent_cloud_llm_purpose">ಫೋನಿನ ಸಹಾಯಕ ಉತ್ತರಿಸಲಾಗದಾಗ ಕ್ಲೌಡ್ ಮಾದರಿಯನ್ನು ಕೇಳಲು ಅನುವು ಮಾಡಿಕೊಡುತ್ತಿತ್ತು. ಅದು ಇನ್ನೂ ನಿರ್ಮಾಣವಾಗಿಲ್ಲ, ಹಾಗಾಗಿ ಇದು ಆನ್ ಆಗಿದ್ದರೂ ಇಂದು ಏನೂ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.</string>
-    <string name="consent_cloud_llm_withdrawn">ಇಂದು ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ, ಏಕೆಂದರೆ ಇದನ್ನು ಇನ್ನೂ ಯಾವುದೂ ಬಳಸುತ್ತಿಲ್ಲ.</string>
+    <string name="consent_cloud_llm_purpose">ಹಲವು ಅಂಕಿಗಳನ್ನು ಸೇರಿಸುವ, ಅಥವಾ ಹಿಂದಿ, ಕನ್ನಡ ಅಥವಾ ತಮಿಳಿನಲ್ಲಿರುವ ಉತ್ತರಗಳನ್ನು Sarvam AI ನಿಂದ ಬರೆಸಲು ಸಹಾಯಕನಿಗೆ ಅನುಮತಿಸುತ್ತದೆ. ನಿಮ್ಮ ಪ್ರಶ್ನೆಯ ವಿಷಯ ಮತ್ತು ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕಿದ ಅಂಕಿಗಳನ್ನು ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ, ನಿಮ್ಮ ವಹಿವಾಟುಗಳು, ಖಾತೆಗಳು ಅಥವಾ ಹೆಸರುಗಳನ್ನು ಎಂದಿಗೂ ಇಲ್ಲ. ಪಡೆದದ್ದನ್ನು ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆಯೇ ಎಂದು Sarvam ಹೇಳುವುದಿಲ್ಲ. ಇದಕ್ಕೆ ಕೆಳಗೆ ನಿಮ್ಮದೇ Sarvam API ಕೀ ಬೇಕು.</string>
+    <string name="consent_cloud_llm_withdrawn">ಸಹಾಯಕ ತಕ್ಷಣ ಏನನ್ನೂ ಕಳುಹಿಸುವುದನ್ನು ನಿಲ್ಲಿಸುತ್ತದೆ ಮತ್ತು ಪ್ರತಿ ಉತ್ತರವನ್ನು ಮತ್ತೆ ಫೋನಿನಲ್ಲೇ ಬರೆಯುತ್ತದೆ.</string>
     <string name="consent_cloud_backup_purpose">ಈ ಫೋನಿನ ಹೊರಗೆ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ಬ್ಯಾಕಪ್ ಉಳಿಸಲು ಅನುವು ಮಾಡಿಕೊಡುತ್ತದೆ. ಕಡತ ಹೊರಹೋಗುವ ಮೊದಲು ನಿಮ್ಮ ಪಾಸ್‌ಫ್ರೇಸ್‌ನಿಂದ ಬಂಧಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="consent_cloud_backup_withdrawn">ಈ ಸಾಧನದ ಹೊರಗೆ ಯಾವ ಬ್ಯಾಕಪ್ ಅನ್ನೂ ಬರೆಯಲಾಗದು, ಮತ್ತು ಉಳಿಸಲು ಕಾಯುತ್ತಿದ್ದ ಬ್ಯಾಕಪ್ ಅನ್ನು ಕೈಬಿಡಲಾಗುತ್ತದೆ.</string>
 
@@ -131,4 +131,16 @@
     <string name="settings_accent_custom">ನಿಮ್ಮದೇ ಬಣ್ಣ…</string>
     <string name="settings_hide_amounts_title">ಮೊತ್ತಗಳನ್ನು ಮರೆಮಾಡಿ</string>
     <string name="settings_hide_amounts_body">ಯಾರಾದರೂ ನಿಮ್ಮ ಪರದೆಯನ್ನು ನೋಡುತ್ತಿರುವಾಗ, ಪ್ರತಿ ಅಂಕಿಯ ಬದಲು ₹•••• ತೋರಿಸಿ. ಮೇಲಿನ ಕಣ್ಣಿನ ಬಟನ್ ಕೂಡ ಇದನ್ನೇ ಮಾಡುತ್ತದೆ.</string>
+
+    <!-- ADR-0088: the Sarvam key on the cloud-assistant consent card, and CHT-005's call count. -->
+    <string name="cloud_key_label">Sarvam API ಕೀ</string>
+    <string name="cloud_key_missing">ಇದನ್ನು ಬಳಸಲು ನಿಮ್ಮ Sarvam API ಕೀ ಅಂಟಿಸಿ. ಅದು dashboard.sarvam.ai ನಲ್ಲಿ ಸಿಗುತ್ತದೆ.</string>
+    <string name="cloud_key_invalid">ಇದು API ಕೀ ತರಹ ಕಾಣುತ್ತಿಲ್ಲ. ಖಾಲಿ ಜಾಗವಿಲ್ಲದೆ ಕೀ ಮಾತ್ರ ಅಂಟಿಸಿ.</string>
+    <string name="cloud_key_save">ಕೀ ಉಳಿಸಿ</string>
+    <string name="cloud_key_saved">ನಿಮ್ಮ ಕೀ ಈ ಫೋನಿನಲ್ಲಿ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ ಉಳಿಸಲಾಗಿದೆ. ಅದನ್ನು ಮತ್ತೆ ಎಂದಿಗೂ ತೋರಿಸುವುದಿಲ್ಲ.</string>
+    <string name="cloud_key_remove">ಕೀ ತೆಗೆದುಹಾಕಿ</string>
+    <plurals name="cloud_key_calls">
+        <item quantity="one">Sarvam ಗೆ %d ಬಾರಿ ಕಳುಹಿಸಲಾಗಿದೆ</item>
+        <item quantity="other">Sarvam ಗೆ %d ಬಾರಿ ಕಳುಹಿಸಲಾಗಿದೆ</item>
+    </plurals>
 </resources>

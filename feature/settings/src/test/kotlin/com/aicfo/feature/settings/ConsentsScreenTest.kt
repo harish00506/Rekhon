@@ -125,6 +125,66 @@ class ConsentsScreenTest {
     }
 
     @Test
+    fun `the cloud card asks for a Sarvam key, and saving sends it up`() {
+        // ADR-0088: the consent alone sends nothing; the key field sits on the same card.
+        setContent(
+            ConsentsUiState(
+                rows = listOf(ConsentRow(ConsentFeature.CLOUD_LLM, granted = true)),
+                isLoading = false,
+                cloudKey = CloudKeyUiState(draft = "sk_abc"),
+            ),
+        )
+
+        compose.onNodeWithText(text(R.string.cloud_key_missing)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.cloud_key_save)).performScrollTo().performClick()
+
+        assertEquals(listOf<ConsentsEvent>(ConsentsEvent.CloudKeySaved), events)
+    }
+
+    @Test
+    fun `a saved key is never shown back, only that it is saved`() {
+        setContent(
+            ConsentsUiState(
+                rows = listOf(ConsentRow(ConsentFeature.CLOUD_LLM, granted = true)),
+                isLoading = false,
+                cloudKey = CloudKeyUiState(saved = true, calls = 3),
+            ),
+        )
+
+        compose.onNodeWithText(text(R.string.cloud_key_saved)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.cloud_key_save)).assertDoesNotExist()
+        compose
+            .onNodeWithText(compose.activity.resources.getQuantityString(R.plurals.cloud_key_calls, 3, 3))
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.cloud_key_remove)).performScrollTo().performClick()
+
+        assertEquals(listOf<ConsentsEvent>(ConsentsEvent.CloudKeyRemoved), events)
+    }
+
+    @Test
+    fun `a refused key says why`() {
+        setContent(
+            ConsentsUiState(
+                rows = listOf(ConsentRow(ConsentFeature.CLOUD_LLM, granted = false)),
+                isLoading = false,
+                cloudKey = CloudKeyUiState(draft = "bad key", invalid = true),
+            ),
+        )
+
+        compose.onNodeWithText(text(R.string.cloud_key_invalid)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `no other consent card shows a key field`() {
+        setContent(
+            ConsentsUiState(rows = listOf(ConsentRow(ConsentFeature.MARKET_DATA, granted = true)), isLoading = false),
+        )
+
+        compose.onNodeWithText(text(R.string.cloud_key_label)).assertDoesNotExist()
+    }
+
+    @Test
     fun `the screen states the promise the whole ledger exists to keep`() {
         setContent(ConsentsUiState(rows = emptyList(), isLoading = false))
 

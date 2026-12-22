@@ -1,0 +1,14 @@
+{
+  "_comment": "Which verbaliser words a chat answer (ADR-0088). The deterministic template answers simple turns; a language model words the complex ones. Mirrored as LlmRouting.BUNDLED and held to this file by LlmRoutingDriftTest. Change a threshold here, not in code (CLAUDE.md section 6).",
+  "rule_id": "RULE-CHT-ROUTE",
+  "version": "1.0",
+  "min_figures_for_model": 2,
+  "model_languages": ["hi", "kn", "ta"],
+  "cloud": {
+    "provider": "sarvam",
+    "model": "sarvam-105b-conversations",
+    "max_tokens": 200,
+    "temperature_tenths": 2,
+    "language_instruction": "Write the sentence in %s. Copy every figure exactly as it is written above, with its rupee sign, commas and digits."
+  }
+}

@@ -39,6 +39,8 @@ class AuditEventTest {
                 // Issue 11.4. Confirmed a code and not a description: it says an erase happened and
                 // nothing about what was erased, how much there was, or who it belonged to.
                 "DATA_ERASED",
+                // ADR-0088 (CHT-005): one prompt sent to the cloud model, and nothing about it.
+                "CLOUD_LLM_CALL",
             ),
             AuditEvent.entries.map { it.name },
         )

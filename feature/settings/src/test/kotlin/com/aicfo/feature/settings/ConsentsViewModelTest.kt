@@ -8,6 +8,8 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
+import com.aicfo.core.network.SarvamPrompt
+import com.aicfo.data.repository.CloudAssistRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -162,7 +164,110 @@ class ConsentsViewModelTest {
         assertNotNull(state.errorCode)
     }
 
-    private fun viewModel() = ConsentsViewModel(consents, clock)
+    @Test
+    fun `a pasted key is saved and the field is cleared`() {
+        val model = viewModel()
+
+        model.onEvent(ConsentsEvent.CloudKeyChanged("sk_abc"))
+        model.onEvent(ConsentsEvent.CloudKeySaved)
+
+        assertEquals("sk_abc", cloud.key)
+        assertTrue(model.uiState.value.cloudKey.saved)
+        assertEquals("the key must not linger in screen state", "", model.uiState.value.cloudKey.draft)
+    }
+
+    @Test
+    fun `a refused key marks the field, not the whole screen`() {
+        val model = viewModel()
+
+        model.onEvent(ConsentsEvent.CloudKeyChanged("not a key"))
+        model.onEvent(ConsentsEvent.CloudKeySaved)
+
+        assertTrue(model.uiState.value.cloudKey.invalid)
+        assertNull(model.uiState.value.errorCode)
+        assertNull(cloud.key)
+    }
+
+    @Test
+    fun `typing again clears the invalid mark`() {
+        val model = viewModel()
+        model.onEvent(ConsentsEvent.CloudKeyChanged("bad key"))
+        model.onEvent(ConsentsEvent.CloudKeySaved)
+
+        model.onEvent(ConsentsEvent.CloudKeyChanged("sk_"))
+
+        assertFalse(model.uiState.value.cloudKey.invalid)
+    }
+
+    @Test
+    fun `a storage failure while saving is the screen's error`() {
+        cloud.failWrites = AppError.Crypto("cloud_key.write")
+        val model = viewModel()
+
+        model.onEvent(ConsentsEvent.CloudKeyChanged("sk_abc"))
+        model.onEvent(ConsentsEvent.CloudKeySaved)
+
+        assertNotNull(model.uiState.value.errorCode)
+        assertFalse(model.uiState.value.cloudKey.saved)
+    }
+
+    @Test
+    fun `removing the key shows the field again`() {
+        cloud.key = "sk_abc"
+        val model = viewModel()
+        assertTrue(model.uiState.value.cloudKey.saved)
+
+        model.onEvent(ConsentsEvent.CloudKeyRemoved)
+
+        assertFalse(model.uiState.value.cloudKey.saved)
+    }
+
+    @Test
+    fun `the cloud call count is shown (CHT-005)`() {
+        cloud.calls = 7
+
+        assertEquals(7, viewModel().uiState.value.cloudKey.calls)
+    }
+
+    private val cloud = FakeCloudAssist()
+
+    private fun viewModel() = ConsentsViewModel(consents, clock, cloud)
+}
+
+/**
+ * A cloud-assist repository a test can preload, break and inspect (ADR-0088).
+ * Why:    the screen only saves, removes and counts; the real gate is tested in
+ *         `CloudAssistRepositoryTest`, so this fake mirrors only the key rule the screen reacts to.
+ * Result: a [CloudAssistRepository] in memory. Changelog: 2026-12-22 — Created for ADR-0088.
+ */
+private class FakeCloudAssist : CloudAssistRepository {
+    private val saved = MutableStateFlow(false)
+    var key: String? = null
+        set(value) {
+            field = value
+            saved.value = value != null
+        }
+    var calls = 0
+    var failWrites: AppError? = null
+
+    override fun observeKeySaved(): Flow<Boolean> = saved
+
+    override suspend fun saveKey(key: String): Result<Unit, AppError> {
+        val failure = failWrites
+        return when {
+            failure != null -> Err(failure)
+            key.isBlank() || key.any(Char::isWhitespace) -> Err(AppError.Validation("cloud.key"))
+            else -> Ok(Unit).also { this.key = key }
+        }
+    }
+
+    override suspend fun removeKey(): Result<Unit, AppError> = Ok(Unit).also { key = null }
+
+    override suspend fun callCount(): Result<Int, AppError> = Ok(calls)
+
+    override fun complete(request: SarvamPrompt): Result<String, AppError> = Err(AppError.FeatureDisabled)
+
+    override suspend fun flush(): Result<Unit, AppError> = Ok(Unit)
 }
 
 /**

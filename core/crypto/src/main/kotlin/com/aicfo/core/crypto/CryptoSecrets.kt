@@ -13,6 +13,7 @@ import com.aicfo.core.common.SecretInventory
  * What: the PIN chain, the receipt chain, and the two files they protect.
  * Result: this module's work list for the eraser, as plain strings.
  * Changelog: 2026-10-01 — Created for issue 11.4.
+ *            2026-12-22 — ADR-0088: the cloud-assistant key chain and its file.
  *
  * The constants here are the **only** copies of these names in the codebase: [KeystoreMacFactory]
  * and [ReceiptImageStoreFactory] read them rather than repeating them, so a renamed alias moves
@@ -43,19 +44,32 @@ object CryptoSecrets {
     /** The app-private directory the receipt ciphertext blobs live in. */
     const val RECEIPT_DIRECTORY: String = "receipts"
 
+    /** Keyset name inside the cloud-key preferences file (ADR-0088). */
+    const val CLOUD_KEYSET_NAME: String = "cfo_cloud_llm_keyset"
+
+    /** The preferences file holding the *encrypted* cloud-key keyset. Never holds a usable key. */
+    const val CLOUD_KEYSET_PREF_FILE: String = "cfo_cloud_llm_keyset_prefs"
+
+    /** The Keystore alias of the master key that encrypts the cloud-key keyset. Never exported. */
+    const val CLOUD_MASTER_KEY_ALIAS: String = "cfo_cloud_llm_master_key"
+
+    /** The file holding the user's Sarvam API key, encrypted (ADR-0088). */
+    const val CLOUD_KEY_FILE: String = "cfo-cloud-llm-key.bin"
+
     /**
      * This module's inventory.
-     * Result: the [SecretInventory] covering both key chains, the PIN credential and the whole
+     * Result: the [SecretInventory] covering the three key chains, the PIN credential, the cloud key file and the whole
      *         receipt directory — named as a directory, which the eraser deletes recursively,
      *         because the blobs inside it have per-receipt names this module cannot enumerate
      *         without a database it is about to destroy.
      * Input:  none. Output: [SecretInventory].
      * Changelog: 2026-10-01 — Created for issue 11.4.
+     *            2026-12-22 — ADR-0088: the cloud-key chain and file.
      */
     val inventory: SecretInventory =
         SecretInventory(
-            keystoreAliases = listOf(PIN_MASTER_KEY_ALIAS, RECEIPT_MASTER_KEY_ALIAS),
-            sharedPrefsNames = listOf(PIN_KEYSET_PREF_FILE, RECEIPT_KEYSET_PREF_FILE),
-            filePaths = listOf(PIN_CREDENTIAL_FILE, RECEIPT_DIRECTORY),
+            keystoreAliases = listOf(PIN_MASTER_KEY_ALIAS, RECEIPT_MASTER_KEY_ALIAS, CLOUD_MASTER_KEY_ALIAS),
+            sharedPrefsNames = listOf(PIN_KEYSET_PREF_FILE, RECEIPT_KEYSET_PREF_FILE, CLOUD_KEYSET_PREF_FILE),
+            filePaths = listOf(PIN_CREDENTIAL_FILE, RECEIPT_DIRECTORY, CLOUD_KEY_FILE),
         )
 }

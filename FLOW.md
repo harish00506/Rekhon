@@ -719,10 +719,23 @@ DashboardScreen → "Ask your CFO" → ChatScreen
      │     get_forecast → AI-FCT (the window too, because the sentence says it)
      │     get_goals → AI-GOAL · get_health_score → AI-FHS (the scale too, same reason)
      │     review_buylist → AI-PA-INT · get_vehicle_status → AI-VEH
-     ├─ LlmEngine.verbalise(intent + results)              :ml:llm — ADR-0079 picks the model
+     ├─ LlmEngine.verbalise(intent + results)              :ml:llm — ADR-0079, ADR-0088 pick the model
      │     ⇡ §19.4's context pack: no ledger, no merchant list, not even the question
-     │   SelectingLlmEngine                     verified weights + English + < 3 failures?
-     │     ├─ yes → OnDeviceLlmEngine           id = on-device:qwen2.5-0.5b-instruct-q8
+     │   SelectingLlmEngine
+     │     LlmRouting.route(draft, app language)  RULE-CHT-ROUTE, ai/chat/llm-routing.json
+     │       1 figure, English/other → TEMPLATE   (no model is built or called)
+     │       ≥ 2 figures, or hi/kn/ta → MODEL, tried in order, first accepted sentence wins:
+     │     ├─ 1 · cloud, if CloudAssistGate.consented        (ADR-0088; P-01 consent, off by default)
+     │     │      OnDeviceLlmEngine(CloudLlmRuntime)         same prompt + "Write the sentence in <language>"
+     │     │      SarvamCloudCompletion → CloudAssistRepository.complete()   app/cloud → data/repository
+     │     │        no saved key → FeatureDisabled, nothing sent
+     │     │        CloudKeyStore.read()                     Tink AES-256-GCM, Keystore master key
+     │     │        SarvamChatClient.complete()              :core:network, pinned api.sarvam.ai, 20s cap
+     │     │          POST /v1/chat/completions  sarvam-105b-conversations, max_tokens 200, reasoning off
+     │     │        the call is counted → flushed by ChatRepository as AuditEvent.CLOUD_LLM_CALL (CHT-005)
+     │     │      DraftSanitiser → as below; any Err → next slot. Never gives up for the session.
+     │     ├─ 2 · on-device, English only, weights installed, < 3 failures in a row
+     │     │      OnDeviceLlmEngine           id = on-device:qwen2.5-0.5b-instruct-q8
      │     │          VerbalisationPrompt.of()  intent + ALREADY-FORMATTED figures (pure, P-03)
      │     │          MediaPipeLlmRuntime       local file, no network, 12s cap (P-01, P-04)
      │     │          DraftSanitiser            is it prose? one sentence? only its own figures?
@@ -730,7 +743,7 @@ DashboardScreen → "Ask your CFO" → ChatScreen
      │     │              allowlist (ADR-0080), so this check is never stricter than the gate
      │     │              that follows it: ₹61,427 and ₹1.5 lakh pass, "about ₹61,000" does not
      │     │            Err → the template answers this turn instead
-     │     └─ no  → TemplateLlmEngine           strings.xml, translated, offline (P-04) — id = template
+     │     └─ 3 · TemplateLlmEngine           strings.xml, translated, offline (P-04) — id = template
      │              ⇡ LlmModelStore.status(): Absent | Rejected(length/digest) | Ready
      │                the weights are installed by scripts/install_llm_model.py, never fetched
      └─ ChatEngine.compose()
@@ -1970,6 +1983,27 @@ TransactionRepository.create → learnedEditFor → planFor(payee, amount) → r
 
 ---
 
+### 2.36 · Sarvam, the opt-in cloud verbaliser — consent, key and call log (ADR-0088)
+
+```
+CfoApplication.onCreate()
+└─ CloudAssistGate.start()                             app/cloud — consent only; no Keystore, no DB
+     ConsentStore.observe(CLOUD_LLM) → @Volatile consented     unreadable → false (absence ≠ consent)
+
+ConsentsScreen (Settings → What this app may use)      feature/settings
+└─ the "Ask Sarvam" card: Allow/Withdraw + CloudKeySection
+   ├─ CloudKeyChanged(text) → state only
+   ├─ CloudKeySaved   → ConsentsViewModel.saveKey() → CloudAssistRepository.saveKey()
+   │                      CloudKeyRules.cleaned()  blank / spaces / > 256 chars → field marked invalid
+   │                      CloudKeyStore.write()    Tink AES-256-GCM → filesDir/cfo-cloud-llm-key.bin
+   ├─ CloudKeyRemoved → CloudKeyStore.erase()
+   └─ "Sent to Sarvam N times" ← AuditLogRepository.countSince(CLOUD_LLM_CALL)      (CHT-005)
+
+EraseRepository → CryptoSecrets.inventory now includes the cloud key's alias, keyset and file
+```
+
+The chat turn that uses it is §2.17's diagram (slot 1 of the model route).
+
 ## 3 · Shape B — a background worker
 
 The app is usually not open when a band is crossed. Budget alerts, as the worked example:
@@ -2052,7 +2086,10 @@ CardAlertWorker.doWork()
 
 ---
 
-### 3.2 · The price refresh — the only path in the app that can open a socket (issue 6.5)
+### 3.2 · The price refresh — the only *background* path that can open a socket (issue 6.5)
+
+> Since ADR-0088 the chat's cloud model (§2.36) is the second path through `:core:network`; it is
+> user-initiated, consent-gated and never runs in a worker.
 
 ```
 CfoApplication.onCreate()

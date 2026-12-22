@@ -43,6 +43,7 @@ Pass 2 returned **nothing**. There is no `Cipher`, `MessageDigest`, `javax.crypt
 | `core/crypto/KeystoreMacFactory.kt` | Tink `AndroidKeysetManager` + `Mac`, Keystore master key, injected `SecureRandom` for the PIN salt | **Tink.** The MAC is Tink's; the salt source is injected (P-08) |
 | `core/crypto/PinVerifier.kt` | injected `SecureRandom`, `GeneralSecurityException` | **No crypto of its own.** Tags via the Tink `Mac` above |
 | `core/crypto/ReceiptImageStore.kt` | Tink `AndroidKeysetManager` + `Aead` | **Tink** |
+| `core/crypto/CloudKeyStore.kt` | Tink `AndroidKeysetManager` + `Aead`, Keystore master key — the user's Sarvam API key (ADR-0088) | **Tink** |
 | `core/crypto/BackupCipher.kt` | Tink `AesGcmJce`; **BouncyCastle `Argon2BytesGenerator`**; injected `SecureRandom` for the salt | **Tink for the cipher; the KDF is the documented deviation** — see §3 |
 | `core/database/crypto/KeystoreAeadFactory.kt` | Tink `AndroidKeysetManager` + `Aead` | **Tink** |
 | `core/database/crypto/KeystoreMasterKey.kt` | `javax.crypto.KeyGenerator`, `KeyGenParameterSpec`, `KeyProperties`, `KeyStore` | **Platform Keystore, sanctioned.** See §4 |

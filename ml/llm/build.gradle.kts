@@ -64,6 +64,11 @@ tasks.withType<Test>().configureEach {
     inputs.file(rootProject.file("ai/eval/verbaliser-eval.json"))
         .withPropertyName("verbaliserEvalSet")
         .withPathSensitivity(PathSensitivity.RELATIVE)
+    // ADR-0088: LlmRoutingDriftTest reads the routing rule; without this Gradle would leave the
+    // test UP-TO-DATE after an edit to the file and the drift gate would pass without running.
+    inputs.file(rootProject.file("ai/chat/llm-routing.json"))
+        .withPropertyName("llmRouting")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 /**

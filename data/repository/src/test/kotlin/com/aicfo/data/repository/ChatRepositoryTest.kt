@@ -88,6 +88,51 @@ class ChatRepositoryTest {
     }
 
     @Test
+    fun `a cloud call made while wording an answer is logged once the turn is done`() =
+        runTest(dispatcher) {
+            var flushes = 0
+            val logged =
+                RepositoryFactory.chat(
+                    database = database,
+                    engine = ChatEngineFactory.create(),
+                    llm = llm,
+                    tools = tools,
+                    clock = clock,
+                    dispatchers = TestDispatchers(dispatcher),
+                    activeProfileId = activeProfileId,
+                    idGenerator = UuidIdGenerator(),
+                    cloudCalls = { Ok(Unit).also { flushes++ } },
+                )
+
+            logged.ask("what is my balance?").expectOk()
+
+            // ADR-0088, CHT-005: the verbaliser cannot write to Room, so the repository flushes.
+            assertEquals(1, flushes)
+        }
+
+    @Test
+    fun `a refused question asks no model, so there is nothing to log`() =
+        runTest(dispatcher) {
+            var flushes = 0
+            val logged =
+                RepositoryFactory.chat(
+                    database = database,
+                    engine = ChatEngineFactory.create(),
+                    llm = llm,
+                    tools = tools,
+                    clock = clock,
+                    dispatchers = TestDispatchers(dispatcher),
+                    activeProfileId = activeProfileId,
+                    idGenerator = UuidIdGenerator(),
+                    cloudCalls = { Ok(Unit).also { flushes++ } },
+                )
+
+            logged.ask("should i buy reliance today?").expectOk()
+
+            assertEquals(0, flushes)
+        }
+
+    @Test
     fun `a question is planned, the tool is run, and the answer is what the model said`() =
         runTest(dispatcher) {
             val turn = repository.ask("what is my balance?").expectOk()

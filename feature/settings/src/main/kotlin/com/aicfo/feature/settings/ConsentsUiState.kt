@@ -13,6 +13,7 @@ import com.aicfo.core.datastore.ConsentFeature
  * What: one row per consent, in the enum's own order, with both dates as stored ISO days.
  * Result: the screen is a pure function of this, and a test can assert the whole thing (ARC-004).
  * Changelog: 2026-10-01 — Created for issue 11.3.
+ *            2026-12-22 — ADR-0088: the Sarvam key and the cloud call count.
  *
  * Input:  [rows] — every [ConsentFeature], always, including the ones nobody has answered for;
  *         [isLoading] — true until the ledger's first emission, so "no consents granted" is never
@@ -23,6 +24,7 @@ data class ConsentsUiState(
     val rows: List<ConsentRow> = emptyList(),
     val isLoading: Boolean = true,
     val errorCode: String? = null,
+    val cloudKey: CloudKeyUiState = CloudKeyUiState(),
 )
 
 /**
@@ -64,4 +66,13 @@ sealed interface ConsentsEvent {
 
     /** Dismiss the error banner. */
     data object DismissError : ConsentsEvent
+
+    /** ADR-0088: the key field's text changed. */
+    data class CloudKeyChanged(val text: String) : ConsentsEvent
+
+    /** ADR-0088: save the typed key, encrypted. */
+    data object CloudKeySaved : ConsentsEvent
+
+    /** ADR-0088: delete the saved key. */
+    data object CloudKeyRemoved : ConsentsEvent
 }

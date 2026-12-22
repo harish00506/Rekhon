@@ -16,32 +16,53 @@ import java.util.Locale
  *         the neural one on a phone with it — with the same guarantees either way, because the
  *         guardrail does not care which model wrote the words (AI-ARC-004).
  * Changelog: 2026-10-10 — Created for ADR-0079; replaces `:app` constructing TemplateLlmEngine.
+ *            2026-12-22 — ADR-0088: the cloud (Sarvam) model and complexity routing.
  */
 object LlmEngineFactory {
     /**
      * Result: the model the app should use on this device.
+     * Changelog: 2026-12-22 — ADR-0088: takes the optional cloud model and routes by complexity.
      * Input:  [context] — the application context: string resources for the template, assets for
-     *         the instruction, `filesDir` for the weights. Output: [LlmEngine].
+     *         the instruction, `filesDir` for the weights; [cloud] — the consented cloud model, or
+     *         `null` in a build or test that has none. Output: [LlmEngine].
      */
-    fun create(context: Context): LlmEngine {
+    fun create(
+        context: Context,
+        cloud: CloudCompletion? = null,
+    ): LlmEngine {
         val instruction = VerbaliserInstruction(context)
         val store = LlmModelStore(context)
+        val language = { Locale.getDefault().language }
         return SelectingLlmEngine(
             template = TemplateLlmEngine(context),
             neural = { neural(context, store, instruction) },
-            language = { Locale.getDefault().language },
+            language = language,
+            cloud = { cloud?.let { cloudEngine(it, instruction, language()) } },
+            routing = LlmRouting.BUNDLED,
         )
     }
 
     /**
-     * Result: the neural engine, or `null` when no verified model is installed — which is the
-     *         ordinary case and not a fault.
-     * Why:    the file check is the opt-in. There is no setting to flip and no download to
-     *         consent to, because the app never fetches the weights: the user puts the file there
-     *         (see `scripts/fetch_llm_model.sh`), and that act *is* the choice (P-01, P-04).
-     * Input:  [context]; [store] — the model manifest and its check; [instruction].
-     * Output: [LlmEngine]?
+     * The cloud model as an engine, or `null` while the user has not consented or saved a key.
+     * Why:    the same prompt builder and the same two figure checks as the on-device model, with
+     *         one more line naming the language to answer in (ADR-0088).
+     * Result: an engine or `null`. Changelog: 2026-12-22 — Created for ADR-0088.
+     * Input:  [cloud]; [instruction]; [language] — the app's language tag. Output: [LlmEngine]?
      */
+    private fun cloudEngine(
+        cloud: CloudCompletion,
+        instruction: VerbaliserInstruction,
+        language: String,
+    ): LlmEngine? {
+        if (!cloud.isReady()) return null
+        val routing = LlmRouting.BUNDLED
+        return OnDeviceLlmEngine(
+            runtime = CloudLlmRuntime(cloud),
+            instruction = { instruction.text() + "\n" + routing.languageLine(language) },
+            id = cloud.modelId,
+        )
+    }
+
     private fun neural(
         context: Context,
         store: LlmModelStore,

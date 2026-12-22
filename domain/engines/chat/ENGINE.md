@@ -30,6 +30,11 @@ interface LlmEngine { val id: String; fun verbalise(draft: VerbalisationDraft): 
 is a type rather than a string built at a call site because **it is the whole payload a cloud model
 would ever receive** (P-01).
 
+Since [ADR-0088](../../../docs/adr/0088-sarvam-words-the-complex-answers-and-the-template-keeps-the-simple-ones.md)
+one cloud model does receive it: Sarvam, behind the user's consent and own key, for turns that
+RULE-CHT-ROUTE calls complex. The routing lives in `:ml:llm`, not here; this engine is unchanged
+and still checks every draft with AI-GRD whichever model wrote it.
+
 ## How a turn works
 
 ```

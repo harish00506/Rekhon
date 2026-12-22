@@ -827,8 +827,9 @@ object RepositoryFactory {
      *         chat can see** — and that list should be assembled where a reviewer looks for it,
      *         not hidden inside a factory call.
      * Result: a [ChatRepository]. Input: [database]; [engine] — AI-CHAT; [llm]; [tools]; [clock];
-     *         [dispatchers]; [activeProfileId]; [idGenerator]. Output: the repository.
+     *         [dispatchers]; [activeProfileId]; [idGenerator]; [cloudCalls]. Output: the repository.
      * Changelog: 2026-09-26 — Created for issue 10.5.
+     *            2026-12-22 — ADR-0088: the cloud call log.
      */
     @Suppress("LongParameterList") // the database, two engines, the executor and four seams
     fun chat(
@@ -840,6 +841,7 @@ object RepositoryFactory {
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
         idGenerator: IdGenerator,
+        cloudCalls: CloudCallLog = CloudCallLog.NONE,
     ): ChatRepository =
         PipelineChatRepository(
             database = database,
@@ -850,6 +852,7 @@ object RepositoryFactory {
             dispatchers = dispatchers,
             activeProfileId = activeProfileId,
             idGenerator = idGenerator,
+            cloudCalls = cloudCalls,
         )
 
     /**

@@ -92,9 +92,11 @@ data class ChatTurn(
  * [ChatRepository] over the engines and repositories already in the app (issue 10.5).
  *
  * Input:  [database]; [engine] — AI-CHAT; [llm] — the model port; [tools] — the executor;
- *         [clock]; [dispatchers]; [activeProfileId]; [idGenerator].
+ *         [clock]; [dispatchers]; [activeProfileId]; [idGenerator]; [cloudCalls] — records any
+ *         cloud-model call made while wording a turn (CHT-005).
  * Output: the repository.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-22 — ADR-0088: flushes the cloud call log after each verbalisation.
  */
 @Suppress("LongParameterList") // the database, two engines, the executor and four seams
 internal class PipelineChatRepository(
@@ -106,6 +108,7 @@ internal class PipelineChatRepository(
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
     private val idGenerator: IdGenerator,
+    private val cloudCalls: CloudCallLog = CloudCallLog.NONE,
 ) : ChatRepository {
     override fun observeConversation(): Flow<List<ChatTurn>> =
         activeProfileId.flatMapLatest { profileId ->
@@ -145,7 +148,11 @@ internal class PipelineChatRepository(
             if (plan.refusal != null || results.any { it.failed }) {
                 null
             } else {
-                when (val spoken = llm.verbalise(VerbalisationDraft(plan.intent, results))) {
+                val spoken = llm.verbalise(VerbalisationDraft(plan.intent, results))
+                // CHT-005: any prompt that went to the cloud model during that call is logged now,
+                // whether or not its reply was used. A failed write is retried next turn.
+                cloudCalls.flush()
+                when (spoken) {
                     is Ok -> spoken.value
                     is Err -> null
                 }

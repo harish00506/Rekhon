@@ -19,6 +19,8 @@ import com.aicfo.domain.engines.chat.VerbalisationDraft
  * Result: one sentence whose every digit came from a tool, or an `Err` that sends the caller back
  *         to the template. A model that cannot be trusted with this turn is simply not used for it.
  * Changelog: 2026-10-10 — Created for ADR-0079.
+ *            2026-12-22 — ADR-0088: also runs the cloud model, through CloudLlmRuntime; the
+ *            prompt and both figure checks are identical, so the name stays.
  *
  * Input:  [runtime] — whatever executes the weights; [instruction] — the verbaliser prompt, read
  *         from `ai/chat/system-prompt.md`'s mirrored asset; [id] — the model's provenance id.

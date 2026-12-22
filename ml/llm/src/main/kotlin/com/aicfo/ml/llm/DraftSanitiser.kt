@@ -27,6 +27,7 @@ import com.aicfo.domain.engines.guardrail.FigureRenderings
  * Result: the sentence, or `Err` — and an `Err` means the caller answers from the template
  *         instead, which is a worse sentence and not a wrong one.
  * Changelog: 2026-10-10 — Created for ADR-0079.
+ *            2026-12-22 — ADR-0088: "।" ends a sentence too, for Hindi cloud replies.
  *            2026-10-10 — ADR-0080: judges figures by [FigureRenderings] rather than by the
  *            prompt's literal strings, after the frozen set measured the false-refusal rate.
  */
@@ -176,7 +177,9 @@ internal object DraftSanitiser {
     private val SCAFFOLD = listOf("Intent:", "Figures:")
 
     private const val DECORATION = "*_`#"
-    private const val TERMINATORS = ".!?"
+
+    // "।" is the Devanagari full stop: a Hindi reply from the cloud model ends with it (ADR-0088).
+    private const val TERMINATORS = ".!?।"
     private val CODE_FENCE = Regex("```[a-zA-Z]*")
 
     /**

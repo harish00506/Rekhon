@@ -26,6 +26,7 @@ import org.junit.Test
  * What: the digit rule, the shape rules, and the decimal point that nearly broke all of them.
  * Result: either one clean sentence whose every digit was supplied, or an error.
  * Changelog: 2026-10-10 — Created for ADR-0079.
+ *            2026-12-22 — ADR-0088: Hindi cloud replies.
  */
 class DraftSanitiserTest {
     @Test
@@ -33,6 +34,21 @@ class DraftSanitiserTest {
         val text = DraftSanitiser.sanitise("You spent ₹61,427.00 across 23 transactions.", spend()).expectOk()
 
         assertEquals("You spent ₹61,427.00 across 23 transactions.", text)
+    }
+
+    @Test
+    fun `a Hindi reply ends at the Devanagari full stop`() {
+        // ADR-0088: Sarvam answers Hindi questions in Hindi, which ends a sentence with "।". Without
+        // it as a terminator, a second sentence would ride along and break the one-sentence rule.
+        val text =
+            DraftSanitiser.sanitise("आपने 23 लेन-देन में ₹61,427.00 खर्च किए। और कुछ?", spend()).expectOk()
+
+        assertEquals("आपने 23 लेन-देन में ₹61,427.00 खर्च किए।", text)
+    }
+
+    @Test
+    fun `a Hindi reply with a figure the model made up is still refused`() {
+        DraftSanitiser.sanitise("आपने लगभग ₹61,000 खर्च किए।", spend()).expectErr()
     }
 
     @Test

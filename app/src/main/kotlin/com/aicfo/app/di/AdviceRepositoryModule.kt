@@ -9,6 +9,7 @@ import com.aicfo.data.repository.BudgetRepository
 import com.aicfo.data.repository.BuyListRepository
 import com.aicfo.data.repository.ChatRepository
 import com.aicfo.data.repository.ChatToolExecutor
+import com.aicfo.data.repository.CloudAssistRepository
 import com.aicfo.data.repository.DemoModeRepository
 import com.aicfo.data.repository.EmergencyFundRepository
 import com.aicfo.data.repository.ForecastRepository
@@ -33,6 +34,7 @@ import com.aicfo.domain.engines.simulator.PrepayVsInvestSimulator
 import com.aicfo.domain.engines.simulator.SimulatorFactory
 import com.aicfo.domain.engines.vehicle.VehicleEngine
 import com.aicfo.domain.engines.vehicle.VehicleEngineFactory
+import com.aicfo.ml.llm.CloudCompletion
 import com.aicfo.ml.llm.LlmEngineFactory
 import dagger.Module
 import dagger.Provides
@@ -186,12 +188,14 @@ object AdviceRepositoryModule {
      * Changelog: 2026-09-26 — Created for issue 10.5.
      *            2026-10-10 — ADR-0079: LlmEngineFactory replaces the direct TemplateLlmEngine
      *            construction, so the neural path exists without this file changing again.
+     *            2026-12-22 — ADR-0088: hands the factory the consented cloud model (Sarvam).
      */
     @Provides
     @Singleton
     fun provideLlmEngine(
         @ApplicationContext context: Context,
-    ): LlmEngine = LlmEngineFactory.create(context)
+        cloud: CloudCompletion,
+    ): LlmEngine = LlmEngineFactory.create(context, cloud)
 
     /**
      * The complete list of what chat may read (issue 10.5; §19.2).
@@ -236,6 +240,7 @@ object AdviceRepositoryModule {
         dispatchers: DispatcherProvider,
         demoMode: DemoModeRepository,
         idGenerator: IdGenerator,
+        cloudAssist: CloudAssistRepository,
     ): ChatRepository =
         RepositoryFactory.chat(
             database = database,
@@ -246,6 +251,7 @@ object AdviceRepositoryModule {
             dispatchers = dispatchers,
             activeProfileId = demoMode.activeProfileId,
             idGenerator = idGenerator,
+            cloudCalls = cloudAssist,
         )
 
     /**

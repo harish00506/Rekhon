@@ -11,6 +11,7 @@ import com.aicfo.core.common.toProfileDate
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
+import com.aicfo.data.repository.CloudAssistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,6 +35,7 @@ import javax.inject.Inject
  * Result: a control surface the user can audit, and one that cannot claim a state the store did
  *       not accept.
  * Changelog: 2026-10-01 — Created for issue 11.3.
+ *            2026-12-22 — ADR-0088: the Sarvam key and the cloud call count.
  *
  * **It does no arithmetic and keeps no copy.** Every row is derived from the store's own emission,
  * so a write that fails leaves the screen showing what is still true — the one lie a privacy
@@ -48,6 +50,7 @@ class ConsentsViewModel
     constructor(
         private val consentStore: ConsentStore,
         private val clock: Clock,
+        private val cloudAssist: CloudAssistRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(ConsentsUiState())
 
@@ -59,6 +62,11 @@ class ConsentsViewModel
                 .observeAll()
                 .onEach { result -> _uiState.update { it.applied(result) } }
                 .launchIn(viewModelScope)
+            cloudAssist
+                .observeKeySaved()
+                .onEach { saved -> _uiState.update { it.copy(cloudKey = it.cloudKey.copy(saved = saved)) } }
+                .launchIn(viewModelScope)
+            refreshCallCount()
         }
 
         /**
@@ -73,6 +81,47 @@ class ConsentsViewModel
                 is ConsentsEvent.Revoked -> write { consentStore.revoke(event.feature) }
                 is ConsentsEvent.Granted -> write { consentStore.grant(event.feature) }
                 ConsentsEvent.DismissError -> _uiState.update { it.copy(errorCode = null) }
+                is ConsentsEvent.CloudKeyChanged ->
+                    _uiState.update { it.copy(cloudKey = it.cloudKey.copy(draft = event.text, invalid = false)) }
+                ConsentsEvent.CloudKeySaved -> saveKey()
+                ConsentsEvent.CloudKeyRemoved -> write { cloudAssist.removeKey() }
+            }
+        }
+
+        /**
+         * Saves the typed key (ADR-0088).
+         * Why:    a refused key is a typing problem, not a storage failure, so it marks the field
+         *         rather than raising the screen's error card; a saved key clears the field so the
+         *         key does not linger in screen state.
+         * Result: the key saved and the draft cleared, or the field marked invalid.
+         * Input:  none. Output: none. Changelog: 2026-12-22 — Created.
+         */
+        private fun saveKey() {
+            val draft = _uiState.value.cloudKey.draft
+            viewModelScope.launch {
+                when (val result = cloudAssist.saveKey(draft)) {
+                    is Ok -> _uiState.update { it.copy(cloudKey = it.cloudKey.copy(draft = "", invalid = false)) }
+                    is Err ->
+                        _uiState.update {
+                            if (result.error is AppError.Validation) {
+                                it.copy(cloudKey = it.cloudKey.copy(invalid = true))
+                            } else {
+                                it.copy(errorCode = result.error::class.simpleName)
+                            }
+                        }
+                }
+            }
+        }
+
+        /**
+         * Reads how many prompts have gone to the cloud (CHT-005).
+         * Result: the count in state; left at 0 when the audit log cannot be read.
+         * Input: none. Output: none. Changelog: 2026-12-22 — Created.
+         */
+        private fun refreshCallCount() {
+            viewModelScope.launch {
+                val calls = (cloudAssist.callCount() as? Ok)?.value ?: return@launch
+                _uiState.update { it.copy(cloudKey = it.cloudKey.copy(calls = calls)) }
             }
         }
 
