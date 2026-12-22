@@ -234,6 +234,13 @@ private fun ConsentSection(
                     checked = uiState.consents[feature] == true,
                     onCheckedChange = { onEvent(SettingsEvent.ConsentToggled(feature, it)) },
                 )
+                if (feature == ConsentFeature.CLOUD_LLM && uiState.cloudKeyMissing) {
+                    Text(
+                        text = stringResource(R.string.settings_cloud_key_missing),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
             // Issue 11.3: the switches stay — they are the shortcut for the common case — and the
             // dashboard is where the record lives: what each consent is for, what stops without it,

@@ -856,30 +856,6 @@ object RepositoryFactory {
         )
 
     /**
-     * The tools chat may run (issue 10.5; §19.2).
-     * Result: a [ChatToolExecutor] over the repositories the app already has.
-     * Input:  the six repositories it reads. Output: the executor.
-     * Changelog: 2026-09-26 — Created for issue 10.5.
-     */
-    @Suppress("LongParameterList") // one per tool served; the length is the registry's
-    fun chatTools(
-        safeToSpend: SafeToSpendRepository,
-        forecast: ForecastRepository,
-        goals: GoalRepository,
-        health: HealthScoreRepository,
-        buyList: BuyListRepository,
-        vehicles: VehicleRepository,
-    ): ChatToolExecutor =
-        RepositoryChatToolExecutor(
-            safeToSpend = safeToSpend,
-            forecast = forecast,
-            goals = goals,
-            health = health,
-            buyList = buyList,
-            vehicles = vehicles,
-        )
-
-    /**
      * Builds the buy list (issue 10.2; §13.3).
      * Why:    the ladder weighs a price against income, and income is the same median the health
      *         score reads (`HealthSignals.obligations`) — one definition, so a wish never lands in a

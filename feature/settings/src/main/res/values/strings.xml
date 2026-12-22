@@ -184,6 +184,14 @@
     <string name="cloud_key_save">Save key</string>
     <string name="cloud_key_saved">Your key is saved on this phone, encrypted. It is never shown again.</string>
     <string name="cloud_key_remove">Remove key</string>
+    <!-- ADR-0089: the key is checked with Sarvam when it is saved. -->
+    <string name="cloud_key_check_notice">Saving sends Sarvam one short test message with none of your data in it.</string>
+    <string name="cloud_key_checking">Checking the key with Sarvam…</string>
+    <string name="cloud_key_rejected">Sarvam did not accept this key, so it was not saved. Copy it again and paste it here.</string>
+    <string name="cloud_key_accepted">Sarvam accepted this key.</string>
+    <string name="cloud_key_no_credit">Sarvam knows this key, but the account has no credit left. Answers are worded on this phone until you add some.</string>
+    <string name="cloud_key_unreachable">Sarvam could not be reached, so this key has not been checked.</string>
+    <string name="settings_cloud_key_missing">Sarvam is on, but no key is saved, so it is never asked. Add your key in the screen below.</string>
     <plurals name="cloud_key_calls">
         <item quantity="one">Sent to Sarvam %d time</item>
         <item quantity="other">Sent to Sarvam %d times</item>

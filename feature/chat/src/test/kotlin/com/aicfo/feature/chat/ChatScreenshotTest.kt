@@ -9,6 +9,7 @@ import com.aicfo.core.model.EngineProvenance
 import com.aicfo.data.repository.ChatTurn
 import com.aicfo.domain.engines.chat.ChatReply
 import com.aicfo.domain.engines.chat.RefusalReason
+import com.aicfo.domain.engines.chat.ReplyAuthor
 import org.junit.Rule
 import org.junit.Test
 
@@ -119,6 +120,7 @@ class ChatScreenshotTest {
                     ),
             ),
         askedAtUtcMillis = NOW,
+        wordedBy = ReplyAuthor.TEMPLATE,
     )
 
     /**

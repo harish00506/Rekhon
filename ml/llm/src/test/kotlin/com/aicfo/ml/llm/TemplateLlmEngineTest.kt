@@ -11,6 +11,7 @@ import com.aicfo.domain.engines.chat.ToolName
 import com.aicfo.domain.engines.chat.ToolResult
 import com.aicfo.domain.engines.chat.VerbalisationDraft
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,40 +38,33 @@ class TemplateLlmEngineTest {
     }
 
     @Test
-    fun `a spend answer uses the tool's own total and count`() {
+    fun `a spend answer needs only the total its tool returns`() {
+        // ADR-0089: the sentence used to demand a count query_spend never returns, so every
+        // spending question was answered "I could not find anything".
         val text =
             engine.verbalise(
-                draft(
-                    ChatIntent.SPEND,
-                    ToolFigure("total", FigureKind.AMOUNT, amount = Money(61_427_00L)),
-                    ToolFigure("count", FigureKind.COUNT, number = 23),
-                ),
+                draft(ChatIntent.SPEND, ToolFigure("total", FigureKind.AMOUNT, amount = Money(61_427_00L))),
             ).expectOk()
 
-        assertEquals("You spent ₹61,427.00 in that period, across 23 transactions.", text)
+        assertEquals("You have spent ₹61,427.00 so far this month.", text)
     }
 
     @Test
-    fun `one transaction is not 1 transactions`() {
-        // §21.6's ICU rule reaches the assistant too: a count in a sentence needs a plural, and
-        // "1 transactions" is the kind of wrongness that makes everything around it look careless.
-        val text =
+    fun `one item is not 1 items`() {
+        // §21.6's ICU rule reaches the assistant too: a count in a sentence needs a plural.
+        fun wishes(count: Int) =
             engine.verbalise(
-                draft(
-                    ChatIntent.SPEND,
-                    ToolFigure("total", FigureKind.AMOUNT, amount = Money(1_200_00L)),
-                    ToolFigure("count", FigureKind.COUNT, number = 1),
-                ),
+                draft(ChatIntent.BUYLIST, ToolFigure("count", FigureKind.COUNT, number = count)),
             ).expectOk()
 
-        assertEquals("You spent ₹1,200.00 in that period, across 1 transaction.", text)
+        assertNotEquals(wishes(2).replace("2", "1"), wishes(1))
     }
 
     @Test
     fun `a missing figure produces the sentence that claims nothing`() {
         // Writing around the gap would produce a half-answer that reads like a whole one.
         val text =
-            engine.verbalise(draft(ChatIntent.SPEND, ToolFigure("total", FigureKind.AMOUNT, amount = Money(1L))))
+            engine.verbalise(draft(ChatIntent.HEALTH, ToolFigure("score", FigureKind.COUNT, number = 988)))
                 .expectOk()
 
         assertEquals("I could not find anything to answer that with yet.", text)

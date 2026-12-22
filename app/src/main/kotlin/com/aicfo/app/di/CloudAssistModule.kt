@@ -7,10 +7,12 @@ import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.crypto.CloudKeyStore
 import com.aicfo.core.crypto.CloudKeyStoreFactory
 import com.aicfo.core.network.SarvamChatFactory
+import com.aicfo.core.network.SarvamPrompt
 import com.aicfo.data.repository.AuditLogRepository
 import com.aicfo.data.repository.CloudAssistFactory
 import com.aicfo.data.repository.CloudAssistRepository
 import com.aicfo.ml.llm.CloudCompletion
+import com.aicfo.ml.llm.LlmRouting
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,13 +50,16 @@ object CloudAssistModule {
         keys: CloudKeyStore,
         audit: AuditLogRepository,
         dispatchers: DispatcherProvider,
-    ): CloudAssistRepository =
-        CloudAssistFactory.create(
+    ): CloudAssistRepository {
+        val sarvam = SarvamChatFactory.create()
+        return CloudAssistFactory.create(
             keys = keys,
-            client = SarvamChatFactory.create(),
+            client = sarvam,
+            keyCheck = { key -> sarvam.check(key, SarvamPrompt.keyCheck(LlmRouting.BUNDLED.cloudModel)) },
             audit = audit,
             dispatchers = dispatchers,
         )
+    }
 
     /**
      * Result: Sarvam as the verbaliser's cloud model. Input: [gate]; [repository] — a provider, so

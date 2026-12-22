@@ -8,6 +8,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.CloudKeyCheck
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -174,6 +175,39 @@ class ConsentsScreenTest {
 
         compose.onNodeWithText(text(R.string.cloud_key_invalid)).performScrollTo().assertIsDisplayed()
     }
+
+    @Test
+    fun `a key Sarvam refused says it was not saved`() {
+        // ADR-0089: the screen used to say "Your key is saved" for a key that could never work.
+        setContent(cloudCard(CloudKeyUiState(draft = "sk_wrong", check = CloudKeyCheck.REJECTED)))
+
+        compose.onNodeWithText(text(R.string.cloud_key_rejected)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.cloud_key_saved)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a saved key says what Sarvam made of it`() {
+        setContent(cloudCard(CloudKeyUiState(saved = true, check = CloudKeyCheck.NO_CREDIT)))
+
+        compose.onNodeWithText(text(R.string.cloud_key_no_credit)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `while the key is being checked it cannot be sent twice`() {
+        setContent(cloudCard(CloudKeyUiState(draft = "sk_abc", checking = true)))
+
+        compose.onNodeWithText(text(R.string.cloud_key_checking)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.cloud_key_save)).performScrollTo().performClick()
+
+        assertTrue(events.isEmpty())
+    }
+
+    private fun cloudCard(key: CloudKeyUiState) =
+        ConsentsUiState(
+            rows = listOf(ConsentRow(ConsentFeature.CLOUD_LLM, granted = true)),
+            isLoading = false,
+            cloudKey = key,
+        )
 
     @Test
     fun `no other consent card shows a key field`() {

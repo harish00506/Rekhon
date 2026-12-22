@@ -5,11 +5,12 @@
     "what": "The registry of callable 'skills' the L6 chat layer may invoke. Each tool maps a natural-language intent to a deterministic engine/query and returns a STRUCTURED result the LLM then verbalises (never computes).",
     "result": "Every numeric statement in a reply originates from a tool result here; the guardrail (../chat/guardrail.md) cross-checks and blocks any figure not traceable to one of these tools.",
     "source_section": "§19.2, §19.3",
-    "version": "1.1",
+    "version": "1.2",
     "changelog": [
       "2026-07-17 — Created from SRS v1.7 §19.2 tool registry.",
       "2026-09-26 — Issue 10.5 added `get_vehicle_status`: issue 10.4 shipped AI-VEH, and the VEHICLE intent had been routed at `get_forecast` — which answers a different question, so 'when is the car service due?' would have come back with the ninety-day low. A tool the app can actually serve is a registry change, not a code change.",
-      "2026-09-26 — Issue 10.5 built AI-CHAT against this file. The `intents` block below is new: which words route to which tool, which tools each intent needs, and what to offer next. It was going to be a `when` in an engine, and a `when` is not a thing a reader can audit or a translator can extend. `routing` holds the two numbers the planner needs. No tool, parameter or return changed. See ADR-0053."
+      "2026-09-26 — Issue 10.5 built AI-CHAT against this file. The `intents` block below is new: which words route to which tool, which tools each intent needs, and what to offer next. It was going to be a `when` in an engine, and a `when` is not a thing a reader can audit or a translator can extend. `routing` holds the two numbers the planner needs. No tool, parameter or return changed. See ADR-0053.",
+      "2026-12-22 — v1.2 (ADR-0089): AFFORD is `exclusive`, so 'can I afford a car?' runs only purchase_check and is not failed by an empty vehicle list. BALANCE gains 'can i spend', 'much can i spend' and 'to spend': 'how much can I spend' asks what is safe to spend, not what was spent."
     ],
     "behaviour_rules": {
       "CHT-001": "Every numeric statement in a reply MUST originate from a tool result; the guardrail blocks fabricated figures.",
@@ -45,7 +46,7 @@
     {
       "id": "BALANCE",
       "tools": ["get_balance"],
-      "keywords": ["balance", "how much do i have", "left", "runway", "liquid"],
+      "keywords": ["balance", "how much do i have", "left", "runway", "liquid", "can i spend", "much can i spend", "to spend"],
       "chips": ["SPEND", "FORECAST"]
     },
     {
@@ -70,7 +71,8 @@
       "id": "AFFORD",
       "tools": ["purchase_check"],
       "keywords": ["afford", "should i buy", "can i buy", "worth it"],
-      "chips": ["BUYLIST", "GOALS"]
+      "chips": ["BUYLIST", "GOALS"],
+      "exclusive": true
     },
     {
       "id": "HEALTH",

@@ -47,6 +47,23 @@ class SettingsScreenTest {
     private val events = mutableListOf<SettingsEvent>()
 
     @Test
+    fun `Sarvam switched on with no key says so under the switch`() {
+        // ADR-0089: the switch alone sends nothing, and nothing on this screen said that.
+        setContent(
+            SettingsUiState(
+                isLoading = false,
+                consents = mapOf(ConsentFeature.CLOUD_LLM to true),
+                cloudKeySaved = false,
+            ),
+        )
+
+        compose
+            .onNodeWithText(compose.activity.getString(R.string.settings_cloud_key_missing))
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `the irrecoverability sentence is on screen`() {
         setContent(SettingsUiState(isLoading = false))
 

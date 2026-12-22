@@ -1,0 +1,40 @@
+package com.aicfo.data.repository
+
+/**
+ * Builds the executor (ADR-0089).
+ * Why:    `RepositoryFactory` is at detekt's size limit, so chat's tools get a factory beside them,
+ *         as `CloudAssistFactory` did. Result: a [ChatToolExecutor].
+ * Changelog: 2026-12-22 — Moved here from `RepositoryFactory`.
+ */
+object ChatToolsFactory {
+    /**
+     * The tools chat may run (issue 10.5; §19.2).
+     * Result: a [ChatToolExecutor] over the repositories the app already has.
+     * Input:  the nine repositories it reads. Output: the executor.
+     * Changelog: 2026-09-26 — Created for issue 10.5.
+     *            2026-12-22 — ADR-0089: the advisor, the budgets and the debt simulators.
+     */
+    @Suppress("LongParameterList") // one per tool served; the length is the registry's
+    fun create(
+        safeToSpend: SafeToSpendRepository,
+        forecast: ForecastRepository,
+        goals: GoalRepository,
+        health: HealthScoreRepository,
+        buyList: BuyListRepository,
+        vehicles: VehicleRepository,
+        advisor: PurchaseAdvisorRepository,
+        budgets: BudgetRepository,
+        simulators: SimulatorRepository,
+    ): ChatToolExecutor =
+        RepositoryChatToolExecutor(
+            safeToSpend = safeToSpend,
+            forecast = forecast,
+            goals = goals,
+            health = health,
+            buyList = buyList,
+            vehicles = vehicles,
+            advisor = advisor,
+            budgets = budgets,
+            simulators = simulators,
+        )
+}

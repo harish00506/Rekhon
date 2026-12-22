@@ -8,6 +8,7 @@ import com.aicfo.core.common.TestDispatchers
 import com.aicfo.core.crypto.CloudKeyStore
 import com.aicfo.core.model.AuditEvent
 import com.aicfo.core.model.AuditMethod
+import com.aicfo.core.model.CloudKeyCheck
 import com.aicfo.core.network.SarvamChatApi
 import com.aicfo.core.network.SarvamPrompt
 import kotlinx.coroutines.flow.Flow
@@ -36,8 +37,51 @@ class CloudAssistRepositoryTest {
     private val keys = FakeKeys()
     private val api = FakeApi()
     private val audit = FakeAudit()
+    private var check = CloudKeyCheck.ACCEPTED
+    private val checked = mutableListOf<String>()
     private val repository =
-        CloudAssistFactory.create(keys, api, audit, TestDispatchers(dispatcher))
+        CloudAssistFactory.create(
+            keys = keys,
+            client = api,
+            keyCheck = { key -> check.also { checked += key } },
+            audit = audit,
+            dispatchers = TestDispatchers(dispatcher),
+        )
+
+    @Test
+    fun `a key the provider refuses is not stored`() =
+        runTest(dispatcher) {
+            check = CloudKeyCheck.REJECTED
+
+            assertEquals(CloudKeyCheck.REJECTED, (repository.saveKey("sk_wrong") as Ok).value)
+
+            assertNull(keys.stored)
+            assertFalse(repository.observeKeySaved().first())
+        }
+
+    @Test
+    fun `a key that could not be checked is still stored, so saving works offline`() =
+        runTest(dispatcher) {
+            listOf(CloudKeyCheck.UNREACHABLE, CloudKeyCheck.NO_CREDIT).forEach { outcome ->
+                keys.stored = null
+                check = outcome
+
+                assertEquals(outcome, (repository.saveKey("sk_abc") as Ok).value)
+                assertEquals("sk_abc", keys.stored)
+            }
+        }
+
+    @Test
+    fun `a key check is counted, and a malformed key is never sent`() =
+        runTest(dispatcher) {
+            repository.saveKey("not a key")
+            assertTrue(checked.isEmpty())
+
+            repository.saveKey(" sk_abc ")
+
+            assertEquals(listOf("sk_abc"), checked)
+            assertEquals(listOf(AuditEvent.CLOUD_LLM_CALL), audit.events)
+        }
 
     @Test
     fun `a key saved in an earlier session is found on first read`() =

@@ -1,9 +1,10 @@
 {
-  "_comment": "Which verbaliser words a chat answer (ADR-0088). The deterministic template answers simple turns; a language model words the complex ones. Mirrored as LlmRouting.BUNDLED and held to this file by LlmRoutingDriftTest. Change a threshold here, not in code (CLAUDE.md section 6).",
+  "_comment": "Which verbaliser words a chat answer (ADR-0088). The deterministic template answers simple turns; a language model words the complex ones. Mirrored as LlmRouting.BUNDLED and held to this file by LlmRoutingDriftTest. template_only_intents never reach a model: a verdict must not be reworded, and a model was measured swapping 'left' and 'short' with correct figures (ADR-0089). Change a threshold here, not in code (CLAUDE.md section 6).",
   "rule_id": "RULE-CHT-ROUTE",
-  "version": "1.0",
+  "version": "1.1",
   "min_figures_for_model": 2,
   "model_languages": ["hi", "kn", "ta"],
+  "template_only_intents": ["AFFORD"],
   "cloud": {
     "provider": "sarvam",
     "model": "sarvam-105b-conversations",

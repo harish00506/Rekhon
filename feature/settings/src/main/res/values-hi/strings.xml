@@ -139,6 +139,14 @@
     <string name="cloud_key_save">कुंजी सहेजें</string>
     <string name="cloud_key_saved">आपकी कुंजी इस फ़ोन पर एन्क्रिप्ट करके सहेजी गई है। इसे दोबारा कभी नहीं दिखाया जाता।</string>
     <string name="cloud_key_remove">कुंजी हटाएँ</string>
+    <!-- ADR-0089: the key is checked with Sarvam when it is saved. -->
+    <string name="cloud_key_check_notice">सहेजते समय Sarvam को एक छोटा परीक्षण संदेश जाता है, जिसमें आपकी कोई जानकारी नहीं होती।</string>
+    <string name="cloud_key_checking">Sarvam से कुंजी जाँची जा रही है…</string>
+    <string name="cloud_key_rejected">Sarvam ने यह कुंजी स्वीकार नहीं की, इसलिए इसे सहेजा नहीं गया। इसे फिर से कॉपी करके यहाँ चिपकाएँ।</string>
+    <string name="cloud_key_accepted">Sarvam ने यह कुंजी स्वीकार की।</string>
+    <string name="cloud_key_no_credit">Sarvam इस कुंजी को पहचानता है, पर खाते में क्रेडिट नहीं बचा है। क्रेडिट जोड़ने तक जवाब इसी फ़ोन पर लिखे जाएँगे।</string>
+    <string name="cloud_key_unreachable">Sarvam से संपर्क नहीं हो सका, इसलिए यह कुंजी जाँची नहीं गई है।</string>
+    <string name="settings_cloud_key_missing">Sarvam चालू है, पर कोई कुंजी सहेजी नहीं है, इसलिए उससे कभी नहीं पूछा जाता। नीचे की स्क्रीन में अपनी कुंजी जोड़ें।</string>
     <plurals name="cloud_key_calls">
         <item quantity="one">Sarvam को %d बार भेजा गया</item>
         <item quantity="other">Sarvam को %d बार भेजा गया</item>

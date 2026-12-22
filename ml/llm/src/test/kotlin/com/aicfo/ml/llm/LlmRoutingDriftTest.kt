@@ -1,5 +1,6 @@
 package com.aicfo.ml.llm
 
+import com.aicfo.domain.engines.chat.ChatIntent
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
@@ -39,6 +40,21 @@ class LlmRoutingDriftTest {
         val languages = file.getValue("model_languages").jsonArray.map { it.jsonPrimitive.content }.toSet()
 
         assertEquals(languages, bundled.modelLanguages)
+    }
+
+    @Test
+    fun `the intents no model may word match, and name real intents`() {
+        val intents = file.getValue("template_only_intents").jsonArray.map { it.jsonPrimitive.content }.toSet()
+
+        assertEquals(intents, bundled.templateOnlyIntents)
+        assertEquals(
+            "a misspelt intent would silently reach a model",
+            emptySet<String>(),
+            intents -
+                ChatIntent.entries.map {
+                    it.name
+                }.toSet(),
+        )
     }
 
     @Test

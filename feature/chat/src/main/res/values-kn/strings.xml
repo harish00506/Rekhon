@@ -14,6 +14,7 @@
     <string name="chat_you">ನೀವು ಕೇಳಿದ್ದು</string>
     <string name="chat_refusal_out_of_scope">ಅದರಲ್ಲಿ ನಾನು ಸಹಾಯ ಮಾಡಲಾರೆ — ಷೇರು ಸಲಹೆ, ತೆರಿಗೆ ಸಲ್ಲಿಕೆ ಅಥವಾ ಕಾನೂನು ಸಲಹೆ ಇಲ್ಲ. ನಾನು ಮಾಡಬಲ್ಲದ್ದು ಇಲ್ಲಿದೆ.</string>
     <string name="chat_refusal_not_understood">ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ಇವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="chat_refusal_needs_price">ಬೆಲೆಯನ್ನೂ ತಿಳಿಸಿ, ಉದಾಹರಣೆಗೆ: Can I afford a phone for 45000?</string>
     <string name="chat_refusal_no_data">ಪ್ರಾಮಾಣಿಕವಾಗಿ ಉತ್ತರಿಸುವಷ್ಟು ಮಾಹಿತಿ ಇನ್ನೂ ದಾಖಲಾಗಿಲ್ಲ.</string>
     <string name="chat_refusal_no_model">ಸಹಾಯಕ ಸದ್ಯಕ್ಕೆ ಲಭ್ಯವಿಲ್ಲ, ಹಾಗಾಗಿ ಊಹಿಸುವುದಕ್ಕಿಂತ ಸುಮ್ಮನಿರುವುದೇ ಒಳಿತು.</string>
     <string name="chat_refusal_guardrail">ಉತ್ತರ ಸಿದ್ಧವಾಗಿತ್ತು, ಆದರೆ ಅದರಲ್ಲಿ ಯಾವ ಎಂಜಿನ್‌ಗೂ ಜೋಡಿಸಲಾಗದ ಒಂದು ಅಂಕಿ ಇತ್ತು — ಹಾಗಾಗಿ ಅದನ್ನು ತೋರಿಸಲಿಲ್ಲ.</string>
@@ -27,6 +28,10 @@
     <string name="chat_chip_debt">ಸಾಲ ತೀರಿಸಲೇ ಅಥವಾ ಹೂಡಿಕೆ ಮಾಡಲೇ?</string>
     <string name="chat_chip_buylist">ನನ್ನ ಖರೀದಿ ಪಟ್ಟಿಯಲ್ಲಿ ಏನಿದೆ?</string>
     <string name="chat_chip_vehicle">ಸರ್ವಿಸ್ ಯಾವಾಗ ಮಾಡಿಸಬೇಕು?</string>
+    <!-- ADR-0089: who put the answer into words. -->
+    <string name="chat_worded_on_phone">ಈ ಫೋನಿನಲ್ಲೇ ಬರೆದದ್ದು</string>
+    <string name="chat_worded_by_phone_model">ಈ ಫೋನಿನ AI ಬರೆದದ್ದು</string>
+    <string name="chat_worded_by_sarvam">Sarvam ಬರೆದದ್ದು</string>
     <string name="chat_evidence">ಆ್ಯಪ್ ಲೆಕ್ಕ ಹಾಕಿದೆ: %1$s</string>
     <string name="chat_evidence_checked">%1$s ವಿರುದ್ಧ ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
     <plurals name="chat_figures">

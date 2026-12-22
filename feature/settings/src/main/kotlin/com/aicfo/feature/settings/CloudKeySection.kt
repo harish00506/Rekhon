@@ -13,6 +13,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.model.CloudKeyCheck
 
 /**
  * The Sarvam key field and call count, on the cloud-assistant consent card (ADR-0088; CHT-005).
@@ -34,6 +35,7 @@ internal fun CloudKeySection(
 ) {
     if (state.saved) {
         Text(stringResource(R.string.cloud_key_saved), style = MaterialTheme.typography.bodyMedium)
+        state.check?.let { Text(stringResource(it.label()), style = MaterialTheme.typography.bodySmall) }
         CfoSecondaryButton(
             text = stringResource(R.string.cloud_key_remove),
             onClick = { onEvent(ConsentsEvent.CloudKeyRemoved) },
@@ -58,17 +60,13 @@ private fun KeyField(
     state: CloudKeyUiState,
     onEvent: (ConsentsEvent) -> Unit,
 ) {
-    Text(
-        text = stringResource(if (state.invalid) R.string.cloud_key_invalid else R.string.cloud_key_missing),
-        style = MaterialTheme.typography.bodySmall,
-        color = if (state.invalid) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    KeyHint(state)
     OutlinedTextField(
         value = state.draft,
         onValueChange = { onEvent(ConsentsEvent.CloudKeyChanged(it)) },
         label = { Text(text = stringResource(R.string.cloud_key_label)) },
         singleLine = true,
-        isError = state.invalid,
+        isError = state.invalid || state.check == CloudKeyCheck.REJECTED,
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions =
             KeyboardOptions(
@@ -78,8 +76,54 @@ private fun KeyField(
             ),
         modifier = Modifier.fillMaxWidth(),
     )
+    Text(
+        text = stringResource(if (state.checking) R.string.cloud_key_checking else R.string.cloud_key_check_notice),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
     CfoSecondaryButton(
         text = stringResource(R.string.cloud_key_save),
         onClick = { onEvent(ConsentsEvent.CloudKeySaved) },
+        enabled = !state.checking,
     )
 }
+
+/**
+ * The line above the field: how to get a key, or what is wrong with this one.
+ * Result: the composition. Input: [state]. Output: none.
+ * Changelog: 2026-12-22 — Extracted from [KeyField] when ADR-0089 added the refused case.
+ */
+@Composable
+private fun KeyHint(state: CloudKeyUiState) {
+    val rejected = state.check == CloudKeyCheck.REJECTED
+    Text(
+        text =
+            stringResource(
+                when {
+                    state.invalid -> R.string.cloud_key_invalid
+                    rejected -> R.string.cloud_key_rejected
+                    else -> R.string.cloud_key_missing
+                },
+            ),
+        style = MaterialTheme.typography.bodySmall,
+        color =
+            if (state.invalid || rejected) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+    )
+}
+
+/**
+ * Result: what Sarvam said about the key, in words. Input: the receiver. Output: a resource id.
+ * Why:    a `when`, so a new outcome cannot ship without a sentence.
+ * Changelog: 2026-12-22 — Created for ADR-0089.
+ */
+internal fun CloudKeyCheck.label(): Int =
+    when (this) {
+        CloudKeyCheck.ACCEPTED -> R.string.cloud_key_accepted
+        CloudKeyCheck.REJECTED -> R.string.cloud_key_rejected
+        CloudKeyCheck.NO_CREDIT -> R.string.cloud_key_no_credit
+        CloudKeyCheck.UNREACHABLE -> R.string.cloud_key_unreachable
+    }

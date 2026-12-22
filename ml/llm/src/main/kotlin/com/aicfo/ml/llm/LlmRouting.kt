@@ -4,7 +4,7 @@ import com.aicfo.domain.engines.chat.VerbalisationDraft
 import java.util.Locale
 
 /**
- * The routing rule between the template and a language model (ADR-0088; RULE-CHT-ROUTE v1.0).
+ * The routing rule between the template and a language model (ADR-0088; RULE-CHT-ROUTE v1.1).
  *
  * Why:  the user asked for the deterministic engine to answer simple questions and a model to
  *       answer complex ones. "Complex" is a threshold, and CLAUDE.md §6 keeps thresholds in `ai/`
@@ -17,7 +17,8 @@ import java.util.Locale
  *
  * Input:  [ruleId], [version] — cited in the ADR and the session record; [minFiguresForModel] — the
  *         figure count from which a turn counts as complex; [modelLanguages] — ISO 639-1 codes that
- *         always go to a model; [cloudModel] — the Sarvam model id; [cloudMaxTokens];
+ *         always go to a model; [templateOnlyIntents] — `ChatIntent` names no model may word;
+ *         [cloudModel] — the Sarvam model id; [cloudMaxTokens];
  *         [cloudTemperatureTenths] — temperature × 10, kept integral like every other engine
  *         parameter (MNY-002's spirit); [cloudLanguageInstruction] — a `%s` format for the language.
  * Output: an immutable value.
@@ -27,6 +28,7 @@ data class LlmRouting(
     val version: String,
     val minFiguresForModel: Int,
     val modelLanguages: Set<String>,
+    val templateOnlyIntents: Set<String>,
     val cloudModel: String,
     val cloudMaxTokens: Int,
     val cloudTemperatureTenths: Int,
@@ -35,6 +37,9 @@ data class LlmRouting(
     /**
      * Decides who words this turn.
      * Why:    one pure function, so the rule is testable without a model, a network or a device.
+     *         An intent in [templateOnlyIntents] never reaches a model: measured live, one called
+     *         money left over "short by" with every figure correct, which no figure check can see
+     *         (ADR-0089, P-03).
      * Result: [LlmRoute.MODEL] when the draft carries at least [minFiguresForModel] figures or the
      *         language is one of [modelLanguages]; otherwise [LlmRoute.TEMPLATE].
      * Changelog: 2026-12-22 — Created.
@@ -45,6 +50,7 @@ data class LlmRouting(
         draft: VerbalisationDraft,
         language: String,
     ): LlmRoute {
+        if (draft.intent?.name in templateOnlyIntents) return LlmRoute.TEMPLATE
         val figures = draft.results.sumOf { it.figures.size }
         val complex = figures >= minFiguresForModel || primary(language) in modelLanguages
         return if (complex) LlmRoute.MODEL else LlmRoute.TEMPLATE
@@ -73,9 +79,10 @@ data class LlmRouting(
         val BUNDLED: LlmRouting =
             LlmRouting(
                 ruleId = "RULE-CHT-ROUTE",
-                version = "1.0",
+                version = "1.1",
                 minFiguresForModel = 2,
                 modelLanguages = setOf("hi", "kn", "ta"),
+                templateOnlyIntents = setOf("AFFORD"),
                 cloudModel = "sarvam-105b-conversations",
                 cloudMaxTokens = 200,
                 cloudTemperatureTenths = 2,

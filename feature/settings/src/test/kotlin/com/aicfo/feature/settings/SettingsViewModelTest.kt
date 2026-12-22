@@ -488,7 +488,30 @@ class SettingsViewModelTest {
             pinVerifier = pins,
             moneyPlan = NeverCalledMoneyPlanWriter,
             backupRepository = backups,
+            cloudAssist = cloud,
         )
+
+    private val cloud = FakeCloudAssist()
+
+    @Test
+    fun `Sarvam on with no key is flagged, and stops being once a key is saved`() =
+        runTest {
+            val model = viewModel()
+            assertFalse("off needs no warning", model.uiState.value.cloudKeyMissing)
+
+            consents.grant(ConsentFeature.CLOUD_LLM)
+            assertTrue(model.uiState.value.cloudKeyMissing)
+
+            cloud.key = "sk_abc"
+            assertFalse(model.uiState.value.cloudKeyMissing)
+        }
+
+    @Test
+    fun `a key not read yet is not called missing`() {
+        val state = SettingsUiState(consents = mapOf(ConsentFeature.CLOUD_LLM to true), cloudKeySaved = null)
+
+        assertFalse(state.cloudKeyMissing)
+    }
 
     @Test
     fun `the language the screen offers is the one that is stored`() =

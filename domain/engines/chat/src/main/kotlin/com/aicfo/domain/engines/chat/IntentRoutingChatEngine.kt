@@ -5,10 +5,10 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.EngineProvenance
+import com.aicfo.core.model.Money
 import com.aicfo.core.model.RuleCitation
 import com.aicfo.domain.engines.guardrail.GuardrailEngine
 import com.aicfo.domain.engines.guardrail.GuardrailEngineFactory
-import com.aicfo.domain.engines.guardrail.GuardrailEvidence
 import com.aicfo.domain.engines.guardrail.GuardrailInput
 import com.aicfo.domain.engines.guardrail.GuardrailVerdict
 
@@ -25,6 +25,7 @@ import com.aicfo.domain.engines.guardrail.GuardrailVerdict
  *       returns either the checked words or a refusal.
  * Result: a [ChatReply] whose every figure came from a tool (CHT-001).
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-22 — 1.1, ADR-0089: a purchase question carries its price; exclusive intents.
  *
  * `internal` per ARC-003; pure, with no clock and no I/O (P-08, ARC-002).
  */
@@ -34,18 +35,22 @@ internal class IntentRoutingChatEngine(
 ) : ChatEngine {
     override fun plan(request: ChatRequest): Result<ChatPlan, AppError> {
         val question = request.text.trim().lowercase()
-        return if (question.isEmpty()) Err(AppError.Validation(FIELD_TEXT)) else Ok(planFor(question))
+        return if (question.isEmpty()) Err(AppError.Validation(FIELD_TEXT)) else Ok(planFor(question, request.text))
     }
 
     /**
-     * Result: the plan for a normalised question. Input: [question] — trimmed, lower-case.
+     * Result: the plan for a normalised question. Input: [question] — trimmed, lower-case;
+     *         [typed] — as typed, for the purchase item's own spelling.
      * Output: [ChatPlan].
      *
      * **The refusal is checked first, deliberately.** "Can I afford to file my taxes with a lawyer"
      * contains an intent keyword *and* two out-of-scope ones; answering the half it understands
      * would be answering the dangerous half of the question (CHT-002).
      */
-    private fun planFor(question: String): ChatPlan {
+    private fun planFor(
+        question: String,
+        typed: String,
+    ): ChatPlan {
         if (registry.outOfScope.keywords.any { it in question }) {
             return ChatPlan(
                 intent = null,
@@ -55,33 +60,69 @@ internal class IntentRoutingChatEngine(
             )
         }
         val matches = registry.intents.filter { route -> hits(route, question) >= registry.routing.minKeywordHits }
-        if (matches.isEmpty()) {
-            return ChatPlan(
+        val best = matches.maxByOrNull { hits(it, question) }
+        return if (best == null) {
+            ChatPlan(
                 intent = null,
                 calls = emptyList(),
                 chips = registry.intents.take(registry.routing.maxChips).map { it.intent },
                 refusal = RefusalReason.NOT_UNDERSTOOD,
             )
+        } else {
+            answerable(best, toolsFor(best, matches, question), typed)
         }
-        val best = matches.maxByOrNull { hits(it, question) } ?: matches.first()
-        return ChatPlan(
-            intent = best.intent,
-            calls =
-                matches
-                    .sortedByDescending { hits(it, question) }
-                    .flatMap { it.tools }
-                    .distinct()
-                    .take(registry.routing.maxToolsPerTurn)
-                    .map { ToolCall(it) },
-            chips = best.chips.take(registry.routing.maxChips),
-        )
     }
 
-    /** Result: how many of a route's keywords appear. Input: [route]; [question]. Output: [Int]. */
-    private fun hits(
-        route: IntentRoute,
+    /**
+     * Result: the plan for a matched intent, or a request for the price when `purchase_check` has none.
+     * Input:  [best]; [tools]; [typed]. Output: [ChatPlan]. Changelog: 2026-12-22 — ADR-0089.
+     */
+    private fun answerable(
+        best: IntentRoute,
+        tools: List<ToolName>,
+        typed: String,
+    ): ChatPlan {
+        val price = PurchaseQuestion.price(typed)
+        val chips = best.chips.take(registry.routing.maxChips)
+        return if (ToolName.PURCHASE_CHECK in tools && price == null) {
+            ChatPlan(best.intent, calls = emptyList(), chips = chips, refusal = RefusalReason.NEEDS_PRICE)
+        } else {
+            ChatPlan(best.intent, tools.map { callFor(it, typed, price) }, chips)
+        }
+    }
+
+    /**
+     * Result: the tools one question runs, best match first, within the registry's cap.
+     * Why:    an exclusive intent runs alone, or a second intent's empty tool would fail the turn.
+     * Input:  [best]; [matches]; [question]. Output: the tools. Changelog: 2026-12-22 — ADR-0089.
+     */
+    private fun toolsFor(
+        best: IntentRoute,
+        matches: List<IntentRoute>,
         question: String,
-    ): Int = route.keywords.count { it in question }
+    ): List<ToolName> =
+        (if (best.exclusive) listOf(best) else matches.sortedByDescending { hits(it, question) })
+            .flatMap { it.tools }
+            .distinct()
+            .take(registry.routing.maxToolsPerTurn)
+
+    /**
+     * Result: the call, with the item and the price in paise when the tool is `purchase_check`.
+     * Input:  [tool]; [typed]; [price]. Output: [ToolCall]. Changelog: 2026-12-22 — ADR-0089.
+     */
+    private fun callFor(
+        tool: ToolName,
+        typed: String,
+        price: Money?,
+    ): ToolCall =
+        if (tool == ToolName.PURCHASE_CHECK && price != null) {
+            ToolCall(
+                tool,
+                mapOf(ToolCall.ITEM to PurchaseQuestion.item(typed), ToolCall.PRICE to price.minor.toString()),
+            )
+        } else {
+            ToolCall(tool)
+        }
 
     override fun compose(composition: ChatComposition): Result<ChatReply, AppError> {
         val refusal = refusalFor(composition)
@@ -124,7 +165,8 @@ internal class IntentRoutingChatEngine(
             guardrail.verify(
                 GuardrailInput(
                     candidateText = composition.draft.orEmpty(),
-                    evidence = evidenceOf(figures),
+                    // One mapping, shared with :ml:llm, so neither layer is stricter (ADR-0080).
+                    evidence = ChatEvidence.of(figures),
                     attemptsMade = composition.attemptsMade,
                     nowUtcMillis = composition.request.nowUtcMillis,
                 ),
@@ -168,16 +210,6 @@ internal class IntentRoutingChatEngine(
         )
 
     /**
-     * Turns the tools' figures into the guardrail's allowlist.
-     * Why:    moved to [ChatEvidence] for ADR-0080, because `:ml:llm` has to judge a neural draft by
-     *         the same standard this engine's guardrail will apply to it a moment later. Two copies
-     *         of this mapping would mean the stricter layer silently vetoing replies the guardrail
-     *         would have passed.
-     * Result: the evidence. Input: [figures]. Output: [GuardrailEvidence].
-     */
-    private fun evidenceOf(figures: List<ToolFigure>): GuardrailEvidence = ChatEvidence.of(figures)
-
-    /**
      * Result: who answered (AI-ARC-003). Input: [composition]. Output: [EngineProvenance].
      *
      * The model's id goes in `inputWindow` because that is the field that describes *what was
@@ -196,8 +228,14 @@ internal class IntentRoutingChatEngine(
 
     private companion object {
         const val ENGINE_ID = "AI-CHAT"
-        const val ENGINE_VERSION = "1.0"
+        const val ENGINE_VERSION = "1.1"
         const val FIELD_TEXT = "chat.text"
         const val REGISTRY_CITATION = "CHT-ROUTE"
     }
 }
+
+/** Result: how many of a route's keywords appear. Input: [route]; [question]. Output: [Int]. */
+private fun hits(
+    route: IntentRoute,
+    question: String,
+): Int = route.keywords.count { it in question }

@@ -1,5 +1,7 @@
 package com.aicfo.feature.settings
 
+import com.aicfo.core.model.CloudKeyCheck
+
 /**
  * The cloud assistant's key and call count, as the consents screen shows them (ADR-0088).
  *
@@ -10,7 +12,9 @@ package com.aicfo.feature.settings
  * Result: an immutable value inside [ConsentsUiState]. Changelog: 2026-12-22 — Created.
  *
  * Input:  [saved] — whether a key is stored; [draft] — what is typed in the field, cleared on save;
- *         [invalid] — the last save was refused as not a key; [calls] — prompts ever sent (CHT-005).
+ *         [invalid] — the last save was refused as not a key; [calls] — prompts ever sent (CHT-005);
+ *         [checking] — a save is waiting for Sarvam; [check] — what Sarvam said about the last
+ *         key saved on this visit, `null` before one is (ADR-0089).
  * Output: an immutable value.
  */
 data class CloudKeyUiState(
@@ -18,4 +22,6 @@ data class CloudKeyUiState(
     val draft: String = "",
     val invalid: Boolean = false,
     val calls: Int = 0,
+    val checking: Boolean = false,
+    val check: CloudKeyCheck? = null,
 )

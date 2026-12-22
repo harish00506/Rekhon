@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.CloudKeyCheck
 import com.google.common.truth.Truth.assertThat
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -166,4 +167,40 @@ class SarvamChatClientTest {
     private fun Result<String, AppError>.ok(): String = (this as Ok).value
 
     private fun Result<String, AppError>.err(): AppError = (this as Err).error
+
+    @Test
+    fun `a key check tells a wrong key from no credit and from no answer`() {
+        mapOf(
+            200 to CloudKeyCheck.ACCEPTED,
+            401 to CloudKeyCheck.REJECTED,
+            403 to CloudKeyCheck.REJECTED,
+            402 to CloudKeyCheck.NO_CREDIT,
+            429 to CloudKeyCheck.UNREACHABLE,
+            500 to CloudKeyCheck.UNREACHABLE,
+        ).forEach { (status, expected) ->
+            server.enqueue(MockResponse().setResponseCode(status))
+
+            assertThat(client().check("sk_test", SarvamPrompt.keyCheck("m"))).isEqualTo(expected)
+        }
+    }
+
+    @Test
+    fun `a key check sends the key and a fixed text, nothing else`() {
+        server.enqueue(reply("OK"))
+
+        client().check("sk_test", SarvamPrompt.keyCheck("sarvam-105b-conversations"))
+
+        val sent = server.takeRequest()
+        assertThat(sent.getHeader("api-subscription-key")).isEqualTo("sk_test")
+        assertThat(sent.body.readUtf8()).contains("\"content\":\"Reply with OK.\"")
+    }
+
+    @Test
+    fun `a key check with no connection is unreachable, not rejected`() {
+        val url = server.url("/v1/chat/completions").toString()
+        server.shutdown()
+
+        assertThat(SarvamChatClient(http(), url).check("sk_test", SarvamPrompt.keyCheck("m")))
+            .isEqualTo(CloudKeyCheck.UNREACHABLE)
+    }
 }

@@ -9,6 +9,7 @@ import com.aicfo.data.repository.BudgetRepository
 import com.aicfo.data.repository.BuyListRepository
 import com.aicfo.data.repository.ChatRepository
 import com.aicfo.data.repository.ChatToolExecutor
+import com.aicfo.data.repository.ChatToolsFactory
 import com.aicfo.data.repository.CloudAssistRepository
 import com.aicfo.data.repository.DemoModeRepository
 import com.aicfo.data.repository.EmergencyFundRepository
@@ -19,6 +20,7 @@ import com.aicfo.data.repository.LoanRepository
 import com.aicfo.data.repository.PurchaseAdvisorRepository
 import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.data.repository.SafeToSpendRepository
+import com.aicfo.data.repository.SimulatorRepository
 import com.aicfo.data.repository.StreamRepository
 import com.aicfo.data.repository.TransactionRepository
 import com.aicfo.data.repository.VehicleRepository
@@ -199,8 +201,9 @@ object AdviceRepositoryModule {
 
     /**
      * The complete list of what chat may read (issue 10.5; §19.2).
-     * Result: the executor. Input: the six repositories it reads. Output: [ChatToolExecutor].
+     * Result: the executor. Input: the nine repositories it reads. Output: [ChatToolExecutor].
      * Changelog: 2026-09-26 — Created for issue 10.5.
+     *            2026-12-22 — ADR-0089: the advisor, the budgets and the debt simulators.
      */
     @Provides
     @Singleton
@@ -212,14 +215,20 @@ object AdviceRepositoryModule {
         health: HealthScoreRepository,
         buyList: BuyListRepository,
         vehicles: VehicleRepository,
+        advisor: PurchaseAdvisorRepository,
+        budgets: BudgetRepository,
+        simulators: SimulatorRepository,
     ): ChatToolExecutor =
-        RepositoryFactory.chatTools(
+        ChatToolsFactory.create(
             safeToSpend = safeToSpend,
             forecast = forecast,
             goals = goals,
             health = health,
             buyList = buyList,
             vehicles = vehicles,
+            advisor = advisor,
+            budgets = budgets,
+            simulators = simulators,
         )
 
     /**

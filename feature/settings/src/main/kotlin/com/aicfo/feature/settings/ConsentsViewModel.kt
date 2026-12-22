@@ -11,6 +11,7 @@ import com.aicfo.core.common.toProfileDate
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
+import com.aicfo.core.model.CloudKeyCheck
 import com.aicfo.data.repository.CloudAssistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,7 +83,11 @@ class ConsentsViewModel
                 is ConsentsEvent.Granted -> write { consentStore.grant(event.feature) }
                 ConsentsEvent.DismissError -> _uiState.update { it.copy(errorCode = null) }
                 is ConsentsEvent.CloudKeyChanged ->
-                    _uiState.update { it.copy(cloudKey = it.cloudKey.copy(draft = event.text, invalid = false)) }
+                    _uiState.update {
+                        it.copy(
+                            cloudKey = it.cloudKey.copy(draft = event.text, invalid = false, check = null),
+                        )
+                    }
                 ConsentsEvent.CloudKeySaved -> saveKey()
                 ConsentsEvent.CloudKeyRemoved -> write { cloudAssist.removeKey() }
             }
@@ -93,23 +98,19 @@ class ConsentsViewModel
          * Why:    a refused key is a typing problem, not a storage failure, so it marks the field
          *         rather than raising the screen's error card; a saved key clears the field so the
          *         key does not linger in screen state.
-         * Result: the key saved and the draft cleared, or the field marked invalid.
-         * Input:  none. Output: none. Changelog: 2026-12-22 — Created.
+         * Result: the key saved and the draft cleared, or the field marked invalid or refused. A key
+         *         Sarvam refused stays in the field, so one wrong character can be corrected.
+         * Input:  none. Output: none.
+         * Changelog: 2026-12-22 — Created; ADR-0089: shows Sarvam's answer, one save at a time.
          */
         private fun saveKey() {
-            val draft = _uiState.value.cloudKey.draft
+            val current = _uiState.value.cloudKey
+            if (current.checking) return
+            _uiState.update { it.copy(cloudKey = current.copy(checking = true, check = null)) }
             viewModelScope.launch {
-                when (val result = cloudAssist.saveKey(draft)) {
-                    is Ok -> _uiState.update { it.copy(cloudKey = it.cloudKey.copy(draft = "", invalid = false)) }
-                    is Err ->
-                        _uiState.update {
-                            if (result.error is AppError.Validation) {
-                                it.copy(cloudKey = it.cloudKey.copy(invalid = true))
-                            } else {
-                                it.copy(errorCode = result.error::class.simpleName)
-                            }
-                        }
-                }
+                val result = cloudAssist.saveKey(current.draft)
+                _uiState.update { it.afterSave(result) }
+                refreshCallCount()
             }
         }
 
@@ -185,3 +186,25 @@ class ConsentsViewModel
          */
         private fun isoDay(utcMillis: Long): String = clock.toProfileDate(utcMillis).toString()
     }
+
+/**
+ * Folds the outcome of one key save into the screen's state.
+ * Why:    pure, so every outcome is one readable branch away from the coroutine that waits for it.
+ * Result: the next state, never still checking. Changelog: 2026-12-22 — Created for ADR-0089.
+ * Input:  the receiver; [result] — from the repository. Output: [ConsentsUiState].
+ */
+private fun ConsentsUiState.afterSave(result: Result<CloudKeyCheck, AppError>): ConsentsUiState {
+    val idle = cloudKey.copy(checking = false)
+    return when (result) {
+        is Ok -> {
+            val draft = if (result.value == CloudKeyCheck.REJECTED) idle.draft else ""
+            copy(cloudKey = idle.copy(draft = draft, invalid = false, check = result.value))
+        }
+        is Err ->
+            if (result.error is AppError.Validation) {
+                copy(cloudKey = idle.copy(invalid = true))
+            } else {
+                copy(cloudKey = idle, errorCode = result.error::class.simpleName)
+            }
+    }
+}

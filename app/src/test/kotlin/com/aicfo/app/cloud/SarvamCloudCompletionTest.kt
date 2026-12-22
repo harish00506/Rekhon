@@ -6,6 +6,7 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
+import com.aicfo.core.model.CloudKeyCheck
 import com.aicfo.core.network.SarvamPrompt
 import com.aicfo.data.repository.CloudAssistRepository
 import com.aicfo.ml.llm.LlmRouting
@@ -89,7 +90,7 @@ class SarvamCloudCompletionTest {
 
         override fun observeKeySaved(): Flow<Boolean> = flowOf(true)
 
-        override suspend fun saveKey(key: String): Result<Unit, AppError> = Ok(Unit)
+        override suspend fun saveKey(key: String): Result<CloudKeyCheck, AppError> = Ok(CloudKeyCheck.ACCEPTED)
 
         override suspend fun removeKey(): Result<Unit, AppError> = Ok(Unit)
 

@@ -5,8 +5,10 @@ import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.map
 import com.aicfo.core.crypto.CloudKeyStore
 import com.aicfo.core.model.AuditEvent
+import com.aicfo.core.model.CloudKeyCheck
 import com.aicfo.core.network.SarvamChatApi
 import com.aicfo.core.network.SarvamPrompt
 import kotlinx.coroutines.flow.Flow
@@ -36,11 +38,16 @@ interface CloudAssistRepository : CloudCallLog {
     fun observeKeySaved(): Flow<Boolean>
 
     /**
-     * Saves the user's key, encrypted.
-     * Result: `Ok`; [AppError.Validation] (`cloud.key`) for a blank or malformed key.
-     * Input: [key] — as pasted. Output: `Result<Unit, AppError>`. Changelog: 2026-12-22 — Created.
+     * Checks the user's key with the provider, then saves it, encrypted.
+     * Why:    the user's tap on "Save key" is what permits this one call; it carries fixed text and
+     *         no user data, and it is counted like every other call (P-01, CHT-005).
+     * Result: `Ok(check)`; a [CloudKeyCheck.REJECTED] key is **not** stored, every other one is, so
+     *         saving still works offline (P-04). [AppError.Validation] (`cloud.key`) for a blank or
+     *         malformed key, which is never sent.
+     * Input: [key] — as pasted. Output: `Result<CloudKeyCheck, AppError>`.
+     * Changelog: 2026-12-22 — Created; the check added by ADR-0089.
      */
-    suspend fun saveKey(key: String): Result<Unit, AppError>
+    suspend fun saveKey(key: String): Result<CloudKeyCheck, AppError>
 
     /**
      * Deletes the saved key. Result: `Ok` or a storage error. Input: none.
@@ -71,25 +78,28 @@ interface CloudAssistRepository : CloudCallLog {
 object CloudAssistFactory {
     /**
      * Result: the repository. Input: [keys] — the encrypted key store; [client] — the pinned Sarvam
-     * client; [audit]; [dispatchers]. Output: [CloudAssistRepository].
+     * client; [keyCheck] — asks whether a key works; [audit]; [dispatchers].
+     * Output: [CloudAssistRepository].
      */
     fun create(
         keys: CloudKeyStore,
         client: SarvamChatApi,
+        keyCheck: (String) -> CloudKeyCheck,
         audit: AuditLogRepository,
         dispatchers: DispatcherProvider,
-    ): CloudAssistRepository = SarvamCloudAssistRepository(keys, client, audit, dispatchers)
+    ): CloudAssistRepository = SarvamCloudAssistRepository(keys, client, keyCheck, audit, dispatchers)
 }
 
 /**
  * The production [CloudAssistRepository].
  * Result: a repository over the key store, the Sarvam client and the audit log.
  * Changelog: 2026-12-22 — Created for ADR-0088.
- * Input:  [keys]; [client]; [audit]; [dispatchers]. Output: a repository.
+ * Input:  [keys]; [client]; [keyCheck]; [audit]; [dispatchers]. Output: a repository.
  */
 internal class SarvamCloudAssistRepository(
     private val keys: CloudKeyStore,
     private val client: SarvamChatApi,
+    private val keyCheck: (String) -> CloudKeyCheck,
     private val audit: AuditLogRepository,
     private val dispatchers: DispatcherProvider,
 ) : CloudAssistRepository {
@@ -106,11 +116,16 @@ internal class SarvamCloudAssistRepository(
                 }
             }.filterNotNull()
 
-    override suspend fun saveKey(key: String): Result<Unit, AppError> {
+    override suspend fun saveKey(key: String): Result<CloudKeyCheck, AppError> {
         val cleaned = CloudKeyRules.cleaned(key) ?: return Err(AppError.Validation(CloudKeyRules.FIELD))
-        val written = withContext(dispatchers.io) { keys.write(cleaned) }
-        if (written is Ok) keySaved.value = true
-        return written
+        pendingCalls.incrementAndGet()
+        val check = withContext(dispatchers.io) { keyCheck(cleaned) }
+        flush()
+        if (check == CloudKeyCheck.REJECTED) return Ok(check)
+        return withContext(dispatchers.io) { keys.write(cleaned) }.map {
+            keySaved.value = true
+            check
+        }
     }
 
     override suspend fun removeKey(): Result<Unit, AppError> {

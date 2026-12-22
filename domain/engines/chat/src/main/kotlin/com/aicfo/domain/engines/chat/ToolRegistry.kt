@@ -30,7 +30,7 @@ data class ToolRegistry(
          */
         val BUNDLED =
             ToolRegistry(
-                version = "1.1",
+                version = "1.2",
                 intents =
                     listOf(
                         IntentRoute(
@@ -42,7 +42,16 @@ data class ToolRegistry(
                         IntentRoute(
                             ChatIntent.BALANCE,
                             listOf(ToolName.GET_BALANCE),
-                            listOf("balance", "how much do i have", "left", "runway", "liquid"),
+                            listOf(
+                                "balance",
+                                "how much do i have",
+                                "left",
+                                "runway",
+                                "liquid",
+                                "can i spend",
+                                "much can i spend",
+                                "to spend",
+                            ),
                             listOf(ChatIntent.SPEND, ChatIntent.FORECAST),
                         ),
                         IntentRoute(
@@ -68,6 +77,7 @@ data class ToolRegistry(
                             listOf(ToolName.PURCHASE_CHECK),
                             listOf("afford", "should i buy", "can i buy", "worth it"),
                             listOf(ChatIntent.BUYLIST, ChatIntent.GOALS),
+                            exclusive = true,
                         ),
                         IntentRoute(
                             ChatIntent.HEALTH,
@@ -112,7 +122,8 @@ data class ToolRegistry(
 /**
  * One route: the words that pick an intent, the tools it needs, and what to offer next.
  * Input:  [intent]; [tools]; [keywords] — lower-case, matched as substrings of the question;
- *         [chips] — CHT-003's suggestions.
+ *         [chips] — CHT-003's suggestions; [exclusive] — run only this intent's tools when it
+ *         wins, so "can I afford a car?" is not failed by an empty vehicle list (ADR-0089).
  * Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
  */
@@ -121,6 +132,7 @@ data class IntentRoute(
     val tools: List<ToolName>,
     val keywords: List<String>,
     val chips: List<ChatIntent>,
+    val exclusive: Boolean = false,
 ) {
     init {
         require(keywords.isNotEmpty()) { "an intent with no keywords can never be matched" }

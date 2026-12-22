@@ -17,6 +17,7 @@
 
     <string name="chat_refusal_out_of_scope">I can\'t help with that one — no stock tips, tax filing or legal advice. Here is what I can do.</string>
     <string name="chat_refusal_not_understood">I did not follow that. Try one of these.</string>
+    <string name="chat_refusal_needs_price">Tell me the price too, for example: Can I afford a phone for 45000?</string>
     <string name="chat_refusal_no_data">I do not have enough recorded yet to answer that honestly.</string>
     <string name="chat_refusal_no_model">The assistant is not available right now, so I would rather say nothing than guess.</string>
     <string name="chat_refusal_guardrail">I had an answer, but it contained a figure I could not trace to an engine — so I did not show it.</string>
@@ -32,6 +33,10 @@
     <string name="chat_chip_buylist">What is on my buy list?</string>
     <string name="chat_chip_vehicle">When is the service due?</string>
 
+    <!-- ADR-0089: who put the answer into words. -->
+    <string name="chat_worded_on_phone">Worded on this phone</string>
+    <string name="chat_worded_by_phone_model">Worded by the AI on this phone</string>
+    <string name="chat_worded_by_sarvam">Worded by Sarvam</string>
     <string name="chat_evidence">Worked out by the app: %1$s</string>
     <string name="chat_evidence_checked">Checked against %1$s</string>
     <plurals name="chat_figures">

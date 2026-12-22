@@ -10,6 +10,7 @@ What: one line per question: the intent it routes to, the tools it would call, t
       and the refusal if there is one.
 Result: `chat.txt`, which `ChatGoldenTest` compares line for line.
 Changelog: 2026-09-26 — Created for issue 10.5.
+           2026-12-22 — ADR-0089: exclusive intents and NEEDS_PRICE.
 
 Run it from anywhere:  python3 chat_oracle.py > chat.txt
 """
@@ -57,7 +58,10 @@ def plan(text):
     ranked = sorted(matched, key=lambda i: hits(i, question), reverse=True)
     best = ranked[0]
     tools = []
-    for intent in ranked:
+    # ADR-0089: no price, no purchase check. Every fixed question's price is a plain run of digits.
+    if "purchase_check" in best["tools"] and not any(len(word.strip("?,.")) >= 3 and word.strip("?,.").isdigit() for word in question.split()):
+        return (best["id"], [], best["chips"][: ROUTING["max_chips"]], "NEEDS_PRICE")
+    for intent in [best] if best.get("exclusive") else ranked:
         for tool in intent["tools"]:
             if tool not in tools:
                 tools.append(tool)
@@ -79,9 +83,13 @@ QUESTIONS = [
     "What is on my buy list?",
     "When is the car service due?",
     "My budget, my goals, my balance, my score and my spend",
+    "How much can I spend this month?",
+    "How much did I spend?",
     "Should I buy Reliance today?",
     "Can I afford to file my taxes with a lawyer?",
     "What is the capital of France?",
+    "Can I afford a car for 500000?",
+    "Can I afford this?",
 ]
 
 if __name__ == "__main__":

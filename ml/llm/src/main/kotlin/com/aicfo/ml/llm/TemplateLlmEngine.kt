@@ -10,6 +10,7 @@ import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.FigureKind
 import com.aicfo.domain.engines.chat.LlmEngine
 import com.aicfo.domain.engines.chat.ToolFigure
+import com.aicfo.domain.engines.chat.ToolVerdict
 import com.aicfo.domain.engines.chat.VerbalisationDraft
 
 /**
@@ -32,6 +33,8 @@ import com.aicfo.domain.engines.chat.VerbalisationDraft
  * Changelog: 2026-09-26 — Created for issue 10.5.
  *            2026-10-10 — ADR-0079: no code change; it is now one of two models rather than the
  *            only one, and the doc above said "there is not one in this build".
+ *            2026-12-22 — ADR-0089: affordability leads with the verdict; budget and debt sentences
+ *            use the figures their tools now return.
  *
  * Input:  [context] — for the string resources only. Output: an [LlmEngine].
  */
@@ -40,7 +43,18 @@ class TemplateLlmEngine(
 ) : LlmEngine {
     override val id: String = ID
 
+    private val verdictWords = VerdictWords(context)
+
     override fun verbalise(draft: VerbalisationDraft): Result<String, AppError> {
+        val verdict = draft.results.firstNotNullOfOrNull { it.verdict }
+        return if (verdict == null) sentenceFor(draft) else affordability(verdict, draft)
+    }
+
+    /**
+     * Result: the intent's one sentence, or the one that claims nothing.
+     * Input:  [draft]. Output: `Result<String, AppError>`.
+     */
+    private fun sentenceFor(draft: VerbalisationDraft): Result<String, AppError> {
         val figures = draft.results.flatMap { it.figures }
         val template = TEMPLATES[draft.intent] ?: return Ok(context.getString(R.string.llm_nothing))
         val slots = template.slots.map { key -> figures.firstOrNull { it.key == key } }
@@ -52,6 +66,35 @@ class TemplateLlmEngine(
         } else {
             formatted(template, slots.filterNotNull())
         }
+    }
+
+    /**
+     * Words AI-PA's answer (ADR-0089).
+     * Why:    the verdict comes first because it is the answer; "leaves you with" and "leaves you
+     *         short by" are two sentences because a negative balance is easy to misread.
+     * Result: the sentence, or the one that claims nothing when a figure is missing (P-03).
+     * Changelog: 2026-12-22 — Created. Input: [verdict]; [draft]. Output: `Result<String, AppError>`.
+     */
+    private fun affordability(
+        verdict: ToolVerdict,
+        draft: VerbalisationDraft,
+    ): Result<String, AppError> {
+        val amounts =
+            draft.results
+                .flatMap { it.figures }
+                .associate { it.key to it.amount?.let(MoneyFormatter::format) }
+        val price = amounts["price"]
+        val left = amounts["leftAfter"]
+        val short = amounts["shortBy"]
+        return Ok(
+            when {
+                price != null && left != null ->
+                    context.getString(R.string.llm_afford, verdictWords.of(verdict), price, left)
+                price != null && short != null ->
+                    context.getString(R.string.llm_afford_short, verdictWords.of(verdict), price, short)
+                else -> context.getString(R.string.llm_nothing)
+            },
+        )
     }
 
     /**
@@ -129,15 +172,19 @@ class TemplateLlmEngine(
          */
         val TEMPLATES =
             mapOf(
-                ChatIntent.SPEND to Template(R.plurals.llm_spend, listOf("total", "count"), quantitySlot = 1),
+                ChatIntent.SPEND to Template(R.string.llm_spend, listOf("total")),
                 ChatIntent.BALANCE to Template(R.string.llm_balance, listOf("liquid")),
                 ChatIntent.FORECAST to
                     Template(R.plurals.llm_forecast, listOf("horizonDays", "lowest", "lowestOn"), quantitySlot = 0),
-                ChatIntent.BUDGET to Template(R.string.llm_budget, listOf("spent")),
+                ChatIntent.BUDGET to Template(R.string.llm_budget, listOf("spent", "budgeted")),
                 ChatIntent.GOALS to Template(R.string.llm_goals, listOf("required")),
-                ChatIntent.AFFORD to Template(R.string.llm_afford, listOf("leftAfter")),
                 ChatIntent.HEALTH to Template(R.string.llm_health, listOf("score", "scoreMax")),
-                ChatIntent.DEBT to Template(R.string.llm_debt, listOf("saved")),
+                ChatIntent.DEBT to
+                    Template(
+                        resource = R.plurals.llm_debt,
+                        slots = listOf("totalOwed", "interestIfOnlyMinimumsPaid", "monthsIfOnlyMinimumsPaid"),
+                        quantitySlot = 2,
+                    ),
                 ChatIntent.BUYLIST to Template(R.plurals.llm_buylist, listOf("count"), quantitySlot = 0),
                 ChatIntent.VEHICLE to Template(R.string.llm_vehicle, listOf("cost", "dueOn")),
             )

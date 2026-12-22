@@ -5,20 +5,25 @@
   TranslationCoverageTest. Provenance and review status: ADR-0056.
 -->
 <resources>
-    <plurals name="llm_spend">
-        <item quantity="one">उस अवधि में आपने %2$d लेन-देन में %1$s खर्च किए।</item>
-        <item quantity="other">उस अवधि में आपने %2$d लेन-देन में %1$s खर्च किए।</item>
-    </plurals>
+    <string name="llm_spend">इस महीने अब तक आपने %1$s खर्च किए हैं।</string>
     <string name="llm_balance">आपके पास अभी %1$s उपलब्ध हैं।</string>
     <plurals name="llm_forecast">
         <item quantity="one">अगले %1$d दिन में आपका सबसे निचला स्तर %2$s है, %3$s को।</item>
         <item quantity="other">अगले %1$d दिनों में आपका सबसे निचला स्तर %2$s है, %3$s को।</item>
     </plurals>
-    <string name="llm_budget">इस महीने अब तक आपने अपने बजट में से %1$s खर्च किए हैं।</string>
+    <string name="llm_budget">इस महीने आपने अपने %2$s के बजट में से %1$s खर्च किए हैं।</string>
     <string name="llm_goals">आपके लक्ष्यों को मिलाकर हर महीने %1$s चाहिए।</string>
-    <string name="llm_afford">उसके बाद आपके पास %1$s बचेंगे।</string>
+    <!-- ADR-0089: the verdict first; the same three labels as the advisor screen's. -->
+    <string name="llm_afford">%1$s: %2$s नकद चुकाने पर आपके पास %3$s बचेंगे।</string>
+    <string name="llm_afford_short">%1$s: %2$s नकद चुकाने पर आपको %3$s कम पड़ेंगे।</string>
+    <string name="llm_verdict_comfortable">आराम से</string>
+    <string name="llm_verdict_stretch">थोड़ा खिंचाव</string>
+    <string name="llm_verdict_not_now">अभी नहीं</string>
     <string name="llm_health">आपका वित्तीय सेहत स्कोर %1$d / %2$d है।</string>
-    <string name="llm_debt">सबसे महंगा कर्ज़ पहले चुकाने से ब्याज में %1$s की बचत होती है।</string>
+    <plurals name="llm_debt">
+        <item quantity="one">आप पर %1$s बकाया है, और सिर्फ़ न्यूनतम भुगतान करने पर %3$d महीने में %2$s ब्याज लगेगा।</item>
+        <item quantity="other">आप पर %1$s बकाया है, और सिर्फ़ न्यूनतम भुगतान करने पर %3$d महीनों में %2$s ब्याज लगेगा।</item>
+    </plurals>
     <plurals name="llm_buylist">
         <item quantity="one">आपकी खरीद सूची में %1$d चीज़ है।</item>
         <item quantity="other">आपकी खरीद सूची में %1$d चीज़ें हैं।</item>

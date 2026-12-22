@@ -17,6 +17,7 @@ import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.BackupRepository
+import com.aicfo.data.repository.CloudAssistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,6 +54,7 @@ import javax.inject.Inject
  * Output: an observable screen state.
  */
 @HiltViewModel
+@Suppress("LongParameterList") // one store or writer per section of the screen
 class SettingsViewModel
     @Inject
     constructor(
@@ -62,6 +64,7 @@ class SettingsViewModel
         private val pinVerifier: PinVerifier,
         private val moneyPlan: MoneyPlanWriter,
         private val backupRepository: BackupRepository,
+        private val cloudAssist: CloudAssistRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SettingsUiState())
 
@@ -77,6 +80,10 @@ class SettingsViewModel
         init {
             observeSettings()
             observeConsents()
+            // ADR-0089: for the "no key" warning under the Sarvam switch.
+            cloudAssist.observeKeySaved()
+                .onEach { saved -> _uiState.update { it.copy(cloudKeySaved = saved) } }
+                .launchIn(viewModelScope)
             observeAppLock()
         }
 

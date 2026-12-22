@@ -458,13 +458,13 @@ engines:
     name: Chat Assistant (verbaliser)
     layer: L6
     module: ":domain:engines:chat + :ml:llm + :feature:chat"
-    version: "1.0"
+    version: "1.1"
     # Issue 10.5 built it (ADR-0053): the engine plans which registry tools to call and composes the
     # reply; a repository executes the tools (ARC-005); the model behind LlmEngine is handed only
     # the results (§19.4) and asked for words; and AI-GRD checks every figure in those words before
     # anyone sees them. The model that ships is a deterministic template verbaliser — the offline
     # path (P-04), not a stub — because a neural model is weights this repository cannot carry.
-    contract: "question -> intent + <=2 registry tool calls -> structured results -> model draft -> AI-GRD -> answered reply {text, figures, citations, chips} | refusal {OUT_OF_SCOPE | NOT_UNDERSTOOD | NO_DATA | NO_MODEL | GUARDRAIL_BLOCKED}"
+    contract: "question -> intent + <=2 registry tool calls -> structured results -> model draft -> AI-GRD -> answered reply {text, figures, citations, chips} | refusal {OUT_OF_SCOPE | NOT_UNDERSTOOD | NEEDS_PRICE | NO_DATA | NO_MODEL | GUARDRAIL_BLOCKED}"
     reads: [../skills/tool-registry.json, ../chat/system-prompt.md, ../chat/guardrail.md]
-    depends_on: [AI-GRD, AI-STS, AI-FCT, AI-GOAL, AI-FHS, AI-PA-INT, AI-VEH]
+    depends_on: [AI-GRD, AI-STS, AI-FCT, AI-GOAL, AI-FHS, AI-PA, AI-PA-INT, AI-SIM, AI-VEH]
     srs: "§19"

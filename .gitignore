@@ -30,3 +30,9 @@ captures/
 # exactly as it does today — with no overrides at all.
 backend/local/
 app/src/debug/
+
+# API keys for local testing (the Sarvam key, ADR-0088). The app never reads this file: a key goes
+# into Settings and is stored encrypted on the phone.
+.env
+.env.*
+!.env.example

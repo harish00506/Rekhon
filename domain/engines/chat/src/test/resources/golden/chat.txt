@@ -11,6 +11,10 @@ Should I prepay the loan or invest instead? -> intent=DEBT tools=simulate chips=
 What is on my buy list? -> intent=BUYLIST tools=review_buylist chips=AFFORD|SPEND refusal=-
 When is the car service due? -> intent=VEHICLE tools=get_vehicle_status chips=FORECAST|SPEND refusal=-
 My budget, my goals, my balance, my score and my spend -> intent=GOALS tools=get_goals|query_spend chips=FORECAST|AFFORD refusal=-
+How much can I spend this month? -> intent=BALANCE tools=get_balance|query_spend chips=SPEND|FORECAST refusal=-
+How much did I spend? -> intent=SPEND tools=query_spend chips=BALANCE|BUDGET refusal=-
 Should I buy Reliance today? -> intent=- tools=- chips=HEALTH|AFFORD refusal=OUT_OF_SCOPE
 Can I afford to file my taxes with a lawyer? -> intent=- tools=- chips=HEALTH|AFFORD refusal=OUT_OF_SCOPE
 What is the capital of France? -> intent=- tools=- chips=SPEND|BALANCE|FORECAST refusal=NOT_UNDERSTOOD
+Can I afford a car for 500000? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
+Can I afford this? -> intent=AFFORD tools=- chips=BUYLIST|GOALS refusal=NEEDS_PRICE

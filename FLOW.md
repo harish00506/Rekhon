@@ -714,15 +714,20 @@ DashboardScreen → "Ask your CFO" → ChatScreen
      ├─ ChatEngine.plan()                domain/engines/chat — pure (AI-CHAT)
      │     out-of-scope keywords FIRST → refuse, read nothing        (CHT-002)
      │     else best keyword match → <= max_tools_per_turn calls     (CHT-ROUTE)
+     │       AFFORD is exclusive: only its own tool runs              (ADR-0089)
+     │       PurchaseQuestion reads item + price (paise); no price → NEEDS_PRICE, read nothing
      ├─ ChatToolExecutor.run(call)       the complete list of what chat may see (§19.2)
      │     get_balance → AI-STS · query_spend → AI-STS's SPENT line
      │     get_forecast → AI-FCT (the window too, because the sentence says it)
      │     get_goals → AI-GOAL · get_health_score → AI-FHS (the scale too, same reason)
      │     review_buylist → AI-PA-INT · get_vehicle_status → AI-VEH
+     │     purchase_check → PurchaseAdvisorRepository.advise() (AI-PA; the card is kept) + ToolVerdict
+     │     get_budget_status → BudgetRepository · simulate → SimulatorRepository.observeOverview()
      ├─ LlmEngine.verbalise(intent + results)              :ml:llm — ADR-0079, ADR-0088 pick the model
      │     ⇡ §19.4's context pack: no ledger, no merchant list, not even the question
      │   SelectingLlmEngine
      │     LlmRouting.route(draft, app language)  RULE-CHT-ROUTE, ai/chat/llm-routing.json
+     │       AFFORD → TEMPLATE, always            a verdict is never worded by a model (ADR-0089)
      │       1 figure, English/other → TEMPLATE   (no model is built or called)
      │       ≥ 2 figures, or hi/kn/ta → MODEL, tried in order, first accepted sentence wins:
      │     ├─ 1 · cloud, if CloudAssistGate.consented        (ADR-0088; P-01 consent, off by default)
@@ -754,7 +759,7 @@ DashboardScreen → "Ask your CFO" → ChatScreen
                                                         ⇡ measured by ai/eval/guardrail-eval.json
                                                           (issue 10.6: 28 frozen cases, 100% of
                                                            fabricated ones must be blocked)
-  ⇣ the answer, the model that wrote it, the rules behind its figures — or which refusal it was
+  ⇣ the answer, who worded it (ReplyAuthor.of(modelId)), the rules behind its figures — or which refusal it was
 ```
 
 ### 2.18 · Is today unusual? — AI-MKT (issue 10.7)
@@ -1995,12 +2000,17 @@ ConsentsScreen (Settings → What this app may use)      feature/settings
    ├─ CloudKeyChanged(text) → state only
    ├─ CloudKeySaved   → ConsentsViewModel.saveKey() → CloudAssistRepository.saveKey()
    │                      CloudKeyRules.cleaned()  blank / spaces / > 256 chars → field marked invalid
+   │                      SarvamKeyApi.check()     fixed text, 5 tokens, none of the user's data (ADR-0089)
+   │                        401/403 → REJECTED, not stored · 402 / no answer → stored, and said
+   │                        counted as a CLOUD_LLM_CALL like any other
    │                      CloudKeyStore.write()    Tink AES-256-GCM → filesDir/cfo-cloud-llm-key.bin
    ├─ CloudKeyRemoved → CloudKeyStore.erase()
    └─ "Sent to Sarvam N times" ← AuditLogRepository.countSince(CLOUD_LLM_CALL)      (CHT-005)
 
 EraseRepository → CryptoSecrets.inventory now includes the cloud key's alias, keyset and file
 ```
+
+SettingsViewModel also follows `observeKeySaved()`: the Sarvam switch on with no key shows a warning.
 
 The chat turn that uses it is §2.17's diagram (slot 1 of the model route).
 

@@ -8,6 +8,7 @@ import com.aicfo.data.repository.ChatRepository
 import com.aicfo.data.repository.ChatTurn
 import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.ChatReply
+import com.aicfo.domain.engines.chat.ReplyAuthor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -148,6 +149,7 @@ class ChatViewModelTest {
                     provenance = EngineProvenance("AI-CHAT", "1.0", NOW),
                 ),
             askedAtUtcMillis = NOW,
+            wordedBy = ReplyAuthor.TEMPLATE,
         )
 
     /** Records what was asked, and answers with whatever the test set. */

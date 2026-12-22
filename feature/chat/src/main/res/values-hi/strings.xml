@@ -14,6 +14,7 @@
     <string name="chat_you">आपने पूछा</string>
     <string name="chat_refusal_out_of_scope">इसमें मैं मदद नहीं कर सकता — शेयर की सलाह, टैक्स फाइलिंग या कानूनी सलाह नहीं। जो मैं कर सकता हूँ, वह यह है।</string>
     <string name="chat_refusal_not_understood">मैं समझ नहीं पाया। इनमें से कोई आज़माएँ।</string>
+    <string name="chat_refusal_needs_price">कीमत भी बताइए, जैसे: Can I afford a phone for 45000?</string>
     <string name="chat_refusal_no_data">ईमानदारी से जवाब देने लायक अभी इतना दर्ज नहीं है।</string>
     <string name="chat_refusal_no_model">सहायक अभी उपलब्ध नहीं है, इसलिए अंदाज़ा लगाने से बेहतर है कि मैं कुछ न कहूँ।</string>
     <string name="chat_refusal_guardrail">जवाब तैयार था, पर उसमें एक ऐसा आँकड़ा था जिसे मैं किसी इंजन तक नहीं जोड़ पाया — इसलिए मैंने उसे नहीं दिखाया।</string>
@@ -27,6 +28,10 @@
     <string name="chat_chip_debt">कर्ज़ चुकाऊँ या निवेश करूँ?</string>
     <string name="chat_chip_buylist">मेरी खरीद सूची में क्या है?</string>
     <string name="chat_chip_vehicle">सर्विस कब करानी है?</string>
+    <!-- ADR-0089: who put the answer into words. -->
+    <string name="chat_worded_on_phone">इसी फ़ोन पर लिखा गया</string>
+    <string name="chat_worded_by_phone_model">इस फ़ोन के AI ने लिखा</string>
+    <string name="chat_worded_by_sarvam">Sarvam ने लिखा</string>
     <string name="chat_evidence">ऐप ने निकाला: %1$s</string>
     <string name="chat_evidence_checked">%1$s के विरुद्ध जाँचा गया</string>
     <plurals name="chat_figures">

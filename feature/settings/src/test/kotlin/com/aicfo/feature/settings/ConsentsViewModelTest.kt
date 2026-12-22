@@ -8,8 +8,7 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
-import com.aicfo.core.network.SarvamPrompt
-import com.aicfo.data.repository.CloudAssistRepository
+import com.aicfo.core.model.CloudKeyCheck
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -229,45 +228,49 @@ class ConsentsViewModelTest {
         assertEquals(7, viewModel().uiState.value.cloudKey.calls)
     }
 
+    @Test
+    fun `a key Sarvam refuses is not saved, and stays in the field to be corrected`() {
+        cloud.check = CloudKeyCheck.REJECTED
+        val model = viewModel()
+
+        model.onEvent(ConsentsEvent.CloudKeyChanged("sk_wrong"))
+        model.onEvent(ConsentsEvent.CloudKeySaved)
+
+        val state = model.uiState.value.cloudKey
+        assertFalse(state.saved)
+        assertFalse("the button must come back", state.checking)
+        assertEquals(CloudKeyCheck.REJECTED, state.check)
+        assertEquals("sk_wrong", state.draft)
+        assertNull(model.uiState.value.errorCode)
+    }
+
+    @Test
+    fun `a key that could not be checked is saved and says so`() {
+        cloud.check = CloudKeyCheck.UNREACHABLE
+        val model = viewModel()
+
+        model.onEvent(ConsentsEvent.CloudKeyChanged("sk_abc"))
+        model.onEvent(ConsentsEvent.CloudKeySaved)
+
+        assertTrue(model.uiState.value.cloudKey.saved)
+        assertEquals(CloudKeyCheck.UNREACHABLE, model.uiState.value.cloudKey.check)
+    }
+
+    @Test
+    fun `editing the key clears what Sarvam said about the last one`() {
+        cloud.check = CloudKeyCheck.REJECTED
+        val model = viewModel()
+        model.onEvent(ConsentsEvent.CloudKeyChanged("sk_wrong"))
+        model.onEvent(ConsentsEvent.CloudKeySaved)
+
+        model.onEvent(ConsentsEvent.CloudKeyChanged("sk_right"))
+
+        assertNull(model.uiState.value.cloudKey.check)
+    }
+
     private val cloud = FakeCloudAssist()
 
     private fun viewModel() = ConsentsViewModel(consents, clock, cloud)
-}
-
-/**
- * A cloud-assist repository a test can preload, break and inspect (ADR-0088).
- * Why:    the screen only saves, removes and counts; the real gate is tested in
- *         `CloudAssistRepositoryTest`, so this fake mirrors only the key rule the screen reacts to.
- * Result: a [CloudAssistRepository] in memory. Changelog: 2026-12-22 — Created for ADR-0088.
- */
-private class FakeCloudAssist : CloudAssistRepository {
-    private val saved = MutableStateFlow(false)
-    var key: String? = null
-        set(value) {
-            field = value
-            saved.value = value != null
-        }
-    var calls = 0
-    var failWrites: AppError? = null
-
-    override fun observeKeySaved(): Flow<Boolean> = saved
-
-    override suspend fun saveKey(key: String): Result<Unit, AppError> {
-        val failure = failWrites
-        return when {
-            failure != null -> Err(failure)
-            key.isBlank() || key.any(Char::isWhitespace) -> Err(AppError.Validation("cloud.key"))
-            else -> Ok(Unit).also { this.key = key }
-        }
-    }
-
-    override suspend fun removeKey(): Result<Unit, AppError> = Ok(Unit).also { key = null }
-
-    override suspend fun callCount(): Result<Int, AppError> = Ok(calls)
-
-    override fun complete(request: SarvamPrompt): Result<String, AppError> = Err(AppError.FeatureDisabled)
-
-    override suspend fun flush(): Result<Unit, AppError> = Ok(Unit)
 }
 
 /**

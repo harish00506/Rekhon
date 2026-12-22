@@ -11,6 +11,7 @@ import com.aicfo.data.repository.ChatTurn
 import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.ChatReply
 import com.aicfo.domain.engines.chat.RefusalReason
+import com.aicfo.domain.engines.chat.ReplyAuthor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -74,6 +75,29 @@ class ChatScreenTest {
     }
 
     @Test
+    fun `an answer says who worded it`() {
+        // ADR-0089: a cloud failure falls back silently, so this line is how a user can tell.
+        mapOf(
+            ReplyAuthor.TEMPLATE to "Worded on this phone",
+            ReplyAuthor.ON_DEVICE_MODEL to "Worded by the AI on this phone",
+            ReplyAuthor.CLOUD_MODEL to "Worded by Sarvam",
+        ).forEach { (author, label) -> assertEquals(label, compose.activity.getString(authorLabel(author))) }
+
+        render(ChatUiState(turns = listOf(turn(text = "You have ₹500.00.", wordedBy = ReplyAuthor.CLOUD_MODEL))))
+
+        compose.onNodeWithText("Worded by Sarvam").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a refusal names no author, because nobody worded it`() {
+        render(
+            ChatUiState(turns = listOf(turn(refusal = RefusalReason.NEEDS_PRICE, wordedBy = ReplyAuthor.CLOUD_MODEL))),
+        )
+
+        compose.onNodeWithText("Worded by Sarvam").assertDoesNotExist()
+    }
+
+    @Test
     fun `every refusal has words of its own`() {
         // A reason with no wording would reach the user as a blank card.
         RefusalReason.entries.forEach { reason ->
@@ -132,6 +156,7 @@ class ChatScreenTest {
     private fun turn(
         text: String = "",
         refusal: RefusalReason? = null,
+        wordedBy: ReplyAuthor = ReplyAuthor.TEMPLATE,
     ) = ChatTurn(
         id = "chat:1",
         question = "what is my balance?",
@@ -152,6 +177,7 @@ class ChatScreenTest {
                     ),
             ),
         askedAtUtcMillis = NOW,
+        wordedBy = wordedBy,
     )
 
     private fun render(

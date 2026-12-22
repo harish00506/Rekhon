@@ -472,6 +472,8 @@ sonar {
                 //     type". Two gates, one decision.
                 "kotlin:S107" to "**/app/src/main/kotlin/com/aicfo/app/di/*.kt",
                 "kotlin:S107" to "**/data/repository/src/main/kotlin/com/aicfo/data/repository/RepositoryFactory.kt",
+                // ADR-0089: one method split out of RepositoryFactory (it is at detekt's size limit).
+                "kotlin:S107" to "**/data/repository/src/main/kotlin/com/aicfo/data/repository/ChatToolsFactory.kt",
                 "kotlin:S107" to "**/core/database/src/main/kotlin/com/aicfo/core/database/dao/Daos.kt",
                 "kotlin:S107" to "**/domain/engines/insight/src/main/kotlin/com/aicfo/domain/engines/insight/RankedInsightEngine.kt",
 

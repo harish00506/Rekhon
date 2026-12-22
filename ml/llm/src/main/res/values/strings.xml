@@ -9,20 +9,25 @@
   Changelog: 2026-09-26 — Created for issue 10.5.
 -->
 <resources>
-    <plurals name="llm_spend">
-        <item quantity="one">You spent %1$s in that period, across %2$d transaction.</item>
-        <item quantity="other">You spent %1$s in that period, across %2$d transactions.</item>
-    </plurals>
+    <string name="llm_spend">You have spent %1$s so far this month.</string>
     <string name="llm_balance">You have %1$s available right now.</string>
     <plurals name="llm_forecast">
         <item quantity="one">Your lowest point in the next %1$d day is %2$s, on %3$s.</item>
         <item quantity="other">Your lowest point in the next %1$d days is %2$s, on %3$s.</item>
     </plurals>
-    <string name="llm_budget">You have spent %1$s of your budgets so far this month.</string>
+    <string name="llm_budget">You have spent %1$s of the %2$s you budgeted this month.</string>
     <string name="llm_goals">Your goals need %1$s a month between them.</string>
-    <string name="llm_afford">That would leave you with %1$s.</string>
+    <!-- ADR-0089: the verdict first; the same three labels as the advisor screen's. -->
+    <string name="llm_afford">%1$s: paying %2$s in cash would leave you with %3$s.</string>
+    <string name="llm_afford_short">%1$s: paying %2$s in cash would leave you short by %3$s.</string>
+    <string name="llm_verdict_comfortable">Comfortable</string>
+    <string name="llm_verdict_stretch">A stretch</string>
+    <string name="llm_verdict_not_now">Not now</string>
     <string name="llm_health">Your financial health score is %1$d / %2$d.</string>
-    <string name="llm_debt">Clearing the dearest debt first saves %1$s in interest.</string>
+    <plurals name="llm_debt">
+        <item quantity="one">You owe %1$s, and paying only the minimums would cost %2$s in interest over %3$d month.</item>
+        <item quantity="other">You owe %1$s, and paying only the minimums would cost %2$s in interest over %3$d months.</item>
+    </plurals>
     <plurals name="llm_buylist">
         <item quantity="one">You have %1$d thing on your buy list.</item>
         <item quantity="other">You have %1$d things on your buy list.</item>

@@ -139,6 +139,14 @@
     <string name="cloud_key_save">சாவியைச் சேமி</string>
     <string name="cloud_key_saved">உங்கள் சாவி இந்த ஃபோனில் மறையாக்கம் செய்து சேமிக்கப்பட்டது. அது மீண்டும் ஒருபோதும் காட்டப்படாது.</string>
     <string name="cloud_key_remove">சாவியை நீக்கு</string>
+    <!-- ADR-0089: the key is checked with Sarvam when it is saved. -->
+    <string name="cloud_key_check_notice">சேமிக்கும்போது Sarvam-க்கு ஒரு சிறிய சோதனைச் செய்தி அனுப்பப்படும், அதில் உங்கள் தகவல் எதுவும் இருக்காது.</string>
+    <string name="cloud_key_checking">Sarvam உடன் சாவி சரிபார்க்கப்படுகிறது…</string>
+    <string name="cloud_key_rejected">Sarvam இந்தச் சாவியை ஏற்கவில்லை, எனவே அது சேமிக்கப்படவில்லை. மீண்டும் நகலெடுத்து இங்கே ஒட்டவும்.</string>
+    <string name="cloud_key_accepted">Sarvam இந்தச் சாவியை ஏற்றுக்கொண்டது.</string>
+    <string name="cloud_key_no_credit">Sarvam இந்தச் சாவியை அறியும், ஆனால் கணக்கில் கிரெடிட் மீதமில்லை. சேர்க்கும் வரை பதில்கள் இந்த ஃபோனிலேயே எழுதப்படும்.</string>
+    <string name="cloud_key_unreachable">Sarvam-ஐ அணுக முடியவில்லை, எனவே இந்தச் சாவி சரிபார்க்கப்படவில்லை.</string>
+    <string name="settings_cloud_key_missing">Sarvam இயக்கத்தில் உள்ளது, ஆனால் சாவி சேமிக்கப்படவில்லை, எனவே அது ஒருபோதும் கேட்கப்படாது. கீழே உள்ள திரையில் உங்கள் சாவியைச் சேர்க்கவும்.</string>
     <plurals name="cloud_key_calls">
         <item quantity="one">Sarvam-க்கு %d முறை அனுப்பப்பட்டது</item>
         <item quantity="other">Sarvam-க்கு %d முறை அனுப்பப்பட்டது</item>

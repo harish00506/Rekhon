@@ -77,6 +77,7 @@ class ChatRegistryDriftTest {
             assertEquals("${route.intent} tools", route.tools.map { it.registryName }, listIn(block, "tools"))
             assertEquals("${route.intent} keywords", route.keywords, listIn(block, "keywords"))
             assertEquals("${route.intent} chips", route.chips.map { it.name }, listIn(block, "chips"))
+            assertEquals("${route.intent} exclusive", route.exclusive, "\"exclusive\": true" in block)
         }
     }
 

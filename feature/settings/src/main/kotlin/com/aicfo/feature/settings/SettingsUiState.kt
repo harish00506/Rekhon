@@ -35,6 +35,7 @@ import com.aicfo.core.datastore.LanguageSetting
  * @property backup the encrypted-backup form and where it is (issue 8.1).
  * @property restore the restore flow and where it is (issue 8.2).
  * @property appearance the light/dark choice and the accent hex being edited (ADR-0083).
+ * @property cloudKeySaved whether a Sarvam key is stored; `null` until read (ADR-0089).
  */
 @Immutable
 data class SettingsUiState(
@@ -53,7 +54,16 @@ data class SettingsUiState(
     val restore: RestoreUiState = RestoreUiState(),
     val language: LanguageSetting = LanguageSetting.SYSTEM,
     val appearance: AppearanceUiState = AppearanceUiState(),
+    val cloudKeySaved: Boolean? = null,
 ) {
+    /**
+     * Whether Sarvam is switched on with no key to use (ADR-0089).
+     * Why: the switch alone does nothing, and before this line the screen did not say so. `null`
+     *      (not read yet) is not "missing", so the warning never flashes while the screen loads.
+     */
+    val cloudKeyMissing: Boolean
+        get() = consents[ConsentFeature.CLOUD_LLM] == true && cloudKeySaved == false
+
     /**
      * Whether the money plan can be saved.
      *

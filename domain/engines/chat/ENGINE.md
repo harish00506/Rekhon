@@ -1,6 +1,6 @@
 # AI-CHAT — the assistant's planner and composer
 
-> `:domain:engines:chat` · version **1.0** · layer **L6** · issue 10.5 · SRS **§19** ·
+> `:domain:engines:chat` · version **1.1** · layer **L6** · issue 10.5 · SRS **§19** ·
 > [ADR-0053](../../../docs/adr/0053-chat-plans-tools-and-the-model-only-gets-words.md)
 
 ## Contract
@@ -57,6 +57,18 @@ triggers, and answering the half it understands would be answering the dangerous
 The best match is the intent with the most keyword hits; ties keep registry order. At most
 `max_tools_per_turn` (2) tools are called, so one question cannot walk the whole registry.
 
+An **exclusive** intent (AFFORD) runs only its own tools: "can I afford a car?" also matches
+VEHICLE, and with no vehicle recorded that second tool failed the whole answer.
+
+### Purchase questions (ADR-0089)
+
+`PurchaseQuestion` reads the price in integer paise: `₹45,000`, `Rs 2500`, `45k`, `1.5 lakh`,
+`1.25 crore`. A number written as money beats a bare one; the largest wins; a bare number under ₹100
+is a model number, not a price. The method is assumed to be cash and the answer says so.
+
+`ToolResult.verdict` carries AI-PA's decision. RULE-CHT-ROUTE keeps those answers on the template:
+AI-GRD checks figures, and a model was measured calling money left over "short by".
+
 ### The allowlist
 
 `ToolFigure`s become `GuardrailEvidence`, **split by kind**. A count of 12 and ₹12 are different
@@ -68,6 +80,7 @@ claims; collapsing them would let a model state one as the other, and a test pin
 |--------|------|
 | `OUT_OF_SCOPE` | CHT-002 — stock tips, tax filing, legal advice. Reads no data at all. |
 | `NOT_UNDERSTOOD` | Nothing in the registry matched. Chips are still offered. |
+| `NEEDS_PRICE` | "Can I afford this?" with no price in it. The app asks for one; nothing is read. |
 | `NO_DATA` | A tool could not answer. Better than a zero. |
 | `NO_MODEL` | The model was unavailable, so there are no words to check. |
 | `GUARDRAIL_BLOCKED` | AI-ARC-004 fired. The reply is dropped **with its figures**. |
@@ -87,7 +100,7 @@ refusal written by an engine could not be translated.
 
 ## Data it reads
 
-`ai/skills/tool-registry.json` **v1.1**, mirrored as `ToolRegistry.BUNDLED` and held to the file by
+`ai/skills/tool-registry.json` **v1.2**, mirrored as `ToolRegistry.BUNDLED` and held to the file by
 `ChatRegistryDriftTest` — with the file declared a test input in `build.gradle.kts`, without which
 Gradle leaves the gate `UP-TO-DATE` and it passes without running (issue 10.4's lesson).
 
@@ -109,3 +122,4 @@ blocked reply, and collapsing the figure kinds. Three registry drifts were watch
 | Version | Issue | What changed |
 |---------|-------|--------------|
 | 1.0 | 10.5 | Created. Registry-driven routing, refusal-first ordering, the two-tool cap, the `LlmEngine` port, and AI-GRD between every draft and the user. |
+| 1.1 | ADR-0089 | `purchase_check` carries item and price; `NEEDS_PRICE`; exclusive intents; `ToolVerdict` and `ReplyAuthor`. |

@@ -139,6 +139,14 @@
     <string name="cloud_key_save">ಕೀ ಉಳಿಸಿ</string>
     <string name="cloud_key_saved">ನಿಮ್ಮ ಕೀ ಈ ಫೋನಿನಲ್ಲಿ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ ಉಳಿಸಲಾಗಿದೆ. ಅದನ್ನು ಮತ್ತೆ ಎಂದಿಗೂ ತೋರಿಸುವುದಿಲ್ಲ.</string>
     <string name="cloud_key_remove">ಕೀ ತೆಗೆದುಹಾಕಿ</string>
+    <!-- ADR-0089: the key is checked with Sarvam when it is saved. -->
+    <string name="cloud_key_check_notice">ಉಳಿಸುವಾಗ Sarvam ಗೆ ಒಂದು ಚಿಕ್ಕ ಪರೀಕ್ಷಾ ಸಂದೇಶ ಹೋಗುತ್ತದೆ, ಅದರಲ್ಲಿ ನಿಮ್ಮ ಯಾವ ಮಾಹಿತಿಯೂ ಇರುವುದಿಲ್ಲ.</string>
+    <string name="cloud_key_checking">Sarvam ಜೊತೆ ಕೀ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="cloud_key_rejected">Sarvam ಈ ಕೀಯನ್ನು ಒಪ್ಪಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದನ್ನು ಉಳಿಸಿಲ್ಲ. ಮತ್ತೆ ನಕಲಿಸಿ ಇಲ್ಲಿ ಅಂಟಿಸಿ.</string>
+    <string name="cloud_key_accepted">Sarvam ಈ ಕೀಯನ್ನು ಒಪ್ಪಿದೆ.</string>
+    <string name="cloud_key_no_credit">Sarvam ಗೆ ಈ ಕೀ ಗೊತ್ತು, ಆದರೆ ಖಾತೆಯಲ್ಲಿ ಕ್ರೆಡಿಟ್ ಉಳಿದಿಲ್ಲ. ಸೇರಿಸುವವರೆಗೆ ಉತ್ತರಗಳನ್ನು ಈ ಫೋನಿನಲ್ಲೇ ಬರೆಯಲಾಗುತ್ತದೆ.</string>
+    <string name="cloud_key_unreachable">Sarvam ಅನ್ನು ತಲುಪಲಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಈ ಕೀಯನ್ನು ಪರಿಶೀಲಿಸಿಲ್ಲ.</string>
+    <string name="settings_cloud_key_missing">Sarvam ಆನ್ ಆಗಿದೆ, ಆದರೆ ಕೀ ಉಳಿಸಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದನ್ನು ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ. ಕೆಳಗಿನ ಪರದೆಯಲ್ಲಿ ನಿಮ್ಮ ಕೀ ಸೇರಿಸಿ.</string>
     <plurals name="cloud_key_calls">
         <item quantity="one">Sarvam ಗೆ %d ಬಾರಿ ಕಳುಹಿಸಲಾಗಿದೆ</item>
         <item quantity="other">Sarvam ಗೆ %d ಬಾರಿ ಕಳುಹಿಸಲಾಗಿದೆ</item>

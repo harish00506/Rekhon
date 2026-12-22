@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.CloudKeyCheck
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -31,7 +32,7 @@ import javax.net.ssl.SSLPeerUnverifiedException
 class SarvamChatClient internal constructor(
     private val http: OkHttpClient,
     private val endpoint: String,
-) : SarvamChatApi {
+) : SarvamChatApi, SarvamKeyApi {
     /**
      * Sends one prompt.
      * Why:    blocking because the chat verbaliser is; the chat repository calls it on the IO
@@ -45,17 +46,14 @@ class SarvamChatClient internal constructor(
     override fun complete(
         apiKey: String,
         request: SarvamPrompt,
-    ): Result<String, AppError> {
-        val call =
-            Request.Builder()
-                .url(endpoint)
-                .header(KEY_HEADER, apiKey)
-                .post(JSON.encodeToString(SarvamChatRequestDto.serializer(), body(request)).toRequestBody(MEDIA_TYPE))
-                .build()
-        return try {
-            http.newCall(call).execute().use { response ->
-                if (!response.isSuccessful) return Err(errorFor(response.code))
-                replyOf(response.body?.string().orEmpty())
+    ): Result<String, AppError> =
+        try {
+            http.newCall(post(apiKey, request)).execute().use { response ->
+                if (response.isSuccessful) {
+                    replyOf(response.body?.string().orEmpty())
+                } else {
+                    Err(errorFor(response.code))
+                }
             }
         } catch (_: SSLPeerUnverifiedException) {
             // A pin mismatch: not something a retry fixes. Nothing about it is logged (§21.6).
@@ -63,7 +61,31 @@ class SarvamChatClient internal constructor(
         } catch (_: IOException) {
             Err(AppError.Network(retryable = true))
         }
-    }
+
+    override fun check(
+        apiKey: String,
+        request: SarvamPrompt,
+    ): CloudKeyCheck =
+        try {
+            http.newCall(post(apiKey, request)).execute().use { response -> checkFor(response.code) }
+        } catch (_: IOException) {
+            // A pin mismatch is an IOException too: no answer about the key either way.
+            CloudKeyCheck.UNREACHABLE
+        }
+
+    /**
+     * Result: the HTTP request both calls send. Input: [apiKey]; [request]. Output: [Request].
+     * Changelog: 2026-12-22 — Extracted from [complete] for ADR-0089.
+     */
+    private fun post(
+        apiKey: String,
+        request: SarvamPrompt,
+    ): Request =
+        Request.Builder()
+            .url(endpoint)
+            .header(KEY_HEADER, apiKey)
+            .post(JSON.encodeToString(SarvamChatRequestDto.serializer(), body(request)).toRequestBody(MEDIA_TYPE))
+            .build()
 
     companion object {
         /** Sarvam's chat endpoint. `/v1` is the version whose request shape is fully documented. */
@@ -113,6 +135,20 @@ class SarvamChatClient internal constructor(
             AppError.Network(retryable = status == TOO_MANY_REQUESTS || status >= SERVER_ERROR)
 
         /**
+         * Reads a key check out of an HTTP status (ADR-0089).
+         * Why:    only 401/403 say the key is wrong; a 429 or 5xx says nothing about it, so the
+         *         user is not told their key is bad because Sarvam is busy.
+         * Result: [CloudKeyCheck]. Input: [status]. Output: the check. Changelog: 2026-12-22 — Created.
+         */
+        internal fun checkFor(status: Int): CloudKeyCheck =
+            when (status) {
+                in SUCCESS -> CloudKeyCheck.ACCEPTED
+                UNAUTHORISED, FORBIDDEN -> CloudKeyCheck.REJECTED
+                PAYMENT_REQUIRED -> CloudKeyCheck.NO_CREDIT
+                else -> CloudKeyCheck.UNREACHABLE
+            }
+
+        /**
          * Reads the reply text out of a response body.
          * Result: the trimmed text without a `<think>` block; an error when empty or unreadable.
          * Input: [body] — the raw JSON. Output: `Result<String, AppError>`.
@@ -126,6 +162,10 @@ class SarvamChatClient internal constructor(
             return if (text.isEmpty()) Err(AppError.Validation(FIELD_EMPTY)) else Ok(text)
         }
 
+        private val SUCCESS = 200..299
+        private const val UNAUTHORISED = 401
+        private const val PAYMENT_REQUIRED = 402
+        private const val FORBIDDEN = 403
         private const val TOO_MANY_REQUESTS = 429
         private const val SERVER_ERROR = 500
         private const val FIELD_EMPTY = "chat.cloud.empty"
@@ -139,8 +179,8 @@ class SarvamChatClient internal constructor(
  * Changelog: 2026-12-22 — Created for ADR-0088.
  */
 object SarvamChatFactory {
-    /** Result: the production client. Input: none. Output: [SarvamChatApi]. */
-    fun create(): SarvamChatApi {
+    /** Result: the production client, for chat and key checks. Input: none. Output: the client. */
+    fun create(): SarvamChatClient {
         val config =
             NetworkConfig(
                 baseUrl = SarvamChatClient.ENDPOINT,

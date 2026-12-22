@@ -128,13 +128,23 @@ data class ChatPlan(
 data class ToolCall(
     val tool: ToolName,
     val arguments: Map<String, String> = emptyMap(),
-)
+) {
+    /** The registry's parameter names for `purchase_check` (ADR-0089). */
+    companion object {
+        /** What is being bought. */
+        const val ITEM = "item"
+
+        /** Its price, in paise. */
+        const val PRICE = "price"
+    }
+}
 
 /**
  * What one tool returned — the only place a figure in a reply may come from (CHT-001).
  * Input:  [tool]; [figures] — every number this tool produced, in engine units; [citations] — the
  *         rules or engines behind them, for the evidence line (P-02); [failed] — true when the tool
- *         could not answer, so the composer can say so instead of implying a zero.
+ *         could not answer, so the composer can say so instead of implying a zero; [verdict] — AI-PA's
+ *         decision when the tool was `purchase_check`, else `null` (ADR-0089).
  * Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
  */
@@ -143,6 +153,7 @@ data class ToolResult(
     val figures: List<ToolFigure> = emptyList(),
     val citations: List<String> = emptyList(),
     val failed: Boolean = false,
+    val verdict: ToolVerdict? = null,
 )
 
 /**
@@ -247,6 +258,9 @@ enum class RefusalReason {
 
     /** Nothing in the registry matches the question. */
     NOT_UNDERSTOOD,
+
+    /** A purchase question with no price in it: AI-PA needs one, so the app asks (ADR-0089). */
+    NEEDS_PRICE,
 
     /** The tools could not answer — no data yet, or a read failed. */
     NO_DATA,
