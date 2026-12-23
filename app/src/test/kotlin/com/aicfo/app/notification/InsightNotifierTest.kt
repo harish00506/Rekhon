@@ -52,7 +52,7 @@ class InsightNotifierTest {
     }
 
     @Test
-    fun `only a crunch and a goal falling behind are notified per insight`() {
+    fun `a crunch, a goal falling behind and owned things are notified per insight`() {
         val kinds = InsightType.entries.associateWith(InsightNotifications::kindFor)
 
         assertEquals(
@@ -63,6 +63,9 @@ class InsightNotifierTest {
                 InsightType.GOAL_BEHIND to NotificationKind.GOAL_EVENT,
                 InsightType.SEASONAL_MONTH to null,
                 InsightType.HEALTH_LEVER to null,
+                InsightType.RENEWAL_DUE to NotificationKind.MAINTENANCE,
+                InsightType.ITEM_SERVICE_DUE to NotificationKind.MAINTENANCE,
+                InsightType.ITEM_PAST_LIFE to NotificationKind.MAINTENANCE,
             ),
             kinds,
         )
@@ -100,6 +103,45 @@ class InsightNotifierTest {
         assertTrue(body!!.contains(MoneyFormatter.format(Money(1_200_00L))))
         assertTrue(body.contains(MoneyFormatter.format(Money(5_000_00L))))
         assertTrue("three days, pluralised", body.startsWith("3 days"))
+    }
+
+    @Test
+    fun `a domain to renew is posted on the maintenance channel, and blurred it carries no date`() {
+        val domain =
+            goal().copy(
+                type = InsightType.RENEWAL_DUE,
+                subjectLabel = "example.in",
+                period = "2027-01-13",
+                amount = null,
+            )
+
+        assertTrue(notifier.notify(domain, NotificationKind.MAINTENANCE, blurAmounts = false))
+        val posted = shadowOf(manager).allNotifications.single()
+        assertEquals(CfoNotifications.MAINTENANCE_CHANNEL_ID, posted.channelId)
+        assertTrue(posted.extras.getString(NotificationCompat.EXTRA_TITLE)!!.contains("example.in"))
+        assertTrue(posted.extras.getString(NotificationCompat.EXTRA_TEXT)!!.contains(DateFormatter.day("2027-01-13")))
+
+        assertTrue(notifier.notify(domain, NotificationKind.MAINTENANCE, blurAmounts = true))
+        val blurred = shadowOf(manager).allNotifications.single()
+        assertFalse(blurred.extras.getString(NotificationCompat.EXTRA_TEXT)!!.any(Char::isDigit))
+    }
+
+    @Test
+    fun `a renewal is said once ahead and once when late, not every day it stays late`() {
+        val ahead = goal().copy(type = InsightType.RENEWAL_DUE, quantity = null)
+
+        val keys = listOf(ahead, ahead.copy(quantity = 1), ahead.copy(quantity = 2)).map(InsightNotifications::keyFor)
+
+        assertEquals(2, keys.toSet().size)
+        assertEquals(keys[1], keys[2])
+    }
+
+    @Test
+    fun `an item past its life and a due service are worded too`() {
+        listOf(InsightType.ITEM_PAST_LIFE, InsightType.ITEM_SERVICE_DUE).forEach { type ->
+            val insight = goal().copy(type = type)
+            assertTrue("$type", notifier.notify(insight, NotificationKind.MAINTENANCE, blurAmounts = false))
+        }
     }
 
     @Test

@@ -5,7 +5,10 @@ insight EMERGENCY_FUND_SHORT|-|2026-09-20 severity=WARNING amount=12000000 secon
 insight BUDGET_OVERSPENT|shopping|2026-09 severity=WARNING amount=1250000 secondary=- date=- quantity=- label=Shopping engine=budget-planner/1.0 rules=RULE-BUD-ALERT v1.0 confidence=10000
 insight GOAL_BEHIND|g-laptop|2027-03-01 severity=WARNING amount=250000 secondary=- date=- quantity=- label=Laptop engine=AI-GOAL/1.0 rules=RULE-HORIZON v1.0 confidence=9000
 insight BUDGET_OVERSPENT|dining|2026-09 severity=WARNING amount=125000 secondary=- date=- quantity=- label=Dining engine=budget-planner/1.0 rules=RULE-BUD-ALERT v1.0 confidence=10000
+insight RENEWAL_DUE|r-domain|2026-10-01 severity=WARNING amount=119900 secondary=- date=2026-10-01 quantity=- label=example.in engine=AI-OWN/1.0 rules=OWN-RENEWAL v1.0 confidence=-
 insight SEASONAL_MONTH|2026-10|2026-10 severity=INFO amount=124000 secondary=- date=- quantity=- label=- engine=AI-FCT/1.1 rules=RULE-FCT-CRUNCH v1.0 confidence=7000
+insight ITEM_SERVICE_DUE|i-ac|2026-10-10 severity=INFO amount=60000 secondary=120000 date=2026-10-10 quantity=- label=AC engine=AI-APP/1.0 rules=APP-KB.service v1.0 confidence=-
 insight SEASONAL_MONTH|2026-12|2026-12 severity=INFO amount=45000 secondary=- date=- quantity=- label=- engine=AI-FCT/1.1 rules=RULE-FCT-CRUNCH v1.0 confidence=7000
 insight HEALTH_LEVER|SAVINGS_RATE|2026-09-20 severity=INFO amount=- secondary=- date=- quantity=42 label=- engine=AI-FHS/1.0 rules=RULE-FHS-PILLARS v1.0 confidence=8500
+insight ITEM_PAST_LIFE|i-headset|2026-08-02 severity=INFO amount=- secondary=- date=2026-08-02 quantity=- label=Headset engine=AI-OWN/1.0 rules=OWN-LIFE v1.0 confidence=-
 dashboard CRUNCH_DAY|-|2026-09-20,EMERGENCY_FUND_SHORT|-|2026-09-20,BUDGET_OVERSPENT|shopping|2026-09

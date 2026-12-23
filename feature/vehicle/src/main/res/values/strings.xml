@@ -59,7 +59,6 @@
     <string name="vehicles_renewal_date">Renewed on</string>
     <string name="vehicles_renewal_cost">What it cost (₹, optional)</string>
     <string name="vehicles_renewal_action">Save renewal</string>
-    <string name="vehicles_date_confirm">OK</string>
 
     <string name="vehicles_history_title">History</string>
     <string name="vehicles_history_empty">Nothing recorded yet.</string>

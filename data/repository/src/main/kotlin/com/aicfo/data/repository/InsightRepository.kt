@@ -22,6 +22,7 @@ import com.aicfo.domain.engines.insight.EmergencyFundSignal
 import com.aicfo.domain.engines.insight.ForecastSignal
 import com.aicfo.domain.engines.insight.GoalSignal
 import com.aicfo.domain.engines.insight.HealthSignal
+import com.aicfo.domain.engines.insight.HouseholdSignals
 import com.aicfo.domain.engines.insight.Insight
 import com.aicfo.domain.engines.insight.InsightEngine
 import com.aicfo.domain.engines.insight.InsightInput
@@ -130,6 +131,7 @@ internal data class InsightSources(
     val emergency: Flow<EmergencyFundPlan>,
     val budgets: Flow<List<CategoryBudget>>,
     val goals: Flow<List<GoalProjection>>,
+    val owned: Flow<Result<OwnedRegister, AppError>>,
 )
 
 /**
@@ -223,6 +225,7 @@ internal class RoomInsightRepository(
     private suspend fun inputOf(today: LocalDate): InsightInput {
         val forecast = (sources.forecast.first() as? Ok)?.value
         val health = (sources.health.first() as? Ok)?.value
+        val owned = (sources.owned.first() as? Ok)?.value
         return InsightInput(
             today = today,
             forecast = forecast?.let { InsightSignals.forecast(it) },
@@ -234,6 +237,7 @@ internal class RoomInsightRepository(
                     MonthWindow.current(today).startIsoDate.take(MONTH_KEY_LENGTH),
                 ),
             goals = InsightSignals.goals(sources.goals.first()),
+            household = owned?.let { OwnershipSignals.household(it) } ?: HouseholdSignals(),
             nowUtcMillis = clock.nowUtcMillis(),
             rules = rules,
         )

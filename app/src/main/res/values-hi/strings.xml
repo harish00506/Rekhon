@@ -64,6 +64,11 @@
     <string name="insight_goal_title">%1$s पीछे रह रहा है</string>
     <string name="insight_goal_body">%2$s तक लक्ष्य तक पहुँचने के लिए इसे हर महीने %1$s और चाहिए।</string>
     <string name="insight_goal_body_blurred">इसे कितना चाहिए, यह देखने के लिए ऐप खोलें।</string>
+    <string name="insight_renewal_title">%1$s का नवीनीकरण करें?</string>
+    <string name="insight_service_title">%1$s की सर्विस</string>
+    <string name="insight_past_life_title">%1$s पुराना हो रहा है: मरम्मत या नया?</string>
+    <string name="insight_owned_body">तारीख %1$s है। जानकारी के लिए ऐप खोलें।</string>
+    <string name="insight_owned_body_blurred">जानकारी के लिए ऐप खोलें।</string>
     <plurals name="lock_attempts_remaining">
         <item quantity="one">समय-सीमा लगने से पहले %1$d कोशिश बची है</item>
         <item quantity="other">समय-सीमा लगने से पहले %1$d कोशिशें बची हैं</item>

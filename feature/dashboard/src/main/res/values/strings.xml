@@ -88,6 +88,8 @@
     <string name="dashboard_forecast_source_fixed">fixed each month</string>
     <string name="dashboard_forecast_source_vehicle">predicted from your vehicle</string>
     <string name="dashboard_forecast_unnamed_vehicle">Vehicle upkeep</string>
+    <string name="dashboard_forecast_source_owned">predicted from the things you own</string>
+    <string name="dashboard_forecast_unnamed_owned">Upkeep</string>
     <string name="dashboard_forecast_source_future">scheduled</string>
     <string name="dashboard_forecast_unnamed_rule">A repeating payment</string>
     <string name="dashboard_forecast_unnamed_fixed">A fixed monthly cost</string>
@@ -162,6 +164,11 @@
     <string name="dashboard_insights_budget">%1$s is over its budget by %2$s this month.</string>
     <string name="dashboard_insights_emergency">Your emergency fund is %1$s short of its target. %2$s a month closes it.</string>
     <string name="dashboard_insights_goal">%1$s needs %2$s more a month to reach its target by %3$s.</string>
+    <string name="dashboard_insights_renewal">The yearly renewal of %1$s falls on %2$s: %3$s.</string>
+    <string name="dashboard_insights_renewal_late">The yearly renewal of %1$s was due on %2$s.</string>
+    <string name="dashboard_insights_renewal_no_price">The yearly renewal of %1$s falls on %2$s.</string>
+    <string name="dashboard_insights_service">%1$s is due a service on %2$s. Expect %3$s to %4$s.</string>
+    <string name="dashboard_insights_past_life">%1$s passed its expected life on %2$s. Repair it or replace it?</string>
     <string name="dashboard_insights_seasonal">%1$s looks dearer: about %2$s more everyday spending than the last 90 days.</string>
     <plurals name="dashboard_insights_lever">
         <item quantity="one">Your health score has %1$d point to gain from %2$s.</item>
@@ -171,6 +178,9 @@
     <string name="dashboard_insights_action_budget">Pause this category, or raise the budget deliberately.</string>
     <string name="dashboard_insights_action_emergency">Set up the monthly top-up.</string>
     <string name="dashboard_insights_action_goal">Raise the monthly amount, or move the date.</string>
+    <string name="dashboard_insights_action_renewal">Renew it if you still need it, then mark it renewed in Things you own.</string>
+    <string name="dashboard_insights_action_service">Book the service, then record it in Things you own.</string>
+    <string name="dashboard_insights_action_past_life">Open Things you own to compare a repair with a new one.</string>
     <string name="dashboard_insights_action_seasonal">Set that much aside now, while it is cheap to.</string>
     <string name="dashboard_insights_action_lever">Work on that one thing first.</string>
     <string name="dashboard_insights_evidence">From %1$s v%2$s, %3$s</string>

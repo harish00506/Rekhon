@@ -67,7 +67,7 @@ object CfoNotifications {
     /** §17.1's AI-insight row (issue 9.6). */
     const val AI_INSIGHTS_CHANNEL_ID = "ai-insights"
 
-    /** §17.1's maintenance and renewals row (issue 9.6). No sender yet. */
+    /** §17.1's maintenance and renewals row (issue 9.6); owned things and yearly renewals send here (ADR-0090). */
     const val MAINTENANCE_CHANNEL_ID = "maintenance-renewals"
 
     /** §17.1's goal-events row (issue 9.6) — a goal falling behind, today. */

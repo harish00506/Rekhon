@@ -59,22 +59,6 @@ object ApplianceEngineFactory {
 }
 
 /**
- * Whether the appliance surface is on (issue 13.2; ADR-0070).
- *
- * Why:  Epic 13 is design-for work and the issue's AC2 says "feature-flagged". The engine itself is
- *       pure and inert — it computes only when called — so what the flag holds back is the decision
- *       to *show* appliances: no screen, no repository, and nothing injected into the forecast. The
- *       engine ships tested so that turning it on is a wiring job rather than a design job.
- * What: one constant.
- * Result: v1 behaves exactly as it did.
- * Changelog: 2026-10-03 — Created for issue 13.2.
- */
-object ApplianceMode {
-    /** False in v1. ADR-0070 §5 lists what must be true before it changes. */
-    const val IS_ENABLED: Boolean = false
-}
-
-/**
  * The appliance classes the knowledge base has rows for.
  *
  * Why:  the class selects every interval, cost range and power figure, so it is the one field a

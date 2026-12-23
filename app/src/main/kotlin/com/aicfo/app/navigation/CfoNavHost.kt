@@ -31,6 +31,7 @@ import com.aicfo.feature.goals.GoalDetailScreen
 import com.aicfo.feature.goals.GoalsScreen
 import com.aicfo.feature.market.OpportunityScreen
 import com.aicfo.feature.onboarding.OnboardingScreen
+import com.aicfo.feature.owned.OwnedScreen
 import com.aicfo.feature.settings.ConsentsScreen
 import com.aicfo.feature.settings.EraseScreen
 import com.aicfo.feature.settings.SettingsActions
@@ -112,6 +113,7 @@ fun CfoNavHost(
         adviceDestinations(navController)
         captureDestinations(navController)
         accountsDestinations(navController)
+        ownedDestination(navController)
         settingsDestinations(navController, onEraseComplete)
     }
 }
@@ -185,6 +187,20 @@ private fun NavGraphBuilder.planningDestinations(navController: NavHostControlle
 }
 
 /**
+ * The things you own (ADR-0090), reached from the Money tab.
+ * Result: registers `Owned`; its buy-list link opens the Purchase Advisor. Input: [navController].
+ * Changelog: 2026-12-23 — Created for ADR-0090.
+ */
+private fun NavGraphBuilder.ownedDestination(navController: NavHostController) {
+    composable<CfoRoute.Owned> {
+        OwnedScreen(
+            onDone = { navController.popBackStack() },
+            onOpenBuyList = { navController.navigate(CfoRoute.PurchaseAdvisor) },
+        )
+    }
+}
+
+/**
  * The accounts destinations (issue 6.3; §11).
  *
  * Why:  extracted from [CfoNavHost] because issue 6.3's holdings route took that function past
@@ -209,6 +225,7 @@ private fun NavGraphBuilder.accountsDestinations(navController: NavHostControlle
                     onOpenAllocation = { navController.navigate(CfoRoute.Allocation) },
                     onOpenDebts = { navController.navigate(CfoRoute.Debts) },
                     onOpenVehicles = { navController.navigate(CfoRoute.Vehicles) },
+                    onOpenOwned = { navController.navigate(CfoRoute.Owned) },
                 ),
         )
     }

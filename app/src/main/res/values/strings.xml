@@ -131,6 +131,11 @@
     <string name="insight_goal_title">%1$s is falling behind</string>
     <string name="insight_goal_body">It needs %1$s more a month to reach its target by %2$s.</string>
     <string name="insight_goal_body_blurred">Open the app to see what it needs.</string>
+    <string name="insight_renewal_title">Renew %1$s?</string>
+    <string name="insight_service_title">Service %1$s</string>
+    <string name="insight_past_life_title">%1$s is getting old: repair or replace?</string>
+    <string name="insight_owned_body">The date is %1$s. Open the app for the details.</string>
+    <string name="insight_owned_body_blurred">Open the app to see the details.</string>
 
     <!-- ICU plurals: "1 attempt" must not read as "1 attempts" (§21.6). -->
     <plurals name="lock_attempts_remaining">

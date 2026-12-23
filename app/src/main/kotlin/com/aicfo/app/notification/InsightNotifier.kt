@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -39,6 +40,7 @@ import javax.inject.Singleton
  * What: the mapping and the key.
  * Result: the worker offers the gate exactly the insights §17.1 would let through by default.
  * Changelog: 2026-09-20 — Created for issue 9.6.
+ *            2026-12-23 — §17.1's maintenance row gets its first sender (ADR-0090).
  */
 object InsightNotifications {
     /**
@@ -50,6 +52,10 @@ object InsightNotifications {
         when (type) {
             InsightType.CRUNCH_DAY -> NotificationKind.CRITICAL_MONEY
             InsightType.GOAL_BEHIND -> NotificationKind.GOAL_EVENT
+            InsightType.RENEWAL_DUE,
+            InsightType.ITEM_SERVICE_DUE,
+            InsightType.ITEM_PAST_LIFE,
+            -> NotificationKind.MAINTENANCE
             InsightType.BUDGET_OVERSPENT,
             InsightType.EMERGENCY_FUND_SHORT,
             InsightType.SEASONAL_MONTH,
@@ -68,6 +74,8 @@ object InsightNotifications {
     fun keyFor(insight: Insight): String =
         when (insight.type) {
             InsightType.CRUNCH_DAY -> "insight:${insight.type.name}|${insight.date ?: insight.period}"
+            // Said once ahead and once more if the date passes unmarked: a lapsed domain can be lost.
+            InsightType.RENEWAL_DUE -> "insight:${insight.fingerprint}" + if (insight.quantity == null) "" else "|late"
             else -> "insight:${insight.fingerprint}"
         }
 }
@@ -195,6 +203,9 @@ internal class AndroidInsightNotifier
             when (insight.type) {
                 InsightType.CRUNCH_DAY -> crunch(insight, blurAmounts)
                 InsightType.GOAL_BEHIND -> goal(insight, blurAmounts)
+                InsightType.RENEWAL_DUE -> owned(insight, blurAmounts, R.string.insight_renewal_title)
+                InsightType.ITEM_SERVICE_DUE -> owned(insight, blurAmounts, R.string.insight_service_title)
+                InsightType.ITEM_PAST_LIFE -> owned(insight, blurAmounts, R.string.insight_past_life_title)
                 else -> null
             }
 
@@ -222,6 +233,26 @@ internal class AndroidInsightNotifier
                     MoneyFormatter.format(insight.secondary ?: Money.ZERO),
                 )
             return title to body
+        }
+
+        /**
+         * The words for something the household owns or renews (ADR-0090).
+         * Why:    the title names the thing and the body only the date; the price stays in the app.
+         * Result: title and body; with the blur on, no digit in the body.
+         * Input:  [insight]; [blurAmounts]; [title] — the kind's title. Output: title to body.
+         */
+        private fun owned(
+            insight: Insight,
+            blurAmounts: Boolean,
+            @StringRes title: Int,
+        ): Pair<String, String> {
+            val body =
+                if (blurAmounts) {
+                    context.getString(R.string.insight_owned_body_blurred)
+                } else {
+                    context.getString(R.string.insight_owned_body, day(insight.period))
+                }
+            return context.getString(title, insight.subjectLabel.orEmpty()) to body
         }
 
         /** Result: the goal-behind words. Input: [insight]; [blurAmounts]. */

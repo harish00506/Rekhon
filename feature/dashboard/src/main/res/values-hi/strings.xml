@@ -46,6 +46,8 @@
     <string name="dashboard_forecast_source_fixed">हर महीने तय</string>
     <string name="dashboard_forecast_source_vehicle">आपके वाहन से अनुमानित</string>
     <string name="dashboard_forecast_unnamed_vehicle">वाहन का रखरखाव</string>
+    <string name="dashboard_forecast_source_owned">आपकी चीज़ों से अनुमानित</string>
+    <string name="dashboard_forecast_unnamed_owned">रखरखाव</string>
     <string name="dashboard_forecast_source_future">निर्धारित</string>
     <string name="dashboard_forecast_unnamed_rule">एक दोहराता भुगतान</string>
     <string name="dashboard_forecast_unnamed_fixed">एक तय मासिक खर्च</string>
@@ -119,6 +121,11 @@
     <string name="dashboard_insights_budget">%1$s इस महीने अपने बजट से %2$s ऊपर है।</string>
     <string name="dashboard_insights_emergency">आपका आपातकालीन कोष अपने लक्ष्य से %1$s कम है। हर महीने %2$s से यह पूरा हो जाएगा।</string>
     <string name="dashboard_insights_goal">%3$s तक लक्ष्य तक पहुँचने के लिए %1$s को हर महीने %2$s और चाहिए।</string>
+    <string name="dashboard_insights_renewal">%1$s का सालाना नवीनीकरण %2$s को है: %3$s।</string>
+    <string name="dashboard_insights_renewal_late">%1$s का सालाना नवीनीकरण %2$s को होना था।</string>
+    <string name="dashboard_insights_renewal_no_price">%1$s का सालाना नवीनीकरण %2$s को है।</string>
+    <string name="dashboard_insights_service">%1$s की सर्विस %2$s को होनी है। %3$s से %4$s तक खर्च हो सकता है।</string>
+    <string name="dashboard_insights_past_life">%1$s की अनुमानित उम्र %2$s को पूरी हो गई। मरम्मत करें या नया लें?</string>
     <string name="dashboard_insights_seasonal">%1$s महंगा लग रहा है: पिछले 90 दिनों से करीब %2$s ज़्यादा रोज़ का खर्च।</string>
     <plurals name="dashboard_insights_lever">
         <item quantity="one">आपके सेहत स्कोर में %2$s से %1$d अंक और मिल सकता है।</item>
@@ -128,6 +135,9 @@
     <string name="dashboard_insights_action_budget">इस श्रेणी को रोक दें, या सोच-समझकर बजट बढ़ाएँ।</string>
     <string name="dashboard_insights_action_emergency">हर महीने की टॉप-अप शुरू करें।</string>
     <string name="dashboard_insights_action_goal">मासिक राशि बढ़ाएँ, या तारीख खिसकाएँ।</string>
+    <string name="dashboard_insights_action_renewal">ज़रूरत हो तो नवीनीकरण करें, फिर "आपकी चीज़ें" में दर्ज करें।</string>
+    <string name="dashboard_insights_action_service">सर्विस बुक करें, फिर "आपकी चीज़ें" में दर्ज करें।</string>
+    <string name="dashboard_insights_action_past_life">मरम्मत और नए की तुलना के लिए "आपकी चीज़ें" खोलें।</string>
     <string name="dashboard_insights_action_seasonal">जब तक सस्ता है, उतना अभी अलग रख लें।</string>
     <string name="dashboard_insights_action_lever">पहले उसी एक चीज़ पर काम करें।</string>
     <string name="dashboard_insights_evidence">%1$s v%2$s से, %3$s</string>

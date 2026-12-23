@@ -29,6 +29,7 @@ import com.aicfo.core.database.dao.MarketCloseDao
 import com.aicfo.core.database.dao.MerchantEditDao
 import com.aicfo.core.database.dao.NetWorthSnapshotDao
 import com.aicfo.core.database.dao.NotificationLogDao
+import com.aicfo.core.database.dao.OwnershipDao
 import com.aicfo.core.database.dao.ProfileDao
 import com.aicfo.core.database.dao.PurchaseTraceDao
 import com.aicfo.core.database.dao.RecurringRuleDao
@@ -77,6 +78,7 @@ import com.aicfo.core.database.entity.VehicleOdometerEntity
 import com.aicfo.core.database.entity.VehicleRenewalEntity
 import com.aicfo.core.database.entity.VehicleServiceEntity
 import com.aicfo.core.database.entity.WishlistItemEntity
+import com.aicfo.core.database.entity.YearlyRenewalEntity
 
 /**
  * The encrypted on-device database — every rupee the user owns lives here (SRS §20, DB-003).
@@ -138,6 +140,8 @@ import com.aicfo.core.database.entity.WishlistItemEntity
         ApplianceEntity::class,
         ApplianceServiceEntity::class,
         ApplianceConsumableEntity::class,
+        // ADR-0090: website domains and other yearly payments.
+        YearlyRenewalEntity::class,
         ImportBatchEntity::class,
     ],
     version = CfoDatabase.VERSION,
@@ -238,6 +242,9 @@ abstract class CfoDatabase : RoomDatabase() {
     /** Appliances and their maintenance history (issue 13.2; ADR-0070). */
     abstract fun applianceDao(): ApplianceDao
 
+    /** Owned items' care history and the yearly renewals (ADR-0090). */
+    abstract fun ownershipDao(): OwnershipDao
+
     /** Where imported rows came from — §33's statement-grade provenance (ADR-0078). */
     abstract fun importBatchDao(): ImportBatchDao
 
@@ -321,8 +328,12 @@ abstract class CfoDatabase : RoomDatabase() {
          * the user's name. Nullable: no row was edited before this version.
          * · **35 — `transactions.recurring_plan`** (FR-TXN-006). The recharge plan a row was
          * tagged with, so one payee's plans are tracked as separate recurring series.
+         * · **36 — `yearly_renewal`; `appliance.purchase_price_minor`, `.life_months`,
+         * `.warranty_months`; `appliance_service.care_type`** (ADR-0090). The things a household
+         * owns and what it pays for once a year. The new columns are nullable, or `SERVICE`, which
+         * is what every earlier row was.
          */
-        const val VERSION = 35
+        const val VERSION = 36
 
         /** The on-disk file name, inside app-private storage. */
         const val FILE_NAME = "cfo.db"

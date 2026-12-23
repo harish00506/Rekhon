@@ -28,16 +28,6 @@ class ApplianceEngineTest {
 
     // --- the flag ----------------------------------------------------------------------------------
 
-    /**
-     * Input:  the shipped constant.
-     * Output: asserts the appliance surface is off in v1 (AC2). The engine is pure and inert, so
-     *         what the flag holds back is the decision to show appliances at all.
-     */
-    @Test
-    fun `the appliance surface is off in v1`() {
-        assertFalse(ApplianceMode.IS_ENABLED)
-    }
-
     // --- the refusals ------------------------------------------------------------------------------
 
     /** Input: a purchase date that is not a date. Output: asserts a refusal naming the field. */

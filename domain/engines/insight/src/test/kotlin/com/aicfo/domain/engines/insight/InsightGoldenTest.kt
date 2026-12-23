@@ -74,6 +74,7 @@ class InsightGoldenTest {
                     ),
                 budgets = budgetSignals(),
                 goals = goalSignals(),
+                household = household(),
                 nowUtcMillis = 1_789_800_000_000L,
             )
         return when (val result = InsightEngineFactory.create().insights(input)) {
@@ -113,6 +114,34 @@ class InsightGoldenTest {
             GoalSignal("g-trip", "Trip", Money.ZERO, "2028-01-01", goalProvenance()),
         )
 
+    /** ADR-0090's set: a domain to renew, an AC to service and a headset past its life. */
+    private fun household() =
+        HouseholdSignals(
+            agedItems =
+                listOf(AgedItemSignal("i-headset", "Headset", "2026-08-02", provenance("AI-OWN", "1.0", "OWN-LIFE"))),
+            services =
+                listOf(
+                    ServiceSignal(
+                        itemId = "i-ac",
+                        label = "AC",
+                        dueIsoDate = "2026-10-10",
+                        low = Money(600_00L),
+                        high = Money(1_200_00L),
+                        provenance = provenance("AI-APP", "1.0", "APP-KB.service"),
+                    ),
+                ),
+            renewals =
+                listOf(
+                    RenewalSignal(
+                        renewalId = "r-domain",
+                        label = "example.in",
+                        dueIsoDate = "2026-10-01",
+                        cost = Money(1_199_00L),
+                        provenance = provenance("AI-OWN", "1.0", "OWN-RENEWAL"),
+                    ),
+                ),
+        )
+
     private fun budgetProvenance() = provenance("budget-planner", "1.0", "RULE-BUD-ALERT", 10_000)
 
     private fun goalProvenance() = provenance("AI-GOAL", "1.0", "RULE-HORIZON", 9_000)
@@ -121,6 +150,6 @@ class InsightGoldenTest {
         engineId: String,
         version: String,
         rule: String,
-        confidence: Int,
+        confidence: Int? = null,
     ) = EngineProvenance(engineId, version, 0L, listOf(RuleCitation(rule, "1.0")), confidenceBps = confidence)
 }

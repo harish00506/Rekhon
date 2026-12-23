@@ -52,7 +52,6 @@
     <string name="vehicles_renewal_date">புதுப்பித்த நாள்</string>
     <string name="vehicles_renewal_cost">செலவு (₹, விருப்பம்)</string>
     <string name="vehicles_renewal_action">புதுப்பிப்பைச் சேமி</string>
-    <string name="vehicles_date_confirm">சரி</string>
     <string name="vehicles_history_title">வரலாறு</string>
     <string name="vehicles_history_empty">இன்னும் எதுவும் பதியப்படவில்லை.</string>
     <plurals name="vehicles_history_show_all">

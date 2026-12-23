@@ -11,6 +11,7 @@
 # ADR-0070 — Appliances are a sibling of AI-VEH, and the running cost is the new number
 
 **Status:** Accepted · **Date:** 2026-10-03 · **Issue:** 13.2 · **SRS:** §12 · **Rules:** P-02, P-03, P-07, P-08, MNY-001, TIM-002, ARC-002
+**Update 2026-12-23:** the flag in §5 is removed; [ADR-0090](0090-things-you-own-repair-or-replace-and-yearly-renewals.md) gave appliances their screen.
 
 ## Context
 

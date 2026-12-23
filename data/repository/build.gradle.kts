@@ -109,6 +109,10 @@ dependencies {
     // ADR-0084: AI-TAX. `api` — TaxEstimate is what TaxRepository returns.
     api(project(":domain:engines:tax"))
     api(project(":domain:engines:vehicle"))
+    // ADR-0090: AI-OWN and AI-APP. `api` — their types are what OwnershipRepository returns, and
+    // :app builds both engines.
+    api(project(":domain:engines:ownership"))
+    api(project(":domain:engines:appliance"))
     api(project(":domain:engines:chat"))
     api(project(":domain:engines:marketsignal"))
 

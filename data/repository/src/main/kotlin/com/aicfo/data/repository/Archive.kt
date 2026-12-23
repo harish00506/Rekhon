@@ -38,6 +38,7 @@ import com.aicfo.core.database.entity.VehicleOdometerEntity
 import com.aicfo.core.database.entity.VehicleRenewalEntity
 import com.aicfo.core.database.entity.VehicleServiceEntity
 import com.aicfo.core.database.entity.WishlistItemEntity
+import com.aicfo.core.database.entity.YearlyRenewalEntity
 import kotlinx.serialization.Serializable
 
 /**
@@ -114,6 +115,8 @@ data class CfoArchive(
     val appliances: List<ApplianceEntity> = emptyList(),
     val applianceServices: List<ApplianceServiceEntity> = emptyList(),
     val applianceConsumables: List<ApplianceConsumableEntity> = emptyList(),
+    /** Website domains and other yearly payments (ADR-0090, schema 36). */
+    val yearlyRenewals: List<YearlyRenewalEntity> = emptyList(),
     val profiles: List<ProfileEntity> = emptyList(),
     val accounts: List<AccountEntity> = emptyList(),
     val categories: List<CategoryEntity> = emptyList(),

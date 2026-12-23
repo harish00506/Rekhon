@@ -247,6 +247,14 @@ sealed interface CfoRoute {
     data object Vehicles : CfoRoute
 
     /**
+     * The things you own and your yearly renewals (ADR-0090).
+     *
+     * **No arguments**: the list comes from the profile, and an open form is the screen's own state.
+     */
+    @Serializable
+    data object Owned : CfoRoute
+
+    /**
      * §19's assistant (issue 10.5).
      *
      * **No arguments**: the conversation is the profile's, and a half-typed question is the

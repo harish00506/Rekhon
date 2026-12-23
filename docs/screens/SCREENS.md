@@ -12,7 +12,7 @@
 
 # The screens of AI Personal CFO
 
-**25 screens and the component gallery — 115 committed renders.** Every picture below is a
+**27 screens and the component gallery — 143 committed renders.** Every picture below is a
 Paparazzi baseline rendered from the real composable and the real engines, and **the build fails if
 the screen stops matching it**
 (`verifyPaparazziDebug`, part of `./gradlew unitTests`). That is the point of this document: it is
@@ -517,26 +517,43 @@ here changes, every screen in this document is about to change too.
 
 ---
 
+## 27 · Things you own
+
+`:feature:owned` — ADR-0090; §12, AI-OWN and AI-APP
+
+![The things you own](../../feature/owned/src/test/snapshots/images/com.aicfo.feature.owned_OwnedScreenshotTest_loaded_light.png)
+
+It leads with how many things need a decision. A domain says when it renews and what marking it
+renewed will do. An item says how old it is against how long such things usually last, and whether
+that figure is the app's estimate or the user's own. A repair is judged with both amounts shown, and
+the last line says nothing has been bought, booked or renewed.
+
+*Also recorded:* [dark](../../feature/owned/src/test/snapshots/images/com.aicfo.feature.owned_OwnedScreenshotTest_loaded_dark.png) · [200%](../../feature/owned/src/test/snapshots/images/com.aicfo.feature.owned_OwnedScreenshotTest_loaded_largeFont.png) · [empty](../../feature/owned/src/test/snapshots/images/com.aicfo.feature.owned_OwnedScreenshotTest_empty_light.png) · [a repair answered](../../feature/owned/src/test/snapshots/images/com.aicfo.feature.owned_OwnedScreenshotTest_repairAnswered_light.png) · [the add form](../../feature/owned/src/test/snapshots/images/com.aicfo.feature.owned_OwnedScreenshotTest_addForm_light.png)
+
+---
+
 ## Coverage
 
 | Module | Baselines | Screens covered |
 |---|---:|---|
 | `:app` | 4 | app lock |
-| `:core:designsystem` | 3 | the component gallery |
+| `:core:designsystem` | 8 | the component gallery |
 | `:feature:accounts` | 17 | accounts, account editor, holdings, allocation |
-| `:feature:advisor` | 10 | purchase advisor, simulators |
+| `:feature:advisor` | 14 | purchase advisor, simulators |
 | `:feature:budgets` | 5 | budgets |
 | `:feature:categories` | 4 | categories |
 | `:feature:chat` | 5 | assistant |
-| `:feature:dashboard` | 12 | dashboard, order of operations |
+| `:feature:dashboard` | 17 | dashboard, order of operations |
 | `:feature:emergencyfund` | 5 | emergency fund |
 | `:feature:goals` | 8 | goals, goal detail |
 | `:feature:market` | 4 | opportunity |
 | `:feature:onboarding` | 5 | onboarding (welcome, quick setup) |
 | `:feature:settings` | 12 | settings, consents, erase |
-| `:feature:transactions` | 17 | add transaction, transactions, receipt review, bank-alert drafts |
-| `:feature:vehicle` | 4 | vehicles |
-| **Total** | **115** | **25 screens + the gallery, in 26 test classes** |
+| `:feature:tax` | 4 | tax regimes |
+| `:feature:transactions` | 20 | add transaction, transactions, receipt review, bank-alert drafts |
+| `:feature:owned` | 6 | things you own |
+| `:feature:vehicle` | 5 | vehicles |
+| **Total** | **143** | **27 screens + the gallery, in 32 test classes** |
 
 Every `*Screen.kt` in `:feature:*` and the lock screen in `:app` has a render here. The count is
 checkable in one line:

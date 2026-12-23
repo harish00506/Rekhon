@@ -178,6 +178,7 @@ internal class RoomArchiveRepository(
         dao.insertAppliances(archive.appliances)
         dao.insertApplianceServices(archive.applianceServices)
         dao.insertApplianceConsumables(archive.applianceConsumables)
+        dao.insertYearlyRenewals(archive.yearlyRenewals)
     }
 
     /**
@@ -199,6 +200,7 @@ internal class RoomArchiveRepository(
             appliances = dao.appliances(profileId),
             applianceServices = dao.applianceServices(profileId),
             applianceConsumables = dao.applianceConsumables(profileId),
+            yearlyRenewals = dao.yearlyRenewals(profileId),
         )
 
     /**
@@ -511,4 +513,5 @@ private suspend fun wipeLaterEpics(
     demo.deleteApplianceServices(profileId)
     demo.deleteApplianceConsumables(profileId)
     demo.deleteAppliances(profileId)
+    demo.deleteYearlyRenewals(profileId)
 }

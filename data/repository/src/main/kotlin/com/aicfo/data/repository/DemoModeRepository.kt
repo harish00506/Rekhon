@@ -178,6 +178,7 @@ internal class RoomDemoModeRepository(
         demo.deleteApplianceServices(DemoModeRepository.DEMO_PROFILE_ID)
         demo.deleteApplianceConsumables(DemoModeRepository.DEMO_PROFILE_ID)
         demo.deleteAppliances(DemoModeRepository.DEMO_PROFILE_ID)
+        demo.deleteYearlyRenewals(DemoModeRepository.DEMO_PROFILE_ID)
     }
 
     override suspend fun exit(): Result<Unit, AppError> =

@@ -70,6 +70,7 @@ class InsightRepositoryTest {
     private val emergency = MutableStateFlow(plan(shortfall = 0L))
     private val budgets = MutableStateFlow<List<CategoryBudget>>(emptyList())
     private val goals = MutableStateFlow<List<GoalProjection>>(emptyList())
+    private val owned = MutableStateFlow<Result<OwnedRegister, AppError>>(Err(NO_FORECAST))
 
     /** Input: none. Output: an in-memory database and the real orchestrator over it. */
     @Before
@@ -86,7 +87,7 @@ class InsightRepositoryTest {
             repository =
                 RoomInsightRepository(
                     database = database,
-                    sources = InsightSources(forecast, health, emergency, budgets, goals),
+                    sources = InsightSources(forecast, health, emergency, budgets, goals, owned),
                     engine = InsightEngineFactory.create(),
                     clock = clock,
                     dispatchers = TestDispatchers(dispatcher),

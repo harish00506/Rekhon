@@ -64,6 +64,11 @@
     <string name="insight_goal_title">%1$s ಹಿಂದೆ ಬೀಳುತ್ತಿದೆ</string>
     <string name="insight_goal_body">%2$s ರೊಳಗೆ ಗುರಿ ತಲುಪಲು ತಿಂಗಳಿಗೆ ಇನ್ನೂ %1$s ಬೇಕು.</string>
     <string name="insight_goal_body_blurred">ಎಷ್ಟು ಬೇಕು ಎಂದು ನೋಡಲು ಆ್ಯಪ್ ತೆರೆಯಿರಿ.</string>
+    <string name="insight_renewal_title">%1$s ನವೀಕರಿಸಬೇಕೇ?</string>
+    <string name="insight_service_title">%1$s ಸರ್ವಿಸ್</string>
+    <string name="insight_past_life_title">%1$s ಹಳೆಯದಾಗುತ್ತಿದೆ: ರಿಪೇರಿಯೇ ಅಥವಾ ಹೊಸದೇ?</string>
+    <string name="insight_owned_body">ದಿನಾಂಕ %1$s. ವಿವರಗಳಿಗೆ ಆ್ಯಪ್ ತೆರೆಯಿರಿ.</string>
+    <string name="insight_owned_body_blurred">ವಿವರಗಳಿಗೆ ಆ್ಯಪ್ ತೆರೆಯಿರಿ.</string>
     <plurals name="lock_attempts_remaining">
         <item quantity="one">ಸಮಯ ಮಿತಿಗೂ ಮೊದಲು %1$d ಪ್ರಯತ್ನ ಉಳಿದಿದೆ</item>
         <item quantity="other">ಸಮಯ ಮಿತಿಗೂ ಮೊದಲು %1$d ಪ್ರಯತ್ನಗಳು ಉಳಿದಿವೆ</item>

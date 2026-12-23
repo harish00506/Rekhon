@@ -26,6 +26,7 @@ DASHBOARD_MAX = RULES["RULE-INS-RANK"]["dashboard_max"]
 TYPE_SEVERITY = {
     "CRUNCH_DAY": "critical", "BUDGET_OVERSPENT": "warning", "EMERGENCY_FUND_SHORT": "warning",
     "GOAL_BEHIND": "warning", "SEASONAL_MONTH": "info", "HEALTH_LEVER": "info",
+    "RENEWAL_DUE": "warning", "ITEM_SERVICE_DUE": "info", "ITEM_PAST_LIFE": "info",
 }
 
 # ---- the fixed engine set (mirrored line for line in InsightGoldenTest) -------------------------
@@ -38,6 +39,10 @@ HEALTH = dict(score=742, lever="SAVINGS_RATE", gain=42, engine=("AI-FHS", "1.0")
               rules=[("RULE-FHS-PILLARS", "1.0")], confidence=8500)
 BUDGETS = [("dining", "Dining", 125000), ("shopping", "Shopping", 1250000), ("fuel", "Fuel", 0)]
 GOALS = [("g-laptop", "Laptop", 250000, "2027-03-01"), ("g-trip", "Trip", 0, "2028-01-01")]
+# ADR-0090: what the household owns (subject, label, date, amount, secondary, engine, rule)
+OWNED = [("RENEWAL_DUE", "r-domain", "example.in", "2026-10-01", 119900, None, "AI-OWN", "OWN-RENEWAL"),
+         ("ITEM_SERVICE_DUE", "i-ac", "AC", "2026-10-10", 60000, 120000, "AI-APP", "APP-KB.service"),
+         ("ITEM_PAST_LIFE", "i-headset", "Headset", "2026-08-02", None, None, "AI-OWN", "OWN-LIFE")]
 MONTH = "2026-09"
 TODAY = "2026-09-20"
 
@@ -68,6 +73,9 @@ for gid, name, short, target in GOALS:
     if short > 0:
         out.append(insight("GOAL_BEHIND", gid, name, target, short, None, None, None,
                            ("AI-GOAL", "1.0"), [("RULE-HORIZON", "1.0")], 9000))
+
+for kind, subject, label, day, amount, secondary, engine, rule in OWNED:
+    out.append(insight(kind, subject, label, day, amount, secondary, day, None, (engine, "1.0"), [(rule, "1.0")], None))
 
 out.sort(key=lambda i: (SEVERITY.index(TYPE_SEVERITY[i["type"]]),
                         0 if i["amount"] is not None else 1,

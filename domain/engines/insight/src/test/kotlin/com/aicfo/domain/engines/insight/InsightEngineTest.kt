@@ -245,11 +245,28 @@ class InsightEngineTest {
     }
 
     @Test
+    fun `a renewal without a price is still a card, and an impossible price is refused`() {
+        val renewal = RenewalSignal("r", "example.in", "2026-10-01", null, OWNED)
+        val household = HouseholdSignals(renewals = listOf(renewal))
+        val card = feed(InsightInput(today = TODAY, household = household, nowUtcMillis = NOW)).insights.single()
+
+        assertEquals(InsightType.RENEWAL_DUE, card.type)
+        assertNull(card.amount)
+        assertEquals("RENEWAL_DUE|r|2026-10-01", card.fingerprint)
+
+        val wrong = HouseholdSignals(renewals = listOf(renewal.copy(cost = Money(-1L))))
+        assertEquals(
+            AppError.Validation("insight.household"),
+            error(InsightInput(today = TODAY, household = wrong, nowUtcMillis = NOW)),
+        )
+    }
+
+    @Test
     fun `provenance names the orchestrator, its two rules and the day it ran`() {
         val provenance = feed(everything()).provenance
 
         assertEquals("AI-ORCH", provenance.engineId)
-        assertEquals("1.0", provenance.engineVersion)
+        assertEquals("1.1", provenance.engineVersion)
         assertEquals(NOW, provenance.computedAtUtcMillis)
         assertEquals(listOf(InsightRules.RANK, InsightRules.DEDUP), provenance.evidence)
         assertEquals("2026-09-20", provenance.inputWindow)
@@ -341,6 +358,7 @@ class InsightEngineTest {
         }
 
     private companion object {
+        val OWNED = EngineProvenance("AI-OWN", "1.0", 0L, listOf(RuleCitation("OWN-RENEWAL", "1.0")))
         val TODAY: LocalDate = LocalDate.parse("2026-09-20")
         const val NOW = 1_789_800_000_000L
     }

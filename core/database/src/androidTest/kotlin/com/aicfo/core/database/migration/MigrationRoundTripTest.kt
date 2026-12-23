@@ -2131,6 +2131,50 @@ class MigrationRoundTripTest {
     }
 
     /**
+     * Input:  a schema-35 database holding one appliance and one visit to it.
+     * Output: asserts both survive, the visit is a `SERVICE`, the unknowns are null rather than zero,
+     *         and that a domain renewal can then be stored (ADR-0090).
+     */
+    @Test
+    fun migrate35To36_keepsAppliancesAndCarriesARenewal() {
+        helper.createDatabase(TEST_DB, 35).use { old ->
+            old.execSQL(
+                "INSERT INTO appliance (id, profile_id, label, appliance_class, purchased_on_iso_date, " +
+                    "created_at_utc_millis, updated_at_utc_millis) VALUES ('a:1', 'local', 'AC', 'AC', " +
+                    "'2025-04-18', 1790000000000, 1790000000000)",
+            )
+            old.execSQL(
+                "INSERT INTO appliance_service (id, profile_id, appliance_id, serviced_iso_date, cost_minor, " +
+                    "created_at_utc_millis, updated_at_utc_millis) VALUES ('s:1', 'local', 'a:1', " +
+                    "'2026-03-01', 95000, 1790000000000, 1790000000000)",
+            )
+        }
+
+        val migrated = helper.runMigrationsAndValidate(TEST_DB, 36, true, Migrations.MIGRATION_35_36)
+
+        migrated.query(
+            "SELECT purchase_price_minor, life_months, warranty_months FROM appliance WHERE id = 'a:1'",
+        ).use { cursor ->
+            assertTrue("the existing appliance must survive", cursor.moveToFirst())
+            assertTrue("an unknown figure is null, never zero", (0..2).all(cursor::isNull))
+        }
+        migrated.query("SELECT care_type, cost_minor FROM appliance_service WHERE id = 's:1'").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("SERVICE", cursor.getString(0))
+            assertEquals(95_000L, cursor.getLong(1))
+        }
+        migrated.execSQL(
+            "INSERT INTO yearly_renewal (id, profile_id, label, kind, due_iso_date, cost_minor, " +
+                "created_at_utc_millis, updated_at_utc_millis) VALUES ('r:1', 'local', 'example.in', " +
+                "'DOMAIN', '2027-01-13', 119900, 1790000000000, 1790000000000)",
+        )
+        migrated.query("SELECT label FROM yearly_renewal").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("example.in", cursor.getString(0))
+        }
+    }
+
+    /**
      * Result: true when [sql] was refused by a constraint. Input: [db]; [sql]. Output: [Boolean].
      */
     private fun refuses(

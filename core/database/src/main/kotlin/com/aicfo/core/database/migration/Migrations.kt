@@ -1770,6 +1770,32 @@ internal object Migrations {
             }
         }
 
+    /**
+     * 35 → 36: the things a household owns, and its yearly renewals (ADR-0090).
+     *
+     * Why:  `appliance` had no price, life or warranty, so nothing could say when to replace an item
+     *       or whether a repair was worth it; `care_type` tells a repair from a routine service; and
+     *       a website domain is a date and a price rather than a thing that ages, so it gets a table.
+     * Result: four columns and one table. Additive only (DB-003): earlier rows keep their meaning,
+     *       with unknowns left null and every earlier visit a `SERVICE`.
+     * Input:  [db]. Output: none.
+     * Changelog: 2026-12-23 — Created.
+     */
+    val MIGRATION_35_36 =
+        object : Migration(VERSION_35, VERSION_36) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `appliance` ADD COLUMN `purchase_price_minor` INTEGER")
+                db.execSQL("ALTER TABLE `appliance` ADD COLUMN `life_months` INTEGER")
+                db.execSQL("ALTER TABLE `appliance` ADD COLUMN `warranty_months` INTEGER")
+                db.execSQL("ALTER TABLE `appliance_service` ADD COLUMN `care_type` TEXT NOT NULL DEFAULT 'SERVICE'")
+                db.execSQL(YEARLY_RENEWAL_TABLE)
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_yearly_renewal_profile_id_deleted_at_utc_millis` " +
+                        "ON `yearly_renewal` (`profile_id`, `deleted_at_utc_millis`)",
+                )
+            }
+        }
+
     /** Every migration, in order, for `CfoDatabaseFactory` to register. */
     val ALL: Array<Migration> =
         arrayOf(
@@ -1807,7 +1833,22 @@ internal object Migrations {
             MIGRATION_32_33,
             MIGRATION_33_34,
             MIGRATION_34_35,
+            MIGRATION_35_36,
         )
+
+    /** `yearly_renewal`'s columns (ADR-0090). `cost_minor` is nullable: a forgotten price is not zero. */
+    private const val YEARLY_RENEWAL_TABLE =
+        "CREATE TABLE IF NOT EXISTS `yearly_renewal` (" +
+            "`id` TEXT NOT NULL, " +
+            "`profile_id` TEXT NOT NULL, " +
+            "`label` TEXT NOT NULL, " +
+            "`kind` TEXT NOT NULL, " +
+            "`due_iso_date` TEXT NOT NULL, " +
+            "`cost_minor` INTEGER, " +
+            "`deleted_at_utc_millis` INTEGER, " +
+            "`created_at_utc_millis` INTEGER NOT NULL, " +
+            "`updated_at_utc_millis` INTEGER NOT NULL, " +
+            "PRIMARY KEY(`id`))"
 
     /** `appliance`'s columns (issue 13.2). Mirrors `ApplianceEntity`. */
     private const val APPLIANCE_TABLE =
@@ -2013,6 +2054,9 @@ internal object Migrations {
 
     /** Schema 35: `transactions.recurring_plan` (recharge plans). */
     private const val VERSION_35 = 35
+
+    /** Schema 36 — owned items and yearly renewals (ADR-0090). */
+    private const val VERSION_36 = 36
 
     /**
      * `wishlist_item`'s columns (issue 10.2).

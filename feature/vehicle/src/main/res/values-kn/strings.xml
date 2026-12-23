@@ -52,7 +52,6 @@
     <string name="vehicles_renewal_date">ನವೀಕರಿಸಿದ ದಿನ</string>
     <string name="vehicles_renewal_cost">ಎಷ್ಟು ಖರ್ಚಾಯಿತು (₹, ಐಚ್ಛಿಕ)</string>
     <string name="vehicles_renewal_action">ನವೀಕರಣ ಉಳಿಸಿ</string>
-    <string name="vehicles_date_confirm">ಸರಿ</string>
     <string name="vehicles_history_title">ಇತಿಹಾಸ</string>
     <string name="vehicles_history_empty">ಇನ್ನೂ ಏನೂ ದಾಖಲಾಗಿಲ್ಲ.</string>
     <plurals name="vehicles_history_show_all">

@@ -116,6 +116,8 @@ dependencies {
     implementation(project(":feature:advisor"))
     // Issue 10.4: §12's vehicle maintenance screen.
     implementation(project(":feature:vehicle"))
+    // ADR-0090: the things you own and your yearly renewals.
+    implementation(project(":feature:owned"))
     // Issue 10.5: §19's assistant, and the model behind LlmEngine.
     implementation(project(":feature:chat"))
     // Issue 10.7: §30's opportunity screen.

@@ -22,22 +22,24 @@ Verify everything with `./gradlew verifyPaparazziDebug`. It is part of `unitTest
 | Module | Baselines | What it renders |
 |---|---|---|
 | `:app` | 4 | the app lock — locked, locked out |
-| `:core:designsystem` | 3 | every component and both charts, as one gallery |
+| `:core:designsystem` | 8 | every component and both charts, as one gallery |
 | `:feature:accounts` | 17 | accounts, account editor, holdings, allocation |
-| `:feature:advisor` | 10 | the purchase advisor's three verdicts; both simulators |
+| `:feature:advisor` | 14 | the purchase advisor's three verdicts; both simulators |
 | `:feature:budgets` | 5 | a planned month, suggestions, empty |
 | `:feature:categories` | 4 | the taxonomy, the editor sheet |
 | `:feature:chat` | 5 | an answered turn, a refusal, the opening |
-| `:feature:dashboard` | 12 | loaded, empty, blurred, Hindi/Kannada/Tamil; the full order of operations |
+| `:feature:dashboard` | 17 | loaded, empty, blurred, Hindi/Kannada/Tamil; the full order of operations |
 | `:feature:emergencyfund` | 5 | part-funded, evidence open, essentials unknown |
 | `:feature:goals` | 8 | the goals list with its waterfall; one goal's evidenced progress |
 | `:feature:market` | 4 | a scored instrument, nothing to assess |
 | `:feature:onboarding` | 5 | the welcome step (the privacy pledge) and quick setup |
 | `:feature:settings` | 12 | settings, consents, erase |
-| `:feature:transactions` | 17 | add-transaction, the ledger, receipt review, bank-alert drafts |
-| `:feature:vehicle` | 4 | a vehicle's predictions, empty |
+| `:feature:tax` | 4 | tax regimes |
+| `:feature:transactions` | 20 | add-transaction, the ledger, receipt review, bank-alert drafts |
+| `:feature:owned` | 6 | loaded, empty, a repair answered, the add form |
+| `:feature:vehicle` | 5 | a vehicle's predictions, empty |
 
-**115 committed baselines across 15 modules — every screen in the app.** Issue 12.3 took the three
+**143 committed baselines across 17 modules — every screen in the app.** Issue 12.3 took the three
 critical flows `CLAUDE.md` §4 names (add a transaction, onboarding, the purchase advisor);
 ADR-0082 took the remaining twenty screens and the lock screen, which ADR-0066 had deferred. The
 pictures are also what `docs/screens/SCREENS.md` is built from, so the screens document cannot go

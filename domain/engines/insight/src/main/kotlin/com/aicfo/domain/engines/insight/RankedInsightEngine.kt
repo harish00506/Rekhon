@@ -19,6 +19,7 @@ import com.aicfo.core.model.Money
  *       → sort by RULE-INS-RANK → take the dashboard's few → provenance.
  * Result: an [InsightFeed].
  * Changelog: 2026-09-20 — Created for issue 9.5.
+ *            2026-12-23 — 1.1: owned items and yearly renewals (ADR-0090).
  *
  * No clock, no randomness, no I/O (P-08); the same signals always give the same feed, which is what
  * makes a fingerprint worth dismissing.
@@ -36,6 +37,7 @@ internal class RankedInsightEngine : InsightEngine {
                 input.health?.let { health -> lever(health, input)?.let(::add) }
                 addAll(input.budgets.mapNotNull(::overspent))
                 addAll(input.goals.mapNotNull(::behind))
+                addAll(HouseholdInsights.from(input.household))
             }.sortedWith(RANK)
         return Ok(
             InsightFeed(
@@ -59,6 +61,7 @@ internal class RankedInsightEngine : InsightEngine {
                 AppError.Validation(FIELD_HEALTH)
             input.budgets.any { it.overspentBy.minor < 0L } -> AppError.Validation(FIELD_BUDGET)
             input.goals.any { it.shortfallMonthly.minor < 0L } -> AppError.Validation(FIELD_GOAL)
+            HouseholdInsights.hasImpossibleFigure(input.household) -> AppError.Validation(FIELD_HOUSEHOLD)
             else -> null
         }
 
@@ -220,12 +223,13 @@ internal class RankedInsightEngine : InsightEngine {
 
     private companion object {
         const val ENGINE_ID = "AI-ORCH"
-        const val ENGINE_VERSION = "1.0"
+        const val ENGINE_VERSION = "1.1"
         const val FIELD_FORECAST = "insight.forecast"
         const val FIELD_EMERGENCY = "insight.emergency"
         const val FIELD_HEALTH = "insight.health"
         const val FIELD_BUDGET = "insight.budget"
         const val FIELD_GOAL = "insight.goal"
+        const val FIELD_HOUSEHOLD = "insight.household"
 
         /**
          * RULE-INS-RANK: severity (the enum's own order, worst first), then the amount at stake

@@ -1,0 +1,58 @@
+{
+  "_meta": {
+    "file": "ownership-kb.json",
+    "why": "A household replaces its phone, headset and fridge at times it could have seen coming, and loses a website domain because the yearly bill arrived unannounced. This file holds the few figures the app needs to say so in advance.",
+    "what": "A typical useful life per kind of item, how early to start saying an item is ageing, when a repair costs too much compared with the price paid, and how early to announce a yearly renewal.",
+    "result": "'Your headset has passed its usual 3 years: repair it or replace it?', 'this repair costs more than half of what you paid', 'yourdomain.in renews in 21 days'.",
+    "source_section": "§12 (extended by ADR-0090)",
+    "version": "1.0",
+    "changelog": [
+      "2026-12-23 — Created for ADR-0090. Lives are planning estimates, not measurements: they come from no study, the user can replace each one for each item, and every screen that shows one says 'usual'."
+    ],
+    "method_note": "endOfLife = purchase date + life. repairSpend = quote + repairs paid in the last recent_repair_months. limit = price paid x max_repair_bps (or late_max_repair_bps once the item is past its life). repairSpend > limit -> replace, else repair. An item still in warranty is claimed first, whatever the figures.",
+    "not_modelled": "Resale value, today's price of a new one, and how much the item is used. Each would change the answer and the app holds none of them, so it does not guess."
+  },
+
+  "life": {
+    "id": "OWN-LIFE",
+    "version": "1.0",
+    "why": "When to start planning. The kinds are the ones a household lists; OTHER is the fallback.",
+    "plan_ahead_months": 6,
+    "typical_months": {
+      "PHONE": 48,
+      "LAPTOP": 60,
+      "TABLET": 60,
+      "HEADPHONES": 36,
+      "SMARTWATCH": 48,
+      "TV": 96,
+      "CAMERA": 84,
+      "PRINTER": 60,
+      "ROUTER": 60,
+      "AC": 120,
+      "REFRIGERATOR": 144,
+      "WASHING_MACHINE": 120,
+      "WATER_PURIFIER": 84,
+      "GEYSER": 96,
+      "KITCHEN_APPLIANCE": 84,
+      "FURNITURE": 120,
+      "BICYCLE": 96,
+      "OTHER": 60
+    }
+  },
+
+  "repair": {
+    "id": "OWN-REPAIR",
+    "version": "1.0",
+    "why": "The common rule of thumb: do not spend more than half the price on a repair. Past its usual life the item has less left to give, so the limit halves.",
+    "max_repair_bps": 5000,
+    "late_max_repair_bps": 2500,
+    "recent_repair_months": 12
+  },
+
+  "renewal": {
+    "id": "OWN-RENEWAL",
+    "version": "1.0",
+    "why": "A domain that lapses can be lost, so the lead matches the 30 days AI-VEH and AI-APP use for a service.",
+    "due_soon_days": 30
+  }
+}

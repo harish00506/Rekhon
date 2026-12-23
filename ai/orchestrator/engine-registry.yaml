@@ -93,11 +93,11 @@ engines:
     name: Insight Orchestrator
     layer: L5
     module: ":domain:engines:insight"
-    version: "1.0"
+    version: "1.1"
     # Issue 9.5 built the assembly step (ADR-0046): it ranks what the engines below it published and
     # computes nothing itself. The pipeline's stages 1–4 are those engines' own repositories; stage 5
     # (persist) is `insight` at schema 23; stage 6 (notify) is AI-NTF's (issue 9.6, ADR-0047).
-    contract: "published engine results (forecast, emergency fund, health score, budgets, goals) -> ranked, fingerprinted insights {severity, figures, source engine, rules} + the dashboard's top 3"
+    contract: "published engine results (forecast, emergency fund, health score, budgets, goals, owned things) -> ranked, fingerprinted insights {severity, figures, source engine, rules} + the dashboard's top 3"
     reads: [../rules/rules-kb.json, insight-orchestrator.yaml]   # RULE-INS-RANK, RULE-INS-DEDUP
     depends_on: [AI-FCT, AI-FHS, AI-EMF, AI-GOAL]
     srs: "§7.2"
@@ -168,11 +168,24 @@ engines:
     # different knowledge base". A sibling of AI-VEH rather than the same class — the shape is
     # copied, the arithmetic is not, because an appliance has no odometer and so no slope to fit.
     # The number it adds is the running cost: watts x minutes/day x days x tariff / 60 000, which is
-    # the one appliance cost that never arrives as a bill of its own. Not wired to any surface —
-    # ApplianceMode.IS_ENABLED is false, and ADR-0070 lists what turning it on needs.
+    # the one appliance cost that never arrives as a bill of its own.
+    # ADR-0090 put it on screen: the "things you own" list asks it for the next service.
     contract: "appliance + service history + consumable replacements -> {nextService{dueAt, basis}, cost range, warranty standing, running cost per month, consumables due, alerts, predicted outflows}"
     reads: [../knowledge/appliance-maintenance-kb.json]   # v1.0: APP-KB.service, APP-PREDICT, APP-ALERTS
-    feeds: []   # AI-FCT once the flag is on; see ADR-0070
+    feeds: [AI-FCT, AI-ORCH]
+    srs: "§12"
+
+  - id: AI-OWN
+    name: Things Owned & Yearly Renewals
+    layer: L4
+    module: ":domain:engines:ownership"
+    version: "1.0"
+    # ADR-0090: when an owned item reaches the end of its life, whether a repair is worth its price,
+    # and when a yearly payment such as a website domain falls due. The lives are planning estimates
+    # the user can replace for each item.
+    contract: "items + care history + repair quote + yearly renewals -> {stage, set-aside per month, warranty, repair or replace with both figures, renewal stage, yearly cost}"
+    reads: [../knowledge/ownership-kb.json]   # v1.0: OWN-LIFE, OWN-REPAIR, OWN-RENEWAL
+    feeds: [AI-FCT, AI-ORCH]
     srs: "§12"
 
   - id: AI-INS

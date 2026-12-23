@@ -27,7 +27,8 @@
         `HouseholdAggregation`, so there is no runtime path to trace (ADR-0069).
     2026-10-03 — Issue 13.2: §2.05 also carries the three appliance tables. AI-APP likewise has
         no runtime path — `ApplianceMode.IS_ENABLED` is false and nothing calls the engine, so
-        the only flow this issue changed is the backup's (ADR-0070).
+        the only flow this issue changed is the backup's (ADR-0070). **Superseded 2026-12-23:** the
+        flag is gone and the owned-things register calls AI-APP — §2.37 (ADR-0090).
     2026-10-03 — Issue 13.3 changed **no** call path at all. AI-INS is pure, has no entity and no
         repository, and `ProtectionMode.IS_ENABLED` is false, so nothing reaches it — not even the
         backup, which is what distinguished 13.1 and 13.2. Recorded rather than left blank, so a
@@ -697,8 +698,10 @@ DashboardScreen → "Your vehicles" → VehiclesScreen
   ⇣ the date and which limit set it · the range and whose prices · the alerts · the engine and rows
 
 ForecastRepository.observeForecast()                             §2.9's horizon
-└─ + vehicles.observePredictedOutflows()
-      → ScheduledItem(source = VEHICLE_PREDICTION)               a prediction, not a commitment
+├─ + vehicles.observePredictedOutflows()
+│     → ScheduledItem(source = VEHICLE_PREDICTION)               a prediction, not a commitment
+└─ + owned.observePredictedOutflows()                            §2.37 (ADR-0090)
+      → ScheduledItem(source = OWNED_PREDICTION)
   ⇣ a service everyone knew was coming now shows as the crunch day it may cause
 ```
 
@@ -851,12 +854,12 @@ app before it ships.
 ```
 ./gradlew verifyPaparazziDebug          inside unitTests ⇒ a visual diff BLOCKS a merge
 ├─ :app                    4  ← 0082    the lock screen · locked out
-├─ :core:designsystem      3            every component + both charts, as one gallery
-├─ :feature:dashboard     12  ← 0082    dashboard loaded·empty·blurred·hi/kn/ta + order of operations
-├─ :feature:transactions  17  ← 0082    add-txn + ledger + receipt review + bank-alert drafts
+├─ :core:designsystem      8            every component + both charts, as one gallery
+├─ :feature:dashboard     17  ← 0082    dashboard loaded·empty·blurred·hi/kn/ta + order of operations
+├─ :feature:transactions  20  ← 0082    add-txn + ledger + receipt review + bank-alert drafts
 ├─ :feature:accounts      17  ← 0082    accounts · editor · holdings · allocation
 ├─ :feature:settings      12  ← 0082    settings · consents · erase
-├─ :feature:advisor       10  ← 0082    three verdicts + both simulators
+├─ :feature:advisor       14  ← 0082    three verdicts + both simulators
 ├─ :feature:goals          8  ← 0082    goals + one goal's evidenced progress
 ├─ :feature:budgets        5  ← 0082    planned · suggested · empty
 ├─ :feature:chat           5  ← 0082    answered · refused · opening
@@ -864,9 +867,11 @@ app before it ships.
 ├─ :feature:onboarding     5            welcome (the privacy pledge) · quick setup
 ├─ :feature:categories     4  ← 0082    the taxonomy · the editor sheet
 ├─ :feature:market         4  ← 0082    a scored instrument · nothing to assess
-└─ :feature:vehicle        4  ← 0082    predictions · empty
+├─ :feature:tax            4  ← 0084    both regimes
+├─ :feature:owned          6  ← 0090    loaded · empty · a repair answered · the add form
+└─ :feature:vehicle        5  ← 0082    predictions · empty
                          ───
-                         115 baselines, 15 modules, every screen in the app
+                         143 baselines, 17 modules, every screen in the app
 
 each test renders the STATELESS *Content:
    no wrapping Column, no padding of its own   ⇣ the content already applies both; wrapping it
@@ -1912,7 +1917,7 @@ Home (Dashboard)  SetupChecklist(SetupProgress.of(state)) → AddTransaction | B
                   empty — the checklist row is the action (2026-12-09, ADR-0085 third pass)
                   Explore → Debts · Tax (only if TaxMode.IS_ENABLED) · Goals · EmergencyFund
                   pull down → DashboardEvent.Refresh
-Money (Accounts)  → AccountEditor · Holdings · Allocation · Debts · Vehicles
+Money (Accounts)  → AccountEditor · Holdings · Allocation · Debts · Vehicles · Owned
 Plan (Budgets)    PlanLinks → Goals · EmergencyFund · Tax (if on) · Simulators · Opportunity
                   empty state → onRecordSpend → AddTransaction (2026-12-04: budgets start from a
                   category being spent in, so the empty screen leads to a spend)
@@ -1984,6 +1989,25 @@ confirm/dismiss → recurring_rule(id = recurringRuleId(label, tier amount | non
 ForecastRepository.commitmentOf → CadenceCode.decode → Commitment(EVERY_N_DAYS, everyDays) → plusDays(n·k)
 MerchantEditRepository.apply(plan) → tagPlan(payee, exact amount) → tier rule → "payee · plan"
 TransactionRepository.create → learnedEditFor → planFor(payee, amount) → recurring_plan
+```
+
+---
+
+### 2.37 · The things you own, and what renews every year (ADR-0090)
+
+```
+AccountsScreen → "Things you own" → OwnedScreen → OwnedViewModel
+├─ Save(Item | Renewal | Care)     → OwnershipRepository.save* / logCare     dates checked against today
+├─ Save(Quote)                     → checkRepair()                            asked, never stored
+├─ MarkRenewed(id)                 → due date moves to its next year
+├─ PutOnBuyList(id)                → BuyListRepository.add(name, price paid)  §13.3; the user's tap (P-07)
+└─ observeRegister()               → OwnershipReader: appliance + appliance_service + yearly_renewal
+      → AI-OWN.assess()            life stage · set aside · warranty · renewal stage
+      → AI-APP                     next service, only for the five kinds it knows
+
+InsightRepository.inputOf → OwnershipSignals.household(register) → AI-ORCH 1.1
+      RENEWAL_DUE · ITEM_SERVICE_DUE · ITEM_PAST_LIFE → dashboard card
+      InsightNotifier → NotificationKind.MAINTENANCE                          a renewal is told again once overdue
 ```
 
 ---

@@ -170,4 +170,5 @@
     <string name="accounts_owe">ಕೊಡಬೇಕಾದ್ದು</string>
     <string name="accounts_debts_link">ನಿಮ್ಮ ಸಾಲಗಳು</string>
     <string name="accounts_vehicles_link">ವಾಹನಗಳು</string>
+    <string name="accounts_owned_link">ನಿಮ್ಮ ವಸ್ತುಗಳು</string>
 </resources>

@@ -144,6 +144,28 @@ private fun leverCard() =
             ),
     )
 
+/** A card about something owned or renewed (ADR-0090). Input: [type]; [name]; [insight] — changes to it. */
+internal fun ownedCard(
+    type: InsightType,
+    name: String,
+    change: (Insight) -> Insight = { it },
+) = card(
+    id = "i-$name",
+    insight =
+        change(
+            Insight(
+                type = type,
+                subject = name,
+                subjectLabel = name,
+                period = "2027-01-13",
+                amount = null,
+                citations = listOf(RuleCitation("OWN-RENEWAL", "1.0")),
+                sourceEngineId = "AI-OWN",
+                sourceEngineVersion = "1.0",
+            ),
+        ),
+)
+
 private fun card(
     id: String,
     insight: Insight,

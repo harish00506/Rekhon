@@ -51,6 +51,7 @@ import com.aicfo.core.database.entity.VehicleOdometerEntity
 import com.aicfo.core.database.entity.VehicleRenewalEntity
 import com.aicfo.core.database.entity.VehicleServiceEntity
 import com.aicfo.core.database.entity.WishlistItemEntity
+import com.aicfo.core.database.entity.YearlyRenewalEntity
 import kotlinx.coroutines.flow.Flow
 
 /*
@@ -2610,6 +2611,10 @@ interface DemoDao {
     @Query("DELETE FROM appliance_consumable WHERE profile_id = :profileId")
     suspend fun deleteApplianceConsumables(profileId: String): Int
 
+    /** Result: rows removed from `yearly_renewal` (ADR-0090). Input: [profileId]. Output: the count. */
+    @Query("DELETE FROM yearly_renewal WHERE profile_id = :profileId")
+    suspend fun deleteYearlyRenewals(profileId: String): Int
+
     /** Result: rows removed from `appliance`. Input: [profileId]. Output: the count. */
     @Query("DELETE FROM appliance WHERE profile_id = :profileId")
     suspend fun deleteAppliances(profileId: String): Int
@@ -2698,6 +2703,7 @@ interface DemoDao {
             "(SELECT COUNT(*) FROM appliance WHERE profile_id = :profileId) + " +
             "(SELECT COUNT(*) FROM appliance_service WHERE profile_id = :profileId) + " +
             "(SELECT COUNT(*) FROM appliance_consumable WHERE profile_id = :profileId) + " +
+            "(SELECT COUNT(*) FROM yearly_renewal WHERE profile_id = :profileId) + " +
             "(SELECT COUNT(*) FROM import_batches WHERE profile_id = :profileId)",
     )
     suspend fun countRowsFor(profileId: String): Int
@@ -2931,6 +2937,10 @@ interface ArchiveDao {
     @Query("SELECT * FROM appliance_consumable WHERE profile_id = :profileId ORDER BY id")
     suspend fun applianceConsumables(profileId: String): List<ApplianceConsumableEntity>
 
+    /** Result: every yearly renewal (ADR-0090). Input: [profileId]. */
+    @Query("SELECT * FROM yearly_renewal WHERE profile_id = :profileId ORDER BY id")
+    suspend fun yearlyRenewals(profileId: String): List<YearlyRenewalEntity>
+
     /**
      * Result: every import batch (schema 33; ADR-0078). Input: [profileId].
      *
@@ -2974,6 +2984,10 @@ interface ArchiveDao {
     /** Result: the consumable replacements are present. Input: [rows]. Output: none (suspends). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertApplianceConsumables(rows: List<ApplianceConsumableEntity>)
+
+    /** Result: the yearly renewals are present (ADR-0090). Input: [rows]. Output: none (suspends). */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertYearlyRenewals(rows: List<YearlyRenewalEntity>)
 
     /**
      * Result: the import batches are present (schema 33; ADR-0078). Input: [rows]. Output: none.
@@ -4630,8 +4644,8 @@ interface MarketCloseDao {
  *       carrying one — an appliance belongs to a household member, and so does what they paid to
  *       service it.
  * What: one observe and one upsert per table, plus the two history reads a prediction needs.
- * Result: the storage side of §12's appliance clause, with no screen on it yet
- *       (`ApplianceMode.IS_ENABLED` is false).
+ * Result: the storage side of §12's appliance clause; [OwnershipDao] adds what its screen needs
+ *       (ADR-0090).
  */
 @Dao
 interface ApplianceDao {

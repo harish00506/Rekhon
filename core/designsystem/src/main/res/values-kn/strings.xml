@@ -15,4 +15,6 @@
     </plurals>
     <string name="cfo_show_working">ಇದನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಯಿತು?</string>
     <string name="cfo_hide_working">ಲೆಕ್ಕ ಮರೆಮಾಡಿ</string>
+    <string name="cfo_date_confirm">ಸರಿ</string>
+    <string name="cfo_cancel">ರದ್ದುಮಾಡಿ</string>
 </resources>

@@ -64,6 +64,11 @@
     <string name="insight_goal_title">%1$s பின்தங்குகிறது</string>
     <string name="insight_goal_body">%2$s க்குள் இலக்கை எட்ட மாதம் இன்னும் %1$s தேவை.</string>
     <string name="insight_goal_body_blurred">எவ்வளவு தேவை எனப் பார்க்க ஆப்பைத் திறங்கள்.</string>
+    <string name="insight_renewal_title">%1$s ஐப் புதுப்பிக்கவா?</string>
+    <string name="insight_service_title">%1$s சர்வீஸ்</string>
+    <string name="insight_past_life_title">%1$s பழையதாகிறது: பழுதுபார்ப்பதா, புதியதா?</string>
+    <string name="insight_owned_body">தேதி %1$s. விவரங்களுக்கு ஆப்பைத் திறங்கள்.</string>
+    <string name="insight_owned_body_blurred">விவரங்களுக்கு ஆப்பைத் திறங்கள்.</string>
     <plurals name="lock_attempts_remaining">
         <item quantity="one">கால அவகாசம் முடிவதற்குள் %1$d முயற்சி மீதம்</item>
         <item quantity="other">கால அவகாசம் முடிவதற்குள் %1$d முயற்சிகள் மீதம்</item>

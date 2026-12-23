@@ -110,13 +110,13 @@ internal object ApplianceMath {
         tariffPaisePerKwh: Int,
     ): Money {
         if (minutesPerDay == 0) return Money.ZERO
-        val paise =
+        val exact =
             BigDecimal.valueOf(watts.toLong())
                 .multiply(BigDecimal.valueOf(minutesPerDay.toLong()))
                 .multiply(BigDecimal.valueOf(daysPerMonth.toLong()))
                 .multiply(BigDecimal.valueOf(tariffPaisePerKwh.toLong()))
                 .divide(WATT_MINUTES_PER_KWH, 0, RoundingMode.HALF_EVEN)
-        return Money(paise.longValueExact())
+        return Money(exact.longValueExact())
     }
 
     /**

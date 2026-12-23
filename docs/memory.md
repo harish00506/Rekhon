@@ -58,7 +58,7 @@
   supports household → profiles, scoping is enforced by a test over every `@Query`, the aggregation
   views are specified, and `HouseholdMode.IS_ENABLED` is **false** (ADR-0069); AI-APP predicts an
   appliance's service, consumables, warranty and **running cost** from its own knowledge base, with
-  `ApplianceMode.IS_ENABLED` **false** (ADR-0070); 13.3 adds AI-INS, which turns §14's self-declared
+  `ApplianceMode` off then, removed 2026-12-23 when the "Things you own" screen shipped (ADR-0090); 13.3 adds AI-INS, which turns §14's self-declared
   protection booleans into a rupee cover gap, with `ProtectionMode.IS_ENABLED` **false** (ADR-0071);
   13.4 adds AI-TAX — both regimes, the break-even in rupees, §38.2 capital gains — with
   `TaxMode.IS_ENABLED` **false** (ADR-0072); 13.5 specifies business mode (ADR only, per its AC) with

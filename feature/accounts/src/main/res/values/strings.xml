@@ -254,4 +254,5 @@
     <string name="accounts_owe">Owe</string>
     <string name="accounts_debts_link">Your debts</string>
     <string name="accounts_vehicles_link">Vehicles</string>
+    <string name="accounts_owned_link">Things you own</string>
 </resources>

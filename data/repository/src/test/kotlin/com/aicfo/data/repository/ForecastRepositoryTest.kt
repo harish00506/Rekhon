@@ -17,9 +17,12 @@ import com.aicfo.core.database.entity.ProfileEntity
 import com.aicfo.core.database.entity.RecurringRuleEntity
 import com.aicfo.core.database.entity.TransactionEntity
 import com.aicfo.core.model.Money
+import com.aicfo.domain.engines.appliance.ApplianceEngineFactory
 import com.aicfo.domain.engines.forecast.CashFlowForecast
 import com.aicfo.domain.engines.forecast.ForecastEngineFactory
 import com.aicfo.domain.engines.forecast.ItemSource
+import com.aicfo.domain.engines.ownership.OwnershipEngineFactory
+import com.aicfo.domain.engines.ownership.types.RenewalKind
 import com.aicfo.domain.engines.seasonality.SeasonalityEngineFactory
 import com.aicfo.domain.engines.seasonality.SeasonalityRules
 import com.aicfo.domain.engines.stream.StreamEngineFactory
@@ -64,6 +67,7 @@ class ForecastRepositoryTest {
     private lateinit var database: CfoDatabase
     private lateinit var repository: ForecastRepository
     private lateinit var vehicles: VehicleRepository
+    private lateinit var owned: OwnershipRepository
 
     private val dispatcher = UnconfinedTestDispatcher()
     private val dispatchers = TestDispatchers(dispatcher)
@@ -95,6 +99,7 @@ class ForecastRepositoryTest {
                 activeProfileId = activeProfileId,
                 idGenerator = UuidIdGenerator(),
             )
+        owned = ownedThings()
         repository =
             RepositoryFactory.forecast(
                 database = database,
@@ -106,8 +111,21 @@ class ForecastRepositoryTest {
                 dispatchers = dispatchers,
                 activeProfileId = activeProfileId,
                 vehicles = vehicles,
+                owned = owned,
             )
     }
+
+    /** Result: the owned-things register over the same database (ADR-0090). */
+    private fun ownedThings(): OwnershipRepository =
+        OwnershipFactory.create(
+            database = database,
+            ownership = OwnershipEngineFactory.create(),
+            appliances = ApplianceEngineFactory.create(),
+            clock = clock,
+            dispatchers = dispatchers,
+            activeProfileId = activeProfileId,
+            idGenerator = UuidIdGenerator(),
+        )
 
     /** Input: none. Output: closed. */
     @After
@@ -313,6 +331,25 @@ class ForecastRepositoryTest {
                 scheduled.none { it.source == ItemSource.VEHICLE_PREDICTION },
             )
         }
+
+    @Test
+    fun `a website domain with a price lands in the horizon, and one without does not`() =
+        runTest(dispatcher) {
+            seed()
+            steadySpend(days = 30)
+            owned.saveRenewal(renewal("example.in", Money(1_199_00L))).expectOk()
+            owned.saveRenewal(renewal("no-price.in", null)).expectOk()
+
+            val scheduled = latest().scheduled.filter { it.source == ItemSource.OWNED_PREDICTION }
+
+            assertEquals(listOf("example.in" to Money(-1_199_00L)), scheduled.map { it.label to it.amount })
+        }
+
+    /** Result: a domain due inside the horizon. Input: [label]; [cost]. */
+    private fun renewal(
+        label: String,
+        cost: Money?,
+    ) = RenewalDraft(label = label, kind = RenewalKind.DOMAIN, dueIsoDate = "2026-10-20", cost = cost)
 
     @Test
     fun `a household with no vehicles has nothing extra in its horizon`() =

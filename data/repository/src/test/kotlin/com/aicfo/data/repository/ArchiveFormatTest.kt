@@ -78,15 +78,16 @@ class ArchiveFormatTest {
         // and `applianceConsumables`. Each defaults to an empty list, so an archive written before
         // them still decodes and `archiveVersion` stays 1 — the envelope's shape did not change in
         // a way any reader has to know about.
+        // 43 at ADR-0090: `yearlyRenewals`, empty by default for the same reason.
         assertEquals(
             "a key was added to or removed from CfoArchive: say which table, and why a backup " +
                 "taken by an older build still restores",
-            42,
+            43,
             TABLES.size,
         )
         assertEquals(
             "the three scalars are the envelope's header; the rest are tables",
-            39,
+            40,
             TABLES.size - 3,
         )
     }

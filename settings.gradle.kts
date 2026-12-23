@@ -81,6 +81,7 @@ include(":domain:engines:purchase") // §13 AI-PA — can I afford this? the ver
 include(":domain:engines:simulator") // §36/§40.2 AI-SIM — prepay vs invest, and which debt first
 include(":domain:engines:vehicle")   // §12 AI-VEH — when the next service falls due, and what it will cost
 include(":domain:engines:appliance") // §12 AI-APP — an appliance's next service, its consumables, its warranty and what it costs to run
+include(":domain:engines:ownership") // ADR-0090 AI-OWN — owned things, repair or replace, and yearly renewals
 include(":domain:engines:insurance") // §39.1 AI-INS — term and health cover gaps, and the endowment detector
 include(":domain:engines:tax") // §38 AI-TAX — the two regimes, capital gains, and what it will not estimate
 
@@ -109,6 +110,7 @@ include(":feature:emergencyfund") // §10.1 AI-EMF — the runway, the target, a
 include(":feature:settings")     // FR-SET-001 — income, consents and the app lock, after onboarding
 include(":feature:onboarding")
 include(":feature:transactions")
+include(":feature:owned")        // ADR-0090 — things owned, repair or replace, yearly renewals
 include(":feature:vehicle")      // §12 AI-VEH — the vehicles, when each is due and what it will cost
 include(":feature:chat")         // §19 AI-CHAT — ask about your own money, in words
 include(":feature:market")       // §30 AI-MKT — is today a better day than usual to deploy?

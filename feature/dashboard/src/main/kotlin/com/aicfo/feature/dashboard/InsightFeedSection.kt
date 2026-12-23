@@ -219,6 +219,29 @@ private fun finding(insight: Insight): String {
                 count,
                 stringResource(leverName(insight.subject)),
             )
+        InsightType.RENEWAL_DUE, InsightType.ITEM_SERVICE_DUE, InsightType.ITEM_PAST_LIFE -> ownedFinding(insight)
+    }
+}
+
+/**
+ * The finding for something the household owns or renews (ADR-0090).
+ * Why:    split from [finding], which is at the function-length limit.
+ * Result: the sentence; a renewal with no price on file names none (P-03).
+ * Input:  [insight]. Output: [String]. Changelog: 2026-12-23 — Created for ADR-0090.
+ */
+@Composable
+private fun ownedFinding(insight: Insight): String {
+    val name = insight.subjectLabel.orEmpty()
+    val day = DateFormatter.day(insight.period)
+    val low = insight.amount?.let { maskedWholeAmount(it) }
+    val high = insight.secondary?.let { maskedWholeAmount(it) }
+    return when {
+        insight.type == InsightType.ITEM_PAST_LIFE -> stringResource(R.string.dashboard_insights_past_life, name, day)
+        // A quantity on a renewal is the days since its date passed.
+        insight.quantity != null -> stringResource(R.string.dashboard_insights_renewal_late, name, day)
+        low == null -> stringResource(R.string.dashboard_insights_renewal_no_price, name, day)
+        high == null -> stringResource(R.string.dashboard_insights_renewal, name, day, low)
+        else -> stringResource(R.string.dashboard_insights_service, name, day, low, high)
     }
 }
 
@@ -237,6 +260,9 @@ private fun InsightType.action(): Int =
         InsightType.GOAL_BEHIND -> R.string.dashboard_insights_action_goal
         InsightType.SEASONAL_MONTH -> R.string.dashboard_insights_action_seasonal
         InsightType.HEALTH_LEVER -> R.string.dashboard_insights_action_lever
+        InsightType.RENEWAL_DUE -> R.string.dashboard_insights_action_renewal
+        InsightType.ITEM_SERVICE_DUE -> R.string.dashboard_insights_action_service
+        InsightType.ITEM_PAST_LIFE -> R.string.dashboard_insights_action_past_life
     }
 
 /**

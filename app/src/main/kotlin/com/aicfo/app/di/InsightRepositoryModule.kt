@@ -16,6 +16,7 @@ import com.aicfo.data.repository.InsightRepository
 import com.aicfo.data.repository.LoanRepository
 import com.aicfo.data.repository.MarketSignalRepository
 import com.aicfo.data.repository.NotificationRepository
+import com.aicfo.data.repository.OwnershipRepository
 import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.data.repository.SafeToSpendRepository
 import com.aicfo.data.repository.StreamRepository
@@ -148,6 +149,7 @@ object InsightRepositoryModule {
         emergencyFund: EmergencyFundRepository,
         budgets: BudgetRepository,
         goals: GoalRepository,
+        owned: OwnershipRepository,
         engine: InsightEngine,
         clock: Clock,
         dispatchers: DispatcherProvider,
@@ -161,6 +163,7 @@ object InsightRepositoryModule {
             emergencyFund = emergencyFund,
             budgets = budgets,
             goals = goals,
+            owned = owned,
             engine = engine,
             clock = clock,
             dispatchers = dispatchers,
@@ -272,6 +275,7 @@ object InsightRepositoryModule {
         dispatchers: DispatcherProvider,
         demoMode: DemoModeRepository,
         vehicles: VehicleRepository,
+        owned: OwnershipRepository,
     ): ForecastRepository =
         RepositoryFactory.forecast(
             database = database,
@@ -283,6 +287,7 @@ object InsightRepositoryModule {
             dispatchers = dispatchers,
             activeProfileId = demoMode.activeProfileId,
             vehicles = vehicles,
+            owned = owned,
         )
 
     /**

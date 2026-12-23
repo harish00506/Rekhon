@@ -40,6 +40,7 @@ import com.aicfo.core.database.entity.VehicleOdometerEntity
 import com.aicfo.core.database.entity.VehicleRenewalEntity
 import com.aicfo.core.database.entity.VehicleServiceEntity
 import com.aicfo.core.database.entity.WishlistItemEntity
+import com.aicfo.core.database.entity.YearlyRenewalEntity
 
 /**
  * One row in every profile-scoped table, with every nullable column set (issue 8.3; §21.5, DRL-001).
@@ -122,7 +123,25 @@ object DrillFixture {
                     ratedWatts = 1_500,
                     minutesPerDay = 300,
                     tariffPaisePerKwh = 850,
+                    purchasePriceMinor = 42_000_00L,
+                    lifeMonths = 144,
+                    warrantyMonths = 24,
                     deletedAtUtcMillis = null,
+                    createdAtUtcMillis = NOW,
+                    updatedAtUtcMillis = NOW,
+                ),
+            ),
+        )
+        // ADR-0090: a domain with a price, so the drill carries schema 36's table.
+        dao.insertYearlyRenewals(
+            listOf(
+                YearlyRenewalEntity(
+                    id = "yearly_renewal:1",
+                    profileId = profileId,
+                    label = "example.in",
+                    kind = "DOMAIN",
+                    dueIsoDate = "2027-01-13",
+                    costMinor = 1_199_00L,
                     createdAtUtcMillis = NOW,
                     updatedAtUtcMillis = NOW,
                 ),
@@ -136,6 +155,7 @@ object DrillFixture {
                     applianceId = APPLIANCE,
                     servicedIsoDate = "2026-03-01",
                     costMinor = 95_000L,
+                    careType = "REPAIR",
                     note = "pre-summer",
                     deletedAtUtcMillis = DELETED_AT,
                     createdAtUtcMillis = NOW,

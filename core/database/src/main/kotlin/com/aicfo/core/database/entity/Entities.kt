@@ -2490,6 +2490,15 @@ data class ApplianceEntity(
     /** What this household pays for a unit, in paise (MNY-001). Null means the KB's default. */
     @ColumnInfo(name = "tariff_paise_per_kwh")
     val tariffPaisePerKwh: Int? = null,
+    /** What was paid, in paise (schema 36, ADR-0090). Null means not on file, never zero (P-03). */
+    @ColumnInfo(name = "purchase_price_minor")
+    val purchasePriceMinor: Long? = null,
+    /** How long the user expects it to last (schema 36). Null means the usual life for its kind. */
+    @ColumnInfo(name = "life_months")
+    val lifeMonths: Int? = null,
+    /** The warranty's length (schema 36). Null means unknown, so nothing is claimed about it. */
+    @ColumnInfo(name = "warranty_months")
+    val warrantyMonths: Int? = null,
     @ColumnInfo(name = "deleted_at_utc_millis")
     val deletedAtUtcMillis: Long? = null,
     @ColumnInfo(name = "created_at_utc_millis")
@@ -2532,6 +2541,9 @@ data class ApplianceServiceEntity(
     val servicedIsoDate: String,
     @ColumnInfo(name = "cost_minor")
     val costMinor: Long? = null,
+    /** `SERVICE` or `REPAIR` (schema 36, ADR-0090). Every row before it was a service. */
+    @ColumnInfo(name = "care_type", defaultValue = "SERVICE")
+    val careType: String = "SERVICE",
     @ColumnInfo(name = "note")
     val note: String? = null,
     @ColumnInfo(name = "deleted_at_utc_millis")

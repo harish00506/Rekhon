@@ -1,7 +1,7 @@
 # InsightEngine — AI-ORCH (the Insight Orchestrator's assembly step)
 
 **SRS:** §7.2 (and FR-AI-002, FR-HOME-001)  ·  **Pipeline layer:** L5  ·  **Module:** `:domain:engines:insight`
-**Version:** 1.0  ·  **Status:** active  ·  **Engine id on results:** `AI-ORCH`
+**Version:** 1.1  ·  **Status:** active  ·  **Engine id on results:** `AI-ORCH`
 
 ## Why this engine exists
 The app computes a great deal and says almost none of it unprompted. §7.2's pipeline ends with
@@ -94,3 +94,4 @@ Every amount is masked by the privacy blur.
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-09-20 | Initial implementation from SRS §7.2 (issue 9.5, ADR-0046). |
+| 1.1 | 2026-12-23 | Owned things: `RENEWAL_DUE`, `ITEM_SERVICE_DUE`, `ITEM_PAST_LIFE` (ADR-0090). |

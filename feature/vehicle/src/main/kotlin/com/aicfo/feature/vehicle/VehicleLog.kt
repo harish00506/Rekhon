@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoButton
+import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSegmentedTabs
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -80,7 +81,7 @@ private fun ReadingForm(
     onEvent: (VehiclesEvent) -> Unit,
 ) {
     NumberField(uiState.odometerKm, R.string.vehicles_odometer_km) { onEvent(VehiclesEvent.OdometerKmChanged(it)) }
-    VehicleDateField(uiState.odometerDate, R.string.vehicles_odometer_date) {
+    CfoDateField(uiState.odometerDate, stringResource(R.string.vehicles_odometer_date)) {
         onEvent(VehiclesEvent.OdometerDateChanged(it))
     }
     SaveRow(
@@ -110,7 +111,7 @@ private fun ServiceForm(
     NumberField(uiState.serviceOdometerKm, R.string.vehicles_service_km) {
         onEvent(VehiclesEvent.ServiceOdometerChanged(it))
     }
-    VehicleDateField(uiState.serviceDate, R.string.vehicles_service_date) {
+    CfoDateField(uiState.serviceDate, stringResource(R.string.vehicles_service_date)) {
         onEvent(VehiclesEvent.ServiceDateChanged(it))
     }
     SaveRow(
@@ -144,7 +145,7 @@ private fun RenewalForm(
             )
         }
     }
-    VehicleDateField(uiState.renewalDate, R.string.vehicles_renewal_date) {
+    CfoDateField(uiState.renewalDate, stringResource(R.string.vehicles_renewal_date)) {
         onEvent(VehiclesEvent.RenewalDateChanged(it))
     }
     NumberField(uiState.renewalCostRupees, R.string.vehicles_renewal_cost) {

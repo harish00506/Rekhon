@@ -29,4 +29,7 @@
     <!-- CfoWorking: the tap that shows or hides how a figure was worked out (UI audit 2026-12-03). -->
     <string name="cfo_show_working">How is this worked out?</string>
     <string name="cfo_hide_working">Hide the working</string>
+    <!-- CfoDateField's calendar (ADR-0090). -->
+    <string name="cfo_date_confirm">OK</string>
+    <string name="cfo_cancel">Cancel</string>
 </resources>

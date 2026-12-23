@@ -92,10 +92,16 @@ internal class RoomForecastRepository(
      * AI-VEH's predicted costs (issue 10.4; §12). A flow rather than the whole repository, because
      * the forecast needs one thing from vehicles and should not be able to reach for more.
      */
-    private val vehicleOutflows: Flow<List<VehicleOutflow>> = flowOf(emptyList()),
+    vehicleOutflows: Flow<List<VehicleOutflow>> = flowOf(emptyList()),
+    /** Services and yearly renewals for owned things (ADR-0090). */
+    ownedOutflows: Flow<List<OwnedOutflow>> = flowOf(emptyList()),
     private val rules: ForecastRules = ForecastRules(),
     private val seasonalityRules: SeasonalityRules = SeasonalityRules(),
 ) : ForecastRepository {
+    /** Every predicted cost, from vehicles and from owned things. */
+    private val predicted: Flow<List<ScheduledItem>> =
+        combine(vehicleOutflows, ownedOutflows) { vehicles, owned -> vehicleItems(vehicles) + ownedItems(owned) }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeForecast(): Flow<Result<CashFlowForecast, AppError>> =
         activeProfileId.flatMapLatest { profileId ->
@@ -128,8 +134,8 @@ internal class RoomForecastRepository(
                     today.withDayOfMonth(1).minusMonths(seasonalityRules.historyMonths.toLong()).toString(),
                     today.withDayOfMonth(1).minusDays(1).toString(),
                 )
-            combine(context, ledger, history, vehicleOutflows) { ctx, rows, months, vehicles ->
-                forecastOf(today, ctx, rows, months, vehicles)
+            combine(context, ledger, history, predicted) { ctx, rows, months, predicted ->
+                forecastOf(today, ctx, rows, months, predicted)
             }.flowOn(dispatchers.io)
         }
 
@@ -146,15 +152,15 @@ internal class RoomForecastRepository(
         ctx: Context,
         rows: List<NatureCandidateRow>,
         history: List<MonthlyCategorySpendRow>,
-        vehicles: List<VehicleOutflow>,
+        predicted: List<ScheduledItem>,
     ): Result<CashFlowForecast, AppError> {
         val liquid = rows.filter(::movesLiquidMoney)
         val everyday = everydayRows(liquid, today, Obligations.of(ctx.recurring), fixedStreams(ctx.streams).keys)
         val input = inputOf(today, ctx, liquid, everyday)
-        val withVehicles = input.copy(oneOffs = input.oneOffs + vehicleItems(vehicles))
+        val withPredicted = input.copy(oneOffs = input.oneOffs + predicted)
         return when (val seasonal = seasonality.index(seasonalityInput(today, ctx, everyday, history))) {
             is Err -> Err(seasonal.error)
-            is Ok -> engine.forecast(withVehicles.copy(seasonality = seasonal.value))
+            is Ok -> engine.forecast(withPredicted.copy(seasonality = seasonal.value))
         }
     }
 
@@ -396,5 +402,21 @@ private fun vehicleItems(vehicles: List<VehicleOutflow>): List<ScheduledItem> =
             amount = Money(-entry.outflow.amount.minor),
             label = entry.vehicleLabel,
             source = ItemSource.VEHICLE_PREDICTION,
+        )
+    }
+
+/**
+ * Owned things' services and renewals as scheduled outflows (ADR-0090), on [vehicleItems]' terms:
+ * negative, named, and left for the engine to cut at its horizon.
+ * Result: one item per outflow. Input: [owned]. Output: `List<ScheduledItem>`.
+ * Changelog: 2026-12-23 — Created for ADR-0090.
+ */
+private fun ownedItems(owned: List<OwnedOutflow>): List<ScheduledItem> =
+    owned.map { entry ->
+        ScheduledItem(
+            date = LocalDate.parse(entry.isoDate),
+            amount = Money(-entry.amount.minor),
+            label = entry.label,
+            source = ItemSource.OWNED_PREDICTION,
         )
     }

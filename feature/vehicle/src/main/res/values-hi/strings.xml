@@ -52,7 +52,6 @@
     <string name="vehicles_renewal_date">नवीनीकरण की तारीख</string>
     <string name="vehicles_renewal_cost">कितना खर्च हुआ (₹, वैकल्पिक)</string>
     <string name="vehicles_renewal_action">नवीनीकरण सहेजें</string>
-    <string name="vehicles_date_confirm">ठीक है</string>
     <string name="vehicles_history_title">इतिहास</string>
     <string name="vehicles_history_empty">अभी कुछ दर्ज नहीं है।</string>
     <plurals name="vehicles_history_show_all">

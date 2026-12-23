@@ -998,7 +998,7 @@ object RepositoryFactory {
      * Output: [InsightRepository].
      * Changelog: 2026-09-20 — Created for issue 9.5.
      */
-    @Suppress("LongParameterList") // the store, five sources, the engine and three seams
+    @Suppress("LongParameterList") // the store, six sources, the engine and three seams
     fun insights(
         database: CfoDatabase,
         forecasts: ForecastRepository,
@@ -1006,6 +1006,7 @@ object RepositoryFactory {
         emergencyFund: EmergencyFundRepository,
         budgets: BudgetRepository,
         goals: GoalRepository,
+        owned: OwnershipRepository,
         engine: InsightEngine,
         clock: Clock,
         dispatchers: DispatcherProvider,
@@ -1021,6 +1022,7 @@ object RepositoryFactory {
                     emergency = emergencyFund.observeEmergencyFund(),
                     budgets = budgets.observeBudgets(),
                     goals = goals.observeGoals(),
+                    owned = owned.observeRegister(),
                 ),
             engine = engine,
             clock = clock,
@@ -1079,6 +1081,7 @@ object RepositoryFactory {
      * Output: [ForecastRepository].
      * Changelog: 2026-09-19 — Created for issue 9.2.
      *            2026-09-19 — [seasonality] added for issue 9.3.
+     *            2026-12-23 — [owned] added: services and yearly renewals (ADR-0090).
      *            2026-09-26 — [vehicles] added for issue 10.4: AI-VEH's predicted service and
      *            renewal costs become one-offs inside the horizon (§12).
      */
@@ -1093,6 +1096,7 @@ object RepositoryFactory {
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
         vehicles: VehicleRepository,
+        owned: OwnershipRepository,
     ): ForecastRepository =
         RoomForecastRepository(
             database = database,
@@ -1106,6 +1110,7 @@ object RepositoryFactory {
             // Issue 10.4: the forecast takes AI-VEH's predicted costs as one-offs, so a service
             // everyone knows is coming shows up as the crunch day it may cause (§12 into 9.2).
             vehicleOutflows = vehicles.observePredictedOutflows(),
+            ownedOutflows = owned.observePredictedOutflows(),
         )
 
     /**

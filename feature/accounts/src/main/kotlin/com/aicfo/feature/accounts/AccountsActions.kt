@@ -31,6 +31,7 @@ import com.aicfo.domain.engines.loan.AmortisationRow
  * @property onOpenDebts the debt overview — what is owed across loans and cards (ADR-0085); `null`
  *   hides the row.
  * @property onOpenVehicles §12's vehicles, moved here from the home screen (ADR-0085); `null` hides it.
+ * @property onOpenOwned the things you own and your yearly renewals (ADR-0090); `null` hides it.
  */
 @Immutable
 data class AccountsActions(
@@ -40,6 +41,7 @@ data class AccountsActions(
     val onOpenAllocation: () -> Unit,
     val onOpenDebts: (() -> Unit)? = null,
     val onOpenVehicles: (() -> Unit)? = null,
+    val onOpenOwned: (() -> Unit)? = null,
 )
 
 /**

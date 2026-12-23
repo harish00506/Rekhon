@@ -15,4 +15,6 @@
     </plurals>
     <string name="cfo_show_working">இது எப்படிக் கணக்கிடப்பட்டது?</string>
     <string name="cfo_hide_working">கணக்கை மறை</string>
+    <string name="cfo_date_confirm">சரி</string>
+    <string name="cfo_cancel">ரத்துசெய்</string>
 </resources>

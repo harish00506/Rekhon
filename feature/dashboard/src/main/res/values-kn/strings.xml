@@ -46,6 +46,8 @@
     <string name="dashboard_forecast_source_fixed">ಪ್ರತಿ ತಿಂಗಳು ನಿಗದಿತ</string>
     <string name="dashboard_forecast_source_vehicle">ನಿಮ್ಮ ವಾಹನದಿಂದ ಊಹಿಸಲಾಗಿದೆ</string>
     <string name="dashboard_forecast_unnamed_vehicle">ವಾಹನ ನಿರ್ವಹಣೆ</string>
+    <string name="dashboard_forecast_source_owned">ನಿಮ್ಮ ವಸ್ತುಗಳಿಂದ ಊಹಿಸಲಾಗಿದೆ</string>
+    <string name="dashboard_forecast_unnamed_owned">ನಿರ್ವಹಣೆ</string>
     <string name="dashboard_forecast_source_future">ನಿಗದಿತ</string>
     <string name="dashboard_forecast_unnamed_rule">ಪುನರಾವರ್ತಿತ ಪಾವತಿ</string>
     <string name="dashboard_forecast_unnamed_fixed">ನಿಗದಿತ ಮಾಸಿಕ ವೆಚ್ಚ</string>
@@ -119,6 +121,11 @@
     <string name="dashboard_insights_budget">%1$s ಈ ತಿಂಗಳು ತನ್ನ ಬಜೆಟ್ ಅನ್ನು %2$s ರಷ್ಟು ಮೀರಿದೆ.</string>
     <string name="dashboard_insights_emergency">ನಿಮ್ಮ ತುರ್ತು ನಿಧಿ ಗುರಿಗಿಂತ %1$s ಕಡಿಮೆ ಇದೆ. ತಿಂಗಳಿಗೆ %2$s ಇಟ್ಟರೆ ಅದು ಪೂರ್ಣವಾಗುತ್ತದೆ.</string>
     <string name="dashboard_insights_goal">%3$s ರೊಳಗೆ ಗುರಿ ತಲುಪಲು %1$s ಗೆ ತಿಂಗಳಿಗೆ ಇನ್ನೂ %2$s ಬೇಕು.</string>
+    <string name="dashboard_insights_renewal">%1$s ನ ವಾರ್ಷಿಕ ನವೀಕರಣ %2$s ರಂದು ಇದೆ: %3$s.</string>
+    <string name="dashboard_insights_renewal_late">%1$s ನ ವಾರ್ಷಿಕ ನವೀಕರಣ %2$s ರಂದು ಆಗಬೇಕಿತ್ತು.</string>
+    <string name="dashboard_insights_renewal_no_price">%1$s ನ ವಾರ್ಷಿಕ ನವೀಕರಣ %2$s ರಂದು ಇದೆ.</string>
+    <string name="dashboard_insights_service">%1$s ಗೆ %2$s ರಂದು ಸರ್ವಿಸ್ ಆಗಬೇಕು. %3$s ರಿಂದ %4$s ವರೆಗೆ ಖರ್ಚಾಗಬಹುದು.</string>
+    <string name="dashboard_insights_past_life">%1$s ನ ನಿರೀಕ್ಷಿತ ಬಾಳಿಕೆ %2$s ರಂದು ಮುಗಿದಿದೆ. ರಿಪೇರಿ ಮಾಡುವುದೇ ಅಥವಾ ಹೊಸದು ಕೊಳ್ಳುವುದೇ?</string>
     <string name="dashboard_insights_seasonal">%1$s ದುಬಾರಿ ಎನಿಸುತ್ತಿದೆ: ಕಳೆದ 90 ದಿನಗಳಿಗಿಂತ ಸುಮಾರು %2$s ಹೆಚ್ಚು ದೈನಂದಿನ ಖರ್ಚು.</string>
     <plurals name="dashboard_insights_lever">
         <item quantity="one">%2$s ರಿಂದ ನಿಮ್ಮ ಆರೋಗ್ಯ ಅಂಕಕ್ಕೆ %1$d ಅಂಕ ಸಿಗಬಹುದು.</item>
@@ -128,6 +135,9 @@
     <string name="dashboard_insights_action_budget">ಈ ವರ್ಗವನ್ನು ನಿಲ್ಲಿಸಿ, ಅಥವಾ ಯೋಚಿಸಿ ಬಜೆಟ್ ಹೆಚ್ಚಿಸಿ.</string>
     <string name="dashboard_insights_action_emergency">ಮಾಸಿಕ ಟಾಪ್-ಅಪ್ ಆರಂಭಿಸಿ.</string>
     <string name="dashboard_insights_action_goal">ಮಾಸಿಕ ಮೊತ್ತ ಹೆಚ್ಚಿಸಿ, ಅಥವಾ ದಿನಾಂಕ ಸರಿಸಿ.</string>
+    <string name="dashboard_insights_action_renewal">ಇನ್ನೂ ಬೇಕಿದ್ದರೆ ನವೀಕರಿಸಿ, ನಂತರ "ನಿಮ್ಮ ವಸ್ತುಗಳು" ನಲ್ಲಿ ದಾಖಲಿಸಿ.</string>
+    <string name="dashboard_insights_action_service">ಸರ್ವಿಸ್ ಬುಕ್ ಮಾಡಿ, ನಂತರ "ನಿಮ್ಮ ವಸ್ತುಗಳು" ನಲ್ಲಿ ದಾಖಲಿಸಿ.</string>
+    <string name="dashboard_insights_action_past_life">ರಿಪೇರಿ ಮತ್ತು ಹೊಸದನ್ನು ಹೋಲಿಸಲು "ನಿಮ್ಮ ವಸ್ತುಗಳು" ತೆರೆಯಿರಿ.</string>
     <string name="dashboard_insights_action_seasonal">ಈಗ ಅಗ್ಗವಾಗಿರುವಾಗಲೇ ಅಷ್ಟನ್ನು ಪಕ್ಕಕ್ಕಿಡಿ.</string>
     <string name="dashboard_insights_action_lever">ಮೊದಲು ಆ ಒಂದು ವಿಷಯದ ಮೇಲೆ ಕೆಲಸ ಮಾಡಿ.</string>
     <string name="dashboard_insights_evidence">%1$s v%2$s ಇಂದ, %3$s</string>

@@ -141,6 +141,9 @@ enum class ItemSource {
      * scheduled it.
      */
     VEHICLE_PREDICTION,
+
+    /** A service or a yearly renewal from the things the household owns (ADR-0090). A prediction too. */
+    OWNED_PREDICTION,
 }
 
 /**

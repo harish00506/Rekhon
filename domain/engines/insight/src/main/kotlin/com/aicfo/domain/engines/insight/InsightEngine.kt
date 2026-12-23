@@ -83,6 +83,15 @@ enum class InsightType(val severity: Severity) {
 
     /** AI-FHS's biggest lever — the one thing that would raise the score most. */
     HEALTH_LEVER(Severity.INFO),
+
+    /** AI-OWN: a yearly payment, such as a website domain, is due soon or has passed (ADR-0090). */
+    RENEWAL_DUE(Severity.WARNING),
+
+    /** AI-APP: an owned item's service is due (ADR-0090). */
+    ITEM_SERVICE_DUE(Severity.INFO),
+
+    /** AI-OWN: an owned item has passed its life, so repair or replace it (ADR-0090). */
+    ITEM_PAST_LIFE(Severity.INFO),
 }
 
 /**
@@ -138,6 +147,7 @@ data class InsightInput(
     val health: HealthSignal? = null,
     val budgets: List<BudgetSignal> = emptyList(),
     val goals: List<GoalSignal> = emptyList(),
+    val household: HouseholdSignals = HouseholdSignals(),
     val nowUtcMillis: Long,
     val rules: InsightRules = InsightRules(),
 )

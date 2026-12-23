@@ -305,16 +305,20 @@ private fun HeroFigure(
  *         debts beside the accounts they are owed on, vehicles beside the other things owned.
  * Result: nothing when neither is offered; otherwise one card of rows. Input: [actions].
  * Changelog: 2026-11-29 — Created (ADR-0085).
+ *            2026-12-23 — The things you own (ADR-0090).
  */
 @Composable
 private fun MoneyLinks(actions: AccountsActions) {
-    if (actions.onOpenDebts == null && actions.onOpenVehicles == null) return
+    if (listOfNotNull(actions.onOpenDebts, actions.onOpenVehicles, actions.onOpenOwned).isEmpty()) return
     CfoCard {
         actions.onOpenDebts?.let {
             CfoNavRow(title = stringResource(R.string.accounts_debts_link), icon = CfoIcons.Card, onClick = it)
         }
         actions.onOpenVehicles?.let {
             CfoNavRow(title = stringResource(R.string.accounts_vehicles_link), icon = CfoIcons.Vehicle, onClick = it)
+        }
+        actions.onOpenOwned?.let {
+            CfoNavRow(title = stringResource(R.string.accounts_owned_link), icon = CfoIcons.Category, onClick = it)
         }
     }
 }

@@ -12,7 +12,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aicfo.core.designsystem.component.CfoTone
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.Money
 import com.aicfo.data.repository.FeedInsight
+import com.aicfo.domain.engines.insight.InsightType
 import com.aicfo.domain.engines.insight.Severity
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -137,6 +139,28 @@ class InsightFeedSectionTest {
         assertEquals(CfoTone.NEGATIVE, Severity.CRITICAL.tone())
         assertEquals(CfoTone.WARNING, Severity.WARNING.tone())
         assertEquals(CfoTone.NEUTRAL, Severity.INFO.tone())
+    }
+
+    @Test
+    fun `owned things are asked about, and a renewal without a price names none`() {
+        val price = Money(1_199_00L)
+        render(
+            listOf(
+                ownedCard(InsightType.RENEWAL_DUE, "one.in") { it.copy(amount = price) },
+                ownedCard(InsightType.RENEWAL_DUE, "two.in"),
+                ownedCard(InsightType.RENEWAL_DUE, "late.in") { it.copy(amount = price, quantity = 3) },
+                ownedCard(InsightType.ITEM_SERVICE_DUE, "AC") { it.copy(amount = price, secondary = Money(2_000_00L)) },
+                ownedCard(InsightType.ITEM_PAST_LIFE, "Headset"),
+            ),
+        )
+
+        listOf(
+            "The yearly renewal of one.in falls on 13 Jan 2027: ₹1,199.",
+            "The yearly renewal of two.in falls on 13 Jan 2027.",
+            "The yearly renewal of late.in was due on 13 Jan 2027.",
+            "AC is due a service on 13 Jan 2027. Expect ₹1,199 to ₹2,000.",
+            "Headset passed its expected life on 13 Jan 2027. Repair it or replace it?",
+        ).forEach { compose.onNodeWithText(it).assertExists() }
     }
 
     @Test
