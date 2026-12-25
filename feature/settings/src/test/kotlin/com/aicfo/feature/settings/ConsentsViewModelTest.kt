@@ -68,9 +68,18 @@ class ConsentsViewModelTest {
         // "no" the user can see, not as a row that is simply not there.
         val state = viewModel().uiState.value
 
-        assertEquals(ConsentFeature.entries.size, state.rows.size)
-        assertEquals(ConsentFeature.entries, state.rows.map { it.feature })
+        assertEquals(ConsentFeature.entries.filter { it.isOffered }, state.rows.map { it.feature })
         assertTrue("an unanswered consent must read as not granted", state.rows.none { it.granted })
+    }
+
+    @Test
+    fun `a feature that does not work yet is not offered, but can still be withdrawn`() {
+        val feature = ConsentFeature.ACCOUNT_AGGREGATOR
+        assertTrue(viewModel().uiState.value.rows.none { it.feature == feature })
+
+        consents.set(feature, ConsentState(granted = true, grantedAtUtcMillis = clock.nowUtcMillis()))
+
+        assertTrue(viewModel().uiState.value.rows.any { it.feature == feature && it.granted })
     }
 
     @Test

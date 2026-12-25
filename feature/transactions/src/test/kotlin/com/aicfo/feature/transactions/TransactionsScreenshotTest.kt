@@ -7,8 +7,11 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.Category
+import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.TransactionType
+import com.aicfo.domain.engines.recurring.RecurringSeries
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Rule
 import org.junit.Test
@@ -65,6 +68,16 @@ class TransactionsScreenshotTest {
     }
 
     /**
+     * Input:  the ledger with three proposed repeats. Output: they take one line, and the user's own
+     * transactions still start on the first screen. Changelog: 2026-12-24 — Created.
+     */
+    @Test
+    fun repeats_light() {
+        val proposals = listOf("Netflix", "Jio", "Electricity board").map { series(merchant = it) }
+        paparazzi.snapshot { Screen(ledger(), darkTheme = false, suggestions = proposals) }
+    }
+
+    /**
      * Input:  a ledger with nothing in it.
      * Output: the state a user meets immediately after onboarding, before their first entry. It
      *         must invite the first transaction rather than look like a list that failed to load.
@@ -86,7 +99,13 @@ class TransactionsScreenshotTest {
     private fun ledger(): List<TransactionListItem> {
         val groceries =
             transaction {
-                copy(id = "txn:1", amount = Money(-2_450_00L), merchant = "Big Bazaar", bookedOn = "2026-08-02")
+                copy(
+                    id = "txn:1",
+                    amount = Money(-2_450_00L),
+                    merchant = "Big Bazaar",
+                    bookedOn = "2026-08-02",
+                    categoryId = "local:category:groceries",
+                )
             }
         val salary =
             transaction {
@@ -100,7 +119,13 @@ class TransactionsScreenshotTest {
             }
         val coffee =
             transaction {
-                copy(id = "txn:3", amount = Money(-320_00L), merchant = "Third Wave Coffee", bookedOn = "2026-08-01")
+                copy(
+                    id = "txn:3",
+                    amount = Money(-320_00L),
+                    merchant = "Third Wave Coffee",
+                    bookedOn = "2026-08-01",
+                    categoryId = "local:category:dining",
+                )
             }
         return listOf(
             TransactionListItem.DayHeader(isoDate = "2026-08-02", total = groceries.amount + salary.amount),
@@ -115,18 +140,20 @@ class TransactionsScreenshotTest {
      * The screen under one theme.
      * Why:    no wrapper and no padding — `TransactionsContent` applies its own (ADR-0066 §3). The
      *         rows are collected from a single-page `PagingData`, Paging's synchronous constructor.
-     * Result: the composition. Input: [items]; [darkTheme]. Output: none.
+     * Result: the composition. Input: [items]; [darkTheme]; [suggestions]. Output: none.
      * Changelog: 2026-10-17 — Created for ADR-0082.
      */
     @Composable
     private fun Screen(
         items: List<TransactionListItem>,
         darkTheme: Boolean,
+        suggestions: List<RecurringSeries> = emptyList(),
     ) {
         CfoTheme(darkTheme = darkTheme) {
             Surface {
                 TransactionsContent(
-                    uiState = TransactionsUiState(isLoading = false),
+                    uiState =
+                        TransactionsUiState(isLoading = false, suggestions = suggestions, categories = CATEGORIES),
                     items = flowOf(PagingData.from(items, LOADED)).collectAsLazyPagingItems(),
                     onEvent = {},
                 )
@@ -137,5 +164,12 @@ class TransactionsScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** The categories the ledger's rows belong to. */
+        val CATEGORIES =
+            listOf(
+                Category("local:category:groceries", "Groceries", CategoryNature.NEED),
+                Category("local:category:dining", "Eating out", CategoryNature.WANT),
+            )
     }
 }

@@ -17,7 +17,7 @@
     <string name="vehicles_class_sedan">செடான்</string>
     <string name="vehicles_class_suv">எஸ்யூவி</string>
     <string name="vehicles_class_electric">மின்சாரம்</string>
-    <string name="vehicles_due_distance">அடுத்த சர்வீஸ் சுமார் %1$s அன்று, சுமார் %2$s கிமீ-யில் — நீங்கள் அவ்வளவு ஓட்டுகிறீர்கள்.</string>
+    <string name="vehicles_due_distance">அடுத்த சர்வீஸ் சுமார் %1$s அன்று, சுமார் %2$s கிமீ-யில், நீங்கள் ஓட்டும் அளவின்படி.</string>
     <string name="vehicles_due_time">அடுத்த சர்வீஸ் சுமார் %1$s அன்று — ஓடோமீட்டரை விட நாள்காட்டிப்படி முன்னதாக வருகிறது.</string>
     <string name="vehicles_due_odometer_unknown">அடுத்த சர்வீஸ் சுமார் %1$s அன்று.</string>
     <string name="vehicles_expect">%1$s முதல் %2$s வரை எதிர்பாருங்கள்.</string>
@@ -37,7 +37,7 @@
     <string name="vehicles_odometer_km">இப்போதைய ஓடோமீட்டர் (கிமீ)</string>
     <string name="vehicles_odometer_date">படித்த நாள்</string>
     <string name="vehicles_odometer_action">பதிவைச் சேமி</string>
-    <string name="vehicles_service_cost">சர்வீஸுக்கு ஆன செலவு (₹)</string>
+    <string name="vehicles_service_cost">சர்வீஸுக்கு ஆன செலவு</string>
     <string name="vehicles_service_km">சர்வீஸின்போது ஓடோமீட்டர் (கிமீ)</string>
     <string name="vehicles_service_date">சர்வீஸ் செய்த நாள்</string>
     <string name="vehicles_service_action">சர்வீஸைச் சேமி</string>
@@ -50,7 +50,7 @@
     <string name="vehicles_renewal_insurance">காப்பீடு</string>
     <string name="vehicles_renewal_puc">பியுசி</string>
     <string name="vehicles_renewal_date">புதுப்பித்த நாள்</string>
-    <string name="vehicles_renewal_cost">செலவு (₹, விருப்பம்)</string>
+    <string name="vehicles_renewal_cost">செலவு (விருப்பம்)</string>
     <string name="vehicles_renewal_action">புதுப்பிப்பைச் சேமி</string>
     <string name="vehicles_history_title">வரலாறு</string>
     <string name="vehicles_history_empty">இன்னும் எதுவும் பதியப்படவில்லை.</string>

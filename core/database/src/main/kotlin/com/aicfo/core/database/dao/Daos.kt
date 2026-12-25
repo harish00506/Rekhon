@@ -147,6 +147,33 @@ interface ProfileDao {
 }
 
 /**
+ * SQL for how far an account `a` has moved from its stated balance by `:asOfIsoDate`.
+ *
+ * Why:  ADR-0092. A row booked before the day the balance was stated is already inside that amount,
+ *       so it is taken out again: it cannot move the balance from that day on, and for an earlier day
+ *       it gives back what the account held then. With no stated day the comparison is `NULL`, the
+ *       `CASE` yields zero, and every row counts.
+ * Result: the one definition behind every balance the app reads (DB-001). Paise (MNY-001).
+ * Changelog: 2026-12-24 — Extracted from four identical subqueries; the stated day added.
+ */
+private const val MOVEMENT_AS_OF =
+    "COALESCE((SELECT SUM(" +
+        "CASE WHEN t.booked_on_iso_date <= :asOfIsoDate THEN t.amount_minor ELSE 0 END - " +
+        "CASE WHEN t.booked_on_iso_date < a.balance_stated_on_iso_date THEN t.amount_minor ELSE 0 END" +
+        ") FROM transactions t WHERE t.account_id = a.id AND t.deleted_at_utc_millis IS NULL), 0)"
+
+/**
+ * [MOVEMENT_AS_OF] with no upper date, for the cache repair, whose table has no alias.
+ * Why:  the cache is compared with the same rules the reads use, or the repair would write a balance
+ *       no screen shows.
+ * Result: paise (MNY-001). Changelog: 2026-12-24 — Extracted; the stated day added (ADR-0092).
+ */
+private const val MOVEMENT_ALL =
+    "COALESCE((SELECT SUM(" +
+        "CASE WHEN t.booked_on_iso_date < account.balance_stated_on_iso_date THEN 0 ELSE t.amount_minor END" +
+        ") FROM transactions t WHERE t.account_id = account.id AND t.deleted_at_utc_millis IS NULL), 0)"
+
+/**
  * An account row together with the net movement of its live transactions (issue 2.5; DB-001).
  *
  * Why:  DB-001 — "current_balance is derivable from opening balance + transactions and is verified
@@ -225,11 +252,7 @@ interface AccountDao {
      *            2026-08-03 — Issue 3.4: bounded by [asOfIsoDate] (FR-TXN-010).
      */
     @Query(
-        "SELECT a.*, COALESCE((" +
-            "SELECT SUM(t.amount_minor) FROM transactions t " +
-            "WHERE t.account_id = a.id AND t.deleted_at_utc_millis IS NULL " +
-            "AND t.booked_on_iso_date <= :asOfIsoDate" +
-            "), 0) AS movement_minor " +
+        "SELECT a.*, $MOVEMENT_AS_OF AS movement_minor " +
             "FROM account a " +
             "WHERE a.profile_id = :profileId AND a.deleted_at_utc_millis IS NULL " +
             "AND (:includeArchived OR a.archived_at_utc_millis IS NULL) " +
@@ -256,11 +279,7 @@ interface AccountDao {
      * Changelog: 2026-08-03 — Issue 3.4: bounded by [asOfIsoDate] (FR-TXN-010).
      */
     @Query(
-        "SELECT a.*, COALESCE((" +
-            "SELECT SUM(t.amount_minor) FROM transactions t " +
-            "WHERE t.account_id = a.id AND t.deleted_at_utc_millis IS NULL " +
-            "AND t.booked_on_iso_date <= :asOfIsoDate" +
-            "), 0) AS movement_minor " +
+        "SELECT a.*, $MOVEMENT_AS_OF AS movement_minor " +
             "FROM account a WHERE a.id = :id AND a.deleted_at_utc_millis IS NULL",
     )
     suspend fun findWithBalance(
@@ -296,11 +315,7 @@ interface AccountDao {
      * Changelog: 2026-08-01 — Created for issue 2.6.
      */
     @Query(
-        "SELECT a.*, COALESCE((" +
-            "SELECT SUM(t.amount_minor) FROM transactions t " +
-            "WHERE t.account_id = a.id AND t.deleted_at_utc_millis IS NULL " +
-            "AND t.booked_on_iso_date <= :asOfIsoDate" +
-            "), 0) AS movement_minor " +
+        "SELECT a.*, $MOVEMENT_AS_OF AS movement_minor " +
             "FROM account a " +
             "WHERE a.profile_id = :profileId AND a.deleted_at_utc_millis IS NULL " +
             "AND a.archived_at_utc_millis IS NULL AND a.include_in_networth = 1 " +
@@ -329,11 +344,7 @@ interface AccountDao {
      * Changelog: 2026-08-01 — Created for issue 2.6.
      */
     @Query(
-        "SELECT a.*, COALESCE((" +
-            "SELECT SUM(t.amount_minor) FROM transactions t " +
-            "WHERE t.account_id = a.id AND t.deleted_at_utc_millis IS NULL " +
-            "AND t.booked_on_iso_date <= :asOfIsoDate" +
-            "), 0) AS movement_minor " +
+        "SELECT a.*, $MOVEMENT_AS_OF AS movement_minor " +
             "FROM account a " +
             "WHERE a.profile_id = :profileId AND a.deleted_at_utc_millis IS NULL " +
             "AND a.archived_at_utc_millis IS NULL AND a.include_in_networth = 1 " +
@@ -406,9 +417,9 @@ interface AccountDao {
      *         is exactly how many caches were wrong — the observation the job exists to make — and
      *         nothing is written that was already correct.
      *
-     *         **The subquery is character-for-character the one [observeWithBalances] uses**, down
-     *         to the `deleted_at_utc_millis IS NULL` filter. That is deliberate and it is the whole
-     *         safety property: if this derivation and the read derivation ever disagree, the job
+     *         **The subquery applies the rules [observeWithBalances] uses**, down to the
+     *         `deleted_at_utc_millis IS NULL` filter and the stated-balance day. That is deliberate
+     *         and it is the whole safety property: if this derivation and the read derivation ever disagree, the job
      *         "repairs" the cache to a figure no screen would ever show, which is strictly worse
      *         than leaving it stale. Any change to one must be made to the other.
      * Result: `current_balance_minor` equals the derived balance for every live account in the
@@ -419,15 +430,10 @@ interface AccountDao {
      * Changelog: 2026-08-02 — Created for issue 2.7.
      */
     @Query(
-        "UPDATE account SET current_balance_minor = opening_balance_minor + COALESCE((" +
-            "SELECT SUM(t.amount_minor) FROM transactions t " +
-            "WHERE t.account_id = account.id AND t.deleted_at_utc_millis IS NULL" +
-            "), 0), updated_at_utc_millis = :updatedAtUtcMillis " +
+        "UPDATE account SET current_balance_minor = opening_balance_minor + $MOVEMENT_ALL, " +
+            "updated_at_utc_millis = :updatedAtUtcMillis " +
             "WHERE profile_id = :profileId AND deleted_at_utc_millis IS NULL " +
-            "AND current_balance_minor <> opening_balance_minor + COALESCE((" +
-            "SELECT SUM(t.amount_minor) FROM transactions t " +
-            "WHERE t.account_id = account.id AND t.deleted_at_utc_millis IS NULL" +
-            "), 0)",
+            "AND current_balance_minor <> opening_balance_minor + $MOVEMENT_ALL",
     )
     suspend fun refreshCachedBalances(
         profileId: String,
@@ -442,6 +448,27 @@ interface AccountDao {
 // Splitting by query kind would put two DAOs on one table, which is worse than the count.
 @Suppress("TooManyFunctions")
 interface TransactionDao {
+    /**
+     * Whether anything recorded has moved an account since its balance was stated (ADR-0092).
+     * Why:    "nothing recorded yet" is a question about rows. A movement of zero is not the same:
+     *         an inflow and an equal outflow sum to it. A row booked on [asOfIsoDate] always counts,
+     *         because restating the balance as of that day leaves such a row on top of it.
+     * Result: `true` when at least one live row has. Input: [accountId]; [asOfIsoDate] — today, ISO.
+     * Output: [Boolean]. Changelog: 2026-12-25 — Created.
+     */
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM transactions t JOIN account a ON a.id = t.account_id " +
+            "WHERE a.id = :accountId AND t.deleted_at_utc_millis IS NULL " +
+            "AND t.booked_on_iso_date <= :asOfIsoDate " +
+            "AND (a.balance_stated_on_iso_date IS NULL " +
+            "OR t.booked_on_iso_date >= a.balance_stated_on_iso_date " +
+            "OR t.booked_on_iso_date = :asOfIsoDate))",
+    )
+    suspend fun hasMovedSinceStated(
+        accountId: String,
+        asOfIsoDate: String,
+    ): Boolean
+
     /**
      * Observes the first day the profile's ledger has anything on (issue 9.2; AI-FCT).
      *
@@ -3225,6 +3252,9 @@ interface NetWorthSnapshotDao {
      *         removed, because `softDelete` deliberately does not touch `updated_at`. Tombstoned rows
      *         are therefore **not** filtered out here, unlike every other query in this file: a
      *         deleted transaction is precisely the change being looked for.
+     *
+     *         **A row older than its account's stated balance reaches backwards** (ADR-0092). The
+     *         stated amount is fixed, so such a row changes what the account held *before* it.
      * Result: the earliest affected `as_of_iso_date`, or `null` when the stored history is correct —
      *         which is the normal answer, and the one this returns on almost every run.
      * Input:  [profileId]. Output: `String?` — ISO `yyyy-MM-dd` (TIM-002).
@@ -3232,8 +3262,10 @@ interface NetWorthSnapshotDao {
     @Query(
         "SELECT MIN(s.as_of_iso_date) FROM net_worth_snapshot s " +
             "JOIN transactions t ON t.profile_id = s.profile_id " +
-            "AND t.booked_on_iso_date <= s.as_of_iso_date " +
-            "WHERE s.profile_id = :profileId AND s.deleted_at_utc_millis IS NULL " +
+            "LEFT JOIN account a ON a.id = t.account_id " +
+            "WHERE (t.booked_on_iso_date <= s.as_of_iso_date " +
+            "OR t.booked_on_iso_date < a.balance_stated_on_iso_date) " +
+            "AND s.profile_id = :profileId AND s.deleted_at_utc_millis IS NULL " +
             "AND (t.updated_at_utc_millis > s.computed_at_utc_millis " +
             "OR t.deleted_at_utc_millis > s.computed_at_utc_millis)",
     )
@@ -3731,12 +3763,15 @@ interface InvestmentHoldingDao {
      * Why:    tombstoned rather than removed, like every other profile-scoped row — DB-003 and the
      *         export format both assume nothing vanishes. The lots beneath it are tombstoned by
      *         their own call: cascading here would need a foreign key, and this schema has none.
+     *
+     *         **`AND deleted_at_utc_millis IS NULL`** (ADR-0091): a second tap on Delete re-stamped the
+     *         holding but not its lots, and the shared stamp is how Undo finds those lots.
      * Result: the number of rows changed, 0 or 1.
      * Input:  [id]; [deletedAtUtcMillis] — from the injected `Clock`. Output: [Int].
      */
     @Query(
         "UPDATE investment_holding SET deleted_at_utc_millis = :deletedAtUtcMillis, " +
-            "updated_at_utc_millis = :deletedAtUtcMillis WHERE id = :id",
+            "updated_at_utc_millis = :deletedAtUtcMillis WHERE id = :id AND deleted_at_utc_millis IS NULL",
     )
     suspend fun softDelete(
         id: String,

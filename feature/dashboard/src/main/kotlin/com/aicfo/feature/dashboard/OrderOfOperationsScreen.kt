@@ -176,7 +176,7 @@ private fun StageCard(
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                text = stringResource(OrderOfOperationsLabels.status(stage.status)),
+                text = stringResource(OrderOfOperationsLabels.status(stage.status, stage.reason)),
                 style = MaterialTheme.typography.labelLarge,
                 color = statusColor(stage.status),
             )
@@ -189,7 +189,7 @@ private fun StageCard(
             // Only the step that asks for money cites its rules here; the rest are in the working
             // at the foot of the list. Eight "Rules:" lines made the roadmap mostly small print
             // (UI audit 2026-12-03: "text heavy"; P-02 keeps every citation one tap away).
-            if (stage.status == StageStatus.ACTION) RulesLine(stage)
+            if (stage.status == StageStatus.ACTION) CfoWorking { RulesLine(stage) }
         }
     }
 }
@@ -244,6 +244,8 @@ private fun DebtLine(debt: DebtPosition) {
  *         **The Accounts button was withdrawn once and restored.** The 7.5 device run found the card
  *         editor had no rate field, so the button led nowhere it could keep its promise and was
  *         removed (ADR-0037). The card APR follow-up added the field, and the button came back.
+ *         The tax step answers its own question — which regime is better — on the tax screen, which
+ *         it used to say the app did not have (screen review 2026-12-24).
  * Result: a button, or nothing. Input: [stage]; [actions]. Output: none.
  */
 @Composable
@@ -259,9 +261,10 @@ private fun StageAction(
                 R.string.foo_open_goals to actions.onOpenGoals
             stage.reason == StageReason.FIRE_DEBT_CARD_RATE_UNKNOWN ->
                 R.string.foo_open_accounts to actions.onOpenAccounts
+            stage.reason == StageReason.NO_REGIME_COMPARATOR -> R.string.foo_open_tax to actions.onOpenTax
             else -> return
         }
-    CfoSecondaryButton(text = stringResource(label), onClick = onClick)
+    if (onClick != null) CfoSecondaryButton(text = stringResource(label), onClick = onClick)
 }
 
 /**
@@ -300,9 +303,10 @@ private fun statusColor(status: StageStatus): Color =
  * Changelog: 2026-09-17 — Created for issue 7.5.
  *
  * Input:  [onDone] — back; [onOpenGoals]; [onOpenEmergencyFund]; [onOpenAccounts] — where a card's
- *         rate is entered.
+ *         rate is entered; [onOpenTax] — the regime comparison, `null` while `TaxMode` is off.
  * Output: an immutable value.
  * Changelog: 2026-09-17 — [onOpenAccounts] restored with the card APR field.
+ *            2026-12-24 — [onOpenTax].
  */
 @Immutable
 data class OrderOfOperationsActions(
@@ -310,4 +314,5 @@ data class OrderOfOperationsActions(
     val onOpenGoals: () -> Unit,
     val onOpenEmergencyFund: () -> Unit,
     val onOpenAccounts: () -> Unit,
+    val onOpenTax: (() -> Unit)? = null,
 )

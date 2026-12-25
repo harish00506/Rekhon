@@ -18,6 +18,7 @@ import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.CfoStatRow
 import com.aicfo.core.designsystem.component.CfoStatTile
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
@@ -49,15 +50,17 @@ internal fun TaxResult(estimate: TaxEstimate) {
     BreakEven(estimate)
     RegimeWorking(estimate.old)
     RegimeWorking(estimate.new)
-    Text(
-        stringResource(
-            R.string.tax_evidence,
-            estimate.provenance.engineId,
-            estimate.provenance.engineVersion,
-            estimate.fyRulesVersion,
-        ),
-        style = MaterialTheme.typography.labelSmall,
-    )
+    CfoWorking {
+        Text(
+            stringResource(
+                R.string.tax_evidence,
+                estimate.provenance.engineId,
+                estimate.provenance.engineVersion,
+                estimate.fyRulesVersion,
+            ),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
 }
 
 /** Which regime comes out lower, and by how much — or that they tie. */

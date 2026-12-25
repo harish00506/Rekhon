@@ -2,6 +2,7 @@ package com.aicfo.feature.goals
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +22,9 @@ import com.aicfo.domain.engines.goals.GoalEngineFactory
 import com.aicfo.domain.engines.goals.GoalPlanInput
 import com.aicfo.domain.engines.goals.GoalProjection
 import com.aicfo.domain.engines.goals.GoalSpec
+import com.aicfo.domain.engines.goals.GoalWaterfallEngineFactory
+import com.aicfo.domain.engines.goals.GoalWaterfallInput
+import com.aicfo.domain.engines.goals.SurplusBasis
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -54,6 +58,52 @@ import java.time.LocalDate
 class GoalDetailFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
+
+    /**
+     * Input: any goal. Output: asserts the rule is in view with no further tap (P-02).
+     * Changelog: 2026-12-24 — Created.
+     */
+    @Test
+    fun `the page a goal opens names the rule behind its advice`() {
+        setContent(state(goal = partlyEvidencedGoal()))
+
+        compose.onNodeWithText(compose.activity.getString(R.string.goals_rule)).performScrollTo().assertIsDisplayed()
+    }
+
+    /** Input: a goal the month cannot cover. Output: all three of FR-GOAL-003's ways out, with the date. */
+    @Test
+    fun `an under-funded goal is offered all three levers FR-GOAL-003 requires`() {
+        val goal = partlyEvidencedGoal()
+        setContent(state(goal = goal).copy(allocation = allocation(goal, surplus = Money(10_000_00))))
+
+        compose.onNodeWithText("Needed by 30 Apr 2028").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Ways to close the gap").performScrollTo().assertIsDisplayed()
+        // ₹3,50,000 left at ₹10,000 a month is 35 months against the 20 it has: 15 more.
+        compose.onNodeWithText("Push the date out by 15 months").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Aim at", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Find", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    /** Input: nothing spare. Output: never "Aim at ₹0.00", which is what the sample household was told. */
+    @Test
+    fun `with nothing spare the ways out leave out a target of zero`() {
+        val goal = partlyEvidencedGoal()
+        setContent(state(goal = goal).copy(allocation = allocation(goal, surplus = Money.ZERO)))
+
+        compose.onNodeWithText("Ways to close the gap").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("No spare money is left for this goal right now").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Aim at ₹0.00 instead").assertDoesNotExist()
+    }
+
+    /** Input: a goal the month covers. Output: says so, with no levers it does not need. */
+    @Test
+    fun `a goal the plan covers is not offered levers it does not need`() {
+        val goal = partlyEvidencedGoal()
+        setContent(state(goal = goal).copy(allocation = allocation(goal, surplus = Money(50_000_00))))
+
+        compose.onNodeWithText("Your spare money covers all of it").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Ways to close the gap").assertDoesNotExist()
+    }
 
     @Test
     fun `the two halves of progress are shown as separate sentences`() {
@@ -182,6 +232,7 @@ class GoalDetailFlowTest {
         compose
             .onNodeWithText("Your income lands on day 7 of the month. Contribute then, rather than at month end.")
             .performScrollTo()
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         compose.onNodeWithText("RULE-PAY-FIRST v1.0").performScrollTo()
     }
 
@@ -231,6 +282,23 @@ class GoalDetailFlowTest {
         isAccountPickerOpen = isAccountPickerOpen,
         isLoading = false,
     )
+
+    /** Result: [goal]'s line of the real plan. Input: [goal]; [surplus] — spare money a month. */
+    private fun allocation(
+        goal: GoalProjection,
+        surplus: Money,
+    ) = (
+        GoalWaterfallEngineFactory.create().allocate(
+            GoalWaterfallInput(
+                goals = listOf(goal),
+                monthlySurplus = surplus,
+                surplusBasis = SurplusBasis.OBSERVED_MEDIAN,
+                emergencyTopUpMonthly = Money.ZERO,
+                emergencyRunwayMonthsBps = 90_000,
+                today = TODAY,
+            ),
+        ) as Ok
+    ).value.lines.single()
 
     /** ₹1,50,000 of progress, a third of it evidenced. */
     private fun partlyEvidencedGoal(anchorDay: Int? = null) =

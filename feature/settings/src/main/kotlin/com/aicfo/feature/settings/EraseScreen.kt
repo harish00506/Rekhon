@@ -21,6 +21,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoDangerButton
 import com.aicfo.core.designsystem.component.CfoPinField
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
@@ -83,7 +84,8 @@ internal fun EraseContent(
             EraseExplanation()
             uiState.errorCode?.let { code -> ErrorCard(code, onEvent) }
             EraseGates(uiState, onEvent)
-            CfoButton(
+            // Red: this is the one button in the app nothing can take back.
+            CfoDangerButton(
                 text = stringResource(R.string.erase_action),
                 onClick = { onEvent(EraseEvent.Confirmed) },
                 enabled = uiState.canErase,

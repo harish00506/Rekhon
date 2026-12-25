@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.vehicle.VehicleClass
 
@@ -25,7 +26,7 @@ import com.aicfo.domain.engines.vehicle.VehicleClass
 // Changelog: 2026-12-08 — Created; NumberField moved here, the typed date field became a calendar.
 //            2026-12-23 — The date field moved to the design system as CfoDateField (ADR-0090).
 
-/** A whole-number field; paise and kilometres are the ViewModel's business, not the user's. */
+/** A whole-number field; kilometres are the ViewModel's business, not the user's. */
 @Composable
 internal fun NumberField(
     value: String,
@@ -40,6 +41,19 @@ internal fun NumberField(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+/**
+ * A whole-rupee field, grouped as it is typed.
+ * Input: [value]; [labelRes]; [onChange]. Output: none. Changelog: 2026-12-25 — Created.
+ */
+@Composable
+internal fun RupeeField(
+    value: String,
+    labelRes: Int,
+    onChange: (String) -> Unit,
+) {
+    CfoAmountField(value = value, label = stringResource(labelRes), onValueChange = onChange, wholeRupees = true)
 }
 
 /**

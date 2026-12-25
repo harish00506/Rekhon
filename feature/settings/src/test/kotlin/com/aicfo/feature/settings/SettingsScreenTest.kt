@@ -47,9 +47,9 @@ class SettingsScreenTest {
     private val events = mutableListOf<SettingsEvent>()
 
     @Test
-    fun `Sarvam switched on with no key says so under the switch`() {
+    fun `Sarvam switched on with no key says so on the list`() {
         // ADR-0089: the switch alone sends nothing, and nothing on this screen said that.
-        setContent(
+        list(
             SettingsUiState(
                 isLoading = false,
                 consents = mapOf(ConsentFeature.CLOUD_LLM to true),
@@ -65,14 +65,14 @@ class SettingsScreenTest {
 
     @Test
     fun `the irrecoverability sentence is on screen`() {
-        setContent(SettingsUiState(isLoading = false))
+        page(SettingsPage.BACKUP, SettingsUiState(isLoading = false))
 
         compose.onNodeWithText(text(R.string.settings_backup_irrecoverable)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
     fun `without the consent the button is disabled and says to turn the consent on`() {
-        setContent(SettingsUiState(isLoading = false, backup = validForm()))
+        page(SettingsPage.BACKUP, SettingsUiState(isLoading = false, backup = validForm()))
 
         compose.onNodeWithText(text(R.string.settings_backup_create)).performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText(text(R.string.settings_backup_needs_consent)).performScrollTo().assertIsDisplayed()
@@ -80,7 +80,7 @@ class SettingsScreenTest {
 
     @Test
     fun `with everything in place the button is enabled and asks for a backup`() {
-        setContent(SettingsUiState(isLoading = false, consents = consented(), backup = validForm()))
+        page(SettingsPage.BACKUP, SettingsUiState(isLoading = false, consents = consented(), backup = validForm()))
 
         compose.onNodeWithText(text(R.string.settings_backup_create)).performScrollTo().assertIsEnabled().performClick()
 
@@ -89,7 +89,8 @@ class SettingsScreenTest {
 
     @Test
     fun `a short passphrase is named as the blocker`() {
-        setContent(
+        page(
+            SettingsPage.BACKUP,
             SettingsUiState(
                 isLoading = false,
                 consents = consented(),
@@ -103,7 +104,7 @@ class SettingsScreenTest {
 
     @Test
     fun `tapping the acknowledgement sentence ticks it`() {
-        setContent(SettingsUiState(isLoading = false, consents = consented()))
+        page(SettingsPage.BACKUP, SettingsUiState(isLoading = false, consents = consented()))
 
         compose.onNodeWithText(text(R.string.settings_backup_irrecoverable)).performScrollTo().performClick()
 
@@ -112,7 +113,8 @@ class SettingsScreenTest {
 
     @Test
     fun `a written backup says so and reminds the user the app keeps no passphrase`() {
-        setContent(
+        page(
+            SettingsPage.BACKUP,
             SettingsUiState(
                 isLoading = false,
                 consents = consented(),
@@ -125,7 +127,8 @@ class SettingsScreenTest {
 
     @Test
     fun `a failed write says nothing was saved`() {
-        setContent(
+        page(
+            SettingsPage.BACKUP,
             SettingsUiState(
                 isLoading = false,
                 consents = consented(),
@@ -138,7 +141,7 @@ class SettingsScreenTest {
 
     @Test
     fun `the backup consent carries its off-device label`() {
-        setContent(SettingsUiState(isLoading = false, consents = consented()))
+        page(SettingsPage.BACKUP, SettingsUiState(isLoading = false, consents = consented()))
 
         compose.onNodeWithText(text(R.string.consent_cloud_backup)).performScrollTo().assertIsDisplayed()
     }
@@ -148,7 +151,7 @@ class SettingsScreenTest {
     @Test
     fun `restore is offered without any consent, and asks the screen to open the picker`() {
         var picks = 0
-        setContent(SettingsUiState(isLoading = false), onPickBackup = { picks++ })
+        page(SettingsPage.BACKUP, SettingsUiState(isLoading = false), onPickBackup = { picks++ })
 
         compose.onNodeWithText(text(R.string.settings_restore_pick)).performScrollTo().assertIsEnabled().performClick()
 
@@ -157,7 +160,10 @@ class SettingsScreenTest {
 
     @Test
     fun `a picked backup says it will replace everything and waits for a passphrase`() {
-        setContent(SettingsUiState(isLoading = false, restore = RestoreUiState(status = RestoreStatus.Picked(BYTES))))
+        page(
+            SettingsPage.BACKUP,
+            SettingsUiState(isLoading = false, restore = RestoreUiState(status = RestoreStatus.Picked(BYTES))),
+        )
 
         compose.onNodeWithText(text(R.string.settings_restore_warning)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(text(R.string.settings_restore_confirm)).performScrollTo().assertIsNotEnabled()
@@ -165,7 +171,8 @@ class SettingsScreenTest {
 
     @Test
     fun `with a passphrase the replace button asks for the restore`() {
-        setContent(
+        page(
+            SettingsPage.BACKUP,
             SettingsUiState(
                 isLoading = false,
                 restore = RestoreUiState(passphraseText = PASSPHRASE, status = RestoreStatus.Picked(BYTES)),
@@ -181,7 +188,8 @@ class SettingsScreenTest {
 
     @Test
     fun `a wrong passphrase says so and keeps the form`() {
-        setContent(
+        page(
+            SettingsPage.BACKUP,
             SettingsUiState(
                 isLoading = false,
                 restore = RestoreUiState(status = RestoreStatus.Picked(BYTES, failure = "crypto")),
@@ -194,7 +202,8 @@ class SettingsScreenTest {
 
     @Test
     fun `a demo backup is explained rather than reported as a generic failure`() {
-        setContent(
+        page(
+            SettingsPage.BACKUP,
             SettingsUiState(
                 isLoading = false,
                 restore = RestoreUiState(status = RestoreStatus.Picked(BYTES, failure = "archive.profile")),
@@ -206,7 +215,10 @@ class SettingsScreenTest {
 
     @Test
     fun `a finished restore reports how many rows came back`() {
-        setContent(SettingsUiState(isLoading = false, restore = RestoreUiState(status = RestoreStatus.Restored(42))))
+        page(
+            SettingsPage.BACKUP,
+            SettingsUiState(isLoading = false, restore = RestoreUiState(status = RestoreStatus.Restored(42))),
+        )
 
         compose
             .onNodeWithText(compose.activity.resources.getQuantityString(R.plurals.settings_restore_done, 42, 42))
@@ -218,7 +230,7 @@ class SettingsScreenTest {
     fun `every language the app ships is offered, in its own script`() {
         // Issue 10.8: a list of endonyms is how someone finds their language *before* they can read
         // the language the app is currently in. A missing row is a language nobody can select.
-        setContent(SettingsUiState(isLoading = false))
+        page(SettingsPage.LANGUAGE, SettingsUiState(isLoading = false))
 
         LanguageSetting.entries.forEach { language ->
             compose.onNodeWithText(text(languageLabel(language))).performScrollTo().assertIsDisplayed()
@@ -227,7 +239,7 @@ class SettingsScreenTest {
 
     @Test
     fun `choosing a language raises the event, with the language chosen`() {
-        setContent(SettingsUiState(isLoading = false))
+        page(SettingsPage.LANGUAGE, SettingsUiState(isLoading = false))
 
         compose.onNodeWithText(text(R.string.settings_language_hindi)).performScrollTo().performClick()
 
@@ -236,31 +248,151 @@ class SettingsScreenTest {
 
     @Test
     fun `the language in use is the one shown as selected`() {
-        setContent(SettingsUiState(isLoading = false, language = LanguageSetting.TAMIL))
+        page(SettingsPage.LANGUAGE, SettingsUiState(isLoading = false, language = LanguageSetting.TAMIL))
 
         compose.onNodeWithText(text(R.string.settings_language_tamil)).performScrollTo().assertIsSelected()
         compose.onNodeWithText(text(R.string.settings_language_system)).performScrollTo().assertIsNotSelected()
     }
 
+    @Test
+    fun `the category editor opens from settings`() {
+        var opened = 0
+        list(SettingsUiState(isLoading = false), SettingsActions(onNavigateToCategories = { opened++ }))
+
+        compose.onNodeWithText(text(R.string.settings_categories)).performScrollTo().performClick()
+
+        assertEquals(1, opened)
+    }
+
+    // --- the list (2026-12-25) ---------------------------------------------------------------------
+
+    @Test
+    fun `every page opens from the list`() {
+        val opened = mutableListOf<SettingsPage>()
+        list(SettingsUiState(isLoading = false), SettingsActions(onOpenPage = { opened += it }))
+
+        SettingsPage.entries.forEach { compose.onNodeWithText(text(it.titleRes)).performScrollTo().performClick() }
+
+        assertEquals(SettingsPage.entries, opened)
+    }
+
+    @Test
+    fun `permissions, export and erase open their own screens`() {
+        val opened = mutableListOf<String>()
+        list(
+            SettingsUiState(isLoading = false),
+            SettingsActions(
+                onNavigateToConsents = { opened += "consents" },
+                onNavigateToDataExport = { opened += "export" },
+                onNavigateToErase = { opened += "erase" },
+            ),
+        )
+
+        listOf(R.string.settings_consents_title, R.string.settings_data_export, R.string.erase_title)
+            .forEach { compose.onNodeWithText(text(it)).performScrollTo().performClick() }
+
+        assertEquals(listOf("consents", "export", "erase"), opened)
+    }
+
+    @Test
+    fun `each row says what is set now, and never the amount`() {
+        list(
+            SettingsUiState(
+                isLoading = false,
+                appLockEnabled = true,
+                biometricEnabled = true,
+                monthlyIncomeText = "95000",
+                consents = consented(),
+            ),
+        )
+
+        val granted = compose.activity.getString(R.string.settings_consents_some_on, 1, offered())
+        listOf(text(R.string.settings_lock_value_fingerprint), text(R.string.settings_money_value_set), granted)
+            .forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
+        compose.onNodeWithText("95", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a new install reads off and not set yet`() {
+        list(SettingsUiState(isLoading = false))
+
+        listOf(R.string.settings_value_off, R.string.settings_consents_none_on, R.string.settings_money_value_unset)
+            .forEach { compose.onNodeWithText(text(it)).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test
+    fun `nothing is claimed before the settings are read`() {
+        list(SettingsUiState(isLoading = true))
+
+        listOf(R.string.settings_value_off, R.string.settings_consents_none_on, R.string.settings_money_value_unset)
+            .forEach { compose.onNodeWithText(text(it)).assertDoesNotExist() }
+    }
+
+    @Test
+    fun `a failed save is shown on the page and can be dismissed`() {
+        page(SettingsPage.MONTHLY_MONEY, SettingsUiState(isLoading = false, errorCode = "storage"))
+
+        compose.onNodeWithText(text(R.string.settings_error)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.settings_dismiss)).performClick()
+
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.DismissError), events)
+    }
+
+    @Test
+    fun `the backup permission can be given on the backup page, by its label`() {
+        page(SettingsPage.BACKUP, SettingsUiState(isLoading = false))
+
+        compose.onNodeWithText(text(R.string.consent_cloud_backup)).performScrollTo().performClick()
+
+        assertEquals(
+            listOf<SettingsEvent>(SettingsEvent.ConsentToggled(ConsentFeature.CLOUD_BACKUP, granted = true)),
+            events,
+        )
+    }
+
+    @Test
+    fun `the lock page offers the fingerprint only while the lock is on`() {
+        page(SettingsPage.APP_LOCK, SettingsUiState(isLoading = false, appLockEnabled = true))
+
+        compose.onNodeWithText(text(R.string.settings_pin)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.settings_biometric_toggle)).performClick()
+
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.BiometricToggled(enabled = true)), events)
+    }
+
+    @Test
+    fun `the money page saves what was typed`() {
+        page(SettingsPage.MONTHLY_MONEY, SettingsUiState(isLoading = false, monthlyIncomeText = "95000"))
+
+        compose.onNodeWithText("95,000").assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.settings_money_save)).performClick()
+
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.SaveMoneyPlan), events)
+    }
+
     // --- helpers ----------------------------------------------------------------------------------
 
-    private fun setContent(
+    /** Result: one setting's page on screen, recording events. */
+    private fun page(
+        page: SettingsPage,
         state: SettingsUiState,
         onPickBackup: () -> Unit = {},
-    ) {
-        compose.setContent {
-            CfoTheme {
-                SettingsContent(
-                    uiState = state,
-                    onEvent = { events += it },
-                    onDone = {},
-                    actions = SettingsActions(onPickBackup = onPickBackup),
-                )
-            }
-        }
+    ) = compose.setContent {
+        CfoTheme { SettingsPageContent(page, state, onEvent = { events += it }, onDone = {}, onPickBackup) }
+    }
+
+    /** Result: the settings list on screen, recording events. */
+    private fun list(
+        state: SettingsUiState,
+        actions: SettingsActions = SettingsActions(),
+    ) = compose.setContent {
+        CfoTheme { SettingsContent(state, onEvent = { events += it }, onDone = {}, actions = actions) }
     }
 
     private fun text(id: Int): String = compose.activity.getString(id)
+
+    /** Result: how many permissions this build shows. */
+    private fun offered(): Int = SettingsUiState(consents = consented()).shownConsents.size
 
     private fun consented() = ConsentFeature.entries.associateWith { it == ConsentFeature.CLOUD_BACKUP }
 

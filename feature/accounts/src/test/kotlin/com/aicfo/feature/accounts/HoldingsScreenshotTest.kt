@@ -169,6 +169,33 @@ class HoldingsScreenshotTest {
             ),
     )
 
+    /** A holding being typed (screen scan 2026-12-25: no editor had a picture). */
+    @Test
+    fun editing_light() {
+        paparazzi.snapshot { Screen(editing(), darkTheme = false) }
+    }
+
+    /** The same at 200% font. */
+    @Test
+    fun editing_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Screen(editing(), darkTheme = false) }
+    }
+
+    /** Result: the editor open on a holding with one purchase. Input: none. Output: [HoldingsUiState]. */
+    private fun editing(): HoldingsUiState =
+        HoldingsUiState(
+            accountId = "account:zerodha",
+            isLoading = false,
+            editor =
+                HoldingEditorState(
+                    name = "Parag Parikh Flexi Cap",
+                    unitPrice = "78.43",
+                    pricedOn = TODAY,
+                    lots = listOf(LotEditorState(day = "2025-08-24", units = "120", amount = "115000")),
+                ),
+        )
+
     /**
      * The screen under one theme.
      * Why:    no wrapper and no padding — `HoldingsContent` scrolls and pads itself (ADR-0066 §3).

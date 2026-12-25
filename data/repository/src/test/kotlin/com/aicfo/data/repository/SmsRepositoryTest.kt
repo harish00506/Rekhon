@@ -320,6 +320,26 @@ class SmsRepositoryTest {
         }
 
     @Test
+    fun `an undone dismissal waits for a decision again`() =
+        runTest {
+            reader.messages = listOf(debitAlert(id = 71L))
+            repository.scan()
+            val draft = repository.observePending().first().single()
+            repository.dismiss(draft.id)
+            val io = TestDispatchers(UnconfinedTestDispatcher())
+            val undo = RepositoryFactory.deletedItems(database, clock, io, activeProfileId)
+
+            assertEquals(Ok(Unit), undo.restore(DeletedItem(DeletedItemKind.SMS_DRAFT, draft.id)))
+
+            assertEquals(draft, repository.observePending().first().single())
+            // Undoing twice, or undoing a draft that is already waiting, changes nothing and says so.
+            assertEquals(
+                Err(AppError.NotFound),
+                undo.restore(DeletedItem(DeletedItemKind.SMS_DRAFT, draft.id)),
+            )
+        }
+
+    @Test
     fun `a dismissal survives a re-scan`() =
         runTest {
             reader.messages = listOf(debitAlert(id = 71L))

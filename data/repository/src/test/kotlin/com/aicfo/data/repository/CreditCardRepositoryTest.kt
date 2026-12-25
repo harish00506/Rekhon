@@ -137,6 +137,23 @@ class CreditCardRepositoryTest {
             assertEquals(0, status.live.ratioBps)
         }
 
+    /**
+     * Input:  a card whose balance changes, with no nightly job in between.
+     * Output: asserts the new figure at once. It came from a cached column that only the nightly job
+     *         refreshed, so the card went on showing what was owed the day before.
+     */
+    @Test
+    fun `what is owed is up to date without waiting for the nightly job`() =
+        runTest(dispatcher) {
+            cards.save(card()).expectOk()
+            val draft = AccountDraft("HDFC Card", AccountType.CREDIT_CARD, Money(-40_000_00L), "INR")
+
+            accounts.update(accountId, draft).expectOk()
+
+            val status = cards.observeCardStatuses().first().getValue(accountId)
+            assertEquals(Money(40_000_00L), status.live.used)
+        }
+
     // --- the claim ------------------------------------------------------------------------------
 
     /**

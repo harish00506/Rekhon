@@ -2,6 +2,8 @@ package com.aicfo.feature.transactions
 
 import androidx.compose.runtime.Immutable
 import com.aicfo.core.model.Category
+import com.aicfo.core.model.Money
+import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.Transaction
 import com.aicfo.core.model.TransactionType
 
@@ -16,13 +18,15 @@ import com.aicfo.core.model.TransactionType
  * Result: rendered by `EditTransactionSheet`; `null` [transaction] means the sheet is closed.
  * Changelog: 2026-12-20 — Created.
  *            2026-12-20 — [plan] and [planEditable] (recharge plans).
+ *            2026-12-25 — [amountText] and [bookedOn].
  *
  * Input:  [transaction] — the tapped row, or `null` when closed; [name] — as typed;
  *         [categoryId] — the chosen category, or `null` for none; [type] — `EXPENSE` or `INCOME`,
  *         or `null` when the row's type cannot be edited; [categories] — the pickable list;
  *         [sameNameCount] — live rows sharing the payee name, including this one, or `null` until
  *         counted; [saving] — a save is in flight; [errorCode] — `AppError.code` of a failed save;
- *         [plan] — the recharge plan as typed, `""` for none (schema 35).
+ *         [plan] — the recharge plan as typed, `""` for none (schema 35);
+ *         [amountText] — the amount as typed, without a sign; [bookedOn] — the ISO day.
  * Output: an immutable value.
  */
 @Immutable
@@ -36,12 +40,21 @@ data class EditTransactionUiState(
     val saving: Boolean = false,
     val errorCode: String? = null,
     val plan: String = "",
+    val amountText: String = "",
+    val bookedOn: String = "",
 ) {
+    /** The typed amount, or `null` when it is not an exact amount above zero (MNY-001). */
+    val amount: Money? get() = MoneyFormatter.parse(amountText)?.takeIf { it > Money.ZERO }
+
+    /** Whether the name can be saved: a row that never had a payee may stay without one. */
+    val hasUsableName: Boolean get() = name.isNotBlank() || transaction?.merchant.isNullOrBlank()
+
     /** Whether the plan field is shown: a transfer leg is not a recharge. */
     val planEditable: Boolean get() = transaction != null && transaction.transferId == null
 
-    /** Whether the Save button is live: a name to save and no save already running. */
-    val canSave: Boolean get() = name.isNotBlank() && !saving
+    /** Whether the Save button is live: a usable name and amount, and no save already running. */
+    val canSave: Boolean
+        get() = transaction != null && hasUsableName && (!typeEditable || amount != null) && !saving
 
     /** Whether the type row is shown: a transfer leg or a split parent keeps its type. */
     val typeEditable: Boolean get() = type != null
@@ -68,6 +81,12 @@ sealed interface EditTransactionEvent {
 
     /** The recharge plan field changed to [plan]. */
     data class PlanChanged(val plan: String) : EditTransactionEvent
+
+    /** The amount field changed to [text]. */
+    data class AmountChanged(val text: String) : EditTransactionEvent
+
+    /** A day was picked; [isoDate] is ISO `yyyy-MM-dd`. */
+    data class DateChanged(val isoDate: String) : EditTransactionEvent
 
     /** The Expense / Income choice changed. */
     data class TypePicked(val type: TransactionType) : EditTransactionEvent

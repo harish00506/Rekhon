@@ -10,6 +10,9 @@
     <string name="chat_input_label">कुछ पूछें</string>
     <string name="chat_send">पूछें</string>
     <string name="chat_clear">यह बातचीत भुला दें</string>
+    <string name="chat_forgotten">बातचीत मिटा दी गई।</string>
+    <string name="chat_undo">वापस लें</string>
+    <string name="chat_undo_failed">वापस नहीं रखी जा सकी। फिर कोशिश करें।</string>
     <string name="chat_empty">अभी कुछ नहीं पूछा गया। इनमें से कोई आज़माएँ।</string>
     <string name="chat_you">आपने पूछा</string>
     <string name="chat_refusal_out_of_scope">इसमें मैं मदद नहीं कर सकता — शेयर की सलाह, टैक्स फाइलिंग या कानूनी सलाह नहीं। जो मैं कर सकता हूँ, वह यह है।</string>
@@ -17,7 +20,7 @@
     <string name="chat_refusal_needs_price">कीमत भी बताइए, जैसे: Can I afford a phone for 45000?</string>
     <string name="chat_refusal_no_data">ईमानदारी से जवाब देने लायक अभी इतना दर्ज नहीं है।</string>
     <string name="chat_refusal_no_model">सहायक अभी उपलब्ध नहीं है, इसलिए अंदाज़ा लगाने से बेहतर है कि मैं कुछ न कहूँ।</string>
-    <string name="chat_refusal_guardrail">जवाब तैयार था, पर उसमें एक ऐसा आँकड़ा था जिसे मैं किसी इंजन तक नहीं जोड़ पाया — इसलिए मैंने उसे नहीं दिखाया।</string>
+    <string name="chat_refusal_guardrail">जवाब तैयार था, पर उसमें एक ऐसा आँकड़ा था जिसे मैं जाँच नहीं पाया, इसलिए मैंने उसे नहीं दिखाया।</string>
     <string name="chat_chip_spend">मेरा पैसा कहाँ गया?</string>
     <string name="chat_chip_balance">मेरा बैलेंस कितना है?</string>
     <string name="chat_chip_forecast">क्या 90 दिनों में पैसा खत्म हो जाएगा?</string>
@@ -33,10 +36,10 @@
     <string name="chat_worded_by_phone_model">इस फ़ोन के AI ने लिखा</string>
     <string name="chat_worded_by_sarvam">Sarvam ने लिखा</string>
     <string name="chat_evidence">ऐप ने निकाला: %1$s</string>
-    <string name="chat_evidence_checked">%1$s के विरुद्ध जाँचा गया</string>
+    <string name="chat_evidence_checked">ऐप ने जाँचा: %1$s</string>
     <plurals name="chat_figures">
-        <item quantity="one">%d इंजन आँकड़ा</item>
-        <item quantity="other">%d इंजन आँकड़े</item>
+        <item quantity="one">%d आँकड़ा</item>
+        <item quantity="other">%d आँकड़े</item>
     </plurals>
     <string name="chat_nothing_moved">सहायक पढ़ता और समझाता है। यह कभी पैसा नहीं भेजता।</string>
     <string name="chat_back">वापस</string>

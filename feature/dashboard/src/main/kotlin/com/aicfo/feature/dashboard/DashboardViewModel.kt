@@ -3,6 +3,7 @@ package com.aicfo.feature.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.fold
 import com.aicfo.core.common.toAppError
@@ -262,16 +263,19 @@ class DashboardViewModel
 
         /**
          * Records the user's verdict on a card (FR-AI-001's dismiss / snooze).
-         * Result: the card leaves the feed for the rulebook's window. Input: [id]; [snooze] — "later"
-         *         rather than "dismissed". Output: none (launches a job).
+         * Result: the card leaves the feed for the rulebook's window; a refused write shows the error
+         *         banner, or the tap would look ignored. Input: [id]; [snooze] — "later" rather than
+         *         "dismissed". Output: none (launches a job).
          * Changelog: 2026-09-20 — Created for issue 9.5.
+         *            2026-12-24 — A failure is reported.
          */
         private fun onInsightVerdict(
             id: String,
             snooze: Boolean,
         ) {
             viewModelScope.launch {
-                if (snooze) insightRepository.snooze(id) else insightRepository.dismiss(id)
+                val outcome = if (snooze) insightRepository.snooze(id) else insightRepository.dismiss(id)
+                if (outcome is Err) _uiState.update { it.copy(errorCode = outcome.error.code) }
             }
         }
 

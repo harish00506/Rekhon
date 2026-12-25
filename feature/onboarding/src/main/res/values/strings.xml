@@ -18,7 +18,7 @@
     <string name="onboarding_finish">Finish</string>
     <string name="onboarding_skip">Skip for now</string>
     <string name="onboarding_saving">Saving your setup…</string>
-    <string name="onboarding_error">We could not save your setup. Please try again.</string>
+    <string name="onboarding_error">Your setup could not be saved. Please try again.</string>
     <string name="onboarding_error_dismiss">Dismiss</string>
 
     <!-- Step 1 — welcome and the privacy pledge (FR-ONB-001) -->
@@ -66,14 +66,17 @@
     <string name="onboarding_account_title">Your first account</string>
     <string name="onboarding_account_body">Add the account you use most. You can add the rest later.</string>
     <string name="onboarding_account_name_label">Account name</string>
-    <string name="onboarding_account_balance_label">Opening balance (optional)</string>
-    <string name="onboarding_account_balance_help">What it holds right now. For a credit card, enter
-        what you owe as a negative amount.</string>
+    <string name="onboarding_account_balance_label">Current balance (optional)</string>
+    <string name="onboarding_account_owed_label">How much do you owe? (optional)</string>
+    <string name="onboarding_account_balance_help">What it holds now, or on the date you choose. Anything dated before that day is already counted. Anything dated that day or later changes the balance.</string>
+    <string name="onboarding_account_balance_date">Balance as of</string>
+    <string name="onboarding_account_name_missing">Name the account to save this balance</string>
+    <string name="onboarding_account_balance_unreadable">Enter an amount like 1250.50</string>
+    <string name="onboarding_account_owed_help">What is still to pay on the card now, or on the date you choose. Anything dated before that day is already counted. Anything dated that day or later changes it.</string>
     <string name="onboarding_account_type_bank">Bank account</string>
     <string name="onboarding_account_type_cash">Cash</string>
     <string name="onboarding_account_type_credit_card">Credit card</string>
     <string name="onboarding_account_type_investment">Investment</string>
-    <string name="onboarding_quick_setup_amount_hint">₹</string>
 
     <!-- The derived plan (issue 2.3, FR-ONB-002). Every line names the rule behind it (P-02). -->
     <string name="onboarding_quick_setup_summary_title">What we\'ll set up</string>

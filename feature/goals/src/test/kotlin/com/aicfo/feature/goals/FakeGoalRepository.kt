@@ -66,7 +66,11 @@ internal class FakeGoalRepository(
         return Ok(rowId)
     }
 
+    /** When non-null, a delete is refused with this and nothing is removed (ADR-0091). */
+    var failDeleteWith: AppError? = null
+
     override suspend fun delete(id: String): Result<Unit, AppError> {
+        failDeleteWith?.let { return Err(it) }
         stored.value = stored.value.filterNot { it.first == id }
         return Ok(Unit)
     }

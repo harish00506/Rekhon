@@ -39,7 +39,7 @@ import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
  * The ink hero: how full the cushion is, against what target (Rekhon design, 19 Emergency Fund).
  * Why:    the design leads with a ring and the amount set aside. Both figures are the engine's —
  *         `fundedRatioBps` and `liquidFunds` — so nothing here is computed (P-03); the ring's fill
- *         and the "% ready" words come from the same basis points.
+ *         and the "% ready" figure come from the same basis points.
  * Result: the hero. Input: [plan]. Output: the composition.
  * Changelog: 2026-11-25 — Created.
  *            2026-12-03 — UI audit: the target line is sentence case, and hidden while the fund
@@ -62,7 +62,9 @@ internal fun FundHero(plan: EmergencyFundPlan) {
                 track = onInk.copy(alpha = RING_TRACK_ALPHA),
                 fill = accent,
             ) {
+                // Two lines, so the word cannot push the figure into the ring at a large font.
                 Text(text = stringResource(R.string.emf_ready_pct, pct), style = MaterialTheme.typography.titleLarge)
+                Text(text = stringResource(R.string.emf_ready), style = MaterialTheme.typography.labelMedium)
             }
             // Not for a fund that cannot be sized: "Target ₹0.00" would tell someone with nothing
             // saved that they are done. The uppercase styling hid this line from the test that

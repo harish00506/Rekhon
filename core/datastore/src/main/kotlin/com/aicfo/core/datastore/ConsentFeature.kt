@@ -51,6 +51,26 @@ enum class ConsentFeature(
     CLOUD_BACKUP("cloud_backup"),
     ;
 
+    /**
+     * Whether turning this on lets the app talk to something outside this phone.
+     * Why:    the lock screen says "Everything stays on this phone", which is only true while none
+     *         of these is granted. SMS reading is the one feature that never leaves (P-01).
+     * Result: `false` for on-device features. Input: none. Output: [Boolean].
+     * Changelog: 2026-12-24 — Created.
+     */
+    val reachesOutside: Boolean get() = this != SMS_PARSING
+
+    /**
+     * Whether this build can actually use the permission.
+     * Why:    Account Aggregator has no working connection yet (ADR-0074), and asking someone to
+     *         allow a feature that does nothing spends trust for nothing (screen review 2026-12-24).
+     *         Screens offer only what works; one already granted is still shown, so that it can be
+     *         withdrawn (P-01).
+     * Result: `false` only for a feature not finished. Input: none. Output: [Boolean].
+     * Changelog: 2026-12-24 — Created.
+     */
+    val isOffered: Boolean get() = this != ACCOUNT_AGGREGATOR
+
     companion object {
         /**
          * Resolves a stored id back to a feature.

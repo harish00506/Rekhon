@@ -3,6 +3,7 @@ package com.aicfo.feature.transactions
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.data.repository.SmsDraft
 import com.aicfo.domain.engines.sms.SmsDirection
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +36,7 @@ import java.time.LocalDate
 class SmsAddAllTest {
     private val sms = FakeSmsRepository()
     private val accounts = FakeAccountRepository()
+    private val recentDeletes = RepositoryFactory.recentDeletes()
 
     @Before
     fun setUp() {
@@ -53,7 +55,7 @@ class SmsAddAllTest {
     fun `add all asks before it writes`() =
         runTest {
             sms.setDrafts(draft("d1"))
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
 
             viewModel.onEvent(SmsDraftsEvent.AddAllRequested)
 
@@ -66,7 +68,7 @@ class SmsAddAllTest {
     fun `cancelling writes nothing`() =
         runTest {
             sms.setDrafts(draft("d1"))
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
             viewModel.onEvent(SmsDraftsEvent.AddAllRequested)
 
             viewModel.onEvent(SmsDraftsEvent.AddAllCancelled)
@@ -86,7 +88,7 @@ class SmsAddAllTest {
                 draft("dup", amount = Money(99_900L)),
                 draft("clear2", amount = Money(30_000L), direction = SmsDirection.CREDIT),
             )
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
 
             viewModel.onEvent(SmsDraftsEvent.AddAllRequested)
             viewModel.onEvent(SmsDraftsEvent.AddAllConfirmed)
@@ -109,7 +111,7 @@ class SmsAddAllTest {
                 draft("old", day = 2),
                 draft("mid", day = 11),
             )
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
 
             viewModel.onEvent(SmsDraftsEvent.AddAllRequested)
             viewModel.onEvent(SmsDraftsEvent.AddAllConfirmed)
@@ -123,7 +125,7 @@ class SmsAddAllTest {
     fun `two equal payments on one day are both added`() =
         runTest {
             sms.setDrafts(draft("tea1", amount = Money(2_000L)), draft("tea2", amount = Money(2_000L)))
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
 
             viewModel.onEvent(SmsDraftsEvent.AddAllRequested)
             viewModel.onEvent(SmsDraftsEvent.AddAllConfirmed)
@@ -137,7 +139,7 @@ class SmsAddAllTest {
     fun `the user's edits are what is saved`() =
         runTest {
             sms.setDrafts(draft("d1", amount = Money(12_000L)))
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
             viewModel.onEvent(SmsDraftsEvent.AmountEdited("d1", "150"))
             viewModel.onEvent(SmsDraftsEvent.MerchantEdited("d1", "Tea stall"))
 
@@ -155,7 +157,7 @@ class SmsAddAllTest {
         runTest {
             sms.acceptFails = true
             sms.setDrafts(draft("d1"))
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
 
             viewModel.onEvent(SmsDraftsEvent.AddAllRequested)
             viewModel.onEvent(SmsDraftsEvent.AddAllConfirmed)
@@ -173,7 +175,7 @@ class SmsAddAllTest {
     fun `opening the screen scans once even with drafts waiting`() =
         runTest {
             sms.setDrafts(draft("old"))
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
 
             assertEquals(1, sms.scanCount)
             viewModel.onEvent(SmsDraftsEvent.AccountSelected(ACCOUNT.id))
@@ -185,7 +187,7 @@ class SmsAddAllTest {
     fun `nothing eligible means no add all`() =
         runTest {
             sms.setDrafts(draft("flagged", isLowConfidence = true))
-            val viewModel = SmsDraftsViewModel(sms, accounts)
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
 
             viewModel.onEvent(SmsDraftsEvent.AddAllRequested)
 

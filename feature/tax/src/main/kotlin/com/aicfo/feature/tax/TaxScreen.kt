@@ -5,19 +5,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoFootnote
@@ -86,13 +84,11 @@ private fun TaxForm(
             Text(stringResource(R.string.tax_form_label), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.tax_form_hint), style = MaterialTheme.typography.bodySmall)
             TaxField.entries.forEach { field ->
-                OutlinedTextField(
+                CfoAmountField(
                     value = uiState.valueOf(field),
+                    label = stringResource(TaxLabels.field(field)),
                     onValueChange = { onEvent(TaxEvent.FieldChanged(field, it)) },
-                    label = { Text(stringResource(TaxLabels.field(field))) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth(),
+                    wholeRupees = true,
                 )
             }
             CfoButton(

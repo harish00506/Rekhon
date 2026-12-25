@@ -2,13 +2,11 @@ package com.aicfo.feature.accounts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -30,14 +28,29 @@ import com.aicfo.domain.engines.card.CardStatus
 import com.aicfo.domain.engines.loan.AmortisationRow
 
 /**
+ * An account's balance, red only when an account that should hold money is overdrawn.
+ * Why:    a card or a loan is below zero by nature; red there marked every loan as a fault.
+ * Result: the figure under the account's name. Input: [account]. Output: the composition.
+ * Changelog: 2026-12-25 — Split out of [AccountRow] (detekt); a liability is no longer red.
+ */
+@Composable
+private fun AccountBalance(account: Account) {
+    CfoAmountText(
+        amount = account.balance,
+        showSign = false,
+        color = if (account.isOverdrawn) CfoTheme.extendedColors.negative else null,
+    )
+}
+
+/**
  * One account in the list.
- * Why:    the balance shown is the **derived** one (DB-001), and the opening balance is relegated to
- *         the supporting line — those are two different facts and a row that showed only one would
- *         make the other unverifiable (P-02).
+ * Why:    the balance shown is the **derived** one (DB-001); the opening balance it starts from is in
+ *         the editor.
  * Result: a row with its balance and a ⋮ menu of actions.
  * Input:  [account]; [figures]; [actions]; [onEvent]. Output: the composition.
  * Changelog: 2026-07-28 — Created for issue 2.5.
  *            2026-12-04 — Actions in a ⋮ menu; Holdings stays a button.
+ *            2026-12-25 — The balance sits under the name.
  */
 @Composable
 internal fun AccountRow(
@@ -53,75 +66,107 @@ internal fun AccountRow(
                 supporting = account.rowSupporting(),
                 // Rekhon redesign (ADR-0083): the account kind's icon tile.
                 leadingIcon = account.type.icon(),
-                trailing = { AccountRowTrailing(account = account, actions = actions, onEvent = onEvent) },
+                trailing = { AccountBalance(account) },
+                // Beside the name, the balance and the ⋮ left it a third of the row, and
+                // "ICICI Amazon Pay" took three lines.
+                trailingBelow = true,
+                menu = { AccountMenu(account = account, actions = actions, onEvent = onEvent) },
             )
-            // Issue 6.1: only a credit card has a limit to be a share of.
-            if (account.type == AccountType.CREDIT_CARD) {
-                CardUtilisation(figures.card)
-            }
-            // Issue 6.2: only a loan has an instalment to split.
-            if (account.type == AccountType.LOAN) {
-                NextInstalment(figures.instalment)
-            }
-            // Issue 6.3: only these three hold instruments with a value and a return.
-            if (account.type in INVESTABLE_TYPES) {
-                InvestmentSummary(figures.holdings)
-            }
-            // Issue 6.3: Holdings is navigation, not an action on the row, so it stays a button.
-            if (account.type in INVESTABLE_TYPES) {
-                CfoSecondaryButton(
-                    text = stringResource(R.string.accounts_investments_open),
-                    onClick = { actions.onOpenHoldings(account.id) },
-                )
-            }
+            AccountDetails(account = account, figures = figures, actions = actions)
         }
     }
 }
 
 /**
- * The balance and the row's ⋮ menu: Edit, Reconcile, Close or Reopen, Delete.
+ * What only some kinds of account show under their row.
+ * Why:    split from [AccountRow], which was choosing between kinds as well as drawing the row
+ *         (Sonar S3776).
+ * Result: a card's limit, a loan's next instalment, an investment's value, or nothing.
+ * Input:  [account]; [figures]; [actions]. Output: the composition.
+ * Changelog: 2026-12-25 — Split out of [AccountRow].
+ */
+@Composable
+private fun AccountDetails(
+    account: Account,
+    figures: AccountFigures,
+    actions: AccountsActions,
+) {
+    when (account.type) {
+        // Issue 6.1: only a credit card has a limit to be a share of.
+        AccountType.CREDIT_CARD ->
+            CardUtilisation(figures.card, onAddTerms = { actions.onEditAccount(account.id) })
+        // Issue 6.2: only a loan has an instalment to split.
+        AccountType.LOAN ->
+            NextInstalment(figures.instalment, onAddTerms = { actions.onEditAccount(account.id) })
+        // Issue 6.3: only these three hold instruments with a value and a return.
+        in INVESTABLE_TYPES -> {
+            InvestmentSummary(figures.holdings)
+            HoldingsButton(isEmpty = figures.holdings.isNullOrEmpty(), onClick = { actions.onOpenHoldings(account.id) })
+        }
+        else -> Unit
+    }
+}
+
+/**
+ * The way to an investment account's holdings.
+ * Why:    navigation, not an action on the row, so it stays a button rather than a menu item.
+ * Result: a button worded for adding or for seeing. Input: [isEmpty]; [onClick]. Output: none.
+ * Changelog: 2026-12-25 — Split out of [AccountRow].
+ */
+@Composable
+private fun HoldingsButton(
+    isEmpty: Boolean,
+    onClick: () -> Unit,
+) {
+    val label = if (isEmpty) R.string.accounts_investments_none else R.string.accounts_investments_open
+    CfoSecondaryButton(text = stringResource(label), onClick = onClick)
+}
+
+/**
+ * The row's ⋮ menu: Edit, Correct balance, Close or Reopen, Delete.
  * Why:    four full-width buttons on every account, Delete as large as Edit, made the list a wall of
  *         buttons (screen review 2026-12-04; Von Restorff, Hick). Transactions and Categories already
  *         keep row actions in a ⋮ menu. The balance loses its "+": an account holds money, it did
- *         not just receive it (Cognitive Bias). A liability keeps its minus and its red.
- * Result: the balance, then the menu. Input: [account]; [actions]; [onEvent]. Output: none.
+ *         not just receive it (Cognitive Bias). A liability keeps its minus.
+ * Result: the menu. Input: [account]; [actions]; [onEvent]. Output: none.
  * Changelog: 2026-08-24 — Created as `AccountRowActions` for issue 6.3.
  *            2026-12-04 — The buttons moved into a ⋮ menu beside the balance.
+ *            2026-12-25 — The menu alone; the balance is the row's trailing slot.
  */
 @Composable
-private fun AccountRowTrailing(
+private fun AccountMenu(
     account: Account,
     actions: AccountsActions,
     onEvent: (AccountsEvent) -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        CfoAmountText(
-            amount = account.balance,
-            showSign = false,
-            color = if (account.balance < Money.ZERO) CfoTheme.extendedColors.negative else null,
-        )
-        CfoOverflowMenu(
-            items =
-                listOf(
-                    CfoMenuItem(
-                        stringResource(R.string.account_editor_title_edit),
-                    ) { actions.onEditAccount(account.id) },
-                    // Offered on a closed account too: recording its final statement balance is
-                    // exactly when a user reaches for this (FR-ACC-006 with FR-ACC-007).
-                    CfoMenuItem(stringResource(R.string.accounts_reconcile)) {
-                        onEvent(AccountsEvent.OpenReconcile(account.id))
-                    },
-                    CfoMenuItem(
-                        stringResource(
-                            if (account.isArchived) R.string.accounts_unarchive else R.string.accounts_archive,
-                        ),
-                    ) { onEvent(AccountsEvent.SetArchived(account.id, !account.isArchived)) },
-                    CfoMenuItem(stringResource(R.string.accounts_delete)) { onEvent(AccountsEvent.Delete(account.id)) },
-                ),
-            contentDescription = stringResource(R.string.accounts_more, account.name),
-        )
-    }
+    CfoOverflowMenu(
+        items =
+            listOf(
+                CfoMenuItem(
+                    stringResource(R.string.account_editor_title_edit),
+                ) { actions.onEditAccount(account.id) },
+                // Offered on a closed account too: recording its final statement balance is
+                // exactly when a user reaches for this (FR-ACC-006 with FR-ACC-007).
+                CfoMenuItem(stringResource(R.string.accounts_reconcile)) {
+                    onEvent(AccountsEvent.OpenReconcile(account.id))
+                },
+                CfoMenuItem(
+                    stringResource(
+                        if (account.isArchived) R.string.accounts_unarchive else R.string.accounts_archive,
+                    ),
+                ) { onEvent(AccountsEvent.SetArchived(account.id, !account.isArchived)) },
+                CfoMenuItem(stringResource(R.string.accounts_delete)) { onEvent(AccountsEvent.Delete(account.id)) },
+            ),
+        contentDescription = stringResource(R.string.accounts_more, account.name),
+    )
 }
+
+/**
+ * Whether an account that should hold money is below zero.
+ * Result: `true` for an overdrawn asset; never for a card or a loan. Input: the receiver.
+ * Output: [Boolean]. Changelog: 2026-12-25 — Created.
+ */
+internal val Account.isOverdrawn: Boolean get() = !type.isLiability && balance < Money.ZERO
 
 /** Result: the row's title — the name, marked when closed (FR-ACC-007). Output: a [String]. */
 @Composable
@@ -133,19 +178,16 @@ private fun Account.rowTitle(): String =
     }
 
 /**
- * Result: the row's second line — the type, the institution when there is one, and what the account
- *         opened with. Output: a [String].
+ * Result: the row's second line — the type, and the institution when there is one. Output: a [String].
+ * Changelog: 2026-12-24 — No opening balance: a second amount beside the balance read as another
+ *            figure to act on. It stays in the editor (screen review).
  */
 @Composable
-private fun Account.rowSupporting(): String {
-    val typeLabel = stringResource(AccountLabels.typeLabel(type))
-    val opened = maskedAmount(openingBalance)
-    return if (institution.isNullOrBlank()) {
-        "$typeLabel, ${stringResource(R.string.accounts_row_supporting_no_institution, opened)}"
-    } else {
-        "$typeLabel, ${stringResource(R.string.accounts_row_supporting, institution!!, opened)}"
-    }
-}
+private fun Account.rowSupporting(): String =
+    listOfNotNull(
+        stringResource(AccountLabels.typeLabel(type)),
+        institution?.takeIf { it.isNotBlank() },
+    ).joinToString(", ")
 
 /**
  * How much of a card's limit is in use, on its row (issue 6.1; FR-ACC-002, P-02).
@@ -161,18 +203,19 @@ private fun Account.rowSupporting(): String {
  *         nothing about how much money is involved.
  * Result: a labelled bar, or a prompt when the card has no terms yet — never a 0% bar, which would
  *         tell a user with a balance that they are using none of their limit (P-03).
- * Input:  [card] — the computed status, or `null` when the terms have not been entered.
+ * Input:  [card] — the computed status, or `null` when the terms have not been entered;
+ *         [onAddTerms] — opens the form the prompt describes.
  * Output: the composition.
  * Changelog: 2026-08-17 — Created for issue 6.1.
  */
 @Composable
-private fun CardUtilisation(card: CardStatus?) {
+private fun CardUtilisation(
+    card: CardStatus?,
+    onAddTerms: () -> Unit,
+) {
     val ratioBps = card?.live?.ratioBps
     if (card == null || ratioBps == null) {
-        Text(
-            text = stringResource(R.string.accounts_card_no_terms),
-            style = MaterialTheme.typography.bodySmall,
-        )
+        CfoSecondaryButton(text = stringResource(R.string.accounts_card_no_terms), onClick = onAddTerms)
         return
     }
 
@@ -222,16 +265,16 @@ private fun CardUtilisation(card: CardStatus?) {
  * Result: two lines — the instalment with its date, then the split — or a prompt when the loan has
  *         no terms yet or is repaid. **Never a ₹0 EMI**, which would tell a borrower with twenty
  *         years left that they owe nothing this month (P-03).
- * Input:  [instalment] — the next row due, or `null`. Output: the composition.
+ * Input:  [instalment] — the next row due, or `null`; [onAddTerms] — opens the form. Output: the composition.
  * Changelog: 2026-08-20 — Created for issue 6.2.
  */
 @Composable
-private fun NextInstalment(instalment: AmortisationRow?) {
+private fun NextInstalment(
+    instalment: AmortisationRow?,
+    onAddTerms: () -> Unit,
+) {
     if (instalment == null) {
-        Text(
-            text = stringResource(R.string.accounts_loan_no_terms),
-            style = MaterialTheme.typography.bodySmall,
-        )
+        CfoSecondaryButton(text = stringResource(R.string.accounts_loan_no_terms), onClick = onAddTerms)
         return
     }
 

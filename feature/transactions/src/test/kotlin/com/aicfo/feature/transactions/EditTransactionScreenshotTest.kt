@@ -87,6 +87,8 @@ class EditTransactionScreenshotTest {
                     ),
                 sameNameCount = 4,
                 plan = "Unlimited 28d",
+                amountText = "199",
+                bookedOn = "2026-11-25",
             )
     }
 }

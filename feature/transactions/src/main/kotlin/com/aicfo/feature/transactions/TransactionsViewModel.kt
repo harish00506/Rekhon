@@ -17,13 +17,15 @@ import com.aicfo.core.model.Money
 import com.aicfo.core.model.Transaction
 import com.aicfo.core.model.TransactionType
 import com.aicfo.data.repository.AccountRepository
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
 import com.aicfo.data.repository.FilteredTransaction
 import com.aicfo.data.repository.ReceiptRepository
+import com.aicfo.data.repository.RecentDeletes
 import com.aicfo.data.repository.RecurringRepository
 import com.aicfo.data.repository.TransactionFilter
 import com.aicfo.data.repository.TransactionRepository
 import com.aicfo.domain.engines.nature.NatureVerdict
-import com.aicfo.domain.engines.recurring.RecurringSeries
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -68,6 +70,7 @@ class TransactionsViewModel
         private val recurring: RecurringRepository,
         private val receipts: ReceiptRepository,
         accounts: AccountRepository,
+        private val recentDeletes: RecentDeletes,
     ) : ViewModel() {
         // Issue 3.4 note for the reader: this class has no `Clock`, on purpose. "Is this row
         // scheduled?" is answered by which flow it arrived on, and the repository — which has the
@@ -375,14 +378,22 @@ class TransactionsViewModel
          *         same write with a different flag, so both go through [decide] — what must not
          *         differ between them is the merchant name recorded, which is the only thing
          *         stopping the proposal coming back.
-         * Result: the decision is stored and the card leaves the list.
+         * Result: the decision is stored and the card leaves the list; a rejection offers Undo.
          * Input:  [event]. Output: none.
          * Changelog: 2026-08-05 — Created for issue 3.7.
+         *            2026-12-24 — A rejection can be undone (ADR-0091).
          */
         private fun applyRecurring(event: RecurringEvent) {
             when (event) {
-                is RecurringEvent.Confirm -> decide(event.series) { recurring.confirm(it) }
-                is RecurringEvent.Dismiss -> decide(event.series) { recurring.dismiss(it) }
+                is RecurringEvent.Confirm -> decide { recurring.confirm(event.series) }
+                is RecurringEvent.Dismiss ->
+                    decide {
+                        recurring.dismiss(event.series).also { stored ->
+                            if (stored is Ok) {
+                                recentDeletes.announce(DeletedItem(DeletedItemKind.RECURRING_SUGGESTION, stored.value))
+                            }
+                        }
+                    }
             }
         }
 
@@ -394,15 +405,12 @@ class TransactionsViewModel
          *         so the card leaves because the decision is stored, not because the screen hid it.
          * Result: `Err` surfaces as an `errorCode` and the card stays, which is the honest outcome —
          *         the user's answer was not recorded, so they should be able to give it again.
-         * Input:  [series] — the proposal; [write] — confirm or dismiss. Output: none.
+         * Input:  [write] — confirm or dismiss. Output: none.
          * Changelog: 2026-08-05 — Created for issue 3.7.
          */
-        private fun decide(
-            series: RecurringSeries,
-            write: suspend (RecurringSeries) -> Result<Unit, AppError>,
-        ) {
+        private fun decide(write: suspend () -> Result<*, AppError>) {
             viewModelScope.launch {
-                val outcome = write(series)
+                val outcome = write()
                 if (outcome is Err) _uiState.update { it.copy(errorCode = outcome.error.code) }
             }
         }
@@ -448,30 +456,43 @@ class TransactionsViewModel
         /**
          * Deletes the selection and arms the undo snackbar (issue 3.6; FR-TXN-008).
          * Why:    not routed through [runBulk], because this is the one bulk write whose *result* is
-         *         needed afterwards: the repository returns the ids it actually removed, which for a
-         *         transfer is more than was selected, and undo has to restore exactly those.
+         *         needed afterwards (see [deleteAndArmUndo]).
          * Result: the rows leave every read; `undo` holds what can bring them back.
          * Input:  none — reads the selection. Output: none (launches on `viewModelScope`).
          * Changelog: 2026-08-04 — Created for issue 3.6 (FR-TXN-008).
+         *            2026-12-24 — The write moved to [deleteAndArmUndo], shared with a single row.
          */
         private fun deleteSelection() {
             val ids = selectionFlow.value.toList()
             if (ids.isEmpty() || _uiState.value.isBulkRunning) return
             viewModelScope.launch {
                 _uiState.update { it.copy(isBulkRunning = true) }
-                when (val outcome = repository.deleteAll(ids)) {
-                    is Ok -> {
-                        setSelection(emptySet())
-                        _uiState.update {
-                            it.copy(undo = UndoBatch(ids = outcome.value, selectedCount = ids.size))
-                        }
-                    }
-
-                    is Err -> _uiState.update { it.copy(errorCode = outcome.error.code) }
-                }
+                if (deleteAndArmUndo(ids)) setSelection(emptySet())
                 _uiState.update { it.copy(isBulkRunning = false) }
             }
         }
+
+        /**
+         * Deletes rows and offers to put them back.
+         * Why:    one path for a row's own bin and for a selection, so neither can lose its Undo. The
+         *         repository returns the ids it actually removed, which for a transfer is more than
+         *         was asked for (FR-TXN-003), and undo has to restore exactly those.
+         * Result: `true` with `undo` armed, or `false` with `errorCode` set and the rows still there.
+         * Input:  [ids] — what the user picked. Output: [Boolean].
+         * Changelog: 2026-12-24 — Extracted from [deleteSelection] for the screen review.
+         */
+        private suspend fun deleteAndArmUndo(ids: List<String>): Boolean =
+            when (val outcome = repository.deleteAll(ids)) {
+                is Ok -> {
+                    _uiState.update { it.copy(undo = UndoBatch(ids = outcome.value, selectedCount = ids.size)) }
+                    true
+                }
+
+                is Err -> {
+                    _uiState.update { it.copy(errorCode = outcome.error.code) }
+                    false
+                }
+            }
 
         /**
          * Puts back what the last bulk delete removed (issue 3.6; FR-TXN-008).
@@ -533,16 +554,12 @@ class TransactionsViewModel
          *         atomicity guarantee belongs in one place and that place is the repository. No
          *         refresh follows: the paged query is invalidated by the write, so the list
          *         updates itself.
-         * Result: the row leaves the list, or `errorCode` is set and it stays.
+         * Result: the row leaves the list with an Undo offered, or `errorCode` is set and it stays.
          * Input:  [transactionId]. Output: none (launches on `viewModelScope`).
+         * Changelog: 2026-12-24 — Offers Undo, as deleting a selection already did (screen review).
          */
         private fun delete(transactionId: String) {
-            viewModelScope.launch {
-                when (val outcome = repository.delete(transactionId)) {
-                    is Ok -> Unit
-                    is Err -> _uiState.update { it.copy(errorCode = outcome.error.code) }
-                }
-            }
+            viewModelScope.launch { deleteAndArmUndo(listOf(transactionId)) }
         }
     }
 

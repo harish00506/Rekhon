@@ -2175,6 +2175,32 @@ class MigrationRoundTripTest {
     }
 
     /**
+     * Input:  a schema-36 database holding one account.
+     * Output: asserts its balance survives with no stated day, so no existing balance moves (ADR-0092).
+     */
+    @Test
+    fun migrate36To37_keepsEveryBalanceAndStatesNoDay() {
+        helper.createDatabase(TEST_DB, 36).use { old ->
+            old.execSQL(
+                "INSERT INTO account (id, profile_id, name, type, opening_balance_minor, " +
+                    "current_balance_minor, currency_code, created_at_utc_millis, updated_at_utc_millis) " +
+                    "VALUES ('acc:1', 'local', 'HDFC', 'bank', 5000000, 4500000, 'INR', " +
+                    "1790000000000, 1790000000000)",
+            )
+        }
+
+        val migrated = helper.runMigrationsAndValidate(TEST_DB, 37, true, Migrations.MIGRATION_36_37)
+
+        migrated.query(
+            "SELECT opening_balance_minor, balance_stated_on_iso_date FROM account WHERE id = 'acc:1'",
+        ).use { cursor ->
+            assertTrue("the existing account must survive", cursor.moveToFirst())
+            assertEquals(5_000_000L, cursor.getLong(0))
+            assertTrue("no account stated a day before schema 37", cursor.isNull(1))
+        }
+    }
+
+    /**
      * Result: true when [sql] was refused by a constraint. Input: [db]; [sql]. Output: [Boolean].
      */
     private fun refuses(

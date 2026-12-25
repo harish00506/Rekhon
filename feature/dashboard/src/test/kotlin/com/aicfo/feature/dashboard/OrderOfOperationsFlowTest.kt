@@ -127,13 +127,16 @@ class OrderOfOperationsFlowTest {
             "Step 8: Low-rate debt: prepay or invest?",
         ).forEach { step -> compose.onNodeWithText(step).performScrollTo().assertIsDisplayed() }
 
-        compose.onAllNodesWithText("Can't check yet").assertCountEquals(2)
+        compose.onAllNodesWithText("Can't check yet").assertCountEquals(1)
+        compose.onNodeWithText("Compare your tax first").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(
-            "Tax-saving investments only help if the old tax regime is better for you, and the app can't " +
-                "compare the two regimes yet.",
+            "Tax-saving investments only help if the old tax regime is better for you, " +
+                "so this step gets no money here.",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Waiting on your emergency fund").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("HDFC Card: ₹65,000.00 owed at 36.00% a year").performScrollTo().assertIsDisplayed()
+        val folds = compose.onAllNodesWithText("How is this worked out?")
+        while (folds.fetchSemanticsNodes().isNotEmpty()) folds[0].performScrollTo().performClick()
         compose.onNodeWithText("Rules: FOO.FULL_EMERGENCY v1.0, RULE-EMERG-FIRST v1.0").performScrollTo()
             .assertIsDisplayed()
         compose.onNodeWithText("Based on your typical monthly surplus of ₹25,000.00.").assertIsDisplayed()
@@ -150,7 +153,7 @@ class OrderOfOperationsFlowTest {
     fun `a grey-zone choice shows both rates and a low-rate loan proposes nothing`() {
         setScreen(rank(idleHouseholdInput()))
 
-        compose.onNodeWithText("Based on the ₹9,000.00 you told us you save each month.").assertIsDisplayed()
+        compose.onNodeWithText("Based on the ₹9,000.00 you said you save each month.").assertIsDisplayed()
         compose.onNodeWithText("Your call").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Car Loan: ₹7,000.00 owed at 11.50% a year").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Investing is expected to earn about 12.00% a year.").performScrollTo()
@@ -165,9 +168,28 @@ class OrderOfOperationsFlowTest {
     fun `with no surplus the screen says no amounts are suggested`() {
         setScreen(rank(cardDebtInput().copy(monthlySurplus = null, surplusBasis = SurplusBasis.NONE)))
 
-        compose.onNodeWithText("We don't know your monthly surplus yet, so no amounts are suggested.")
+        compose.onNodeWithText("The app doesn't know your monthly surplus yet, so no amounts are suggested.")
             .assertIsDisplayed()
         compose.onAllNodesWithText("Suggested this month:", substring = true).assertCountEquals(0)
+    }
+
+    /** Input: the tax surface on. Output: the skipped tax step opens the comparison it depends on. */
+    @Test
+    fun `the tax step opens the regime comparison`() {
+        var opened = false
+        setScreen(rank(cardDebtInput()), actions = taxActions { opened = true })
+
+        compose.onNodeWithText("Compare the two tax regimes").performScrollTo().performClick()
+
+        assertTrue(opened)
+    }
+
+    /** Input: the tax surface off. Output: no button that leads nowhere. */
+    @Test
+    fun `with tax switched off the step offers no button`() {
+        setScreen(rank(cardDebtInput()), actions = taxActions(null))
+
+        compose.onAllNodesWithText("Compare the two tax regimes").assertCountEquals(0)
     }
 
     /**
@@ -275,6 +297,8 @@ class OrderOfOperationsFlowTest {
     }
 
     // --- fixtures -----------------------------------------------------------------------------
+
+    private fun taxActions(onOpenTax: (() -> Unit)?) = noActions().copy(onOpenTax = onOpenTax)
 
     private fun setCard(
         ranking: OrderOfOperations?,

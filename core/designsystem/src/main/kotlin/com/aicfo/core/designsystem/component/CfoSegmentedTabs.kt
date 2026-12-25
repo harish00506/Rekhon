@@ -1,12 +1,12 @@
 package com.aicfo.core.designsystem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -21,17 +21,21 @@ import com.aicfo.core.designsystem.theme.CfoDimens
 /**
  * The design's pill tabs — "ALL · EXPENSES · INCOME", "Accounts · Assets · Liabilities".
  *
- * Why:  the design filters a list with a row of pills, the chosen one in ink. Scrolls sideways
- *       when the labels outgrow the screen (200% font, Tamil) rather than wrapping into two rows.
- * What: a horizontally scrolling row of selectable pills.
+ * Why:  the design filters a list with a row of pills, the chosen one in ink. Wraps onto a
+ *       second row when the labels outgrow the screen (200% font, Tamil): a row that scrolled
+ *       sideways cut the last pill to "In" with nothing to say there was more.
+ * What: a wrapping row of selectable pills.
  * Result: `CfoSegmentedTabs(labels, selectedIndex, onSelect)`.
  * Changelog: 2026-11-25 — Created.
  *            2026-12-08 — [isEnabled]: Add transaction's Transfer pill is off with one account.
+ *            2026-12-24 — The label is centred in the pill.
+ *            2026-12-25 — Wraps instead of scrolling.
  *
  * Input:  [labels]; [selectedIndex]; [onSelect] — called with the tapped index; [modifier];
  *         [isEnabled] — whether the pill at an index accepts a tap; all do by default.
  * Output: the tabs; each is announced as a tab with its selected and enabled state.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CfoSegmentedTabs(
     labels: List<String>,
@@ -40,10 +44,10 @@ fun CfoSegmentedTabs(
     modifier: Modifier = Modifier,
     isEnabled: (Int) -> Boolean = { true },
 ) {
-    Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()),
+    FlowRow(
+        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
     ) {
         labels.forEachIndexed { index, label ->
             val selected = index == selectedIndex
@@ -63,7 +67,9 @@ fun CfoSegmentedTabs(
                             onClick = { onSelect(index) },
                         )
                         .defaultMinSize(minHeight = CfoDimens.minTouchTarget)
-                        .padding(horizontal = TabPaddingH, vertical = TabPaddingV),
+                        .padding(horizontal = TabPaddingH, vertical = TabPaddingV)
+                        // The 48dp floor is taller than one line; without this the label sits at the top.
+                        .wrapContentHeight(Alignment.CenterVertically),
             )
         }
     }

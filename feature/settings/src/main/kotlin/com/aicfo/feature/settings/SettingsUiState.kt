@@ -81,6 +81,10 @@ data class SettingsUiState(
      */
     val canEnableLock: Boolean get() = pinText.length >= MIN_PIN_LENGTH
 
+    /** The switches to draw: what this build can use, plus anything granted, so it can be taken back. */
+    val shownConsents: List<ConsentFeature>
+        get() = ConsentFeature.entries.filter { it.isOffered || consents[it] == true }
+
     /**
      * Whether the backup consent is on (P-01).
      *

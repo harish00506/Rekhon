@@ -30,6 +30,8 @@ tasks.withType<Test>()
         exclude("**/AccountEditorCardFieldsTest.class")
         // Issue 6.2 adds a second type-specific form, and it needs the same exclusion.
         exclude("**/AccountEditorLoanFieldsTest.class")
+        // The editor's errors, balance note and type line (UX review 2026-12-24).
+        exclude("**/AccountEditorFormTest.class")
         // Issue 6.3: the holdings screen, for the same reason.
         exclude("**/HoldingsScreenTest.class")
         // Issue 6.4: the allocation screen, for the same reason.

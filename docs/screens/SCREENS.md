@@ -12,7 +12,7 @@
 
 # The screens of AI Personal CFO
 
-**27 screens and the component gallery — 143 committed renders.** Every picture below is a
+**29 screens and the component gallery — 180 committed renders.** Every picture below is a
 Paparazzi baseline rendered from the real composable and the real engines, and **the build fails if
 the screen stops matching it**
 (`verifyPaparazziDebug`, part of `./gradlew unitTests`). That is the point of this document: it is
@@ -36,12 +36,12 @@ realistic, not real, and no screenshot in this repository was taken from anybody
 ## Contents
 
 - **Getting in** — [1 Onboarding](#1--onboarding) · [2 App lock](#2--app-lock)
-- **Home** — [3 Dashboard](#3--dashboard) · [4 Order of operations](#4--order-of-operations)
+- **Home** — [3 Dashboard](#3--dashboard) · [4 Order of operations](#4--order-of-operations) · [28 Quick actions](#28--quick-actions)
 - **Money in and out** — [5 Add transaction](#5--add-transaction) · [6 Transactions](#6--transactions) · [7 Receipt review](#7--receipt-review) · [8 Bank-alert drafts](#8--bank-alert-drafts) · [9 Categories](#9--categories)
 - **What you own and owe** — [10 Accounts](#10--accounts) · [11 Account editor](#11--account-editor) · [12 Holdings](#12--holdings) · [13 Allocation](#13--allocation)
 - **Plans** — [14 Budgets](#14--budgets) · [15 Goals](#15--goals) · [16 Goal detail](#16--goal-detail) · [17 Emergency fund](#17--emergency-fund)
 - **Decisions** — [18 Purchase advisor](#18--purchase-advisor) · [19 Simulators](#19--simulators) · [20 Opportunity](#20--opportunity) · [21 Vehicles](#21--vehicles) · [22 Assistant](#22--assistant)
-- **Privacy and control** — [23 Settings](#23--settings) · [24 Consents](#24--consents) · [25 Erase everything](#25--erase-everything)
+- **Privacy and control** — [23 Settings](#23--settings) · [24 Consents](#24--consents) · [25 Erase everything](#25--erase-everything) · [29 Export or import](#29--export-or-import-your-data)
 - **Appendix** — [26 Design system gallery](#26--design-system-gallery) · [Coverage table](#coverage) · [Keeping this current](#keeping-this-current)
 
 ---
@@ -148,7 +148,8 @@ support, scheduling, and the receipt and bank-alert routes out to their own scre
 The ledger, grouped by the day a transaction was booked on, each day carrying its **net** total
 read from the database rather than folded from the rows on screen — a page boundary can fall inside
 a day. Rows arrive as `PagingData`, so the list stays cheap as history grows. Search, filters, bulk
-selection and undo sit above and around it. A transfer collapses into one row and moves no day
+selection and undo sit above and around it. A row carries its category's icon and name; money out is
+plain text with a minus, because red is kept for problems. A transfer collapses into one row and moves no day
 total.
 
 *Also recorded:* [dark](../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_TransactionsScreenshotTest_loaded_dark.png) · [200%](../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_TransactionsScreenshotTest_loaded_largeFont.png) · [empty](../../feature/transactions/src/test/snapshots/images/com.aicfo.feature.transactions_TransactionsScreenshotTest_empty_light.png)
@@ -227,7 +228,16 @@ property, vehicle, receivable, payable — each row showing the balance **derive
 rather than the opening balance it was created with (DB-001). The card here has no terms entered,
 so the row prompts for them instead of drawing a 0% utilisation bar; the investment account holds
 nothing yet and says so rather than showing ₹0 across 0 holdings. That is P-03 on a list row:
-absence is a prompt, never a zero.
+absence is a prompt, never a zero. Each prompt is a link to the place that takes the answer.
+
+![Correcting a balance](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_correcting_light.png)
+
+**Correct balance**, in a row's ⋮ menu, opens under that account and scrolls into view. Its errors
+show inside it.
+
+![Correcting what a card owes](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_correctingDebt_light.png)
+
+A debt is corrected in words, because a signed figure beside "what you owe" reads backwards.
 
 ![A user with no accounts](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountsScreenshotTest_empty_light.png)
 
@@ -245,8 +255,8 @@ failed" — a database that would not open must not render as a cheerful invitat
 ![Creating an account](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_create_light.png)
 
 One screen for create and edit, because the fields, the validation and the save are identical and
-duplicating them is how two screens drift apart. Only the name is required; a blank opening balance
-means zero, not an error.
+duplicating them is how two screens drift apart. Only the name is required; the balance is what the
+account holds now, and blank on a new account means zero, not an error (ADR-0092).
 
 ![A loan's terms](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_loanTerms_light.png)
 
@@ -255,7 +265,20 @@ days, last statement, minimum due and APR (FR-ACC-002); a loan adds principal, r
 first EMI date (FR-ACC-003). Rates are typed in percent and stored in basis points (MNY-002), and
 amounts stay text until Save so a half-typed `8.` is never parsed mid-keystroke.
 
-*Also recorded:* [dark](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_create_dark.png) · [200%](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_create_largeFont.png)
+![An existing account whose balance was changed](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_balanceChanged_light.png)
+
+![A new account with a balance](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_createWithBalance_light.png)
+
+Once a balance is typed, a new account asks which day it is from. The calendar offers no future day.
+
+An existing account shows its type on one line, and a changed balance says what saving will do.
+
+![A card refused at Save](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_cardProblems_light.png)
+
+Each problem sits under its own field, the form scrolls to the first one, and nothing is stored until
+all of them are fixed.
+
+*Also recorded:* [dark](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_create_dark.png) · [200%](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_create_largeFont.png) · [problems at 200%](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_cardProblems_largeFont.png)
 
 ---
 
@@ -271,7 +294,7 @@ was computed from. A holding with no price shows "not valued yet" rather than a 
 §11.1's disclaimer sits under the list wherever a figure appears — the one place in the build where
 that requirement is enforced at all.
 
-*Also recorded:* [dark](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_loaded_dark.png) · [200%](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_loaded_largeFont.png) · [nothing held yet](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_empty_light.png)
+*Also recorded:* [dark](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_loaded_dark.png) · [200%](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_loaded_largeFont.png) · [nothing held yet](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_empty_light.png) · [editor](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_editing_light.png) · [editor 200%](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_HoldingsScreenshotTest_editing_largeFont.png)
 
 ---
 
@@ -301,13 +324,14 @@ Each envelope shows what was spent, what is left, **what even spending would hav
 ("safe pace") and where the month is projected to finish. The banner at the top counts the
 envelopes that are over and the ones at 80% or more (FR-BUD-004). Bands are words as well as
 colours, so an exceeded budget still reads as exceeded in dark mode or to a colour-blind user.
+Change and Remove are in each card's ⋮ menu.
 
 ![Suggested budgets](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_suggested_light.png)
 
 Where a budget starts (FR-BUD-002): the engine proposes a figure from the user's own median spend,
 adjusted for seasonality, and says so. The user accepts, edits or ignores it (P-07).
 
-*Also recorded:* [dark](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_dark.png) · [200%](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_largeFont.png) · [nothing planned yet](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_empty_light.png)
+*Also recorded:* [dark](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_dark.png) · [200%](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_largeFont.png) · [nothing planned yet](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_empty_light.png) · [editor](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_editing_light.png) · [editor 200%](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_editing_largeFont.png)
 
 ---
 
@@ -321,7 +345,7 @@ Target plus date gives a required monthly figure and an ETA (AI-GOAL), and §36'
 one month's surplus between goals that compete for it. Both engines' answers share this screen, each
 with the working beside it and the rule that produced it.
 
-*Also recorded:* [dark](../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_dark.png) · [200%](../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_largeFont.png) · [no goals yet](../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_empty_light.png)
+*Also recorded:* [dark](../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_dark.png) · [200%](../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_planned_largeFont.png) · [no goals yet](../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_empty_light.png) · [editor](../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_editing_light.png) · [editor 200%](../../feature/goals/src/test/snapshots/images/com.aicfo.feature.goals_GoalsScreenshotTest_editing_largeFont.png)
 
 ---
 
@@ -405,8 +429,9 @@ this is arithmetic* — is why this screen is not a payment screen.
 ![The opportunity screen](../../feature/market/src/test/snapshots/images/com.aicfo.feature.market_OpportunityScreenshotTest_scored_light.png)
 
 The screen most likely to be read as a tip, so everything that stops it being one is on it: the
-score is out of what was **possible** rather than out of 100, each signal says whether it could be
-evaluated at all, the capacity gates show which ones failed, and the price's age is stated. Market
+score is out of what was **possible** rather than out of 100, the capacity gates show which ones
+failed, and the price's age and the verdict's hit rate are stated. Each signal, and whether it could
+be evaluated at all, is one tap away under "How is this worked out?". Market
 data is optional and consented (P-01) — and the band never becomes an instruction.
 
 *Also recorded:* [dark](../../feature/market/src/test/snapshots/images/com.aicfo.feature.market_OpportunityScreenshotTest_scored_dark.png) · [200%](../../feature/market/src/test/snapshots/images/com.aicfo.feature.market_OpportunityScreenshotTest_scored_largeFont.png) · [nothing to assess](../../feature/market/src/test/snapshots/images/com.aicfo.feature.market_OpportunityScreenshotTest_empty_light.png)
@@ -455,17 +480,19 @@ failure this feature cannot have.
 
 ![Settings](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_light.png)
 
-The money plan (income, rent or EMI, typical savings), the app lock and its PIN, the app language,
-and the **encrypted backup and restore**. SEC-005's sentence — that a backup cannot be opened
-without the passphrase and the passphrase cannot be recovered — sits beside the button that creates
-it, and the acknowledgement is a real checkbox rather than fine print.
+A list in four groups: privacy, money, display and data. Each row says what is set now and opens its
+own page. The list never shows an amount.
 
 ![A fresh install](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_firstRun_light.png)
 
-Before anything is saved: every consent off (P-01's default), the backup unavailable, and the
-reason it is unavailable shown rather than a button that quietly does nothing.
+Before anything is saved: the lock off, every permission off (P-01's default), no monthly figures.
 
-*Also recorded:* [dark](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_dark.png) · [200%](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_largeFont.png)
+![Backup and restore](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_backup_light.png)
+
+SEC-005's sentence, that a backup cannot be opened without its passphrase, sits beside the button that
+creates it, and the acknowledgement is a real checkbox.
+
+*Also recorded:* [dark](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_dark.png) · [200%](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_configured_largeFont.png) · [whole list](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_wholeList_light.png) · [lock](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_appLock_light.png) ([dark](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_appLock_dark.png), [200%](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_appLock_largeFont.png)) · [monthly money](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_monthlyMoney_light.png) ([dark](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_monthlyMoney_dark.png), [200%](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_monthlyMoney_largeFont.png)) · [appearance](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_appearance_light.png) ([dark](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_appearance_dark.png), [200%](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_appearance_largeFont.png)) · [language](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_language_light.png) ([dark](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_language_dark.png), [200%](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_language_largeFont.png)) · [backup and restore](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_backup_light.png) ([dark](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_backup_dark.png), [200%](../../feature/settings/src/test/snapshots/images/com.aicfo.feature.settings_SettingsScreenshotTest_backup_largeFont.png))
 
 ---
 
@@ -532,28 +559,48 @@ the last line says nothing has been bought, booked or renewed.
 
 ---
 
+## 28 · Quick actions
+
+![Quick actions](../../app/src/test/snapshots/images/com.aicfo.app.navigation_QuickActionsScreenshotTest_light.png)
+
+The sheet behind the + button (ADR-0083).
+
+*Also recorded:* [dark](../../app/src/test/snapshots/images/com.aicfo.app.navigation_QuickActionsScreenshotTest_dark.png) · [200%](../../app/src/test/snapshots/images/com.aicfo.app.navigation_QuickActionsScreenshotTest_largeFont.png)
+
+---
+
+## 29 · Export or import your data
+
+![Export or import your data](../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DataExportScreenshotTest_light.png)
+
+A readable copy of the data, opened from Settings (ADR-0082).
+
+*Also recorded:* [dark](../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DataExportScreenshotTest_dark.png) · [200%](../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DataExportScreenshotTest_largeFont.png)
+
+---
+
 ## Coverage
 
 | Module | Baselines | Screens covered |
 |---|---:|---|
-| `:app` | 4 | app lock |
+| `:app` | 7 | app lock, quick actions |
 | `:core:designsystem` | 8 | the component gallery |
-| `:feature:accounts` | 17 | accounts, account editor, holdings, allocation |
+| `:feature:accounts` | 25 | accounts, account editor, holdings, allocation |
 | `:feature:advisor` | 14 | purchase advisor, simulators |
-| `:feature:budgets` | 5 | budgets |
+| `:feature:budgets` | 7 | budgets |
 | `:feature:categories` | 4 | categories |
 | `:feature:chat` | 5 | assistant |
-| `:feature:dashboard` | 17 | dashboard, order of operations |
+| `:feature:dashboard` | 21 | dashboard, order of operations, reports, data export |
 | `:feature:emergencyfund` | 5 | emergency fund |
-| `:feature:goals` | 8 | goals, goal detail |
+| `:feature:goals` | 10 | goals, goal detail |
 | `:feature:market` | 4 | opportunity |
-| `:feature:onboarding` | 5 | onboarding (welcome, quick setup) |
-| `:feature:settings` | 12 | settings, consents, erase |
+| `:feature:onboarding` | 6 | onboarding (welcome, quick setup, first account) |
+| `:feature:settings` | 28 | settings, consents, erase |
 | `:feature:tax` | 4 | tax regimes |
-| `:feature:transactions` | 20 | add transaction, transactions, receipt review, bank-alert drafts |
+| `:feature:transactions` | 21 | add transaction, transactions, receipt review, bank-alert drafts |
 | `:feature:owned` | 6 | things you own |
 | `:feature:vehicle` | 5 | vehicles |
-| **Total** | **143** | **27 screens + the gallery, in 32 test classes** |
+| **Total** | **180** | **29 screens + the gallery, in 34 test classes** |
 
 Every `*Screen.kt` in `:feature:*` and the lock screen in `:app` has a render here. The count is
 checkable in one line:

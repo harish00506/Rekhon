@@ -48,14 +48,17 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  *         cannot drift between screens. The design draws them white on the slate page with a
  *         hairline border instead of a shadow, which also survives dark mode and greyscale.
  * Result: a themed container.
- * Input:  [modifier]; [content] — the card's contents, laid out in a column with standard padding.
+ * Input:  [modifier]; [contentPadding] — the standard inset unless the card holds a single row, which
+ *         brings its own height; [content] — the card's contents, laid out in a column.
  * Output: the rendered card.
  * Changelog: 2026-07-25 — Created for issue 1.8.
  *            2026-11-25 — White surface, hairline border, 24dp corners (was tinted, 12dp).
+ *            2026-12-24 — [contentPadding], so a one-row card is not twice as tall as its row.
  */
 @Composable
 fun CfoCard(
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(CfoDimens.spaceMd + CfoDimens.spaceXs),
     content: @Composable () -> Unit,
 ) {
     Card(
@@ -65,7 +68,7 @@ fun CfoCard(
         border = BorderStroke(CfoDimens.hairline, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.padding(CfoDimens.spaceMd + CfoDimens.spaceXs),
+            modifier = Modifier.padding(contentPadding),
             verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
         ) { content() }
     }
@@ -148,13 +151,19 @@ fun CfoSecondaryButton(
  *         own money rendering. The leading tile is the design's 48dp rounded square.
  * Result: a row with a consistent height floor and spacing.
  * Input:  [title]; [modifier]; [supporting] — optional second line; [leadingIcon] — optional;
- *         [trailing] — optional slot, usually an amount.
+ *         [trailing] — optional slot, usually an amount; [menu] — optional ⋮ button, kept at the
+ *         row's right edge at every font size; [trailingBelow] — `true` puts [trailing] under the
+ *         text at every font size, not only at a large one.
  * Output: the rendered row.
  * Changelog: 2026-07-25 — Created for issue 1.8.
  *            2026-11-25 — Optional leading icon tile; semibold title.
  *            2026-12-03 — UI audit: no horizontal padding; the container pads the sides. At a
  *            font scale of 1.5 or more the trailing slot goes under the text.
+ *            2026-12-25 — [menu], which never moves: a ⋮ in the trailing slot dropped under the
+ *            text at a large font, where it read as part of the sentence above it.
+ *            2026-12-25 — [trailingBelow], for a row whose title needs the full width.
  */
+@Suppress("LongParameterList") // Every one past the title is an optional slot.
 @Composable
 fun CfoListRow(
     title: String,
@@ -162,6 +171,8 @@ fun CfoListRow(
     supporting: String? = null,
     leadingIcon: ImageVector? = null,
     trailing: (@Composable () -> Unit)? = null,
+    menu: (@Composable () -> Unit)? = null,
+    trailingBelow: Boolean = false,
 ) {
     Row(
         modifier =
@@ -179,12 +190,13 @@ fun CfoListRow(
         // At a large font scale the trailing amount moves under the text. Beside it, the amount is
         // measured first at full width and the text column gets what is left: at 200% that was a
         // few dp, and an account name broke into "HDF / C / Savi / ngs" (UI audit 2026-12-03).
-        val stacked = LocalDensity.current.fontScale >= STACK_TRAILING_AT_FONT_SCALE
+        val stacked = trailingBelow || isLargeFont()
         Column(modifier = Modifier.weight(1f)) {
             CfoListRowText(title = title, supporting = supporting)
             if (stacked && trailing != null) trailing()
         }
         if (!stacked && trailing != null) trailing()
+        if (menu != null) menu()
     }
 }
 
@@ -211,8 +223,17 @@ private fun CfoListRowText(
     }
 }
 
-/** The font scale from which a row's trailing content goes under its text instead of beside it. */
-private const val STACK_TRAILING_AT_FONT_SCALE = 1.5f
+/**
+ * Whether the user's font is large enough that side-by-side content no longer fits.
+ * Why:    one threshold, so a row and a field on the same screen change layout together.
+ * Result: `true` from a font scale of 1.5. Input: none. Output: [Boolean].
+ * Changelog: 2026-12-25 — Extracted from [CfoListRow] when the amount field needed it.
+ */
+@Composable
+internal fun isLargeFont(): Boolean = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+
+/** The font scale from which rows and fields stack instead of sitting side by side. */
+private const val LARGE_FONT_SCALE = 1.5f
 
 /** The design's button padding: generous height, so labels sit like the mockups' `py-3.5`. */
 private val ButtonPadding =

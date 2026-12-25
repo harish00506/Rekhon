@@ -70,7 +70,7 @@ private fun RenewalHeader(
         title = renewal.label,
         supporting = listOfNotNull(kind, cost).joinToString(" · "),
         leadingIcon = CfoIcons.Plan,
-        trailing = {
+        menu = {
             CfoOverflowMenu(
                 items =
                     listOf(

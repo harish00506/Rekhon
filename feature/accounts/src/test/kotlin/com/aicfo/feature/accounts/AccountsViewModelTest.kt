@@ -6,11 +6,17 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Loan
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
+import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.domain.engines.loan.AmortisationRow
 import com.aicfo.domain.engines.loan.LoanEngineFactory
 import com.aicfo.domain.engines.loan.LoanInstalmentInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -41,6 +47,7 @@ import org.junit.Test
 class AccountsViewModelTest {
     private val repository = FakeAccountRepository()
     private val netWorth = FakeNetWorthRepository()
+    private val recentDeletes = RepositoryFactory.recentDeletes()
 
     /**
      * Result: the ViewModel, with fakes for the collaborators this file does not exercise.
@@ -50,7 +57,14 @@ class AccountsViewModelTest {
      * Changelog: 2026-08-24 — Created for issue 6.3.
      */
     private fun viewModel(loans: FakeLoanRepository = FakeLoanRepository()) =
-        AccountsViewModel(repository, FakeCreditCardRepository(), loans, FakeInvestmentRepository(), netWorth)
+        AccountsViewModel(
+            repository,
+            FakeCreditCardRepository(),
+            loans,
+            FakeInvestmentRepository(),
+            netWorth,
+            recentDeletes,
+        )
 
     /** Input: none. Output: pins `viewModelScope` to a test dispatcher so writes run inline. */
     @Before
@@ -179,10 +193,12 @@ class AccountsViewModelTest {
         runTest {
             repository.setAccounts(account { copy(id = "account:1") })
             val viewModel = viewModel()
+            val offered = offeredUndos()
 
             viewModel.onEvent(AccountsEvent.Delete("account:1"))
 
             assertEquals(listOf("account:1"), repository.deletedIds)
+            assertEquals(listOf(DeletedItem(DeletedItemKind.ACCOUNT, "account:1")), offered)
             assertTrue(viewModel.uiState.value.accounts.isEmpty())
         }
 
@@ -191,10 +207,12 @@ class AccountsViewModelTest {
         runTest {
             repository.setAccounts(account { copy(id = "account:1") })
             val viewModel = viewModel()
+            val offered = offeredUndos()
             repository.failWith = AppError.Storage("disk")
 
             viewModel.onEvent(AccountsEvent.Delete("account:1"))
 
+            assertTrue("nothing was deleted, so there is nothing to undo", offered.isEmpty())
             assertEquals(AppError.Storage("disk").code, viewModel.uiState.value.errorCode)
             assertEquals("the row must still be listed", 1, viewModel.uiState.value.accounts.size)
         }
@@ -320,4 +338,14 @@ class AccountsViewModelTest {
         val engine = LoanEngineFactory.create()
         return (engine.instalment(LoanInstalmentInput(loan, number = 3)) as Ok).value
     }
+
+    /**
+     * Collects what the screen offered to undo (ADR-0091).
+     * Result: a list that fills as deletes are announced. Input: the receiver — the running test.
+     * Output: the live list.
+     */
+    private fun TestScope.offeredUndos(): List<DeletedItem> =
+        mutableListOf<DeletedItem>().also { offered ->
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { recentDeletes.deleted.toList(offered) }
+        }
 }

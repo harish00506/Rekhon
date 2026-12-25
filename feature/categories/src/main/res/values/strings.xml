@@ -40,8 +40,7 @@
          keep their category id and start reading as Uncategorised. -->
     <string name="categories_delete_title">Delete “%1$s”?</string>
     <string name="categories_delete_counting">Checking what uses this category…</string>
-    <string name="categories_delete_unknown_usage">We couldn\'t check what uses this category. It
-        will still be deleted, and anything using it will read as Uncategorised.</string>
+    <string name="categories_delete_unknown_usage">The app couldn\'t check what uses this category. It will still be deleted, and anything using it will read as Uncategorised.</string>
     <plurals name="categories_delete_usage">
         <item quantity="one">%1$d transaction uses this category and will read as Uncategorised.
             Nothing is deleted and no amount changes.</item>
@@ -60,7 +59,7 @@
     <string name="categories_error_bad_parent">Pick a top-level category to group this under.
         Categories go two levels deep, no further.</string>
     <string name="categories_error_has_children">Delete the categories inside this one first.</string>
-    <string name="categories_error_storage">We couldn\'t reach your saved categories. Try again.</string>
+    <string name="categories_error_storage">The app couldn\'t reach your saved categories. Try again.</string>
     <string name="categories_error_not_found">That category is no longer there.</string>
     <string name="categories_error_generic">Something went wrong. Try again.</string>
     <string name="categories_more">More actions for %1$s</string>

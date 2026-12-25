@@ -7,7 +7,6 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.common.flatMap
 import com.aicfo.core.common.getOrNull
-import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.AccountDraft
@@ -116,36 +115,35 @@ class FinancialSetupCoordinator
          * Result: `Ok(Unit)` when there was nothing to do or both writes landed; `Err(Validation)`
          *         when the typed amount is not an exactly representable one; `Err` from whichever
          *         write failed.
-         * Input:  [name] — blank means skipped; [type]; [openingBalanceText] — raw field contents,
-         *         blank meaning zero; [currencyCode]; [profileId] — whose rules to attach.
+         * Input:  [answers] — the step as typed; [profileId] — whose rules to attach.
          * Output: `Result<Unit, AppError>`.
          * Changelog: 2026-07-28 — Created for issue 2.5.
+         *            2026-12-24 — A card's amount is typed as what is owed; the minus is added here.
+         *            2026-12-25 — Takes the answers as one value, with the day the balance is from.
          */
         suspend fun persistFirstAccount(
-            name: String,
-            type: AccountType,
-            openingBalanceText: String,
-            currencyCode: String,
+            answers: FirstAccountAnswers,
             profileId: String,
         ): Result<Unit, AppError> {
-            if (name.isBlank()) return Ok(Unit)
+            if (answers.name.isBlank()) return Ok(Unit)
             // Blank is zero — an account opened at nothing is ordinary. Anything else must parse
             // exactly or be refused: guessing what the user meant about money is the one thing this
             // app must never do (P-03, MNY-001).
             val openingBalance =
-                if (openingBalanceText.isBlank()) {
+                if (answers.balanceText.isBlank()) {
                     Money.ZERO
                 } else {
-                    MoneyFormatter.parse(openingBalanceText)
+                    MoneyFormatter.parse(answers.balanceText)?.let(answers.type::signed)
                         ?: return Err(AppError.Validation("openingBalance"))
                 }
 
             return accountRepository.create(
                 AccountDraft(
-                    name = name,
-                    type = type,
+                    name = answers.name,
+                    type = answers.type,
                     openingBalance = openingBalance,
-                    currencyCode = currencyCode,
+                    currencyCode = answers.currencyCode,
+                    statedOnIsoDate = answers.balanceIsoDate,
                 ),
             ).flatMap { account ->
                 quickSetupRepository.attachAccountToSeededRules(profileId, account.id)

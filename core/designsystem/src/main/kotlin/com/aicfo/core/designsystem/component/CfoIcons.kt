@@ -11,6 +11,7 @@ import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MoreVert
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PieChart
+import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -135,6 +138,12 @@ object CfoIcons {
     /** Appearance / the accent colour. */
     val Palette: ImageVector = Icons.Rounded.Palette
 
+    /** The app's language. */
+    val Language: ImageVector = Icons.Rounded.Language
+
+    /** The encrypted backup. */
+    val Backup: ImageVector = Icons.Rounded.Backup
+
     /** Confirm. */
     val Check: ImageVector = Icons.Rounded.Check
 
@@ -158,6 +167,9 @@ object CfoIcons {
 
     /** A row that opens something. */
     val Chevron: ImageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight
+
+    /** Something to weigh up before going on: a verdict of "a stretch" (screen review 2026-12-24). */
+    val Caution: ImageVector = Icons.Rounded.PriorityHigh
 
     /** A row's overflow menu — the actions that do not each deserve a button (ADR-0085). */
     val More: ImageVector = Icons.Rounded.MoreVert

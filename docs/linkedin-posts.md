@@ -46,6 +46,10 @@
              means "never leaves your phone" overclaims.
              2026-12-06 — W08 rewritten as a story for a newcomer, after a fact-check found the old draft's
              "thresholds are not in the code" false (ADR-0017's typed mirrors) and "every number" an overclaim.
+             2026-12-16 — W09 rewritten as a story for a newcomer (the device run that found two leftovers)
+             and given its poster (build_w09_erase.py). Hashtags changed to newcomer ones.
+             2026-12-17 — W09's poster replaced by build_w09_glance.py: one annotated phone, built for a
+             single glance in the feed. The post text is unchanged.
 -->
 
 # The sixteen posts, in full
@@ -144,7 +148,7 @@ Figures are from that export, dated 7 Nov, so W01 had two more weeks than W03 to
 | W06 | Tue 24 Nov | A receipt photo can save where you were standing | Rewritten for newcomers 2026-11-11. Claims checked: EXIF strip, bundled ML Kit, encrypted store. Old title dropped, see section |
 | W07 | Tue 01 Dec | The check that never passed | Ready. Moved from W05. GitHub Actions: 85 runs, none passed |
 | W08 | Tue 08 Dec | A score you can't check is a verdict | Rewritten as a story 2026-12-06. Claims checked; three old claims corrected, see section. Poster built for v1: headline B, light ground, w08-working.png (build_w08_verdict.py). v2, a story version, added 2026-12-06 with its own poster (build_w08_verdict_v2.py) |
-| W09 | Tue 15 Dec | Erase destroys the key | Claims checked: ADR-0060 |
+| W09 | Tue 15 Dec | Every test passed. The net worth was still there. | Rewritten as a story for newcomers 2026-12-16. Claims checked: ADR-0060 §1, §2, §5, §6, ADR-0057, nine workers in `app/.../work/`, the screen's backup string. Poster chosen 2026-12-17: w09-glance(-dark).png (build_w09_glance.py) |
 | W10 | Tue 22 Dec | Numbers from math | Two-tool limit checked: ADR-0053 §4, `FLOW.md`. Rest not re-checked |
 | W11 | Tue 29 Dec | A real LLM on the phone | Figures checked: ADR-0079. Still needs a run on real hardware |
 | W12 | Tue 05 Jan | A truncated download | Figures checked: ADR-0079 |
@@ -1447,48 +1451,122 @@ user's own amount, and the series never posts one.
 
 ---
 
-## W09 · Tue 15 Dec 2026 · "Erase everything" should destroy the key, not the files
+## W09 · Tue 15 Dec 2026 · Every test passed. The net worth was still there.
 
-**Pillar:** Privacy · **Job:** the most quietly impressive engineering in the project.
+**Pillar:** Privacy · **Job:** the most quietly impressive engineering in the project, told as the
+one time the tests were not enough.
+
+**Rewritten on 2026-12-16 as a story for a newcomer.** The old draft explained the design (SQLCipher,
+StrongBox, `deleteEntry`) to engineers. Its facts were right, and they all stay, but the reader had to
+know what a key and a filesystem controller are before the second line. This version tells one real
+event: the erase passed its tests, a run on a real phone found two things it left behind, and both
+were fixed. The design moves into a three-item list in plain words. 273 words with hashtags, as long
+as W08 v2. The hook is inside 210 characters. No em dashes.
+
+**Story shape (storytelling, the W08 v2 pattern):** surprise (the tests passed and the data was still
+there) → the promise the feature makes → why deleting files does not keep it, and what the app does
+instead → the three choices that make that safe → the complication (the phone found two more) → the
+fix → the honest limit (an exported backup) → the law → a question about the reader's product. Every
+event is from the record. Nothing is composed, merged or dramatised.
+
+**LinkedIn checks (content-engine skill):** one claim per post (an erase is only as good as the last
+copy it misses). A specific proof point in place of adjectives (nine jobs, the net worth in a widget).
+No hype words, no "here's why this matters", and no thread of lessons. The closing question asks about
+the reader's own product, as the series rules need, and is answerable in one line by anyone who has
+built a delete button.
 
 ```
-Deleting a file on flash storage does not necessarily delete anything. The controller may
-have written your data somewhere the filesystem can no longer address. So when my app
-erases everything, it destroys the key first.
+I tested "Erase everything" in my app, and every test passed. Then I ran it on a real phone. The net worth was still there.
 
-The database is encrypted with SQLCipher under a key held in the Android Keystore,
-StrongBox where the hardware has it, and the key never leaves the secure element. Erase
-destroys that key. The ciphertext that remains is unrecoverable, which is both faster and
-far stronger than overwriting files.
+I'm building Rekhon, a personal-finance app that stores everything on your phone. Its erase has one job: afterwards, nobody can read what was there. Not you, not me, not whoever holds the phone next.
 
-Three decisions in the order of operations:
+Deleting files doesn't do that. Phone storage can keep old copies where no app can reach them. So Rekhon locks your data with a key held in a part of the phone built to guard keys, and erasing destroys the key. What's left is noise.
 
-Keys before files, chosen for the interrupted case. If the process dies halfway,
-keys-first leaves ciphertext nobody can read. Files-first would leave a live key beside a
-half-deleted database.
+1. The key goes before the files. If the phone dies halfway, nothing readable is left.
+2. If the key won't go, nothing is deleted. Half an erase is the worst result.
+3. The app checks the key is really gone. A phone can say "deleted" and keep it.
 
-A failed shred deletes nothing. Partial destruction is the worst outcome, so it is all or
-none.
+The tests covered all three. The phone found two more gaps. The widget, the small panel on the home screen, shows your figures at a glance. The widget kept its own copy of the net worth. That copy sat outside the lock.
 
-The deletion is verified, not assumed, because the platform's deleteEntry can return
-without having removed the key.
+Nine background jobs were still scheduled. Within minutes they would have started reading bank texts again, for someone who had just asked the app to forget them.
 
-The screen also says what the erase cannot reach: a backup archive you exported yourself.
-Narrowing the promise out loud costs me a line of UI and saves the claim from being
-quietly false.
+Both are fixed. One thing stays out of reach: a backup file you saved elsewhere. The screen says so, and asks you to delete it yourself.
 
-Running it on a real device then found two more gaps: a plaintext cache the home-screen
-widget keeps, and nine background workers that outlived the erase and would have started
-collecting again.
+"Erased" is a promise. Prove it on a real phone.
 
-Does your delete verify, or does it just call delete?
+When someone asks your product to forget them, what keeps running?
+
+#Privacy #Fintech #BuildInPublic
 ```
 
-**Asset:** the erase confirmation screen, with the "what this cannot reach" line visible.
-**First comment:** "The ordering argument and the two device-found gaps are in the decision record:
+**Proof, line by line:** "every test passed" and "ran it on a real phone" are ADR-0060 §6 ("The JVM and
+instrumented tests were green, the canary scan found nothing, and the erase still left two things
+behind. Both came from running it on a real install with demo data loaded"). "Phone storage can keep
+old copies" is §1 and its rejected alternative (wear levelling). The key "in a part of the phone built
+to guard keys" is the Keystore master key in the TEE or StrongBox (ADR-0057 §1). Item 1 is §1 (keys
+first, chosen for the interrupted case). Item 2 is §1 (a failed shred returns `Err` having deleted
+nothing). Item 3 is §2 (`deleteEntry` can return on a device that kept the key, so every alias is
+re-checked). The widget's copy of the net worth is §6 (Glance's plaintext preferences under
+`filesDir/datastore/`, now declared by `WidgetSecrets`). The nine jobs are §6 and the nine `*Worker`
+classes in `app/src/main/kotlin/com/aicfo/app/work/`. "Reading bank texts again" is `SmsScanWorker`.
+The fix is `WorkCancellingEraseRepository`. The backup line is §5 and the screen's own string,
+`erase_backups_not_reached` in `feature/settings/src/main/res/values/strings.xml`.
+
+**First comment:** "The plain English, with the real names. The data sits in a SQLCipher database whose
+passphrase is wrapped by Tink, under an Android Keystore master key, in StrongBox where the phone has
+it. Erase destroys the Keystore keys first, then deletes the files. A failed shred deletes nothing, and
+every alias is re-checked after `deleteEntry`, because that call can return on a device that kept the
+key. The device run found Glance's plaintext widget cache (now declared by `WidgetSecrets`) and nine
+WorkManager jobs that would have rebuilt a database behind the new key (now cancelled by
+`WorkCancellingEraseRepository`). The order of operations and both gaps are in the decision record:
 <repo link>"
-**Hashtags:** `#Security #AndroidDev #Privacy`
-**Proof:** ADR-0060, ADR-0057
+
+**Hashtags:** `#Privacy #Fintech #BuildInPublic`. `#Security` and `#AndroidDev` were dropped: the post
+is written for a newcomer, and the technical names live in the first comment.
+
+**Watch out:** (1) "The net worth was still there" means stored on the phone in a file, not shown on
+screen. If a reader asks, say "in the widget's cache file". (2) It was demo data on a test install.
+Never post a figure from it. (3) "Within minutes they would have started": the jobs were found
+scheduled, and the ADR says what they would have done. Keep "would have", never "started". (4) Item 3
+says a phone *can* say "deleted" and keep the key. It is a platform behaviour the code guards against,
+not something seen on the test phone. (5) "stores everything on your phone" is about storage. Do not
+widen it to "never leaves your phone": W06 dropped that line because of ML Kit's usage logger, and
+the market-price job fetches prices over the network.
+
+**Asset:** `docs/design/posters/w09-glance-dark.png` (or `w09-glance.png` on the light ground):
+1200x1280, the series' tokens, type, wash and footer, built by running `python3 build_w09_glance.py`
+from `docs/design/posters/` and screenshotting in headless Chrome at 1200x1280,
+`--force-device-scale-factor=2`. **Chosen 2026-12-17** over the four-row sheet (`w09-erase`, the row
+layout W08 v2 used) and a two-panel sheet (`w09-mental-model`), because neither had one focal point
+and the rows were unreadable at feed size. This one is built for a single glance in a phone's feed
+(checked at 350px wide). Order of attention: the headline, then one phone that contradicts itself,
+then four callouts, then the card. The phone shows the app's real done screen (`erase_done`,
+"Everything has been erased") with the net worth card and nine job clocks still on it. Those leftovers,
+and "still there." in the headline, are the only warm colour on the sheet, so the eye goes from the
+headline to them. The net worth is masked (●●,●●,●●●): the series never posts a rupee figure.
+
+The headline is the post's first paragraph shortened: "Every test passed. The net worth was still
+there." The four callouts are whole sentences of the post, word for word, with `w09-erase`'s labels:
+items 1 and 3 of the list ("By design", teal, pointing at the done screen), then "The widget kept its
+own copy of the net worth." and "Nine background jobs were still scheduled." ("Found, fixed", orange,
+pointing at the leftovers). The card is the post's second-to-last line. No law name sits above the
+headline, unlike W07 and W08: it was cut so nothing competes with the headline. Item 2 of the list and
+the backup line are in the post only. Change the post and change the poster.
+
+**The image and the post say the same thing.** Change a callout and change the sentence, and the reverse.
+
+**Alt text (for `w09-glance-dark.png`):** "Poster for Rekhon, a personal-finance app. Headline: Every
+test passed. The net worth was still there. A phone screen shows a tick and "Everything has been
+erased", yet below it a net worth card and nine background job clocks are still there, outlined in
+orange. By design: The key goes before the files. By design: The app checks the key is really gone.
+Found, fixed: The widget kept its own copy of the net worth. Found, fixed: Nine background jobs were
+still scheduled. A card at the bottom reads: Erased is a promise. Prove it on a real phone."
+Short form: "Poster: Every test passed. The net worth was still there. A phone says everything has been
+erased, yet the net worth and nine background jobs were still on it. Erased is a promise. Prove it on
+a real phone."
+
+**Proof:** ADR-0060, ADR-0057 · `WorkCancellingEraseRepository` · `WidgetSecrets` ·
+`erase_backups_not_reached` in `feature/settings/.../strings.xml`
 
 ---
 

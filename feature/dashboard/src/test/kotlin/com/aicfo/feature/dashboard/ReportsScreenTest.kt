@@ -33,7 +33,9 @@ class ReportsScreenTest {
 
         compose.onNodeWithText("Reports").assertIsDisplayed()
         compose.onNodeWithText(text(R.string.dashboard_cash_flow_label)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.dashboard_spend_split_label)).performScrollTo().assertIsDisplayed()
+        // The figure is the plan, so its card says so; "This month" beside "This month, actually"
+        // did not (screen review 2026-12-24).
+        compose.onNodeWithText("This month's plan").performScrollTo().assertIsDisplayed()
     }
 
     @Test

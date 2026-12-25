@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,21 +14,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.model.Account
 import com.aicfo.core.model.Money
 
 /**
  * FR-ACC-006's reconciliation panel (issue 2.7; P-02, ARC-004).
  *
- * Why:  balances in this app are derived, never stated — the editor has no field for one, on
- *       purpose (DB-001, ADR-0007). When the app and the bank disagree, the sanctioned fix is to
- *       post an **adjustment transaction**, and this is where the user decides to post one.
+ * Why:  balances in this app are derived, never stored as typed (DB-001, ADR-0007). When the app and
+ *       the bank disagree, the sanctioned fix is to post an **adjustment transaction**, and this is
+ *       where the user decides to post one.
  *
  *       **Everything P-02 asks for is on screen before the user commits** — what the app holds,
  *       what they typed, the difference between them, and the rule that produced it, spelled out
@@ -61,7 +60,6 @@ fun ReconcilePanel(
     state: ReconcileState,
     onEvent: (AccountsEvent) -> Unit,
 ) {
-    val delta = state.delta
     CfoCard {
         Column(
             // Announced when it opens: the user tapped a row's button and the panel appears
@@ -73,15 +71,10 @@ fun ReconcilePanel(
                 text = stringResource(R.string.accounts_reconcile_title, state.account.name),
                 style = MaterialTheme.typography.titleMedium,
             )
-            FigureRow(
-                label = stringResource(R.string.accounts_reconcile_app_balance),
-                amount = state.account.balance,
-            )
-            StatementField(text = state.statementText, onEvent = onEvent)
-            if (delta != null) {
-                FigureRow(label = stringResource(R.string.accounts_reconcile_adjustment), amount = delta)
-            }
-            Trace(delta = delta)
+            AppBalance(state.account)
+            StatementField(state = state, onEvent = onEvent)
+            Trace(state = state)
+            state.errorCode?.let { code -> PanelError(code) }
             // FlowRow for the same reason `AccountRow`'s actions use one: at 200% font two labelled
             // buttons do not share a line, and a plain Row pushes the second off the right edge.
             FlowRow(
@@ -106,30 +99,33 @@ fun ReconcilePanel(
  * The one thing the user has to supply: the balance printed on their statement.
  * Why:    split from [ReconcilePanel] to keep it inside detekt's 40-line function limit. The help
  *         line travels with the field rather than sitting loose in the panel, because it is about
- *         *this input* — specifically the sign convention, which is the mistake a user reconciling
- *         a credit card is most likely to make.
+ *         *this input*. A card or a loan is asked what is owed; the state adds the minus.
  * Result: the composition.
- * Input:  [text] — the statement as typed; [onEvent] — events up (ARC-004). Output: none.
+ * Input:  [state] — the statement as typed, and its account's type; [onEvent] —
+ *         events up (ARC-004). Output: none.
  * Changelog: 2026-08-02 — Created for issue 2.7.
+ *            2026-12-24 — [isOwed]: no more "enter it as a negative amount".
  */
 @Composable
 private fun StatementField(
-    text: String,
+    state: ReconcileState,
     onEvent: (AccountsEvent) -> Unit,
 ) {
-    OutlinedTextField(
-        value = text,
+    val isOwed = state.account.type.isLiability
+    CfoAmountField(
+        value = state.statementText,
+        label =
+            stringResource(
+                if (isOwed) R.string.accounts_reconcile_owed else R.string.accounts_reconcile_statement,
+            ),
         onValueChange = { onEvent(AccountsEvent.StatementChanged(it)) },
-        label = { Text(stringResource(R.string.accounts_reconcile_statement)) },
-        // A decimal keypad, not a number pad: a card's balance is entered negative and
-        // KeyboardType.Number omits the minus sign on most IMEs. Same call the editor's
-        // opening-balance field makes, for the same reason.
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
+        error = state.problem?.let { stringResource(it.message) },
     )
     Text(
-        text = stringResource(R.string.accounts_reconcile_statement_help),
+        text =
+            stringResource(
+                if (isOwed) R.string.accounts_reconcile_owed_help else R.string.accounts_reconcile_statement_help,
+            ),
         style = MaterialTheme.typography.bodySmall,
     )
 }
@@ -149,16 +145,26 @@ private fun StatementField(
  *         action the screen was simultaneously refusing. No unit test caught it, because every one
  *         asserted a state where an amount had already been typed.
  * Result: the composition.
- * Input:  [delta] — the previewed adjustment, `null` while the statement is not yet an amount.
+ * Input:  [state] — its `delta` is `null` while the statement is not yet an amount. A debt gets a
+ *         sentence instead of a signed figure and a rule ([OwedChange]).
  * Output: none.
  * Changelog: 2026-08-02 — Created for issue 2.7.
  */
 @Composable
-private fun Trace(delta: Money?) {
-    Text(
-        text = stringResource(R.string.accounts_reconcile_rule),
-        style = MaterialTheme.typography.bodySmall,
-    )
+private fun Trace(state: ReconcileState) {
+    val delta = state.delta
+    val type = state.account.type
+    if (type.isLiability) {
+        delta?.let { OwedChange(before = type.signed(state.account.balance), less = it) }
+    } else {
+        if (delta != null) {
+            FigureRow(label = stringResource(R.string.accounts_reconcile_adjustment), amount = delta)
+        }
+        Text(
+            text = stringResource(R.string.accounts_reconcile_rule),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
     if (delta == null) return
     Text(
         // Says plainly which of the two things is about to happen. A user who has typed the figure
@@ -176,18 +182,39 @@ private fun Trace(delta: Money?) {
 }
 
 /**
+ * What the app holds for the account, or what it says is owed.
+ * Why:    shown plain, as the list shows it: a green "+" made a balance look like money coming in, and
+ *         a debt is compared with a field that asks what is owed (UX review 2026-12-25).
+ * Result: one row. Input: [account]. Output: none. Changelog: 2026-12-25 — Created.
+ */
+@Composable
+private fun AppBalance(account: Account) {
+    val isOwed = account.type.isLiability
+    FigureRow(
+        label =
+            stringResource(
+                if (isOwed) R.string.accounts_reconcile_app_owed else R.string.accounts_reconcile_app_balance,
+            ),
+        amount = account.type.signed(account.balance),
+        showSign = false,
+    )
+}
+
+/**
  * One labelled figure in the panel.
  * Why:    the label and the amount have to stay on one line together, and [CfoAmountText] already
  *         owns the formatting, the explicit sign and the no-wrap rule — re-implementing any of that
  *         here is how two screens come to render the same amount differently.
  * Result: the composition.
- * Input:  [label] — localised wording; [amount] — MNY-001 paise. Output: none.
+ * Input:  [label] — localised wording; [amount] — MNY-001 paise; [showSign] — off for a balance,
+ *         which is not a gain. Output: none.
  * Changelog: 2026-08-02 — Created for issue 2.7.
  */
 @Composable
 private fun FigureRow(
     label: String,
     amount: Money,
+    showSign: Boolean = true,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -197,6 +224,26 @@ private fun FigureRow(
         // The label is the screen reader's context; without it the amount is announced bare. The
         // wording goes through MoneyFormatter, never Money's toString, which would read out
         // "Money(minor=42350)" to anyone using TalkBack.
-        CfoAmountText(amount = amount, contentDescription = "$label ${maskedAmount(amount)}")
+        CfoAmountText(
+            amount = amount,
+            contentDescription = "$label ${maskedAmount(amount)}",
+            showSign = showSign,
+        )
     }
+}
+
+/**
+ * Why the correction could not be saved, beside the button that was tapped.
+ * Why:    it used to appear at the top of the page, out of sight of a panel further down (UX review
+ *         2026-12-25).
+ * Result: the sentence, announced by the panel's live region. Input: [code] — an `AppError.code`.
+ * Output: none. Changelog: 2026-12-25 — Created.
+ */
+@Composable
+private fun PanelError(code: String) {
+    Text(
+        text = stringResource(AccountLabels.errorMessage(code)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+    )
 }

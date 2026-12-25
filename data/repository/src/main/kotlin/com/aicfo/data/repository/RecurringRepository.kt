@@ -3,9 +3,9 @@ package com.aicfo.data.repository
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
-import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.flatMap
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
@@ -81,11 +81,13 @@ interface RecurringRepository {
      * Why:    P-07 — "no" has to be as durable as "yes". A dismissal writes the same row as
      *         [confirm] with `dismissed_at_utc_millis` stamped, so the merchant is remembered as
      *         *decided* while the rule itself stays inactive and out of every read.
-     * Result: `Ok(Unit)` and the series leaves [observeSuggestions] **and does not come back**.
-     *         `Err(Storage)` on a write failure.
-     * Input:  [series] — one proposal, as emitted. Output: `Result<Unit, AppError>`.
+     * Result: `Ok` and the series leaves [observeSuggestions] **and does not come back**.
+     *         `Err(Storage)` on a write failure. Changelog: 2026-12-24 — returns the id, so the
+     *         rejection can be undone (ADR-0091).
+     * Input:  [series] — one proposal, as emitted.
+     * Output: `Result<String, AppError>` — the id of the row that records the rejection.
      */
-    suspend fun dismiss(series: RecurringSeries): Result<Unit, AppError>
+    suspend fun dismiss(series: RecurringSeries): Result<String, AppError>
 
     companion object {
         /**
@@ -139,9 +141,10 @@ internal class RoomRecurringRepository(
             }
             .flowOn(dispatchers.io)
 
-    override suspend fun confirm(series: RecurringSeries): Result<Unit, AppError> = save(series, dismissed = false)
+    override suspend fun confirm(series: RecurringSeries): Result<Unit, AppError> =
+        save(series, dismissed = false).flatMap { Ok(Unit) }
 
-    override suspend fun dismiss(series: RecurringSeries): Result<Unit, AppError> = save(series, dismissed = true)
+    override suspend fun dismiss(series: RecurringSeries): Result<String, AppError> = save(series, dismissed = true)
 
     /**
      * Runs the detector and drops anything the user has already answered.
@@ -190,24 +193,25 @@ internal class RoomRecurringRepository(
      *         fields. Writing them separately would be two nearly identical bodies whose drift
      *         nobody would notice — and the field that must not drift is `name`, which is what
      *         `observeDecidedNames` matches on to stop the proposal coming back.
-     * Result: `Ok(Unit)` once the row is present, or `Err(Storage)` with nothing written.
+     * Result: `Ok(id)` once the row is present, or `Err(Storage)` with nothing written.
      * Input:  [series] — the proposal; [dismissed] — `true` when the user said "not recurring".
-     * Output: `Result<Unit, AppError>`.
+     * Output: `Result<String, AppError>` — the row's id.
      */
     private suspend fun save(
         series: RecurringSeries,
         dismissed: Boolean,
-    ): Result<Unit, AppError> =
+    ): Result<String, AppError> =
         withContext(dispatchers.io) {
             runCatchingToResult {
                 val now = clock.nowUtcMillis()
                 val profileId = activeProfileId.first()
+                // The label, so Jio's plans are "Jio" (a price tier, keyed by amount
+                // too) or "Jio · Unlimited 28d" (a tagged plan) and never collide.
+                val id = recurringRuleId(profileId, series.label, series.tierAmount())
                 database.recurringRuleDao().upsertAll(
                     listOf(
                         RecurringRuleEntity(
-                            // The label, so Jio's plans are "Jio" (a price tier, keyed by amount
-                            // too) or "Jio · Unlimited 28d" (a tagged plan) and never collide.
-                            id = recurringRuleId(profileId, series.label, series.tierAmount()),
+                            id = id,
                             profileId = profileId,
                             name = series.label,
                             amountMinor = series.medianAmount.minor,
@@ -226,7 +230,8 @@ internal class RoomRecurringRepository(
                         ),
                     ),
                 )
-            }.let { result -> if (result is Err) result else Ok(Unit) }
+                id
+            }
         }
 
     private companion object {

@@ -9,15 +9,16 @@
     <string name="budgets_set">ಬಜೆಟ್ ನಿಗದಿಪಡಿಸಿ</string>
     <string name="budgets_edit">ಬದಲಿಸಿ</string>
     <string name="budgets_delete">ತೆಗೆದುಹಾಕಿ</string>
+    <string name="budgets_more">%1$s ಗೆ ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು</string>
     <string name="budgets_section_planned">ಈ ತಿಂಗಳ ಯೋಜನೆ</string>
     <string name="budgets_section_unplanned">ಬಜೆಟ್ ಇಲ್ಲದ ಖರ್ಚು</string>
     <string name="budgets_section_suggested">ನಿಮಗಾಗಿ ಸಲಹೆ</string>
     <string name="budgets_empty_title">ಇನ್ನೂ ಯಾವ ಯೋಜನೆಯೂ ಇಲ್ಲ</string>
     <string name="budgets_empty_body">ಬಜೆಟ್ ನಿಮ್ಮ ಖರ್ಚಿನಿಂದ ಶುರುವಾಗುತ್ತದೆ. ಒಂದು ಖರ್ಚು ದಾಖಲಿಸಿ, ಅದರ ವರ್ಗ ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ, ತಿಂಗಳ ಮಿತಿ ಹಾಕಬಹುದು.</string>
     <string name="budgets_empty_action">ಖರ್ಚು ದಾಖಲಿಸಿ</string>
-    <string name="budgets_planned_supporting">ಈ ತಿಂಗಳು ಖರ್ಚಾಗಿದ್ದು</string>
     <string name="budgets_planned_with_rollover">ಈ ತಿಂಗಳು ಖರ್ಚಾಗಿದ್ದು, %1$s ಹಿಂದಿನಿಂದ ಬಂದದ್ದು</string>
     <string name="budgets_remaining">%2$s ರಲ್ಲಿ %1$s ಉಳಿದಿದೆ</string>
+    <string name="budgets_over_by">%2$s ಬಜೆಟ್‌ಗಿಂತ %1$s ಹೆಚ್ಚು</string>
     <string name="budgets_pace_within">ವೇಗ ಸರಿಯಿದೆ — ಸಮನಾಗಿ ಖರ್ಚಾಗಿದ್ದರೆ ಇಂದಿನವರೆಗೆ %1$s ಆಗಿರುತ್ತಿತ್ತು</string>
     <string name="budgets_pace_ahead">ವೇಗಕ್ಕಿಂತ ಮುಂದೆ — ಸಮನಾಗಿ ಖರ್ಚಾಗಿದ್ದರೆ ಇಂದಿನವರೆಗೆ %1$s ಆಗಿರುತ್ತಿತ್ತು</string>
     <string name="budgets_projection_within">ಈ ವೇಗದಲ್ಲಿ ತಿಂಗಳು ಸುಮಾರು %1$s ರಲ್ಲಿ ಮುಗಿಯುತ್ತದೆ</string>

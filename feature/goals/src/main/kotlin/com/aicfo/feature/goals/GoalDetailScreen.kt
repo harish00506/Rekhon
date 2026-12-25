@@ -18,9 +18,11 @@ import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
+import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.GoalContribution
 import com.aicfo.data.repository.GoalFundingAccount
@@ -79,6 +81,8 @@ internal fun GoalDetailContent(
             if (!uiState.isLoading) Text(text = stringResource(R.string.goal_detail_missing))
         } else {
             ProgressCard(goal = goal, uiState = uiState, onEvent = onEvent)
+            GoalPlanCard(goal = goal, allocation = uiState.allocation)
+            HorizonLines(goal)
             ContributionsSection(uiState = uiState, onEvent = onEvent)
             FundingAccountsSection(uiState = uiState, onEvent = onEvent)
             AnchorLine(goal)
@@ -120,6 +124,45 @@ private fun ProgressCard(
                 onClick = { onEvent(GoalDetailEvent.ClearGhostProgress) },
             )
         }
+    }
+    uiState.clearedSaved?.let { ClearedFigure(it, onEvent) }
+}
+
+/**
+ * What was just cleared, with the tap that puts it back.
+ * Why:    clearing is one tap on a figure the user typed by hand and may not remember (ADR-0091).
+ * Result: the composition. Input: [cleared]; [onEvent]. Output: none.
+ * Changelog: 2026-12-24 — Created.
+ */
+@Composable
+private fun ClearedFigure(
+    cleared: Money,
+    onEvent: (GoalDetailEvent) -> Unit,
+) {
+    CfoCard {
+        Text(text = stringResource(R.string.goal_detail_ghost_cleared, MoneyFormatter.format(cleared)))
+        CfoSecondaryButton(
+            text = stringResource(R.string.goal_detail_restore_ghost),
+            onClick = { onEvent(GoalDetailEvent.RestoreGhostProgress) },
+        )
+    }
+}
+
+/**
+ * Which kind of goal this is by its date, and the rule that says so (P-02).
+ * Why:    the goal card opens this page to explain itself, so the rule is in plain view here: behind a
+ *         second fold it would be two taps from the figure it explains.
+ * Result: the composition. Input: [goal]. Output: none. Changelog: 2026-12-24 — Created.
+ */
+@Composable
+private fun HorizonLines(goal: GoalProjection) {
+    Column {
+        Text(text = stringResource(GoalLabels.horizon(goal.horizon)), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = stringResource(R.string.goals_rule),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -283,5 +326,7 @@ private fun AnchorLine(goal: GoalProjection) {
         text = stringResource(R.string.goal_detail_pay_first, day),
         style = MaterialTheme.typography.bodySmall,
     )
-    Text(text = stringResource(R.string.goal_detail_pay_first_rule), style = MaterialTheme.typography.bodySmall)
+    CfoWorking {
+        Text(text = stringResource(R.string.goal_detail_pay_first_rule), style = MaterialTheme.typography.bodySmall)
+    }
 }

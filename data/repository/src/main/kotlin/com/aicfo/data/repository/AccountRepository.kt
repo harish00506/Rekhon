@@ -12,12 +12,10 @@ import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.dao.AccountWithBalance
 import com.aicfo.core.database.entity.AccountEntity
-import com.aicfo.core.database.entity.TransactionEntity
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.Reconciliation
-import com.aicfo.core.model.TransactionType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -142,9 +140,9 @@ interface AccountRepository {
     /**
      * Aligns an account with a real statement balance (issue 2.7; FR-ACC-006, P-02).
      *
-     * Why:    the balance is derived and the user cannot state it — [AccountDraft] has no field for
-     *         one, deliberately (DB-001, ADR-0007). This is the sanctioned way to correct it, and
-     *         it corrects it **by adding a transaction, never by editing the past**: FR-ACC-006's
+     * Why:    the balance is derived (DB-001, ADR-0007), so correcting it means recording the
+     *         difference. [update] does the same when the user edits the amount (ADR-0092). It
+     *         corrects the balance **by adding a transaction, never by editing the past**: FR-ACC-006's
      *         words are "never silently mutated". The opening balance and every existing
      *         transaction are left exactly as they were; the difference is posted as one new
      *         adjustment row the user can see, question, and soft-delete like any other.
@@ -209,15 +207,17 @@ interface AccountRepository {
  * What the user typed about an account — everything they get to decide (issue 2.5).
  *
  * Why:    separate from [Account] because the two are not the same set of facts. An [Account] has
- *         an id and a derived balance; a draft has neither, because the user does not choose an id
- *         and **must not** be able to state a balance (DB-001 — it is derived, and correcting it is
- *         FR-ACC-006's reconciliation flow). Modelling the difference means the compiler refuses
- *         the mistake rather than a reviewer having to catch it.
+ *         an id and a derived balance; a draft has no id, and the amount in it is something the user
+ *         said rather than something the app worked out. The repository decides what that amount
+ *         does to the stored rows; nothing above it can write a balance (DB-001).
  * Result: the argument to [AccountRepository.create] and [AccountRepository.update].
  * Changelog: 2026-07-28 — Created for issue 2.5.
+ *            2026-12-24 — The amount is the balance now, not one from the past (ADR-0092).
  *
  * Input:  [name] — the user's own label, required; [type] — one of FR-ACC-001's eleven;
- *         [openingBalance] — MNY-001 paise, signed, negative for a liability; [currencyCode] —
+ *         [openingBalance] — **what the account holds now** (ADR-0092), MNY-001 paise, signed,
+ *         negative for a liability; `null` means the user did not say, which is zero for a new
+ *         account and "leave the balance alone" for an existing one; [currencyCode] —
  *         ISO-4217; [institution] — the bank or issuer, optional (cash has none);
  *         [includeInNetWorth] — FR-ACC-005, issue 2.6.
  * Output: an immutable value.
@@ -225,7 +225,7 @@ interface AccountRepository {
 data class AccountDraft(
     val name: String,
     val type: AccountType,
-    val openingBalance: Money,
+    val openingBalance: Money?,
     val currencyCode: String,
     val institution: String? = null,
     /**
@@ -235,6 +235,13 @@ data class AccountDraft(
      * to see in their total.
      */
     val includeInNetWorth: Boolean = true,
+    /**
+     * The day [openingBalance] was true, ISO `yyyy-MM-dd` (TIM-002); `null` means today.
+     *
+     * Read by [AccountRepository.create] only: a balance typed into an existing account is always
+     * today's, because the adjustment it posts is.
+     */
+    val statedOnIsoDate: String? = null,
 )
 
 /**
@@ -287,17 +294,20 @@ internal class RoomAccountRepository(
         return withContext(dispatchers.io) {
             runCatchingToResult {
                 val now = clock.nowUtcMillis()
+                val stated = validated.openingBalance ?: Money.ZERO
                 val entity =
                     AccountEntity(
                         id = ids.newId(AccountRepository.ID_PREFIX),
                         profileId = activeProfileIdNow(),
                         name = validated.name,
                         type = validated.type.storedValue,
-                        openingBalanceMinor = validated.openingBalance.minor,
-                        // Seeded from the opening balance because a brand-new account has no
+                        openingBalanceMinor = stated.minor,
+                        // Anything dated before this day is already inside the amount (ADR-0092).
+                        balanceStatedOnIsoDate = validated.statedOn(clock.today().toString()),
+                        // Seeded from the stated balance because a brand-new account has no
                         // transactions yet, so the two genuinely agree at this instant. It is a
                         // cache from here on; every read derives the figure (DB-001).
-                        currentBalanceMinor = validated.openingBalance.minor,
+                        currentBalanceMinor = stated.minor,
                         currencyCode = validated.currencyCode,
                         institution = validated.institution,
                         includeInNetWorth = validated.includeInNetWorth,
@@ -317,23 +327,8 @@ internal class RoomAccountRepository(
         val validated = draft.validated() ?: return Err(AppError.Validation("name"))
         return withContext(dispatchers.io) {
             runCatchingToResult {
-                val existing =
-                    database.accountDao().findWithBalance(id, clock.today().toString())
-                        ?: return@runCatchingToResult null
-                database.accountDao().update(
-                    existing.account.copy(
-                        name = validated.name,
-                        type = validated.type.storedValue,
-                        openingBalanceMinor = validated.openingBalance.minor,
-                        currencyCode = validated.currencyCode,
-                        institution = validated.institution,
-                        includeInNetWorth = validated.includeInNetWorth,
-                        updatedAtUtcMillis = clock.nowUtcMillis(),
-                    ),
-                )
-                // Re-derived rather than reusing `existing`: the opening balance may have just
-                // changed, and the caller is about to render this figure.
-                database.accountDao().findWithBalance(id, clock.today().toString())
+                // One transaction: the new details and the new balance land together or not at all.
+                database.withTransaction { database.writeAccountEdit(id, validated, clock, ids) }
             }.flatMapToAccount()
         }
     }
@@ -402,75 +397,6 @@ internal class RoomAccountRepository(
      * Input:  none. Output: [String].
      */
     private suspend fun activeProfileIdNow(): String = activeProfileId.first()
-}
-
-/**
- * Posts the adjustment, or decides none is needed (issue 2.7; FR-ACC-006).
- *
- * Why:    a top-level function rather than a method, for the same reason [toAccount] and
- *         [requireRowTouched] below are: `RoomAccountRepository` is at detekt's function ceiling,
- *         and this is a pure step over the database it is handed rather than a piece of the
- *         repository's own state. Split out of `reconcile` so the transactional boundary there
- *         reads as one thing without folding the *why* comments away.
- *
- *         **Assumes it is already inside `withTransaction`.** Every write below has to land or none
- *         of them can — an adjustment written without its cache refresh would leave the integrity
- *         job reporting drift the user had just fixed.
- *
- *         **The cache is re-derived, not asserted.** Setting the column to the statement figure
- *         would be true by construction today and quietly wrong the moment anything else about the
- *         derivation changes; running the same `UPDATE` DB-001's nightly job runs means there is
- *         exactly one definition of what the cached balance means.
- * Result: the [Reconciliation] describing what happened; writes one transaction row and refreshes
- *         the profile's cached balances, unless the app already agreed with the statement.
- * Input:  the receiver — the database, inside a transaction; [account] — with its balance freshly
- *         derived; [statementBalance] — what the user typed; [clock] — TIM-001; [ids] — P-08.
- * Output: [Reconciliation].
- * Changelog: 2026-08-02 — Created for issue 2.7.
- */
-private suspend fun CfoDatabase.writeAdjustment(
-    account: Account,
-    statementBalance: Money,
-    clock: Clock,
-    ids: IdGenerator,
-): Reconciliation {
-    val now = clock.nowUtcMillis()
-    val bookedOn = clock.today().toString()
-    // Money's checked arithmetic (MNY-001): an absurd statement throws rather than wrapping.
-    val delta = statementBalance - account.balance
-    if (delta == Money.ZERO) {
-        return Reconciliation(account.id, account.balance, statementBalance, delta, null, bookedOn)
-    }
-    // The prefix lives on TransactionRepository since issue 3.1, which is where this comment's
-    // predecessor always said it would move. The literal is unchanged, so ids already written by
-    // this flow still read the same way.
-    val adjustmentId = ids.newId(TransactionRepository.ID_PREFIX)
-    transactionDao().upsert(
-        TransactionEntity(
-            id = adjustmentId,
-            // The **account's** profile, not the active one. Reconciling while the demo is on must
-            // leave the row where `DemoDao.deleteTransactions` can reach it (ADR-0006).
-            profileId = account.profileId,
-            accountId = account.id,
-            amountMinor = delta.minor,
-            currencyCode = account.currencyCode,
-            occurredAtUtcMillis = now,
-            bookedOnIsoDate = bookedOn,
-            source = AccountRepository.SOURCE_RECONCILIATION,
-            // Issue 3.2: §20.2's `adjustment` — the one type whose sign is genuinely free, because a
-            // correction runs in whichever direction the user's records were wrong in. Typing it as
-            // an expense would put every balance correction into spend totals.
-            type = TransactionType.ADJUSTMENT.storedValue,
-            // Issue 3.4: an adjustment is booked today and is an actual the instant it is written —
-            // it exists to make a balance match a statement *now*. It is never scheduled, so it is
-            // stamped here rather than waiting for `ScheduledTransactionWorker` to notice it.
-            postedAtUtcMillis = now,
-            createdAtUtcMillis = now,
-            updatedAtUtcMillis = now,
-        ),
-    )
-    accountDao().refreshCachedBalances(account.profileId, now)
-    return Reconciliation(account.id, account.balance, statementBalance, delta, adjustmentId, bookedOn)
 }
 
 /**

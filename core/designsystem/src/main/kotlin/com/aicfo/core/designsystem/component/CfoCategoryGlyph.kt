@@ -84,7 +84,17 @@ enum class CfoCategoryGlyph(
          * Input:  [category]. Output: `ImageVector?`.
          * Changelog: 2026-12-11 — Created.
          */
-        fun forCategory(category: Category): ImageVector? = (bySeedKey(category.id) ?: byName(category.name))?.icon
+        fun forCategory(category: Category): ImageVector? = forCategory(category.id, category.name)
+
+        /**
+         * The same glyph for a caller that holds only an id and a name, such as a ledger row.
+         * Result: the matching glyph's icon, or `null`. Input: [id]; [name]. Output: `ImageVector?`.
+         * Changelog: 2026-12-25 — Created for the ledger's rows.
+         */
+        fun forCategory(
+            id: String,
+            name: String,
+        ): ImageVector? = (bySeedKey(id) ?: byName(name))?.icon
 
         /**
          * Result: the glyph whose seed key ends the id after `:category:`, or `null`.

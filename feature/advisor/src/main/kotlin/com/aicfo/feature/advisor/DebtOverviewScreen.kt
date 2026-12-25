@@ -29,6 +29,7 @@ import com.aicfo.core.designsystem.component.CfoStatRow
 import com.aicfo.core.designsystem.component.CfoStatTile
 import com.aicfo.core.designsystem.component.CfoStatValue
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
@@ -81,11 +82,6 @@ internal fun DebtOverviewContent(
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         CfoTopBar(title = stringResource(R.string.debt_title), onBack = onDone)
-        Text(
-            stringResource(R.string.debt_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         uiState.errorCode?.let {
             Text(stringResource(R.string.debt_error), color = MaterialTheme.colorScheme.error)
         }
@@ -98,7 +94,8 @@ internal fun DebtOverviewContent(
         }
         // A footnote, so body text in the muted colour. labelSmall is the tracked, semibold overline
         // style, which made a full sentence look like a heading (UI audit 2026-12-03).
-        CfoFootnote(stringResource(R.string.sim_nothing_moved))
+        // Only with something to calculate: with no debt it reassured about nothing.
+        if (overview?.isDebtFree == false) CfoFootnote(stringResource(R.string.sim_nothing_moved))
     }
 }
 
@@ -183,15 +180,17 @@ private fun MinimumsCost(overview: DebtOverview) {
         stringResource(R.string.debt_minimums_cost, maskedAmount(plan.totalInterest)),
         style = MaterialTheme.typography.bodyLarge,
     )
-    Text(
-        stringResource(
-            R.string.sim_evidence,
-            provenance.engineId,
-            provenance.engineVersion,
-            provenance.evidence.joinToString(", ") { it.ruleId },
-        ),
-        style = MaterialTheme.typography.labelSmall,
-    )
+    CfoWorking {
+        Text(
+            stringResource(
+                R.string.sim_evidence,
+                provenance.engineId,
+                provenance.engineVersion,
+                provenance.evidence.joinToString(", ") { it.ruleId },
+            ),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
 }
 
 /** One debt: its name, its rate and minimum, and what is still owed on it. */

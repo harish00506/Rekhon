@@ -11,6 +11,7 @@ import com.aicfo.core.crypto.PinVerifier
 import com.aicfo.core.crypto.SessionLock
 import com.aicfo.core.datastore.AppLockSettings
 import com.aicfo.core.datastore.AppLockStore
+import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.model.AuditEvent
 import com.aicfo.core.model.AuditMethod
 import com.aicfo.data.repository.AuditEntry
@@ -59,6 +60,7 @@ class AppLockViewModelTest {
     private val verifier = FakePinVerifier()
     private val sessionLock = SessionLock()
     private val auditLog = FakeAuditLogRepository()
+    private val consents = FakeLockConsents()
 
     /** Input: none. Output: routes `viewModelScope` onto the test dispatcher. */
     @Before
@@ -72,7 +74,38 @@ class AppLockViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = AppLockViewModel(store, verifier, sessionLock, auditLog, clock)
+    private fun viewModel() = AppLockViewModel(store, verifier, sessionLock, auditLog, consents, clock)
+
+    // --- "Everything stays on this phone" ---------------------------------------------------
+
+    @Test
+    fun `the on-device promise is made only while nothing can reach outside`() =
+        runTest(dispatcher) {
+            store.set(AppLockSettings(enabled = true))
+            val model = viewModel()
+
+            model.uiState.test {
+                assertTrue(expectMostRecentItem().isAllLocal)
+
+                consents.grant(ConsentFeature.SMS_PARSING)
+                expectNoEvents()
+
+                consents.grant(ConsentFeature.CLOUD_LLM)
+                assertFalse("Sarvam is on: words do leave the phone", awaitItem().isAllLocal)
+            }
+        }
+
+    @Test
+    fun `consents that cannot be read make no promise, and leave the lock shut`() =
+        runTest(dispatcher) {
+            store.set(AppLockSettings(enabled = true))
+            consents.fail()
+
+            val state = viewModel().uiState.first()
+
+            assertFalse(state.isAllLocal)
+            assertEquals(LockStatus.LOCKED, state.status)
+        }
 
     // --- the starting position --------------------------------------------------------------
 
@@ -135,7 +168,7 @@ class AppLockViewModelTest {
         runTest(dispatcher) {
             store.set(AppLockSettings(enabled = false))
             val gated = FirstReadGatedStore(store)
-            val model = AppLockViewModel(gated, verifier, sessionLock, auditLog, clock)
+            val model = AppLockViewModel(gated, verifier, sessionLock, auditLog, consents, clock)
 
             model.uiState.test {
                 assertFalse(sessionLock.isUnlocked.value)

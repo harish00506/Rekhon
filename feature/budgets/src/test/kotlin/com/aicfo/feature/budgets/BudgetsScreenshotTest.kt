@@ -138,6 +138,23 @@ class BudgetsScreenshotTest {
                 ),
         )
 
+    /** A limit being typed (screen scan 2026-12-25: no editor had a picture). */
+    @Test
+    fun editing_light() {
+        paparazzi.snapshot { Screen(editing(), darkTheme = false) }
+    }
+
+    /** The same at 200% font. */
+    @Test
+    fun editing_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Screen(editing(), darkTheme = false) }
+    }
+
+    /** Result: the editor open on Groceries. Input: none. Output: [BudgetsUiState]. */
+    private fun editing(): BudgetsUiState =
+        BudgetsUiState(isLoading = false, editing = BudgetEditorState("c:1", "Groceries", amountText = "150000"))
+
     /**
      * The screen under one theme.
      * Why:    no wrapper and no padding — `BudgetsContent` scrolls and pads itself (ADR-0066 §3).

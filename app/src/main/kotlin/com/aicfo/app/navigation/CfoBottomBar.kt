@@ -78,6 +78,7 @@ fun CfoBottomBar(
  * One tab.
  * Result: an icon and label; the indicator is the accent's soft tint (`secondaryContainer`).
  * Input:  [tab], [isSelected], [onSelect]. Output: the item.
+ * Changelog: 2026-12-24 — The icon carries the tab's name for a screen reader (screen review).
  */
 @Composable
 private fun RowScope.TabItem(
@@ -88,11 +89,13 @@ private fun RowScope.TabItem(
     NavigationBarItem(
         selected = isSelected,
         onClick = { onSelect(tab) },
-        icon = { Icon(tab.icon, contentDescription = null) },
+        // Named here, because an unselected label is drawn at zero alpha and Android leaves that out
+        // of the accessibility tree. Material clears the icon's name on the tab whose label is
+        // showing, so nothing is read twice (screen review 2026-12-24).
+        icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
         label = { Text(stringResource(tab.labelRes), style = MaterialTheme.typography.labelSmall, maxLines = 1) },
         // Only the selected tab shows its name: four words across the bar were more text than the
-        // icons need. The label stays in the semantics tree, so TalkBack still reads every tab
-        // (UI audit 2026-12-03).
+        // icons need (UI audit 2026-12-03).
         alwaysShowLabel = false,
         colors =
             NavigationBarItemDefaults.colors(

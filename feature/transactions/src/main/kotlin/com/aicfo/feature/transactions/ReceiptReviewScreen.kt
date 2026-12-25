@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -28,9 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
@@ -243,13 +242,9 @@ private fun EditableExtractedFields(
     onEvent: (ReceiptReviewEvent) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
-        ReceiptField(
-            labelId = R.string.receipt_amount,
-            value = uiState.amountText,
-            flagged = uiState.amountFlagged,
-            keyboardType = KeyboardType.Decimal,
-            onValueChange = { onEvent(ReceiptReviewEvent.AmountChanged(it)) },
-        )
+        ReceiptAmountField(uiState.amountText, uiState.amountFlagged) {
+            onEvent(ReceiptReviewEvent.AmountChanged(it))
+        }
         // A calendar, not typed ISO text (screen review 2026-12-04).
         ReceiptDateField(
             isoDate = uiState.dateText,
@@ -272,12 +267,34 @@ private fun EditableExtractedFields(
 }
 
 /**
+ * The receipt's total, grouped as it is typed, with the same low-confidence marker.
+ * Result: the field. Input: [value]; [flagged]; [onValueChange]. Output: none.
+ * Changelog: 2026-12-25 — Created, so the total shows its commas like every other amount.
+ */
+@Composable
+private fun ReceiptAmountField(
+    value: String,
+    flagged: Boolean,
+    onValueChange: (String) -> Unit,
+) {
+    val label = stringResource(R.string.receipt_amount)
+    val warning = stringResource(R.string.receipt_low_confidence)
+    CfoAmountField(
+        value = value,
+        label = label,
+        onValueChange = onValueChange,
+        error = warning.takeIf { flagged },
+        modifier = Modifier.semantics { if (flagged) contentDescription = "$label. $warning" },
+    )
+}
+
+/**
  * One editable extracted field, with FR-OCR-004's low-confidence marker.
  * Why:    **the flag is a word, not a colour.** Colour alone is invisible to a screen reader and to
  *         a colour-blind user, and this marker is the only thing telling them which figure the app
  *         is unsure about — so it is the field's supporting text *and* its content description, and
  *         the error styling is a third signal rather than the only one.
- * Result: the composition. Input: [labelId]; [value]; [flagged]; [keyboardType]; [onValueChange].
+ * Result: the composition. Input: [labelId]; [value]; [flagged]; [onValueChange].
  * Output: none.
  * Changelog: 2026-08-06 — Created for issue 3.8.
  */
@@ -287,7 +304,6 @@ private fun ReceiptField(
     value: String,
     flagged: Boolean,
     onValueChange: (String) -> Unit,
-    keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     val label = stringResource(labelId)
     val warning = stringResource(R.string.receipt_low_confidence)
@@ -298,7 +314,6 @@ private fun ReceiptField(
         isError = flagged,
         supportingText = if (flagged) ({ Text(warning) }) else null,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier =
             Modifier
                 .fillMaxWidth()

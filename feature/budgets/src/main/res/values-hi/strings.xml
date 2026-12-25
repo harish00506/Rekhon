@@ -9,15 +9,16 @@
     <string name="budgets_set">बजट तय करें</string>
     <string name="budgets_edit">बदलें</string>
     <string name="budgets_delete">हटाएँ</string>
+    <string name="budgets_more">%1$s के और विकल्प</string>
     <string name="budgets_section_planned">इस महीने की योजना</string>
     <string name="budgets_section_unplanned">बिना बजट वाला खर्च</string>
     <string name="budgets_section_suggested">आपके लिए सुझाव</string>
     <string name="budgets_empty_title">अभी कोई योजना नहीं</string>
     <string name="budgets_empty_body">बजट आपके खर्च से शुरू होता है। एक खर्च दर्ज करें, उसकी श्रेणी यहाँ दिखेगी और आप महीने की सीमा तय कर सकेंगे।</string>
     <string name="budgets_empty_action">खर्च दर्ज करें</string>
-    <string name="budgets_planned_supporting">इस महीने खर्च</string>
     <string name="budgets_planned_with_rollover">इस महीने खर्च, %1$s पिछले महीने से आया</string>
     <string name="budgets_remaining">%2$s में से %1$s बचे</string>
+    <string name="budgets_over_by">%2$s के बजट से %1$s ज़्यादा</string>
     <string name="budgets_pace_within">रफ़्तार ठीक है — बराबर खर्च होता तो आज तक %1$s होता</string>
     <string name="budgets_pace_ahead">रफ़्तार से आगे — बराबर खर्च होता तो आज तक %1$s होता</string>
     <string name="budgets_projection_within">इसी रफ़्तार से महीना करीब %1$s पर खत्म होगा</string>
@@ -69,7 +70,7 @@
     <string name="budgets_error_dismiss">बंद करें</string>
     <string name="budgets_error_bad_amount">शून्य या उससे ज़्यादा की राशि लिखें।</string>
     <string name="budgets_error_no_category">वह श्रेणी अब मौजूद नहीं है।</string>
-    <string name="budgets_error_storage">हम आपके सहेजे हुए बजट तक नहीं पहुँच पाए। फिर कोशिश करें।</string>
+    <string name="budgets_error_storage">आपके सहेजे हुए बजट नहीं खुल पाए। फिर कोशिश करें।</string>
     <string name="budgets_error_not_found">वह बजट अब मौजूद नहीं है।</string>
     <string name="budgets_error_generic">कुछ गड़बड़ हो गई। फिर कोशिश करें।</string>
     <string name="budgets_progress_description">%2$s में से %1$s खर्च</string>

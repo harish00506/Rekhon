@@ -39,6 +39,7 @@ import com.aicfo.core.model.Money
  * Changelog: 2026-08-16 — Issue 5.3: honours [LocalPrivacyBlur].
  *            2026-11-25 — Rekhon redesign: optional [style] for hero figures.
  *            2026-12-03 — Rendering shared with [CfoHeadlineAmountText] via `AmountLine` (ADR-0085).
+ *            2026-12-25 — Money out is text-coloured, not red: red is kept for problems.
  *            2026-12-04 — `showSign = false` also drops the sign colour; the text colour is used.
  *
  * **The privacy blur is read here, not passed in** (issue 5.3). Fourteen call sites render an
@@ -163,14 +164,14 @@ private fun AmountLine(
  * Picks the colour for an amount.
  * Why:    kept separate so the rule is stated once — and so it is obvious that zero is neutral.
  *         Colouring a zero balance green or red implies a judgement the app has not made.
- * Result: the `positive`/`negative` role, or the default text colour for zero.
+ *         **Money out is not red.** Most rows of any ledger are spending, so red on each of them
+ *         said "problem" all day and nothing was left for a real one: an overspent budget, an
+ *         overdrawn account, an error. The minus sign says which way the money went (P-02).
+ * Result: the `positive` role for money in, the default text colour otherwise.
  * Input:  [amount] — the value. Output: a [Color] from the theme, never a literal.
  * Changelog: 2026-07-25 — Created for issue 1.8.
+ *            2026-12-25 — Negative takes the text colour (design comparison).
  */
 @Composable
 private fun amountColor(amount: Money): Color =
-    when {
-        amount.minor > 0L -> CfoTheme.extendedColors.positive
-        amount.minor < 0L -> CfoTheme.extendedColors.negative
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    if (amount.minor > 0L) CfoTheme.extendedColors.positive else MaterialTheme.colorScheme.onSurface

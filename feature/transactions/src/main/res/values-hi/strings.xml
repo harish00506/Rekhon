@@ -57,7 +57,6 @@
     <string name="transactions_bulk_no_category">कोई श्रेणी नहीं</string>
     <string name="transactions_bulk_no_categories_yet">अभी कोई श्रेणी नहीं।</string>
     <string name="transactions_tags_hint">टैग, अल्पविराम से अलग</string>
-    <string name="transactions_recurring_title">लगता है यह बार-बार होता है</string>
     <string name="transactions_recurring_confirm">हाँ, यह दोहराता है</string>
     <string name="transactions_recurring_reject">बार-बार नहीं</string>
     <plurals name="transactions_recurring_occurrences">
@@ -122,7 +121,7 @@
     <string name="receipt_save">सहेजें</string>
     <string name="receipt_cancel">रद्द करें</string>
     <string name="receipt_retake">कोई दूसरी फ़ोटो लें</string>
-    <string name="receipt_low_confidence">इसे जाँच लें — हमें पक्का नहीं था</string>
+    <string name="receipt_low_confidence">ऐप को पक्का नहीं है, इसे जाँच लें</string>
     <string name="receipt_duplicate_title">लगता है यह आपके पास पहले से है</string>
     <string name="receipt_duplicate_merge">इसी से जोड़ दें</string>
     <string name="receipt_duplicate_save_anyway">नहीं, नया सहेजें</string>
@@ -136,14 +135,14 @@
     <string name="add_txn_error_storage">वह सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
     <string name="add_txn_error_unknown">कुछ गड़बड़ हो गई। कृपया फिर कोशिश करें।</string>
     <string name="sms_title">आपके बैंक संदेशों से</string>
-    <string name="sms_on_device">इसी फ़ोन पर पढ़े गए। आपके संदेश कभी बाहर नहीं जाते, और हम सिर्फ़ वही रखते हैं जो हमने निकाला।</string>
+    <string name="sms_on_device">इसी फ़ोन पर पढ़े गए। आपके संदेश कभी बाहर नहीं जाते, और ऐप सिर्फ़ वही रखता है जो उसने निकाला।</string>
     <string name="sms_consent_off_title">SMS पढ़ना बंद है</string>
     <string name="sms_consent_off_body">बैंक अलर्ट पढ़ना बंद है। चालू करने पर ऐप सिर्फ़ इसी फ़ोन पर बैंक SMS पढ़ता है — आप इसे कभी भी फिर बंद कर सकते हैं।</string>
     <string name="sms_permission_title">बस एक कदम और</string>
-    <string name="sms_permission_body">आपके संदेश पढ़ने की अनुमति Android को देनी होगी। हम सिर्फ़ बैंक अलर्ट देखते हैं, और सिर्फ़ इसी फ़ोन पर।</string>
+    <string name="sms_permission_body">ऐप संदेश पढ़ सके, इसके लिए Android को आपकी अनुमति चाहिए। ऐप सिर्फ़ बैंक अलर्ट देखता है, और सिर्फ़ इसी फ़ोन पर।</string>
     <string name="sms_permission_grant">अनुमति दें</string>
     <string name="sms_empty_title">देखने के लिए कुछ नहीं</string>
-    <string name="sms_empty_never_scanned">अपने संदेशों में देखें कि क्या कुछ ऐसा है जिसे हम लेन-देन बना सकें।</string>
+    <string name="sms_empty_never_scanned">अपने संदेशों में देखें कि क्या कुछ ऐसा है जिससे लेन-देन बन सके।</string>
     <string name="sms_empty_after_scan">पिछली बार देखने के बाद कोई नया बैंक अलर्ट नहीं आया।</string>
     <string name="sms_scan">संदेश देखें</string>
     <string name="sms_account">कौन सा खाता</string>
@@ -151,7 +150,7 @@
     <string name="sms_direction_credit">पैसा आया</string>
     <string name="sms_from_sender">%1$s, %2$s</string>
     <string name="sms_account_tail">खाता %1$s पर खत्म</string>
-    <string name="sms_low_confidence">इसे जाँच लें — हमें पक्का नहीं था</string>
+    <string name="sms_low_confidence">ऐप को पक्का नहीं है, इसे जाँच लें</string>
     <string name="sms_amount">राशि</string>
     <string name="sms_merchant">किसे दिया</string>
     <string name="sms_accept">जोड़ दें</string>
@@ -159,11 +158,11 @@
     <string name="sms_done">हो गया</string>
     <string name="sms_error">यह नहीं हो सका (%1$s)। कृपया फिर कोशिश करें।</string>
     <string name="sms_dismiss_error">ठीक है</string>
-    <string name="add_txn_category_suggested">सुझाव: %1$s, नियम %2$s</string>
+    <string name="add_txn_category_suggested">सुझाव: %1$s</string>
     <string name="add_txn_category_suggestion_dismiss">यह नहीं</string>
     <string name="transactions_detail_nature">यह क्या बना</string>
-    <string name="transactions_detail_nature_reason">नियम %1$s से तय — बदलने के लिए टैप करें</string>
-    <string name="transactions_detail_nature_unsure">इसके बारे में हमें पक्का नहीं है। आपका जवाब रख लिया गया है।</string>
+    <string name="transactions_detail_nature_reason">नियम %1$s से तय</string>
+    <string name="transactions_detail_nature_unsure">इसके बारे में ऐप को पक्का नहीं है। आपका जवाब रख लिया गया है।</string>
     <string name="nature_need">ज़रूरत</string>
     <string name="nature_want">शौक</string>
     <string name="nature_invest">रखा और बढ़ रहा</string>
@@ -217,6 +216,10 @@
     <string name="transactions_detail_edit">नाम, श्रेणी या प्रकार बदलें</string>
     <string name="transactions_edit_title">लेन-देन बदलें</string>
     <string name="transactions_edit_name">नाम</string>
+    <string name="transactions_edit_amount">राशि</string>
+    <string name="transactions_edit_amount_error">शून्य से ज़्यादा राशि लिखें</string>
+    <string name="transactions_edit_date">तारीख</string>
+    <string name="transactions_edit_one_note">राशि और तारीख सिर्फ़ इसी लेन-देन की बदलेगी।</string>
     <string name="transactions_edit_category">श्रेणी</string>
     <string name="transactions_edit_type">प्रकार</string>
     <string name="transactions_edit_type_note">प्रकार बदलने से आपका बैलेंस बदलता है: खर्च आमदनी बन जाता है, या उल्टा।</string>
@@ -233,4 +236,17 @@
     </plurals>
     <string name="transactions_edit_plan">रिचार्ज प्लान (वैकल्पिक)</string>
     <string name="transactions_edit_plan_help">इस भुगतानकर्ता के %1$s वाले बाकी रिचार्ज भी इसी प्लान में जुड़ेंगे और अलग नियमित भुगतान के रूप में ट्रैक होंगे।</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="transactions_detail_nature_hint">बदलने के लिए टैप करें</string>
+    <string name="add_txn_category_rule">नियम %1$s</string>
+    <plurals name="transactions_recurring_summary">
+        <item quantity="one">%1$d संभावित दोहराव</item>
+        <item quantity="other">%1$d संभावित दोहराव</item>
+    </plurals>
+    <string name="transactions_recurring_review">देखें</string>
+    <string name="transactions_recurring_hide">छिपाएँ</string>
+    <string name="transactions_receipt_delete_title">यह फ़ोटो हटाएँ?</string>
+    <string name="transactions_receipt_delete_body">फ़ोटो इस फ़ोन से मिट जाएगी और वापस नहीं लाई जा सकती। लेन-देन बना रहेगा।</string>
+    <string name="transactions_receipt_delete_confirm">फ़ोटो हटाएँ</string>
 </resources>

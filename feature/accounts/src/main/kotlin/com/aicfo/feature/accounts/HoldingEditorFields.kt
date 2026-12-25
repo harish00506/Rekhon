@@ -2,7 +2,9 @@ package com.aicfo.feature.accounts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -10,12 +12,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.AssetClass
@@ -120,21 +125,15 @@ private fun PriceFields(
     state: HoldingEditorState,
     onEvent: (HoldingsEvent) -> Unit,
 ) {
-    OutlinedTextField(
+    CfoAmountField(
         value = state.unitPrice,
+        label = stringResource(R.string.holdings_unit_price),
         onValueChange = { onEvent(HoldingsEvent.UnitPriceChanged(it)) },
-        label = { Text(stringResource(R.string.holdings_unit_price)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
-        value = state.pricedOn,
-        onValueChange = { onEvent(HoldingsEvent.PricedOnChanged(it)) },
-        label = { Text(stringResource(R.string.holdings_priced_on_field)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    // Optional: a price and its day come and go together, so the day must be clearable too.
+    CfoDateField(state.pricedOn, stringResource(R.string.holdings_priced_on_field), isOptional = true) {
+        onEvent(HoldingsEvent.PricedOnChanged(it))
+    }
 }
 
 /**
@@ -150,14 +149,32 @@ private fun AssetClassOption(
     selected: Boolean,
     onSelect: () -> Unit,
 ) {
-    Column(
+    RadioRow(stringResource(AccountLabels.assetClassLabel(option)), selected, onSelect)
+}
+
+/**
+ * One choice of a list: the radio button, then its label.
+ * Why:    the button used to sit under its label, as near to the next choice's label as to its own.
+ * Result: a 48dp row that is one target. Input: [label]; [selected]; [onSelect]. Output: none.
+ * Changelog: 2026-12-25 — Created for the asset class and the lot kind.
+ */
+@Composable
+private fun RadioRow(
+    label: String,
+    selected: Boolean,
+    onSelect: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
         modifier =
             Modifier
                 .fillMaxWidth()
+                .heightIn(min = CfoDimens.minTouchTarget)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {
-        Text(text = stringResource(AccountLabels.assetClassLabel(option)))
         RadioButton(selected = selected, onClick = null)
+        Text(text = label)
     }
 }
 
@@ -180,14 +197,9 @@ private fun LotEditorFields(
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
             LotKindPicker(index = index, lot = lot, onEvent = onEvent)
 
-            OutlinedTextField(
-                value = lot.day,
-                onValueChange = { onEvent(HoldingsEvent.LotChanged(index, lot.copy(day = it))) },
-                label = { Text(stringResource(R.string.holdings_lot_date)) },
-                singleLine = true,
-                isError = isError,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            CfoDateField(lot.day, stringResource(R.string.holdings_lot_date), isError = isError) {
+                onEvent(HoldingsEvent.LotChanged(index, lot.copy(day = it)))
+            }
             OutlinedTextField(
                 value = lot.units,
                 onValueChange = { onEvent(HoldingsEvent.LotChanged(index, lot.copy(units = it))) },
@@ -196,14 +208,10 @@ private fun LotEditorFields(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
+            CfoAmountField(
                 value = lot.amount,
+                label = stringResource(R.string.holdings_lot_amount),
                 onValueChange = { onEvent(HoldingsEvent.LotChanged(index, lot.copy(amount = it))) },
-                label = { Text(stringResource(R.string.holdings_lot_amount)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                isError = isError,
-                modifier = Modifier.fillMaxWidth(),
             )
             CfoSecondaryButton(
                 text = stringResource(R.string.holdings_delete),
@@ -233,18 +241,8 @@ private fun LotKindPicker(
         style = MaterialTheme.typography.labelLarge,
     )
     LotKind.entries.forEach { option ->
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(
-                        selected = option == lot.kind,
-                        role = Role.RadioButton,
-                        onClick = { onEvent(HoldingsEvent.LotChanged(index, lot.copy(kind = option))) },
-                    ),
-        ) {
-            Text(text = stringResource(AccountLabels.lotKindLabel(option)))
-            RadioButton(selected = option == lot.kind, onClick = null)
+        RadioRow(stringResource(AccountLabels.lotKindLabel(option)), selected = option == lot.kind) {
+            onEvent(HoldingsEvent.LotChanged(index, lot.copy(kind = option)))
         }
     }
 }

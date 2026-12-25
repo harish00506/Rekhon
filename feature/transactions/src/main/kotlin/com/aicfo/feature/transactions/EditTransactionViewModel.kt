@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
+import com.aicfo.core.model.Money
+import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.Transaction
 import com.aicfo.core.model.TransactionType
 import com.aicfo.data.repository.MerchantEdit
@@ -18,7 +20,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
+import kotlin.math.abs
 
 /**
  * Drives the edit sheet: rename a payee, give it a category and a type (FR-TXN-005).
@@ -65,6 +69,9 @@ class EditTransactionViewModel
                 is EditTransactionEvent.NameChanged -> _uiState.update { it.copy(name = event.name, errorCode = null) }
                 is EditTransactionEvent.CategoryPicked -> _uiState.update { it.copy(categoryId = event.categoryId) }
                 is EditTransactionEvent.PlanChanged -> _uiState.update { it.copy(plan = event.plan) }
+                is EditTransactionEvent.AmountChanged ->
+                    _uiState.update { it.copy(amountText = event.text, errorCode = null) }
+                is EditTransactionEvent.DateChanged -> _uiState.update { it.copy(bookedOn = event.isoDate) }
                 is EditTransactionEvent.TypePicked ->
                     _uiState.update { if (it.typeEditable) it.copy(type = event.type) else it }
                 EditTransactionEvent.Saved -> save()
@@ -86,6 +93,8 @@ class EditTransactionViewModel
                     type = editableType(transaction),
                     categories = it.categories,
                     plan = transaction.recurringPlan.orEmpty(),
+                    amountText = MoneyFormatter.editable(transaction.amount.magnitude()),
+                    bookedOn = transaction.bookedOn,
                 )
             }
             viewModelScope.launch {
@@ -138,6 +147,7 @@ internal fun editableType(transaction: Transaction): TransactionType? =
  * Output: [MerchantEdit].
  * Changelog: 2026-12-20 — Created.
  *            2026-12-20 — The recharge plan.
+ *            2026-12-25 — The amount and the day, when this row may change them.
  */
 internal fun EditTransactionUiState.toEdit(transaction: Transaction): MerchantEdit =
     MerchantEdit(
@@ -146,4 +156,9 @@ internal fun EditTransactionUiState.toEdit(transaction: Transaction): MerchantEd
         categoryId = categoryId.takeIf { it != transaction.categoryId },
         type = type.takeIf { it != transaction.type },
         plan = plan.trim().takeIf { it != transaction.recurringPlan.orEmpty() },
+        amount = amount.takeIf { typeEditable && it != transaction.amount.magnitude() },
+        bookedOn = bookedOn.takeIf { typeEditable && it != transaction.bookedOn }?.let(LocalDate::parse),
     )
+
+/** Result: the amount without its sign, as the sheet shows it. Input: the receiver. Output: [Money]. */
+private fun Money.magnitude(): Money = Money(abs(minor))

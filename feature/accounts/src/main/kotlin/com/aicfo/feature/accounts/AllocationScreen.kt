@@ -24,6 +24,7 @@ import com.aicfo.core.designsystem.chart.CfoProportionSegment
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.AssetClass
@@ -278,11 +279,13 @@ private fun FlagRow(flag: ConcentrationFlag) {
             text = stringResource(R.string.allocation_flag_amount, maskedAmount(flag.value)),
             style = MaterialTheme.typography.bodySmall,
         )
-        Text(
-            text = stringResource(R.string.allocation_reason_rule, flag.citation.ruleId, flag.citation.ruleVersion),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        CfoWorking {
+            Text(
+                text = stringResource(R.string.allocation_reason_rule, flag.citation.ruleId, flag.citation.ruleVersion),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

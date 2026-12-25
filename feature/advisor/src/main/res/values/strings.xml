@@ -9,10 +9,9 @@
 -->
 <resources>
     <string name="advisor_title">Can I afford this?</string>
-    <string name="advisor_intro">Tell the advisor what you are thinking of buying. It checks seven things and shows its working.</string>
     <string name="advisor_item_label">What is it?</string>
-    <string name="advisor_price_label">Price (₹)</string>
-    <string name="advisor_emi_label">Monthly instalment (₹)</string>
+    <string name="advisor_price_label">Price</string>
+    <string name="advisor_emi_label">Monthly instalment</string>
     <string name="advisor_method_label">How would you pay?</string>
     <string name="advisor_method_cash">Cash</string>
     <string name="advisor_method_card">Card</string>
@@ -28,9 +27,22 @@
     <string name="advisor_verdict_comfortable">Comfortable</string>
     <string name="advisor_verdict_stretch">A stretch</string>
     <string name="advisor_verdict_not_now">Not now</string>
-    <string name="advisor_verdict_comfortable_summary">Nothing objects to this one.</string>
-    <string name="advisor_verdict_stretch_summary">You can do this, with something to accept below.</string>
-    <string name="advisor_verdict_not_now_summary">This breaks something below. It is still your call.</string>
+    <string name="advisor_reason_all_passed">All checks passed.</string>
+    <string name="advisor_reason_money_fail">This costs more than you have available.</string>
+    <string name="advisor_reason_money_warn">This would dip into your emergency fund.</string>
+    <string name="advisor_reason_emi_fail">The instalment is more than you have spare each month.</string>
+    <string name="advisor_reason_emi_warn">The instalment is more than is safe to spend this month.</string>
+    <string name="advisor_reason_cash_fail">Your balance would go below zero in the next 90 days.</string>
+    <string name="advisor_reason_cash_warn">Your balance runs low in the next 90 days.</string>
+    <string name="advisor_reason_obligations">EMIs and rent would take %1$d%% of your income.</string>
+    <plurals name="advisor_reason_goals">
+        <item quantity="one">This would delay your goals by %1$d day.</item>
+        <item quantity="other">This would delay your goals by %1$d days.</item>
+    </plurals>
+    <string name="advisor_reason_budget">This is more than is left in this month\'s budget.</string>
+    <string name="advisor_reason_timing">This costs less in another month.</string>
+    <string name="advisor_reason_invest">This money could grow if you invested it instead.</string>
+    <string name="advisor_your_call">It is still your call.</string>
     <string name="advisor_verdict_for">%1$s, %2$s</string>
 
     <!-- The gate table. One row per check, in the order §13.1 runs them. -->
@@ -85,7 +97,7 @@
 
     <!-- The alternatives (§13.2). -->
     <string name="advisor_alternatives_label">What would change the answer</string>
-    <string name="advisor_alternative_price">At %1$s, nothing would object.</string>
+    <string name="advisor_alternative_price">At %1$s, this would be comfortable.</string>
     <string name="advisor_alternative_date">From %1$s you could pay for this without touching your emergency fund.</string>
     <string name="advisor_alternative_cooloff">This is a big one for your income. Sleep on it — the advisor will say the same tomorrow.</string>
     <string name="advisor_alternative_none">Waiting alone will not change this answer.</string>
@@ -106,7 +118,7 @@
     <string name="buylist_label">Your buy list</string>
     <string name="buylist_intro">Park a wish here instead of buying it now. The app asks a few questions and keeps your answers.</string>
     <string name="buylist_name_label">What do you want?</string>
-    <string name="buylist_price_label">About how much? (₹)</string>
+    <string name="buylist_price_label">About how much?</string>
     <string name="buylist_add">Add to the list</string>
     <string name="buylist_empty">Nothing on the list yet.</string>
     <string name="buylist_row">%1$s, %2$s</string>
@@ -172,7 +184,7 @@
     <string name="sim_intro">Two questions with exact answers: whether to put spare money against a loan or invest it, and which debt to clear first.</string>
     <string name="sim_prepay_label">Pay off the loan, or invest?</string>
     <string name="sim_prepay_none">No loans on file, so there is nothing to prepay.</string>
-    <string name="sim_lump_label">Spare money (₹)</string>
+    <string name="sim_lump_label">Spare money</string>
     <string name="sim_return_label">Return you expect (%)</string>
     <string name="sim_tax_label">Tax on that return (%)</string>
     <string name="sim_prepay_run">Compare them</string>
@@ -192,7 +204,7 @@
 
     <string name="sim_payoff_label">Which debt first?</string>
     <string name="sim_payoff_none">Nothing is owed, so there is nothing to plan.</string>
-    <string name="sim_extra_label">Spare each month (₹)</string>
+    <string name="sim_extra_label">Spare each month</string>
     <string name="sim_payoff_run">Compare the two ways</string>
     <string name="sim_avalanche">Dearest first: debt-free in %1$s, %2$s of interest.</string>
     <string name="sim_snowball">Smallest first: debt-free in %1$s, %2$s of interest.</string>
@@ -202,13 +214,14 @@
     <string name="sim_evidence">From %1$s v%2$s, %3$s</string>
     <string name="sim_simulating">Working it out…</string>
     <string name="sim_nothing_moved">Nothing has been paid or moved — this is arithmetic.</string>
+    <string name="sim_debts_error">Your debts could not be read just now. Nothing was changed.</string>
+    <string name="sim_error">This could not be worked out just now. Nothing was changed. Please try again.</string>
 
     <string name="advisor_error">Something went wrong reading your data. Nothing was changed.</string>
     <string name="advisor_error_dismiss">Dismiss</string>
     <string name="advisor_back">Back</string>
     <!-- Debt overview (gap report 2026-11-28 §3.1) -->
     <string name="debt_title">Your debts</string>
-    <string name="debt_intro">Everything you owe on loans and cards, and what paying only the minimums costs you.</string>
     <string name="debt_loading">Adding it up…</string>
     <string name="debt_error">Your debts could not be read just now. What is shown may be out of date.</string>
     <string name="debt_none">Nothing is owed on any loan or card on file.</string>
@@ -226,4 +239,10 @@
     <string name="debt_row_supporting">%1$s%% a year, minimum %2$s</string>
     <string name="debt_missing_note">A card is listed only when its rate, statement balance and minimum due are on file.</string>
     <string name="debt_plan_action">Plan a faster payoff</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <plurals name="advisor_gates_passed">
+        <item quantity="one">%1$d check passed</item>
+        <item quantity="other">%1$d checks passed</item>
+    </plurals>
 </resources>

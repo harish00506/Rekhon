@@ -4,6 +4,7 @@
   Result: a reader can pick the one they need in a line each.
   Changelog: 2026-10-17 — Created. 2026-11-01 — v6 added. 2026-11-07 — v6 one-file HTML added.
              2026-11-25 — the UXPilot "Rekhon" design, adopted by ADR-0083.
+             2026-12-13 — the "Which number is real?" video added.
 -->
 
 # Design
@@ -28,6 +29,7 @@ committed Paparazzi baselines render it. The pictures in all three proposals bel
 | [`AI_Personal_CFO_v4_flow.pdf`](AI_Personal_CFO_v4_flow.pdf) · [`redesign-v4/v4-flow.html`](redesign-v4/v4-flow.html) | **The map of v4.** The same question asked of the proposal: five tabs, 66 arrows, ten journeys — and which of those arrows a mockup actually draws. | 34 |
 | [`redesign-v4/v4-canvas.html`](redesign-v4/v4-canvas.html) | **v4, seen whole.** Every screen on one surface with all 66 routes drawn between them, the way a design tool shows a prototype — pan, zoom, click a frame to keep only its connections, walk a journey as a path. Open it in a browser. | 34 |
 | [`redesign-v4/v4-prototype.html`](redesign-v4/v4-prototype.html) | **v4, walked.** The flow as a clickable replica — the mockups wired together, so three taps can be felt rather than counted. Open it in a browser. | 34 |
+| [`video/which-number-is-real.mp4`](video/which-number-is-real.mp4) · [`video/`](video/make.sh) | **P-03 as a one-minute narrated story.** Why an AI that writes numbers gets them wrong, and how the engines and the guardrail (AI-ARC-004) stop it. Vertical, with a spoken explanation, and readable on mute; its figures are checked against `ai/eval/guardrail-eval.json`. Rebuild with `make.sh`. | — |
 
 **All three answer every one of the 25 shipped screens**, and each opens with the matrix that proves it.
 **Each is also argued against every version below it:** v2 against v1, v3 against v1 and v2, v4 against v1,

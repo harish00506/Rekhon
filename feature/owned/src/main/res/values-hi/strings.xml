@@ -15,12 +15,12 @@
     <string name="owned_section_items">आपकी चीज़ें</string>
     <string name="owned_item_name">नाम, जैसे Sony हेडसेट</string>
     <string name="owned_item_bought">खरीदने की तारीख</string>
-    <string name="owned_item_price">चुकाई गई कीमत ₹ में (वैकल्पिक)</string>
+    <string name="owned_item_price">चुकाई गई कीमत (वैकल्पिक)</string>
     <string name="owned_item_warranty">वारंटी महीनों में (वैकल्पिक)</string>
     <string name="owned_item_life">कितने साल चलने की उम्मीद है (वैकल्पिक)</string>
     <string name="owned_renewal_name">नाम, जैसे example.in</string>
     <string name="owned_renewal_due">अगली नवीनीकरण तारीख</string>
-    <string name="owned_renewal_cost">सालाना कीमत ₹ में (वैकल्पिक)</string>
+    <string name="owned_renewal_cost">सालाना कीमत (वैकल्पिक)</string>
     <string name="owned_save">सेव करें</string>
     <string name="owned_cancel">रद्द करें</string>
     <string name="owned_edit">बदलें</string>
@@ -52,9 +52,9 @@
     <string name="owned_care_service">सर्विस</string>
     <string name="owned_care_repair">मरम्मत</string>
     <string name="owned_care_date">कब हुई</string>
-    <string name="owned_care_cost">खर्च ₹ में (वैकल्पिक)</string>
+    <string name="owned_care_cost">खर्च (वैकल्पिक)</string>
     <string name="owned_care_note">नोट (वैकल्पिक)</string>
-    <string name="owned_quote_cost">मरम्मत की बताई गई कीमत ₹ में</string>
+    <string name="owned_quote_cost">मरम्मत की बताई गई कीमत</string>
     <string name="owned_quote_ask">जाँचें</string>
     <string name="owned_quote_working">बताई गई कीमत और पिछले 12 महीनों की मरम्मत को जोड़कर आपकी चुकाई कीमत के एक हिस्से से तुलना की जाती है: अनुमानित उम्र के भीतर आधा, उसके बाद चौथाई। चालू वारंटी सबसे पहले आती है।</string>
     <string name="owned_verdict_warranty">यह अभी वारंटी में है। पैसे देने से पहले वारंटी का दावा करें।</string>

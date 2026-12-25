@@ -134,7 +134,6 @@
       confirm, where "Your subscriptions" would be the app asserting something it does not know
       (P-07 - it proposes, the user decides).
     -->
-    <string name="transactions_recurring_title">Looks like a repeat</string>
     <string name="transactions_recurring_confirm">Yes, it repeats</string>
     <!--
       Not "Dismiss" or "No": the button says what the user is *asserting*, so the record it writes
@@ -266,7 +265,7 @@
       reader and to a colour-blind user, and this is the one marker telling them which figure the app
       is unsure about. Used as the field's supporting text and as its content description.
     -->
-    <string name="receipt_low_confidence">Check this — we weren\'t sure</string>
+    <string name="receipt_low_confidence">Check this, the app is not sure</string>
     <!--
       FR-OCR-006. "Looks like you already have this" rather than "Duplicate found": the guard is a
       heuristic on amount and date, and two identical coffees on one day are a real thing that
@@ -308,7 +307,7 @@
       messages rather than a boast about the app, because it is the messages the user is worried
       about (P-01).
     -->
-    <string name="sms_on_device">Read on this phone. Your messages never leave it, and we only keep what we worked out.</string>
+    <string name="sms_on_device">Read on this phone. Your messages never leave it, and the app keeps only what it worked out.</string>
 
     <string name="sms_consent_off_title">Reading bank messages is off</string>
     <string name="sms_consent_off_body">Reading bank alerts is off. Turn it on to read bank SMS on this phone only; you can turn it off any time.</string>
@@ -319,13 +318,13 @@
       — broader than what this app does, and silent about why. A user shown that with no context
       is being asked to guess.
     -->
-    <string name="sms_permission_body">Android needs to let us read your messages. We only look at bank alerts, and only on this phone.</string>
+    <string name="sms_permission_body">Android needs your permission before the app can read messages. It looks only at bank alerts, and only on this phone.</string>
     <string name="sms_permission_grant">Allow</string>
 
     <string name="sms_empty_title">Nothing to review</string>
     <!-- "We have not looked yet" and "we looked and found nothing" feel identical on screen. -->
-    <string name="sms_empty_never_scanned">Check your messages for anything we can turn into a transaction.</string>
-    <string name="sms_empty_after_scan">No new bank alerts since we last looked.</string>
+    <string name="sms_empty_never_scanned">Check your messages for anything that can become a transaction.</string>
+    <string name="sms_empty_after_scan">No new bank alerts since the last check.</string>
     <string name="sms_scan">Check messages</string>
 
     <string name="sms_account">Which account</string>
@@ -338,7 +337,7 @@
       The flag is a WORD, not a colour (§21.6 accessibility) — the same choice the receipt review
       screen makes for the identical reason.
     -->
-    <string name="sms_low_confidence">Check this one — we weren\'t sure</string>
+    <string name="sms_low_confidence">Check this one, the app is not sure</string>
     <string name="sms_amount">Amount</string>
     <string name="sms_merchant">Paid to</string>
     <string name="sms_accept">Add it</string>
@@ -357,7 +356,7 @@
 
       Worded as a proposal, never as a statement of fact: the user decides (P-07).
     -->
-    <string name="add_txn_category_suggested">Suggested: %1$s (rule %2$s)</string>
+    <string name="add_txn_category_suggested">Suggested: %1$s</string>
     <string name="add_txn_category_suggestion_dismiss">Not this</string>
 
     <!--
@@ -371,8 +370,8 @@
       citation into ai/knowledge/classification-kb.json, and a paraphrase is not checkable.
     -->
     <string name="transactions_detail_nature">What this became</string>
-    <string name="transactions_detail_nature_reason">Decided by rule %1$s — tap to change</string>
-    <string name="transactions_detail_nature_unsure">We\'re not sure about this one. Your answer is kept.</string>
+    <string name="transactions_detail_nature_reason">Decided by rule %1$s</string>
+    <string name="transactions_detail_nature_unsure">The app is not sure about this one. Your answer is kept.</string>
     <string name="nature_need">Need</string>
     <string name="nature_want">Want</string>
     <string name="nature_invest">Kept &amp; growing</string>
@@ -425,6 +424,10 @@
     <string name="transactions_detail_edit">Edit name, category or type</string>
     <string name="transactions_edit_title">Edit transaction</string>
     <string name="transactions_edit_name">Name</string>
+    <string name="transactions_edit_amount">Amount</string>
+    <string name="transactions_edit_amount_error">Enter an amount above zero</string>
+    <string name="transactions_edit_date">Date</string>
+    <string name="transactions_edit_one_note">The amount and date change only this transaction.</string>
     <string name="transactions_edit_category">Category</string>
     <string name="transactions_edit_type">Type</string>
     <string name="transactions_edit_type_note">Changing the type moves your balance: money out becomes money in, or the other way round.</string>
@@ -441,4 +444,17 @@
     </plurals>
     <string name="transactions_edit_plan">Recharge plan (optional)</string>
     <string name="transactions_edit_plan_help">Other recharges from this payee at %1$s are tagged too, and tracked as their own recurring payment.</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="transactions_detail_nature_hint">Tap another to change it</string>
+    <string name="add_txn_category_rule">Rule %1$s</string>
+    <plurals name="transactions_recurring_summary">
+        <item quantity="one">%1$d possible repeat</item>
+        <item quantity="other">%1$d possible repeats</item>
+    </plurals>
+    <string name="transactions_recurring_review">Review</string>
+    <string name="transactions_recurring_hide">Hide</string>
+    <string name="transactions_receipt_delete_title">Delete this photo?</string>
+    <string name="transactions_receipt_delete_body">The photo is erased from this phone and cannot be brought back. The transaction stays.</string>
+    <string name="transactions_receipt_delete_confirm">Delete photo</string>
 </resources>

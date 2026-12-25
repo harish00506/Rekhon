@@ -10,6 +10,9 @@
     <string name="chat_input_label">ஏதாவது கேளுங்கள்</string>
     <string name="chat_send">கேள்</string>
     <string name="chat_clear">இந்த உரையாடலை மறந்துவிடு</string>
+    <string name="chat_forgotten">உரையாடல் நீக்கப்பட்டது.</string>
+    <string name="chat_undo">செயல்தவிர்</string>
+    <string name="chat_undo_failed">மீட்க முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
     <string name="chat_empty">இதுவரை எதுவும் கேட்கப்படவில்லை. இவற்றில் ஒன்றை முயற்சியுங்கள்.</string>
     <string name="chat_you">நீங்கள் கேட்டது</string>
     <string name="chat_refusal_out_of_scope">அதில் என்னால் உதவ முடியாது — பங்கு ஆலோசனை, வரி தாக்கல் அல்லது சட்ட ஆலோசனை இல்லை. என்னால் செய்யக்கூடியவை இவை.</string>
@@ -17,7 +20,7 @@
     <string name="chat_refusal_needs_price">விலையையும் சொல்லுங்கள், உதாரணமாக: Can I afford a phone for 45000?</string>
     <string name="chat_refusal_no_data">நேர்மையாகப் பதிலளிக்கும் அளவுக்கு இன்னும் பதிவுகள் இல்லை.</string>
     <string name="chat_refusal_no_model">உதவியாளர் இப்போது கிடைக்கவில்லை; ஊகிப்பதைவிட எதுவும் சொல்லாமல் இருப்பதே நல்லது.</string>
-    <string name="chat_refusal_guardrail">பதில் தயாராக இருந்தது, ஆனால் அதில் எந்த எஞ்சினுடனும் இணைக்க முடியாத ஓர் எண் இருந்தது — அதனால் அதைக் காட்டவில்லை.</string>
+    <string name="chat_refusal_guardrail">பதில் தயாராக இருந்தது, ஆனால் அதில் சரிபார்க்க முடியாத ஓர் எண் இருந்தது, அதனால் அதைக் காட்டவில்லை.</string>
     <string name="chat_chip_spend">என் பணம் எங்கே போனது?</string>
     <string name="chat_chip_balance">என் இருப்பு எவ்வளவு?</string>
     <string name="chat_chip_forecast">90 நாட்களில் பணம் தீர்ந்துவிடுமா?</string>
@@ -33,10 +36,10 @@
     <string name="chat_worded_by_phone_model">இந்த ஃபோனின் AI எழுதியது</string>
     <string name="chat_worded_by_sarvam">Sarvam எழுதியது</string>
     <string name="chat_evidence">ஆப் கணக்கிட்டது: %1$s</string>
-    <string name="chat_evidence_checked">%1$s உடன் சரிபார்க்கப்பட்டது</string>
+    <string name="chat_evidence_checked">ஆப் சரிபார்த்தது: %1$s</string>
     <plurals name="chat_figures">
-        <item quantity="one">%d எஞ்சின் எண்</item>
-        <item quantity="other">%d எஞ்சின் எண்கள்</item>
+        <item quantity="one">%d எண்</item>
+        <item quantity="other">%d எண்கள்</item>
     </plurals>
     <string name="chat_nothing_moved">உதவியாளர் படித்து விளக்குகிறது. அது ஒருபோதும் பணத்தை நகர்த்துவதில்லை.</string>
     <string name="chat_back">பின்செல்</string>

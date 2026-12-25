@@ -139,6 +139,33 @@ class GoalsScreenshotTest {
             ) as Ok
         ).value
 
+    /** A goal being typed (screen scan 2026-12-25: no editor had a picture). */
+    @Test
+    fun editing_light() {
+        paparazzi.snapshot { Screen(editing(), darkTheme = false) }
+    }
+
+    /** The same at 200% font. */
+    @Test
+    fun editing_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Screen(editing(), darkTheme = false) }
+    }
+
+    /** Result: the editor open on a goal. Input: none. Output: [GoalsUiState]. */
+    private fun editing(): GoalsUiState =
+        GoalsUiState(
+            isLoading = false,
+            editor =
+                GoalEditorState(
+                    name = "Kerala trip",
+                    target = "500000",
+                    targetDate = "2028-04-30",
+                    saved = "100000",
+                    plannedMonthly = "15000",
+                ),
+        )
+
     /**
      * The screen under one theme.
      * Why:    no wrapper and no padding — `GoalsContent` scrolls and pads itself (ADR-0066 §3).

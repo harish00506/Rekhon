@@ -57,7 +57,6 @@
     <string name="transactions_bulk_no_category">ವರ್ಗ ಇಲ್ಲ</string>
     <string name="transactions_bulk_no_categories_yet">ಇನ್ನೂ ವರ್ಗಗಳಿಲ್ಲ.</string>
     <string name="transactions_tags_hint">ಟ್ಯಾಗ್‌ಗಳು, ಅಲ್ಪವಿರಾಮದಿಂದ ಬೇರ್ಪಡಿಸಿ</string>
-    <string name="transactions_recurring_title">ಇದು ಪುನರಾವರ್ತನೆಯಂತೆ ಕಾಣುತ್ತದೆ</string>
     <string name="transactions_recurring_confirm">ಹೌದು, ಇದು ಪುನರಾವರ್ತನೆಯಾಗುತ್ತದೆ</string>
     <string name="transactions_recurring_reject">ಪುನರಾವರ್ತನೆ ಅಲ್ಲ</string>
     <plurals name="transactions_recurring_occurrences">
@@ -122,7 +121,7 @@
     <string name="receipt_save">ಉಳಿಸಿ</string>
     <string name="receipt_cancel">ರದ್ದುಗೊಳಿಸಿ</string>
     <string name="receipt_retake">ಬೇರೆ ಫೋಟೊ ಬಳಸಿ</string>
-    <string name="receipt_low_confidence">ಇದನ್ನು ಪರಿಶೀಲಿಸಿ — ನಮಗೆ ಖಚಿತವಿರಲಿಲ್ಲ</string>
+    <string name="receipt_low_confidence">ಆ್ಯಪ್‌ಗೆ ಖಚಿತವಿಲ್ಲ, ಇದನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="receipt_duplicate_title">ಇದು ನಿಮ್ಮ ಬಳಿ ಈಗಾಗಲೇ ಇದೆ ಎನಿಸುತ್ತದೆ</string>
     <string name="receipt_duplicate_merge">ಇದಕ್ಕೇ ಜೋಡಿಸಿ</string>
     <string name="receipt_duplicate_save_anyway">ಬೇಡ, ಹೊಸದನ್ನು ಉಳಿಸಿ</string>
@@ -136,11 +135,11 @@
     <string name="add_txn_error_storage">ಅದನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="add_txn_error_unknown">ಏನೋ ತಪ್ಪಾಯಿತು. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="sms_title">ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಸಂದೇಶಗಳಿಂದ</string>
-    <string name="sms_on_device">ಈ ಫೋನಿನಲ್ಲೇ ಓದಲಾಗಿದೆ. ನಿಮ್ಮ ಸಂದೇಶಗಳು ಎಂದಿಗೂ ಹೊರಹೋಗುವುದಿಲ್ಲ, ಮತ್ತು ನಾವು ಲೆಕ್ಕ ಹಾಕಿದ್ದನ್ನಷ್ಟೇ ಇಟ್ಟುಕೊಳ್ಳುತ್ತೇವೆ.</string>
+    <string name="sms_on_device">ಈ ಫೋನಿನಲ್ಲೇ ಓದಲಾಗಿದೆ. ನಿಮ್ಮ ಸಂದೇಶಗಳು ಎಂದಿಗೂ ಹೊರಹೋಗುವುದಿಲ್ಲ, ಮತ್ತು ಆ್ಯಪ್ ತಾನು ಲೆಕ್ಕ ಹಾಕಿದ್ದನ್ನಷ್ಟೇ ಇಟ್ಟುಕೊಳ್ಳುತ್ತದೆ.</string>
     <string name="sms_consent_off_title">SMS ಓದುವುದು ಆಫ್ ಆಗಿದೆ</string>
     <string name="sms_consent_off_body">ಬ್ಯಾಂಕ್ ಎಚ್ಚರಿಕೆ ಓದುವುದು ಆಫ್ ಆಗಿದೆ. ಆನ್ ಮಾಡಿದರೆ ಆ್ಯಪ್ ಈ ಫೋನ್‌ನಲ್ಲೇ ಬ್ಯಾಂಕ್ SMS ಓದುತ್ತದೆ — ಯಾವಾಗ ಬೇಕಾದರೂ ಮತ್ತೆ ಆಫ್ ಮಾಡಬಹುದು.</string>
     <string name="sms_permission_title">ಇನ್ನೊಂದು ಹೆಜ್ಜೆ</string>
-    <string name="sms_permission_body">ನಿಮ್ಮ ಸಂದೇಶಗಳನ್ನು ಓದಲು Android ಅನುಮತಿ ನೀಡಬೇಕು. ನಾವು ಬ್ಯಾಂಕ್ ಎಚ್ಚರಿಕೆಗಳನ್ನಷ್ಟೇ ನೋಡುತ್ತೇವೆ, ಅದೂ ಈ ಫೋನಿನಲ್ಲೇ.</string>
+    <string name="sms_permission_body">ಆ್ಯಪ್ ಸಂದೇಶಗಳನ್ನು ಓದಲು Android ಗೆ ನಿಮ್ಮ ಅನುಮತಿ ಬೇಕು. ಅದು ಬ್ಯಾಂಕ್ ಎಚ್ಚರಿಕೆಗಳನ್ನಷ್ಟೇ ನೋಡುತ್ತದೆ, ಅದೂ ಈ ಫೋನಿನಲ್ಲೇ.</string>
     <string name="sms_permission_grant">ಅನುಮತಿಸಿ</string>
     <string name="sms_empty_title">ಪರಿಶೀಲಿಸಲು ಏನೂ ಇಲ್ಲ</string>
     <string name="sms_empty_never_scanned">ವಹಿವಾಟಾಗಿ ಮಾಡಬಹುದಾದ ಏನಾದರೂ ಇದೆಯೇ ಎಂದು ನಿಮ್ಮ ಸಂದೇಶಗಳನ್ನು ನೋಡಿ.</string>
@@ -151,7 +150,7 @@
     <string name="sms_direction_credit">ಹಣ ಬಂತು</string>
     <string name="sms_from_sender">%1$s, %2$s</string>
     <string name="sms_account_tail">%1$s ನಲ್ಲಿ ಕೊನೆಯಾಗುವ ಖಾತೆ</string>
-    <string name="sms_low_confidence">ಇದನ್ನು ಪರಿಶೀಲಿಸಿ — ನಮಗೆ ಖಚಿತವಿರಲಿಲ್ಲ</string>
+    <string name="sms_low_confidence">ಆ್ಯಪ್‌ಗೆ ಖಚಿತವಿಲ್ಲ, ಇದನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="sms_amount">ಮೊತ್ತ</string>
     <string name="sms_merchant">ಯಾರಿಗೆ ಪಾವತಿ</string>
     <string name="sms_accept">ಸೇರಿಸಿ</string>
@@ -159,11 +158,11 @@
     <string name="sms_done">ಮುಗಿಯಿತು</string>
     <string name="sms_error">ಅದು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (%1$s). ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="sms_dismiss_error">ಸರಿ</string>
-    <string name="add_txn_category_suggested">ಸಲಹೆ: %1$s, ನಿಯಮ %2$s</string>
+    <string name="add_txn_category_suggested">ಸಲಹೆ: %1$s</string>
     <string name="add_txn_category_suggestion_dismiss">ಇದಲ್ಲ</string>
     <string name="transactions_detail_nature">ಇದು ಏನಾಯಿತು</string>
-    <string name="transactions_detail_nature_reason">ನಿಯಮ %1$s ರಿಂದ ನಿರ್ಧಾರ — ಬದಲಿಸಲು ಒತ್ತಿ</string>
-    <string name="transactions_detail_nature_unsure">ಇದರ ಬಗ್ಗೆ ನಮಗೆ ಖಚಿತವಿಲ್ಲ. ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಇಟ್ಟುಕೊಳ್ಳಲಾಗಿದೆ.</string>
+    <string name="transactions_detail_nature_reason">ನಿಯಮ %1$s ರಿಂದ ನಿರ್ಧಾರ</string>
+    <string name="transactions_detail_nature_unsure">ಇದರ ಬಗ್ಗೆ ಆ್ಯಪ್‌ಗೆ ಖಚಿತವಿಲ್ಲ. ನಿಮ್ಮ ಉತ್ತರವನ್ನು ಇಟ್ಟುಕೊಳ್ಳಲಾಗಿದೆ.</string>
     <string name="nature_need">ಅಗತ್ಯ</string>
     <string name="nature_want">ಬಯಕೆ</string>
     <string name="nature_invest">ಇಟ್ಟು ಬೆಳೆಯುತ್ತಿರುವುದು</string>
@@ -217,6 +216,10 @@
     <string name="transactions_detail_edit">ಹೆಸರು, ವರ್ಗ ಅಥವಾ ಪ್ರಕಾರ ಬದಲಿಸಿ</string>
     <string name="transactions_edit_title">ವಹಿವಾಟು ಬದಲಿಸಿ</string>
     <string name="transactions_edit_name">ಹೆಸರು</string>
+    <string name="transactions_edit_amount">ಮೊತ್ತ</string>
+    <string name="transactions_edit_amount_error">ಸೊನ್ನೆಗಿಂತ ಹೆಚ್ಚಿನ ಮೊತ್ತ ನಮೂದಿಸಿ</string>
+    <string name="transactions_edit_date">ದಿನಾಂಕ</string>
+    <string name="transactions_edit_one_note">ಮೊತ್ತ ಮತ್ತು ದಿನಾಂಕ ಈ ವಹಿವಾಟಿಗೆ ಮಾತ್ರ ಬದಲಾಗುತ್ತದೆ.</string>
     <string name="transactions_edit_category">ವರ್ಗ</string>
     <string name="transactions_edit_type">ಪ್ರಕಾರ</string>
     <string name="transactions_edit_type_note">ಪ್ರಕಾರ ಬದಲಿಸಿದರೆ ನಿಮ್ಮ ಬ್ಯಾಲೆನ್ಸ್ ಬದಲಾಗುತ್ತದೆ: ಖರ್ಚು ಆದಾಯವಾಗುತ್ತದೆ, ಅಥವಾ ಹಿಮ್ಮುಖವಾಗಿ.</string>
@@ -233,4 +236,17 @@
     </plurals>
     <string name="transactions_edit_plan">ರೀಚಾರ್ಜ್ ಯೋಜನೆ (ಐಚ್ಛಿಕ)</string>
     <string name="transactions_edit_plan_help">ಈ ಪಾವತಿದಾರರ %1$s ಮೊತ್ತದ ಇತರ ರೀಚಾರ್ಜ್‌ಗಳಿಗೂ ಇದೇ ಯೋಜನೆ ಸೇರುತ್ತದೆ ಮತ್ತು ಪ್ರತ್ಯೇಕ ನಿಯಮಿತ ಪಾವತಿಯಾಗಿ ಟ್ರ್ಯಾಕ್ ಆಗುತ್ತದೆ.</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="transactions_detail_nature_hint">ಬದಲಿಸಲು ಒತ್ತಿ</string>
+    <string name="add_txn_category_rule">ನಿಯಮ %1$s</string>
+    <plurals name="transactions_recurring_summary">
+        <item quantity="one">%1$d ಸಂಭಾವ್ಯ ಪುನರಾವರ್ತನೆ</item>
+        <item quantity="other">%1$d ಸಂಭಾವ್ಯ ಪುನರಾವರ್ತನೆಗಳು</item>
+    </plurals>
+    <string name="transactions_recurring_review">ನೋಡಿ</string>
+    <string name="transactions_recurring_hide">ಮರೆಮಾಡಿ</string>
+    <string name="transactions_receipt_delete_title">ಈ ಫೋಟೊ ಅಳಿಸಬೇಕೆ?</string>
+    <string name="transactions_receipt_delete_body">ಫೋಟೊ ಈ ಫೋನ್‌ನಿಂದ ಅಳಿಸಿಹೋಗುತ್ತದೆ, ಮರಳಿ ತರಲಾಗದು. ವಹಿವಾಟು ಉಳಿಯುತ್ತದೆ.</string>
+    <string name="transactions_receipt_delete_confirm">ಫೋಟೊ ಅಳಿಸಿ</string>
 </resources>

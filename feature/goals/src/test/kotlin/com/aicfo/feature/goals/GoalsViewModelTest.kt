@@ -2,10 +2,16 @@ package com.aicfo.feature.goals
 
 import com.aicfo.core.common.AppError
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
+import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.domain.engines.goals.Feasibility
 import com.aicfo.domain.engines.goals.GoalStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -32,6 +38,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class GoalsViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
+    private val recentDeletes = RepositoryFactory.recentDeletes()
     private lateinit var repository: FakeGoalRepository
 
     @Before
@@ -59,6 +66,7 @@ class GoalsViewModelTest {
     ) = GoalsViewModel(
         repository,
         FakeGoalWaterfallRepository(repository, surplus = surplus, runwayBps = runwayBps),
+        recentDeletes,
     )
 
     @Test
@@ -233,10 +241,35 @@ class GoalsViewModelTest {
             subject.fill()
             subject.onEvent(GoalsEvent.SaveEditor)
             val id = subject.uiState.value.goals.single().goalId
+            val offered = offeredUndos()
 
             subject.onEvent(GoalsEvent.DeleteGoal(id))
 
             assertTrue(subject.uiState.value.goals.isEmpty())
+            assertEquals(listOf(DeletedItem(DeletedItemKind.GOAL, id)), offered)
+        }
+
+    @Test
+    fun `a refused delete offers no undo`() =
+        runTest(dispatcher) {
+            repository.failDeleteWith = AppError.Storage("disk")
+            val subject = viewModel()
+            val offered = offeredUndos()
+
+            subject.onEvent(GoalsEvent.DeleteGoal("goal:1"))
+
+            assertTrue(subject.uiState.value.errorCode != null)
+            assertTrue(offered.isEmpty())
+        }
+
+    /**
+     * Collects what the screen offered to undo (ADR-0091).
+     * Result: a list that fills as deletes are announced. Input: the receiver — the running test.
+     * Output: the live list.
+     */
+    private fun TestScope.offeredUndos(): List<DeletedItem> =
+        mutableListOf<DeletedItem>().also { offered ->
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { recentDeletes.deleted.toList(offered) }
         }
 
     @Test

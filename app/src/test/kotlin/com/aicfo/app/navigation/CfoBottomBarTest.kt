@@ -2,9 +2,12 @@ package com.aicfo.app.navigation
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,6 +32,7 @@ import org.robolectric.annotation.Config
  *       the sheet's navigation.
  * Result: a regression in any of them fails here.
  * Changelog: 2026-11-25 — Created.
+ *            2026-12-24 — Every tab is named for a screen reader (screen review).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w400dp-h1200dp")
@@ -54,6 +58,22 @@ class CfoBottomBarTest {
 
         TopLevelTab.entries.forEach { compose.onNodeWithText(text(it.labelRes)).assertExists() }
         compose.onNodeWithTag("${TAG_TAB_PREFIX}PLAN").assertIsSelected()
+    }
+
+    /**
+     * Input:  the bar with Home selected.
+     * Output: asserts each unselected tab's icon carries the tab's name, and the selected one does
+     *         not repeat it. An unselected label is drawn at zero alpha, which Android leaves out of
+     *         the accessibility tree, so without this three of the four tabs were unnamed buttons.
+     */
+    @Test
+    fun `a tab without a visible label is still named for a screen reader`() {
+        bar(selected = TopLevelTab.HOME)
+
+        TopLevelTab.entries.filter { it != TopLevelTab.HOME }.forEach { tab ->
+            compose.onNodeWithTag("$TAG_TAB_PREFIX${tab.name}").assertContentDescriptionEquals(text(tab.labelRes))
+        }
+        compose.onAllNodesWithContentDescription(text(TopLevelTab.HOME.labelRes)).assertCountEquals(0)
     }
 
     @Test
@@ -106,12 +126,13 @@ class CfoBottomBarTest {
         compose.setContent { CfoTheme { QuickActionsSheet(onNavigate = { visited += it }, onDismiss = {}) } }
 
         compose.onNodeWithText(text(R.string.quick_scan_receipt)).performClick()
+        compose.onNodeWithText(text(R.string.quick_bank_messages)).performClick()
         compose.onNodeWithText(text(R.string.quick_new_account)).performClick()
         compose.onNodeWithText(text(R.string.quick_set_goal)).performClick()
         compose.onNodeWithText(text(R.string.quick_ask_assistant)).performClick()
 
         assertEquals(
-            listOf(CfoRoute.ReceiptReview, CfoRoute.AccountEditor(), CfoRoute.Goals, CfoRoute.Chat),
+            listOf(CfoRoute.ReceiptReview, CfoRoute.SmsDrafts, CfoRoute.AccountEditor(), CfoRoute.Goals, CfoRoute.Chat),
             visited,
         )
     }

@@ -119,7 +119,8 @@ class TransactionsFlowTest {
         )
 
         compose.onNodeWithText("Petrol, Bengaluru").assertIsDisplayed()
-        compose.onNodeWithText("Fuel").assertDoesNotExist()
+        // Under the note, not instead of it (2026-12-25).
+        compose.onNodeWithText("Fuel").assertIsDisplayed()
     }
 
     @Test
@@ -650,7 +651,10 @@ class TransactionsFlowTest {
         // has to take on trust; the dates are a claim they can check against their own memory.
         setContent(state = TransactionsUiState(isLoading = false, suggestions = listOf(series())))
 
-        compose.onNodeWithText(text(R.string.transactions_recurring_title)).assertIsDisplayed()
+        // Closed on first render: the question costs one line until the user asks for it (2026-12-24).
+        compose.onNodeWithText("1 possible repeat").assertIsDisplayed()
+        compose.onNodeWithText("Landlord").assertDoesNotExist()
+        openProposals()
         compose.onNodeWithText("Landlord").assertIsDisplayed()
         compose.onNodeWithText("-₹25,000.00", substring = true).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.transactions_cadence_monthly), substring = true).assertIsDisplayed()
@@ -669,6 +673,7 @@ class TransactionsFlowTest {
                 ),
         )
 
+        openProposals()
         compose.onNodeWithText("2 payments", substring = true).assertIsDisplayed()
     }
 
@@ -681,6 +686,7 @@ class TransactionsFlowTest {
             onEvent = { events += it },
         )
 
+        openProposals()
         compose.onNodeWithText(text(R.string.transactions_recurring_confirm)).performClick()
 
         assertEquals(listOf(RecurringEvent.Confirm(proposal)), events)
@@ -695,6 +701,7 @@ class TransactionsFlowTest {
             onEvent = { events += it },
         )
 
+        openProposals()
         compose.onNodeWithText(text(R.string.transactions_recurring_reject)).performClick()
 
         assertEquals(listOf(RecurringEvent.Dismiss(proposal)), events)
@@ -706,7 +713,12 @@ class TransactionsFlowTest {
         // section would push every user's transactions down to tell almost none of them anything.
         setContent(items = day(transaction()))
 
-        compose.onNodeWithText(text(R.string.transactions_recurring_title)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.transactions_recurring_review)).assertDoesNotExist()
+    }
+
+    /** Opens the folded proposals. Input/Output: none. */
+    private fun openProposals() {
+        compose.onNodeWithText(text(R.string.transactions_recurring_review)).performClick()
     }
 
     // --- fixtures ----------------------------------------------------------------------------------

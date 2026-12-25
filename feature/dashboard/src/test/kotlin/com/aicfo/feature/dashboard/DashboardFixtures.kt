@@ -97,6 +97,22 @@ private fun safeToSpendFigure(): SafeToSpend =
             ),
     )
 
+/**
+ * The same month with ₹4,000 more going out than coming in, as the engine reports it: a headline of
+ * zero and the rest named as a shortfall.
+ * Result: a [SafeToSpend] past its plan. Input: none. Changelog: 2026-12-24 — Created.
+ */
+internal fun overspentFigure(): SafeToSpend =
+    safeToSpendFigure().copy(
+        amount = Money.ZERO,
+        lines =
+            listOf(
+                SafeToSpendLine(SafeToSpendComponent.INCOME, Money(80_000_00L)),
+                SafeToSpendLine(SafeToSpendComponent.SPENT, Money(84_000_00L)),
+                SafeToSpendLine(SafeToSpendComponent.SHORTFALL, Money(4_000_00L)),
+            ),
+    )
+
 private fun budgetRow(): CategoryBudget =
     CategoryBudget(
         id = "budget:1",

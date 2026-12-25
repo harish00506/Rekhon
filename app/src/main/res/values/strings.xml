@@ -37,7 +37,7 @@
     <string name="lock_body">Enter your PIN to open your finances.</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_use_biometric">Use fingerprint or face</string>
-    <string name="lock_biometric_prompt_title">Unlock AI Personal CFO</string>
+    <string name="lock_biometric_prompt_title">Unlock Rekhon</string>
     <string name="lock_biometric_prompt_subtitle">Confirm it\'s you to see your finances.</string>
     <string name="lock_biometric_prompt_negative">Use PIN</string>
 
@@ -155,6 +155,7 @@
     <string name="quick_more_actions">More actions</string>
     <string name="quick_actions_title">What would you like to do?</string>
     <string name="quick_scan_receipt">Scan receipt</string>
+    <string name="quick_bank_messages">Add from bank messages</string>
     <string name="quick_new_account">New account</string>
     <string name="quick_set_goal">Set a goal</string>
     <string name="quick_ask_assistant">Ask the Rekhon assistant</string>
@@ -163,4 +164,14 @@
     <string name="undo_action">Undo</string>
     <string name="undo_done">Removed. Nothing else changed.</string>
     <string name="undo_failed">Could not undo — it may already be gone. Check Transactions.</string>
+    <string name="undo_deleted_account">Account deleted</string>
+    <string name="undo_deleted_goal">Goal deleted</string>
+    <string name="undo_deleted_holding">Investment deleted</string>
+    <string name="undo_deleted_budget">Budget removed</string>
+    <string name="undo_restored">Put back as it was.</string>
+    <string name="undo_restore_failed">Could not put it back.</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="undo_dismissed_sms">Alert dismissed</string>
+    <string name="undo_dismissed_recurring">Marked as not recurring</string>
 </resources>

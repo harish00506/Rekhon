@@ -9,15 +9,16 @@
     <string name="budgets_set">பட்ஜெட்டை அமை</string>
     <string name="budgets_edit">மாற்று</string>
     <string name="budgets_delete">அகற்று</string>
+    <string name="budgets_more">%1$s க்கான மேலும் செயல்கள்</string>
     <string name="budgets_section_planned">இந்த மாதத் திட்டம்</string>
     <string name="budgets_section_unplanned">பட்ஜெட் இல்லாத செலவு</string>
     <string name="budgets_section_suggested">உங்களுக்கான பரிந்துரை</string>
     <string name="budgets_empty_title">இன்னும் எந்தத் திட்டமும் இல்லை</string>
     <string name="budgets_empty_body">பட்ஜெட் உங்கள் செலவிலிருந்து தொடங்குகிறது. ஒரு செலவைப் பதிந்தால் அதன் வகை இங்கே தோன்றும், மாத வரம்பு வைக்கலாம்.</string>
     <string name="budgets_empty_action">செலவைப் பதி</string>
-    <string name="budgets_planned_supporting">இந்த மாதம் செலவானது</string>
     <string name="budgets_planned_with_rollover">இந்த மாதம் செலவானது, %1$s முந்தைய மாதத்திலிருந்து</string>
     <string name="budgets_remaining">%2$s இல் %1$s மீதம்</string>
+    <string name="budgets_over_by">%2$s பட்ஜெட்டை விட %1$s அதிகம்</string>
     <string name="budgets_pace_within">வேகம் சரியாக உள்ளது — சமமாகச் செலவழித்திருந்தால் இன்றுவரை %1$s ஆகியிருக்கும்</string>
     <string name="budgets_pace_ahead">வேகத்தைவிட முன்னே — சமமாகச் செலவழித்திருந்தால் இன்றுவரை %1$s ஆகியிருக்கும்</string>
     <string name="budgets_projection_within">இந்த வேகத்தில் மாதம் சுமார் %1$s இல் முடியும்</string>

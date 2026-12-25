@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
@@ -168,6 +169,37 @@ class EditTransactionFlowTest {
         compose.setContent { CfoTheme { EditTransactionContent(uiState = state, onEvent = { events += it }) } }
     }
 
+    /** The amount can be typed over, and the line says it changes only this row. */
+    @Test
+    fun `the amount is editable and says it changes only this transaction`() {
+        render(state())
+
+        compose.onNodeWithText(text(R.string.transactions_edit_one_note)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(
+            text(R.string.transactions_edit_amount),
+        ).performScrollTo().performTextReplacement("1,250")
+
+        assertEquals(EditTransactionEvent.AmountChanged("1250"), events.last())
+    }
+
+    /** A blank amount says what is wrong and turns Save off. */
+    @Test
+    fun `a blank amount is explained and cannot be saved`() {
+        render(state().copy(amountText = ""))
+
+        compose.onNodeWithText(text(R.string.transactions_edit_amount_error)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.add_txn_save)).performScrollTo().assertIsNotEnabled()
+    }
+
+    /** A transfer's amount is tied to its other leg, so neither field is offered. */
+    @Test
+    fun `a transfer offers no amount or date`() {
+        render(state(type = null))
+
+        compose.onNodeWithText(text(R.string.transactions_edit_amount)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.transactions_edit_date)).assertDoesNotExist()
+    }
+
     /** Result: an open sheet on the playstore row. Input: the fields these tests vary. */
     private fun state(
         name: String = "playstore@ybl",
@@ -179,6 +211,8 @@ class EditTransactionFlowTest {
         type = type,
         categories = listOf(Category("c:subs", "Subscriptions", CategoryNature.WANT)),
         sameNameCount = sameNameCount,
+        amountText = "199",
+        bookedOn = "2026-11-25",
     )
 
     /** Result: a ₹199 SMS expense named as the bank spells it. Output: [Transaction]. */

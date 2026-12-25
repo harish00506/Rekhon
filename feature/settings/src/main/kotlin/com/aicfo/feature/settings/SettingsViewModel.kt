@@ -326,12 +326,13 @@ class SettingsViewModel
 
 /**
  * Renders a stored amount as text for a prefilled field.
- * Why:    `MoneyFormatter.format` is what the holding editor prefills with, and
+ * Why:    `MoneyFormatter.editable` is what the holding editor prefills with, and
  *         `MoneyFormatter.parse` round-trips it — so the value the user sees is one they could have
  *         typed, and saving without editing cannot change it.
  * Result: the formatted amount, or `""` when it was never supplied (P-03 — absent, not zero, so an
  *         empty field rather than `₹0.00`, which the user would have to notice and delete).
  * Input:  the receiver, `null` when unsupplied. Output: the text.
  * Changelog: 2026-08-29 — Created for FR-SET-001.
+ *            2026-12-25 — No ₹ or commas: the field draws its own, so both were shown twice.
  */
-private fun Money?.plain(): String = this?.let(MoneyFormatter::format).orEmpty()
+private fun Money?.plain(): String = this?.let(MoneyFormatter::editable).orEmpty()

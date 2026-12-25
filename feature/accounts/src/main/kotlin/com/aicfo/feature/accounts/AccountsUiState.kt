@@ -153,6 +153,8 @@ data class ReconcileState(
     val account: Account,
     val statementText: String = "",
     val isSaving: Boolean = false,
+    val errorCode: String? = null,
+    val showsProblem: Boolean = false,
 ) {
     /**
      * The statement balance, once it is a representable amount.
@@ -161,14 +163,29 @@ data class ReconcileState(
      * account opened at nothing is ordinary and a blank field has an obvious meaning. Here a blank
      * field means the user has not answered yet, and treating it as ₹0 would offer to wipe the
      * account's balance on an empty form.
+     *
+     * For a card or a loan the field asks what is owed, so the minus is added here (2026-12-24).
      */
-    val statement: Money? get() = MoneyFormatter.parse(statementText)
+    val statement: Money? get() = MoneyFormatter.parse(statementText)?.let(account.type::signed)
 
     /** The adjustment that would be posted, or `null` while the statement is not yet an amount. */
-    val delta: Money? get() = statement?.let { it - account.balance }
+    val delta: Money?
+        get() = statement?.let { typed -> runCatching { typed - account.balance }.getOrNull() }
 
-    /** Whether confirming would post anything — a matching statement needs no adjustment. */
-    val canConfirm: Boolean get() = !isSaving && delta != null
+    /**
+     * What is wrong with the typed amount, once the user has tried to save it.
+     * Not while typing: "-" and "1." are on the way to an amount, not mistakes.
+     */
+    val problem: FieldProblem?
+        get() =
+            when {
+                !showsProblem || delta != null -> null
+                statementText.isBlank() -> FieldProblem.MISSING
+                else -> FieldProblem.AMOUNT
+            }
+
+    /** Whether the button answers. A missing amount is explained on tap, not by a grey button. */
+    val canConfirm: Boolean get() = !isSaving
 }
 
 /**
@@ -186,7 +203,13 @@ data class ReconcileState(
  * not an amount yet. It is parsed once, at save, by `MoneyFormatter.parse` (MNY-001). The screen
  * never does money math.
  *
- * Input:  [id] — `null` when creating; [name]; [type]; [institution]; [openingBalanceText];
+ * Input:  [id] — `null` when creating; [name]; [type]; [institution]; [openingBalanceText] — what
+ *         the account holds now (ADR-0092); [loadedBalance] — the balance an edit opened on;
+ *         [hasMovement] — transactions have moved it, so a change becomes an adjustment;
+ *         [balanceDateText] — the day a new account's balance is from, [todayIsoDate] until changed;
+ *         [hasUnsavedEdits] — something was typed, so leaving asks first;
+ *         [problems] — what is wrong with each field at the last Save, in screen order;
+ *         [saveAttempts] — counts refused Saves, so the form scrolls to the first problem each time;
  *         [includeInNetWorth] — FR-ACC-005's opt-out, on by default (issue 2.6); [isLoading];
  *         [isSaving]; [isSaved] — the screen should leave; [errorCode].
  * Output: an immutable snapshot for the composable.
@@ -198,11 +221,18 @@ data class AccountEditorUiState(
     val type: AccountType = AccountType.BANK,
     val institution: String = "",
     val openingBalanceText: String = "",
+    val loadedBalance: Money? = null,
+    val hasMovement: Boolean = false,
+    val balanceDateText: String = "",
+    val todayIsoDate: String = "",
+    val hasUnsavedEdits: Boolean = false,
     val includeInNetWorth: Boolean = true,
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
     val errorCode: String? = null,
+    val problems: Map<EditorField, FieldProblem> = emptyMap(),
+    val saveAttempts: Int = 0,
     // --- Issue 6.1: credit-card terms (FR-ACC-002) -------------------------------------------
     //
     // The first type-specific fields in this state, and the module's first type branch anywhere.
@@ -302,14 +332,26 @@ data class AccountEditorUiState(
                 tenureMonthsText.isNotBlank() && firstEmiDateText.isNotBlank()
 
     /**
+     * Whether anything at all was typed into the loan section.
+     *
+     * A half-filled section used to be dropped on Save without a word (UX review 2026-12-24). Now
+     * anything typed means the section is checked, and only a wholly blank one is "no terms yet".
+     */
+    val hasLoanInput: Boolean
+        get() =
+            listOf(principalText, annualRateText, tenureMonthsText, firstEmiDateText, emiOverrideText)
+                .any { it.isNotBlank() }
+
+    /**
      * Whether Save may proceed.
      *
-     * Only the name is checked, and only for blankness — the same rule the repository enforces
-     * (`AccountDraft.validated`). The opening balance is *not* required: an account opened at zero
-     * is ordinary, and a blank field means zero rather than an error. Duplicating the amount rule
-     * here is how the screen and the store would come to disagree.
+     * A missing name used to turn the button grey with nothing to say why. Save now answers and
+     * names the field instead (`findProblems`, UX review 2026-12-25).
      */
-    val canSave: Boolean get() = name.isNotBlank() && !isSaving
+    val canSave: Boolean get() = !isSaving
+
+    /** Whether to ask which day the balance is from: a new account, once there is a balance. */
+    val showsBalanceDate: Boolean get() = !isEditing && openingBalanceText.isNotBlank()
 }
 
 /**
@@ -317,20 +359,28 @@ data class AccountEditorUiState(
  * Changelog: 2026-07-28 — Created for issue 2.5.
  */
 sealed interface AccountEditorEvent {
+    /** Something typed or chosen, which leaving the screen would lose. */
+    sealed interface Edit : AccountEditorEvent
+
+    /** The user chose the day the balance is from (ISO, TIM-002). */
+    data class BalanceDateChanged(
+        val isoDate: String,
+    ) : Edit
+
     /** The user typed in the name field. */
-    data class NameChanged(val value: String) : AccountEditorEvent
+    data class NameChanged(val value: String) : Edit
 
     /** The user picked one of FR-ACC-001's eleven types. */
-    data class TypeChanged(val value: AccountType) : AccountEditorEvent
+    data class TypeChanged(val value: AccountType) : Edit
 
     /** The user typed in the institution field. */
-    data class InstitutionChanged(val value: String) : AccountEditorEvent
+    data class InstitutionChanged(val value: String) : Edit
 
     /** The user typed in the opening-balance field. */
-    data class OpeningBalanceChanged(val value: String) : AccountEditorEvent
+    data class OpeningBalanceChanged(val value: String) : Edit
 
     /** The user toggled whether this account counts towards net worth (issue 2.6, FR-ACC-005). */
-    data class IncludeInNetWorthChanged(val value: Boolean) : AccountEditorEvent
+    data class IncludeInNetWorthChanged(val value: Boolean) : Edit
 
     /**
      * The user typed in one of the credit-card fields (issue 6.1, FR-ACC-002).
@@ -340,7 +390,7 @@ sealed interface AccountEditorEvent {
      * cases in the `when` would be five identical bodies differing only in which `copy` argument
      * they name.
      */
-    data class CardFieldChanged(val field: CardField, val value: String) : AccountEditorEvent
+    data class CardFieldChanged(val field: CardField, val value: String) : Edit
 
     /**
      * The user typed in one of the loan fields (issue 6.2, FR-ACC-003).
@@ -349,7 +399,7 @@ sealed interface AccountEditorEvent {
      * sections are never on screen together, and one enum spanning both would make every `when`
      * over it carry five cases that cannot happen.
      */
-    data class LoanFieldChanged(val field: LoanField, val value: String) : AccountEditorEvent
+    data class LoanFieldChanged(val field: LoanField, val value: String) : Edit
 
     /** The user tapped Save. */
     data object Save : AccountEditorEvent
@@ -365,7 +415,7 @@ sealed interface AccountEditorEvent {
  *       applies the edit has to stay exhaustive when 6.2 or a later issue adds a term.
  * Changelog: 2026-08-17 — Created for issue 6.1.
  */
-enum class CardField {
+enum class CardField : EditorField {
     /** The sanctioned limit, in rupees as typed. */
     LIMIT,
 
@@ -396,7 +446,7 @@ enum class CardField {
  *       issue adds a term (a moratorium, say, or a floating-rate reset).
  * Changelog: 2026-08-20 — Created for issue 6.2.
  */
-enum class LoanField {
+enum class LoanField : EditorField {
     /** The sanctioned amount, in rupees as typed. */
     PRINCIPAL,
 

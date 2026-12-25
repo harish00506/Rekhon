@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
@@ -65,6 +66,12 @@ internal fun BackupSection(
                 text = stringResource(R.string.settings_backup_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // P-01: the permission sits where it is needed, not on another screen.
+            ToggleRow(
+                label = stringResource(R.string.consent_cloud_backup),
+                checked = uiState.backupConsented,
+                onCheckedChange = { onEvent(SettingsEvent.ConsentToggled(ConsentFeature.CLOUD_BACKUP, it)) },
             )
             PassphraseField(
                 value = backup.passphraseText,

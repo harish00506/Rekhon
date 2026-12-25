@@ -21,7 +21,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
+import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoSegmentedTabs
 import com.aicfo.core.designsystem.component.maskedWholeAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -62,6 +64,7 @@ internal fun EditTransactionSheet(
  *         never a surprise. One filled button (Save); Cancel is text.
  * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-12-20 — Created.
+ *            2026-12-25 — The amount and the date.
  */
 @Composable
 internal fun EditTransactionContent(
@@ -83,17 +86,49 @@ internal fun EditTransactionContent(
             onValueChange = { onEvent(EditTransactionEvent.NameChanged(it)) },
             label = { Text(stringResource(R.string.transactions_edit_name)) },
             singleLine = true,
-            isError = uiState.name.isBlank(),
+            isError = !uiState.hasUsableName,
             keyboardOptions =
                 KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
             modifier = Modifier.fillMaxWidth(),
         )
         ScopeLine(uiState)
+        AmountAndDate(uiState, onEvent)
         TypeRow(uiState, onEvent)
         CategoryRow(uiState, onEvent)
         PlanRow(uiState, onEvent)
         SaveActions(uiState, onEvent)
     }
+}
+
+/**
+ * What was paid and on which day.
+ * Why:    a mistyped amount could only be fixed by deleting the row and typing it again, which also
+ *         lost its receipt, tags and goal link. The line under them says these two do not follow the
+ *         payee, because the name above and the category below do.
+ * Result: the fields, or nothing for a transfer, a split or a correction, whose amount is tied to
+ *         another row. Input: [uiState]; [onEvent]. Output: none.
+ * Changelog: 2026-12-25 — Created.
+ */
+@Composable
+private fun AmountAndDate(
+    uiState: EditTransactionUiState,
+    onEvent: (EditTransactionEvent) -> Unit,
+) {
+    if (!uiState.typeEditable) return
+    CfoAmountField(
+        value = uiState.amountText,
+        label = stringResource(R.string.transactions_edit_amount),
+        onValueChange = { onEvent(EditTransactionEvent.AmountChanged(it)) },
+        error = stringResource(R.string.transactions_edit_amount_error).takeIf { uiState.amount == null },
+    )
+    CfoDateField(isoDate = uiState.bookedOn, label = stringResource(R.string.transactions_edit_date)) {
+        onEvent(EditTransactionEvent.DateChanged(it))
+    }
+    Text(
+        text = stringResource(R.string.transactions_edit_one_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /**
@@ -222,7 +257,7 @@ private fun PlanRow(
             text =
                 stringResource(
                     R.string.transactions_edit_plan_help,
-                    maskedWholeAmount(Money(abs(transaction.amount.minor))),
+                    maskedWholeAmount(uiState.amount ?: Money(abs(transaction.amount.minor))),
                 ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

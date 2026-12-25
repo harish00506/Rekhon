@@ -94,7 +94,9 @@ enum class OnboardingStep {
  *         [monthlyIncomeText], [rentOrEmiText], [typicalSavingsText]; [accountName],
  *         [accountType], [accountOpeningBalanceText] — FR-ONB-001's fourth step, all optional; a
  *         blank [accountName] means the user skipped it and no account is written (issue 2.5);
- *         [quickSetupPlan] — what the
+ *         [accountBalanceIsoDate] — the day that balance is from, [todayIsoDate] until changed;
+ *         [accountProblems] — what stopped Finish; [accountAttempts] — counts those refusals, so the
+ *         step scrolls to the first problem each time; [quickSetupPlan] — what the
  *         engine derived from those three, recomputed on every keystroke and `null` until at least
  *         one of them parses (issue 2.3); [quickSetupSkipped] — the user pressed Skip on the
  *         quick-setup step, so its amounts are not written even if something was typed before
@@ -125,6 +127,10 @@ data class OnboardingUiState(
     val accountName: String = "",
     val accountType: AccountType = AccountType.BANK,
     val accountOpeningBalanceText: String = "",
+    val accountBalanceIsoDate: String = "",
+    val todayIsoDate: String = "",
+    val accountProblems: Set<AccountStepProblem> = emptySet(),
+    val accountAttempts: Int = 0,
     val isSaving: Boolean = false,
     val isComplete: Boolean = false,
     val isDemoStarted: Boolean = false,
@@ -200,6 +206,14 @@ sealed interface OnboardingEvent {
      */
     sealed interface Answer : OnboardingEvent
 
+    /** An edit to the first-account step (FR-ONB-001 step 4). */
+    sealed interface AccountAnswer : Answer
+
+    /** The user chose the day the first account's balance is from (ISO, TIM-002). */
+    data class AccountBalanceDateChanged(
+        val isoDate: String,
+    ) : AccountAnswer
+
     /** Advance to the next step, or finish if this is the last one. */
     data object Next : OnboardingEvent
 
@@ -244,17 +258,17 @@ sealed interface OnboardingEvent {
     /** The user named their first account (issue 2.5, FR-ONB-001 step 4). Blank means skipped. */
     data class AccountNameChanged(
         val name: String,
-    ) : Answer
+    ) : AccountAnswer
 
     /** The user picked their first account's type (issue 2.5, FR-ACC-001). */
     data class AccountTypeChanged(
         val type: AccountType,
-    ) : Answer
+    ) : AccountAnswer
 
     /** The user edited their first account's opening balance (issue 2.5). */
     data class AccountOpeningBalanceChanged(
         val text: String,
-    ) : Answer
+    ) : AccountAnswer
 
     /** The user turned the app lock on or off (issue 2.2, SEC-002, FR-ONB-001 step 3). */
     data class AppLockToggled(

@@ -169,16 +169,17 @@ internal class RoomCreditCardRepository(
                     ),
                     database.creditCardDao().observeForProfile(profileId),
                 ) { balances, cards ->
-                    val outstandingByAccount = balances.associate { it.account.id to it.account }
+                    val outstandingByAccount = balances.associateBy { it.account.id }
                     cards.mapNotNull { entity ->
                         val account = outstandingByAccount[entity.accountId] ?: return@mapNotNull null
-                        if (AccountType.fromStored(account.type) != AccountType.CREDIT_CARD) return@mapNotNull null
+                        val type = AccountType.fromStored(account.account.type)
+                        if (type != AccountType.CREDIT_CARD) return@mapNotNull null
                         val status =
                             engine.status(
                                 CardStatusInput(
                                     card = entity.toCreditCard(),
                                     today = today,
-                                    outstanding = outstandingOf(account.currentBalanceMinor),
+                                    outstanding = outstandingOf(account.held()),
                                     nowUtcMillis = clock.nowUtcMillis(),
                                 ),
                             )
@@ -250,7 +251,7 @@ internal class RoomCreditCardRepository(
                                 CardAlertInput(
                                     card = entity.toCreditCard(),
                                     today = today,
-                                    outstanding = outstandingOf(account.account.currentBalanceMinor),
+                                    outstanding = outstandingOf(account.held()),
                                     nowUtcMillis = now,
                                 ),
                             )
@@ -291,9 +292,9 @@ internal class RoomCreditCardRepository(
      *         calculator in the engine has a sign branch in it.
      * Result: what is owed, floored at zero — a card in credit owes nothing, it does not owe a
      *         negative amount.
-     * Input:  [balanceMinor] — signed paise from the ledger. Output: [Money].
+     * Input:  [balance] — signed, from [held]. Output: [Money].
      */
-    private fun outstandingOf(balanceMinor: Long): Money = (Money.ZERO - Money(balanceMinor)).coerceAtLeast(Money.ZERO)
+    private fun outstandingOf(balance: Money): Money = (Money.ZERO - balance).coerceAtLeast(Money.ZERO)
 }
 
 /**

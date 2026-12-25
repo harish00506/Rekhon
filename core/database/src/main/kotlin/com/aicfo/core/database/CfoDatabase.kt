@@ -35,6 +35,7 @@ import com.aicfo.core.database.dao.PurchaseTraceDao
 import com.aicfo.core.database.dao.RecurringRuleDao
 import com.aicfo.core.database.dao.SmsDraftDao
 import com.aicfo.core.database.dao.TagDao
+import com.aicfo.core.database.dao.TombstoneDao
 import com.aicfo.core.database.dao.TransactionDao
 import com.aicfo.core.database.dao.TransactionSplitDao
 import com.aicfo.core.database.dao.VehicleDao
@@ -269,6 +270,9 @@ abstract class CfoDatabase : RoomDatabase() {
      */
     abstract fun merchantEditDao(): MerchantEditDao
 
+    /** Result: the DAO that undoes a soft delete (ADR-0091). Input: none. */
+    abstract fun tombstoneDao(): TombstoneDao
+
     companion object {
         /**
          * Bump only alongside a hand-written migration and a test that proves data survives.
@@ -332,8 +336,11 @@ abstract class CfoDatabase : RoomDatabase() {
          * `.warranty_months`; `appliance_service.care_type`** (ADR-0090). The things a household
          * owns and what it pays for once a year. The new columns are nullable, or `SERVICE`, which
          * is what every earlier row was.
+         * · **37 — `account.balance_stated_on_iso_date`** (ADR-0092). The day the user entered an
+         * account's balance, so an older transaction added later cannot be counted twice. Nullable:
+         * no account created before this version recorded it, and those balances do not move.
          */
-        const val VERSION = 36
+        const val VERSION = 37
 
         /** The on-disk file name, inside app-private storage. */
         const val FILE_NAME = "cfo.db"

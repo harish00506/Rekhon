@@ -19,6 +19,25 @@ import org.junit.Test
  * Changelog: 2026-07-28 — Created for issue 2.5.
  */
 class AccountTest {
+    @Test
+    fun `an amount owed becomes a debt, and an amount owned stays as it is`() {
+        AccountType.entries.forEach { type ->
+            val expected = if (type.isLiability) Money(-5_000_00L) else Money(5_000_00L)
+
+            assertEquals("$type", expected, type.signed(Money(5_000_00L)))
+        }
+    }
+
+    @Test
+    fun `signing twice gives the first amount back`() {
+        // What lets an editor load the figure it saved.
+        AccountType.entries.forEach { type ->
+            listOf(Money(-1L), Money.ZERO, Money(1L)).forEach { amount ->
+                assertEquals("$type", amount, type.signed(type.signed(amount)))
+            }
+        }
+    }
+
     /**
      * The eleven values §20.2's CHECK constraint permits, spelled exactly as it spells them.
      * Copied by hand from the SRS rather than derived from the enum — a test that derives its

@@ -2,6 +2,7 @@ package com.aicfo.feature.accounts
 
 import androidx.lifecycle.SavedStateHandle
 import com.aicfo.core.common.AppError
+import com.aicfo.core.common.FakeClock
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.CreditCard
 import com.aicfo.core.model.Loan
@@ -62,6 +63,7 @@ class AccountEditorViewModelTest {
             repository,
             cards,
             loans,
+            FakeClock(),
             SavedStateHandle(
                 accountId?.let { mapOf(AccountEditorViewModel.ACCOUNT_ID_KEY to it) } ?: emptyMap(),
             ),
@@ -77,16 +79,16 @@ class AccountEditorViewModelTest {
         assertFalse(state.isEditing)
         assertEquals("", state.name)
         assertEquals(AccountType.BANK, state.type)
-        assertFalse("nothing typed yet, so Save must be off", state.canSave)
+        assertTrue("Save answers, and names what is missing", state.canSave)
     }
 
     @Test
-    fun `typing a name enables Save`() {
+    fun `typing a name leaves nothing to fix`() {
         val viewModel = editor()
 
         viewModel.onEvent(AccountEditorEvent.NameChanged("HDFC Savings"))
 
-        assertTrue(viewModel.uiState.value.canSave)
+        assertTrue(viewModel.uiState.value.findProblems().isEmpty())
     }
 
     @Test
@@ -106,9 +108,9 @@ class AccountEditorViewModelTest {
         }
 
     @Test
-    fun `a blank name is refused by canSave rather than by the store`() {
-        // Cheaper and clearer than a round trip: the button is off, so the user is told before they
-        // tap. The repository enforces the same rule regardless — this is the screen's half.
+    fun `a blank name is refused by the form rather than by the store`() {
+        // Cheaper and clearer than a round trip: the name field says it is needed. The
+        // repository enforces the same rule regardless — this is the screen's half.
         val viewModel = editor()
         viewModel.onEvent(AccountEditorEvent.NameChanged("   "))
 
@@ -156,8 +158,8 @@ class AccountEditorViewModelTest {
     }
 
     @Test
-    fun `the loaded opening balance is formatted for editing`() {
-        repository.setAccounts(account { copy(id = "account:1", openingBalance = Money(1_25_000_00L)) })
+    fun `the loaded balance is formatted for editing`() {
+        repository.setAccounts(account { copy(id = "account:1", balance = Money(1_25_000_00L)) })
 
         val text = editor("account:1").uiState.value.openingBalanceText
 
@@ -190,16 +192,59 @@ class AccountEditorViewModelTest {
     }
 
     @Test
-    fun `the balance is never carried into the form — only the opening balance is editable`() {
-        // Correcting a balance is FR-ACC-006's reconciliation flow, which posts an adjustment
-        // transaction rather than mutating the row (DB-001). The form must not offer it.
+    fun `the form shows what the account holds now, not what it first held`() {
+        // ADR-0092: the figure the user can check against their bank.
         repository.setAccounts(
             account { copy(id = "account:1", openingBalance = Money(1_00_000_00L), balance = Money(75_000_00L)) },
         )
 
         val text = editor("account:1").uiState.value.openingBalanceText
 
-        assertEquals(Money(1_00_000_00L), MoneyFormatter.parse(text))
+        assertEquals(Money(75_000_00L), MoneyFormatter.parse(text))
+    }
+
+    @Test
+    fun `renaming an account sends no balance, so a transaction that arrived meanwhile survives`() {
+        repository.setAccounts(account { copy(id = "account:1", balance = Money(75_000_00L)) })
+        val viewModel = editor("account:1")
+
+        viewModel.onEvent(AccountEditorEvent.NameChanged("HDFC Salary"))
+        viewModel.onEvent(AccountEditorEvent.Save)
+
+        assertEquals(listOf<Money?>(null), repository.updatedBalances)
+    }
+
+    @Test
+    fun `an edited balance is sent`() {
+        repository.setAccounts(account { copy(id = "account:1", balance = Money(75_000_00L)) })
+        val viewModel = editor("account:1")
+
+        viewModel.onEvent(AccountEditorEvent.OpeningBalanceChanged("80,000"))
+        viewModel.onEvent(AccountEditorEvent.Save)
+
+        assertEquals(listOf<Money?>(Money(80_000_00L)), repository.updatedBalances)
+    }
+
+    @Test
+    fun `clearing the balance of an existing account does not empty it`() {
+        repository.setAccounts(account { copy(id = "account:1", balance = Money(75_000_00L)) })
+        val viewModel = editor("account:1")
+
+        viewModel.onEvent(AccountEditorEvent.OpeningBalanceChanged(""))
+        viewModel.onEvent(AccountEditorEvent.Save)
+
+        assertEquals(listOf<Money?>(null), repository.updatedBalances)
+    }
+
+    @Test
+    fun `turning money held into a debt sends the new sign`() {
+        repository.setAccounts(account { copy(id = "account:1", balance = Money(5_000_00L)) })
+        val viewModel = editor("account:1")
+
+        viewModel.onEvent(AccountEditorEvent.TypeChanged(AccountType.CREDIT_CARD))
+        viewModel.onEvent(AccountEditorEvent.Save)
+
+        assertEquals(listOf<Money?>(Money(-5_000_00L)), repository.updatedBalances)
     }
 
     // --- the money ---------------------------------------------------------------------------------
@@ -212,10 +257,54 @@ class AccountEditorViewModelTest {
     }
 
     @Test
-    fun `a negative opening balance keeps its sign`() {
-        val state = AccountEditorUiState(name = "Card", openingBalanceText = "-18000")
+    fun `an overdrawn bank account keeps its minus`() {
+        val state = AccountEditorUiState(name = "HDFC", openingBalanceText = "-18000")
 
         assertEquals(Money(-18_000_00L), state.parsedOpeningBalance())
+    }
+
+    @Test
+    fun `what is owed on a card, a loan or a person is stored as a debt`() {
+        // "How much do you owe?" — nobody should have to know the ledger's sign rule.
+        AccountType.entries.filter { it.isLiability }.forEach { type ->
+            val state = AccountEditorUiState(name = "Owed", type = type, openingBalanceText = "18000")
+
+            assertEquals("$type", Money(-18_000_00L), state.parsedOpeningBalance())
+        }
+    }
+
+    @Test
+    fun `an overpaid card is typed with a minus and stored in the user's favour`() {
+        val state =
+            AccountEditorUiState(name = "Card", type = AccountType.CREDIT_CARD, openingBalanceText = "-500")
+
+        assertEquals(Money(500_00L), state.parsedOpeningBalance())
+    }
+
+    @Test
+    fun `a stored debt opens as what is owed and saves back unchanged`() {
+        repository.setAccounts(
+            account { copy(id = "account:1", type = AccountType.CREDIT_CARD, balance = Money(-18_000_00L)) },
+        )
+
+        val state = editor("account:1").uiState.value
+
+        assertEquals(Money(18_000_00L), MoneyFormatter.parse(state.openingBalanceText))
+        assertEquals(Money(-18_000_00L), state.parsedOpeningBalance())
+    }
+
+    @Test
+    fun `turning an overdrawn account into a card keeps it a debt`() {
+        val state = AccountEditorUiState(name = "Card", openingBalanceText = "-5000").withType(AccountType.CREDIT_CARD)
+
+        assertEquals(Money(-5_000_00L), state.parsedOpeningBalance())
+    }
+
+    @Test
+    fun `changing between two types that own money leaves the typed text alone`() {
+        val state = AccountEditorUiState(openingBalanceText = "-5000.").withType(AccountType.CASH)
+
+        assertEquals("-5000.", state.openingBalanceText)
     }
 
     @Test

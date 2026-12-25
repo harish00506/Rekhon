@@ -81,6 +81,9 @@ class CfoWidget : GlanceAppWidget() {
     }
 
     companion object {
+        /** The intent action a widget tap carries; `:app` maps it to the dashboard. */
+        const val ACTION_OPEN_HOME: String = "com.aicfo.widget.action.OPEN_HOME"
+
         /**
          * Writes the two figures into every placed widget and redraws them (issue 5.5).
          *
@@ -176,15 +179,29 @@ class CfoWidget : GlanceAppWidget() {
  * Why:  the widget states a position; acting on it happens in the app, where the breakdown and the
  *       controls are (P-02/P-07). The launch intent is resolved from the package manager rather
  *       than by naming `MainActivity`, because `:widget` must not depend on `:app` — that edge
- *       would invert the module graph (ARC-001) — and the launcher entry point is the destination
- *       wanted anyway: the dashboard is the app's start destination, so a deep link would add a
- *       route to arrive at the same screen.
+ *       would invert the module graph (ARC-001). The intent carries [CfoWidget.ACTION_OPEN_HOME]:
+ *       a plain launcher intent only brings a running app forward, on whatever screen it was left,
+ *       and safe-to-spend is explained on the dashboard.
  * Result: the app opens on the dashboard. A device with no resolvable launcher intent, which
  *       should not exist, gets a no-op rather than a crash.
  * Input:  [context]. Output: the Glance action to run on tap.
  * Changelog: 2026-08-17 — Created for issue 5.5.
+ *            2026-12-25 — Opens the dashboard even when the app was left on another screen.
  */
 private fun launchApp(context: Context) =
     actionStartActivity(
-        context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent(),
+        openHomeIntent(context.packageManager.getLaunchIntentForPackage(context.packageName)),
     )
+
+/**
+ * The widget's intent: the launcher's, asking for the dashboard.
+ * Result: the same component with [CfoWidget.ACTION_OPEN_HOME], delivered to the running activity
+ *         rather than to a second copy; an empty intent when there is no launcher.
+ * Input:  [launcher] — the package's launch intent, or `null`. Output: [Intent].
+ * Changelog: 2026-12-25 — Created.
+ */
+internal fun openHomeIntent(launcher: Intent?): Intent =
+    launcher
+        ?.setAction(CfoWidget.ACTION_OPEN_HOME)
+        ?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        ?: Intent()

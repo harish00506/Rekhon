@@ -2,6 +2,8 @@ package com.aicfo.data.repository
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Err
 import com.aicfo.core.common.FakeClock
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.TestDispatchers
@@ -207,6 +209,35 @@ class RecurringRepositoryTest {
             assertEquals(listOf("landlord"), database.recurringRuleDao().observeDecidedNames(PROFILE).first())
             assertTrue(repository.observeSuggestions().first().isEmpty())
         }
+
+    @Test
+    fun `undoing a dismissal proposes the merchant again`() =
+        runTest {
+            insertRent()
+            val id = (repository.dismiss(repository.observeSuggestions().first().single()) as Ok).value
+
+            val undone = deletedItems().restore(DeletedItem(DeletedItemKind.RECURRING_SUGGESTION, id))
+
+            assertTrue(undone is Ok)
+            assertEquals("Landlord", repository.observeSuggestions().first().single().merchant)
+        }
+
+    @Test
+    fun `undo never forgets a rule the user confirmed`() =
+        runTest {
+            insertRent()
+            repository.confirm(repository.observeSuggestions().first().single())
+            val rule = database.recurringRuleDao().observeForProfile(PROFILE).first().single()
+
+            val undone = deletedItems().restore(DeletedItem(DeletedItemKind.RECURRING_SUGGESTION, rule.id))
+
+            assertEquals(Err(AppError.NotFound), undone)
+            assertEquals(1, database.recurringRuleDao().observeForProfile(PROFILE).first().size)
+        }
+
+    /** Result: the undo repository over the same database. Input: none. Output: [DeletedItemRepository]. */
+    private fun deletedItems() =
+        RepositoryFactory.deletedItems(database, clock, TestDispatchers(Dispatchers.Unconfined), activeProfileId)
 
     @Test
     fun `a dismissed merchant stays dismissed after more of the same charges arrive`() =

@@ -34,6 +34,7 @@ import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoNavRow
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -122,12 +123,6 @@ fun AccountsContent(
             onCheckedChange = { onEvent(AccountsEvent.ToggleArchived(it)) },
         )
 
-        // Above the list rather than over it: the panel is where the user's attention has to be,
-        // and the row it came from stays visible and stays live underneath (issue 2.7).
-        uiState.reconciling?.let { reconciling ->
-            ReconcilePanel(state = reconciling, onEvent = onEvent)
-        }
-
         AccountsList(uiState = uiState, actions = actions, onEvent = onEvent)
     }
 }
@@ -140,6 +135,7 @@ fun AccountsContent(
  * Result: the list. Input: [uiState]; [actions]; [onEvent]. Output: none.
  * Changelog: 2026-08-24 — Created for issue 6.3.
  *            2026-12-03 — UI audit: a Column scrolled by the tab, not a LazyColumn of its own.
+ *            2026-12-24 — UX review: the balance panel opens under its account.
  */
 @Composable
 private fun AccountsList(
@@ -147,6 +143,12 @@ private fun AccountsList(
     actions: AccountsActions,
     onEvent: (AccountsEvent) -> Unit,
 ) {
+    val reconciling = uiState.reconciling
+    // Hiding closed accounts can remove the row the panel belongs to, and even the last row on the
+    // list; the panel stays reachable.
+    if (reconciling != null && uiState.accounts.none { it.id == reconciling.account.id }) {
+        ReconcilePanel(state = reconciling, onEvent = onEvent)
+    }
     if (uiState.isEmpty) {
         EmptyState()
         return
@@ -166,6 +168,11 @@ private fun AccountsList(
                 actions = actions,
                 onEvent = onEvent,
             )
+            // Directly under its own account, and scrolled to: above the list it could open off screen
+            // (UX review 2026-12-24).
+            if (reconciling?.account?.id == account.id) {
+                ScrollHereWhen(trigger = account.id) { ReconcilePanel(state = reconciling, onEvent = onEvent) }
+            }
         }
     }
 }

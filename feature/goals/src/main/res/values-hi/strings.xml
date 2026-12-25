@@ -28,7 +28,7 @@
     <string name="goals_horizon_long">5 साल से ज़्यादा — इक्विटी भी चल सकती है</string>
     <string name="goals_editor_name">आप किसके लिए बचत कर रहे हैं?</string>
     <string name="goals_editor_target">लक्ष्य राशि</string>
-    <string name="goals_editor_target_date">कब तक चाहिए (YYYY-MM-DD)</string>
+    <string name="goals_editor_target_date">कब तक चाहिए</string>
     <string name="goals_editor_saved">अब तक जमा</string>
     <string name="goals_editor_saved_help">सिर्फ़ वह हिस्सा जिसे आपने किसी असली लेन-देन से नहीं जोड़ा। बाकी को लक्ष्य की अपनी स्क्रीन से जोड़ें।</string>
     <string name="goals_editor_planned">आप हर महीने कितना अलग रखने की सोचते हैं</string>
@@ -50,9 +50,12 @@
     <string name="goals_plan_leftover">हर महीने %1$s अब भी बिना किसी काम के पड़ा है।</string>
     <string name="goals_plan_rule">नियम RULE-EMERG-FIRST v1.0</string>
     <string name="goals_allocated">इस योजना से हर महीने %1$s</string>
-    <string name="goals_allocated_full">इस योजना से पूरा ढक जाता है</string>
+    <string name="goals_allocated_full">आपका बचा हुआ पैसा इसे पूरा कवर करता है</string>
+    <string name="goals_reason_raise">आपकी योजना %1$s महीना है, पर आपका बचा हुआ पैसा पूरी रकम दे सकता है</string>
+    <string name="goals_reason_partly">आपका बचा हुआ पैसा हर महीने इसमें से %1$s देता है</string>
+    <string name="goals_reason_nothing_spare">इस लक्ष्य के लिए अभी कोई पैसा नहीं बचता</string>
     <string name="goals_blocked">आपके आपातकालीन कोष का इंतज़ार</string>
-    <string name="goals_levers_title">यह फ़ासला पाटने के तीन तरीके</string>
+    <string name="goals_levers_title">कमी पूरी करने के तरीके</string>
     <plurals name="goals_lever_extend">
         <item quantity="one">तारीख को %1$d महीना आगे खिसकाएँ</item>
         <item quantity="other">तारीख को %1$d महीने आगे खिसकाएँ</item>
@@ -64,7 +67,7 @@
     <string name="goals_move_down">नीचे ले जाएँ</string>
     <string name="goals_disclaimer">ये आँकड़े लक्ष्य, तारीख और अब तक की बचत से निकाले गए हैं। ये एक योजना हैं, किसी खास निवेश की सलाह नहीं।</string>
     <string name="goals_open_detail">इस आँकड़े के पीछे क्या है</string>
-    <string name="goals_ghost_note">इसमें से %1$s सिर्फ़ आपका बताया हुआ है, जिसके पीछे कुछ जुड़ा नहीं है।</string>
+    <string name="goals_open_levers">कमी पूरी करने के तरीके देखें</string>
     <string name="goal_detail_title">लक्ष्य</string>
     <string name="goal_detail_missing">यह लक्ष्य अब यहाँ नहीं है। शायद इसे हटा दिया गया हो।</string>
     <string name="goal_detail_back">वापस</string>
@@ -93,4 +96,8 @@
     <string name="goal_detail_saved_label">बचाया</string>
     <string name="goal_detail_target_line">लक्ष्य %1$s</string>
     <string name="goal_detail_to_go">%1$s बाकी, %2$s तक</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="goal_detail_ghost_cleared">आपने %1$s हटाया।</string>
+    <string name="goal_detail_restore_ghost">वापस रखें</string>
 </resources>

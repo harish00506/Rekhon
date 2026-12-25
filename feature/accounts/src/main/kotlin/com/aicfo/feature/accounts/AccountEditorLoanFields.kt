@@ -13,6 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.aicfo.core.designsystem.component.CfoAmountField
+import com.aicfo.core.designsystem.component.CfoDateField
+import com.aicfo.core.designsystem.component.fieldError
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 // The account editor's loan section (issue 6.2; FR-ACC-003).
@@ -48,19 +51,19 @@ internal fun LoanFields(
         text = stringResource(R.string.account_editor_loan_section),
         style = MaterialTheme.typography.titleSmall,
     )
-    LoanTermField(R.string.account_editor_loan_principal, uiState.principalText, LoanField.PRINCIPAL, onEvent)
+    LoanAmountField(
+        R.string.account_editor_loan_principal,
+        uiState.principalText,
+        uiState,
+        LoanField.PRINCIPAL,
+        onEvent,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
         Box(Modifier.weight(1f)) {
-            LoanTermField(R.string.account_editor_loan_rate, uiState.annualRateText, LoanField.ANNUAL_RATE, onEvent)
+            LoanTermField(R.string.account_editor_loan_rate, uiState, LoanField.ANNUAL_RATE, onEvent)
         }
         Box(Modifier.weight(1f)) {
-            LoanTermField(
-                R.string.account_editor_loan_tenure,
-                uiState.tenureMonthsText,
-                LoanField.TENURE_MONTHS,
-                onEvent,
-                keyboard = KeyboardType.Number,
-            )
+            LoanTermField(R.string.account_editor_loan_tenure, uiState, LoanField.TENURE_MONTHS, onEvent)
         }
     }
     LoanDateAndOverride(uiState = uiState, onEvent = onEvent)
@@ -79,16 +82,20 @@ private fun LoanDateAndOverride(
     uiState: AccountEditorUiState,
     onEvent: (AccountEditorEvent) -> Unit,
 ) {
-    LoanTermField(
-        R.string.account_editor_loan_first_emi,
-        uiState.firstEmiDateText,
-        LoanField.FIRST_EMI_DATE,
+    EditorFieldFrame(uiState, LoanField.FIRST_EMI_DATE) { error ->
+        CfoDateField(
+            isoDate = uiState.firstEmiDateText,
+            label = stringResource(R.string.account_editor_loan_first_emi),
+            error = error,
+        ) { onEvent(AccountEditorEvent.LoanFieldChanged(LoanField.FIRST_EMI_DATE, it)) }
+    }
+    LoanAmountField(
+        R.string.account_editor_loan_emi_override,
+        uiState.emiOverrideText,
+        uiState,
+        LoanField.EMI_OVERRIDE,
         onEvent,
-        // A plain text keypad: an ISO date is digits and hyphens, and KeyboardType.Number has no
-        // hyphen on most IMEs — the same gap the opening-balance field hits with the minus sign.
-        keyboard = KeyboardType.Text,
     )
-    LoanTermField(R.string.account_editor_loan_emi_override, uiState.emiOverrideText, LoanField.EMI_OVERRIDE, onEvent)
     Text(
         text = stringResource(R.string.account_editor_loan_help),
         style = MaterialTheme.typography.bodySmall,
@@ -96,31 +103,54 @@ private fun LoanDateAndOverride(
 }
 
 /**
- * One loan field.
- * Why:    five near-identical text fields, the reason [CardField] exists one section up — writing
- *         them out five times is how one ends up wired to the wrong event.
- * Result: the composition.
- * Input:  [label] — a string resource; [value]; [field]; [onEvent]; [keyboard] — a plain number pad
- *         for the tenure and plain text for the date, which needs a hyphen no number pad offers.
- *         The date's format lives in its **label** rather than a placeholder: a placeholder
- *         disappears the moment the user types, which is exactly when they need to see it.
- * Output: none.
+ * One rupee amount in the loan section.
+ * Result: the field. Input: [label]; [value]; [uiState]; [field]; [onEvent]. Output: none.
+ * Changelog: 2026-12-24 — Split from [LoanTermField], for the ₹ and the commas.
+ */
+@Composable
+private fun LoanAmountField(
+    @StringRes label: Int,
+    value: String,
+    uiState: AccountEditorUiState,
+    field: LoanField,
+    onEvent: (AccountEditorEvent) -> Unit,
+) {
+    EditorFieldFrame(uiState, field) { error ->
+        CfoAmountField(
+            value = value,
+            label = stringResource(label),
+            onValueChange = { onEvent(AccountEditorEvent.LoanFieldChanged(field, it)) },
+            error = error,
+        )
+    }
+}
+
+/**
+ * The rate or the tenure.
+ * Result: the field. Input: [label]; [uiState]; [field] — [LoanField.ANNUAL_RATE], or the tenure,
+ *         which gets a plain number pad; [onEvent]. Output: none.
  * Changelog: 2026-08-20 — Created for issue 6.2.
+ *            2026-12-24 — Shows its own problem; amounts moved to [LoanAmountField].
  */
 @Composable
 private fun LoanTermField(
     @StringRes label: Int,
-    value: String,
+    uiState: AccountEditorUiState,
     field: LoanField,
     onEvent: (AccountEditorEvent) -> Unit,
-    keyboard: KeyboardType = KeyboardType.Decimal,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { onEvent(AccountEditorEvent.LoanFieldChanged(field, it)) },
-        label = { Text(stringResource(label)) },
-        keyboardOptions = KeyboardOptions(keyboardType = keyboard),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    val isRate = field == LoanField.ANNUAL_RATE
+    EditorFieldFrame(uiState, field) { error ->
+        OutlinedTextField(
+            value = if (isRate) uiState.annualRateText else uiState.tenureMonthsText,
+            onValueChange = { onEvent(AccountEditorEvent.LoanFieldChanged(field, it)) },
+            label = { Text(stringResource(label)) },
+            isError = error != null,
+            supportingText = fieldError(error),
+            keyboardOptions =
+                KeyboardOptions(keyboardType = if (isRate) KeyboardType.Decimal else KeyboardType.Number),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }

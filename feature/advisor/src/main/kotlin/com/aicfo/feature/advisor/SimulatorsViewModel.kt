@@ -27,6 +27,7 @@ import javax.inject.Inject
  * Result: one immutable [SimulatorsUiState] as a `StateFlow`.
  * Changelog: 2026-09-26 — Created for issue 10.3.
  *            2026-11-29 — An edit clears the answer it no longer matches (ADR-0085).
+ *            2026-12-25 — Records which part failed, so the screen can say so.
  */
 @HiltViewModel
 class SimulatorsViewModel
@@ -66,7 +67,6 @@ class SimulatorsViewModel
                     _uiState.update { it.copy(extraMonthlyRupees = digits(event.rupees), payoff = null) }
                 SimulatorsEvent.SimulatePrepay -> simulatePrepay()
                 SimulatorsEvent.SimulatePayoff -> simulatePayoff()
-                SimulatorsEvent.DismissError -> _uiState.update { it.copy(errorCode = null) }
             }
         }
 
@@ -75,7 +75,7 @@ class SimulatorsViewModel
             val state = _uiState.value
             val accountId = state.selectedAccountId ?: return
             if (!state.canSimulatePrepay || state.isSimulating) return
-            _uiState.update { it.copy(isSimulating = true, errorCode = null) }
+            _uiState.update { it.copy(isSimulating = true, failure = null) }
             viewModelScope.launch {
                 val result =
                     repository.prepayVsInvest(
@@ -87,7 +87,7 @@ class SimulatorsViewModel
                 _uiState.update {
                     when (result) {
                         is Ok -> it.copy(prepay = result.value, isSimulating = false)
-                        is Err -> it.copy(isSimulating = false, errorCode = result.error.code)
+                        is Err -> it.copy(isSimulating = false, failure = SimulatorFailure.PREPAY)
                     }
                 }
             }
@@ -97,19 +97,19 @@ class SimulatorsViewModel
         private fun simulatePayoff() {
             val state = _uiState.value
             if (!state.canSimulatePayoff || state.isSimulating) return
-            _uiState.update { it.copy(isSimulating = true, errorCode = null) }
+            _uiState.update { it.copy(isSimulating = true, failure = null) }
             viewModelScope.launch {
                 val result = repository.payoff(rupees(state.extraMonthlyRupees))
                 _uiState.update {
                     when (result) {
                         is Ok -> it.copy(payoff = result.value, isSimulating = false)
-                        is Err -> it.copy(isSimulating = false, errorCode = result.error.code)
+                        is Err -> it.copy(isSimulating = false, failure = SimulatorFailure.PAYOFF)
                     }
                 }
             }
         }
 
-        /** Subscribes to the household's debts; a failure is a banner over the last good list. */
+        /** Subscribes to the household's debts; a failure is said on the screen, over the last good list. */
         private fun observeDebts() {
             repository.observeDebts()
                 .onEach { debts ->
@@ -120,7 +120,7 @@ class SimulatorsViewModel
                         )
                     }
                 }
-                .catch { failure -> _uiState.update { it.copy(errorCode = failure::class.simpleName) } }
+                .catch { _uiState.update { it.copy(failure = SimulatorFailure.DEBTS) } }
                 .launchIn(viewModelScope)
         }
     }

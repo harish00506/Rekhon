@@ -135,7 +135,7 @@ class VehiclesEditScreenTest {
         val events =
             render(open.copy(logTab = VehicleLogTab.RENEWAL, renewalDate = "2026-08-15", renewalCostRupees = "900"))
 
-        compose.onNodeWithText("What it cost (₹, optional)").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("What it cost (optional)").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Save renewal").performScrollTo().performClick()
 
         assertEquals(

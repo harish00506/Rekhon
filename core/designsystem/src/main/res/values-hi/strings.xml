@@ -16,5 +16,7 @@
     <string name="cfo_show_working">यह कैसे निकला?</string>
     <string name="cfo_hide_working">हिसाब छिपाएँ</string>
     <string name="cfo_date_confirm">ठीक है</string>
+    <string name="cfo_date_clear">मिटाएँ</string>
+    <string name="cfo_rupee_sign">₹</string>
     <string name="cfo_cancel">रद्द करें</string>
 </resources>

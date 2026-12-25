@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -25,9 +24,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
@@ -335,14 +334,10 @@ private fun DraftFields(
     edit: SmsDraftEdit,
     onEvent: (SmsDraftsEvent) -> Unit,
 ) {
-    OutlinedTextField(
+    CfoAmountField(
         value = edit.amountText,
+        label = stringResource(R.string.sms_amount),
         onValueChange = { onEvent(SmsDraftsEvent.AmountEdited(draft.id, it)) },
-        label = { Text(stringResource(R.string.sms_amount)) },
-        singleLine = true,
-        // Decimal, not Number: paise matter, and MoneyFormatter refuses anything finer (MNY-001).
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
     )
     OutlinedTextField(
         value = edit.merchantText,

@@ -137,13 +137,18 @@ internal class FakeInvestmentRepository : InvestmentRepository {
         return Ok(rowId)
     }
 
+    /** When non-null, a delete is refused with this and nothing is removed (ADR-0091). */
+    var failDeleteWith: AppError? = null
+
     override suspend fun deleteHolding(id: String): Result<Unit, AppError> {
+        failDeleteWith?.let { return Err(it) }
         holdings.value = holdings.value.filterNot { it.id == id }
         lots.value = lots.value.filterNot { it.holdingId == id }
         return Ok(Unit)
     }
 
     override suspend fun deleteLot(id: String): Result<Unit, AppError> {
+        failDeleteWith?.let { return Err(it) }
         lots.value = lots.value.filterNot { it.id == id }
         return Ok(Unit)
     }

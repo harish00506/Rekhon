@@ -79,6 +79,19 @@ enum class AccountType(val storedValue: String) {
     val isLiability: Boolean
         get() = this == CREDIT_CARD || this == LOAN || this == PAYABLE
 
+    /**
+     * Turns the amount a person types into the signed balance the ledger stores, and back again.
+     * Why:    a debt is stored negative, but nobody owes "minus eighteen thousand". Screens ask
+     *         "How much do you owe?" and this is the one place that adds the minus, so no form has
+     *         to explain a sign rule (screen review 2026-12-24; P-03). Applying it twice gives the
+     *         first amount back, which is what lets an editor load what it saved. A minus typed for
+     *         a debt means it is overpaid, and becomes a balance in the user's favour.
+     * Result: the same amount for something owned, the opposite sign for something owed.
+     * Input:  [amount] — as typed, or as stored. Output: [Money].
+     * Changelog: 2026-12-24 — Created.
+     */
+    fun signed(amount: Money): Money = if (isLiability) Money.ZERO - amount else amount
+
     companion object {
         /**
          * Parses a stored type string.
@@ -116,8 +129,8 @@ enum class AccountType(val storedValue: String) {
  *
  * Input:  [id]; [profileId] — the scope every row carries; [name] — the user's own label;
  *         [type]; [institution] — the bank or issuer, optional and free text; [openingBalance] —
- *         what the account held when the user started tracking it; [balance] — that plus every
- *         live transaction against it; [currencyCode] — ISO-4217; [isArchived] — FR-ACC-007;
+ *         what the user said the account held, on the day they said it (ADR-0092); [balance] — that
+ *         plus every live transaction from that day on; [currencyCode] — ISO-4217; [isArchived] — FR-ACC-007;
  *         [includeInNetWorth] — FR-ACC-005, issue 2.6.
  * Output: an immutable value.
  */

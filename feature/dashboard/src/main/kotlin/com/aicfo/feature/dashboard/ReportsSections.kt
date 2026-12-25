@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoHeadlineAmountText
 import com.aicfo.core.designsystem.component.LocalPrivacyBlur
 import com.aicfo.core.designsystem.component.maskedAmount
+import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
 
 /*
@@ -126,7 +127,12 @@ internal fun CashFlowSection(uiState: DashboardUiState) {
     ReportCard(title = stringResource(R.string.dashboard_cash_flow_label)) {
         // The page's one answer: what is left of this month's money. `net` is the repository's
         // figure, not a subtraction done here (P-03).
-        CfoHeadlineAmountText(amount = flow.net, style = MaterialTheme.typography.displaySmall)
+        CfoHeadlineAmountText(
+            amount = flow.net,
+            style = MaterialTheme.typography.displaySmall,
+            // Spending more than came in is a real problem, so it keeps the red that rows lost.
+            color = if (flow.net < Money.ZERO) CfoTheme.extendedColors.negative else null,
+        )
         val values =
             stringResource(
                 R.string.dashboard_cash_flow_values,

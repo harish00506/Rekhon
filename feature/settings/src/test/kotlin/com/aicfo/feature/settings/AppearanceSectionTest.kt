@@ -118,7 +118,7 @@ class AppearanceSectionTest {
 
     /** Input: [hidden]. Output: the hide-amounts card on screen, recording events. */
     private fun showHideAmounts(hidden: Boolean) =
-        compose.setContent { CfoTheme { Column { HideAmountsSection(hidden = hidden, onEvent = { events += it }) } } }
+        compose.setContent { CfoTheme { Column { HideAmountsRow(hidden = hidden, onEvent = { events += it }) } } }
 
     @Test
     fun `the hide-amounts switch shows its state and explains itself`() {

@@ -106,7 +106,13 @@ private fun ConsentCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(stringResource(row.feature.whenWithdrawn()), style = MaterialTheme.typography.bodySmall)
+            // Only for one in force: "the app stops…" under "Never given" described nothing.
+            if (row.granted) {
+                Text(
+                    stringResource(R.string.consents_if_withdrawn, stringResource(row.feature.whenWithdrawn())),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             Text(historyOf(row), style = MaterialTheme.typography.labelMedium)
             // ADR-0088: the cloud assistant needs the user's own key as well as this consent.
             if (row.feature == ConsentFeature.CLOUD_LLM) CloudKeySection(cloudKey, onEvent)

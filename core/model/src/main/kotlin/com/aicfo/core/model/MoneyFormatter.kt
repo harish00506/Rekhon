@@ -137,6 +137,16 @@ object MoneyFormatter {
     }
 
     /**
+     * An amount as text a person can edit: no ₹, no commas, no empty paise.
+     * Why:    an amount field draws the sign and the commas itself, so text that carried them would
+     *         show them twice, and a comma the user has to delete around is in the way.
+     * Result: `4500000`, `1234.5` as `1234.50`, `-500`; [parse] reads it back exactly.
+     * Input:  [amount]. Output: [String].
+     * Changelog: 2026-12-24 — Created for the UX review.
+     */
+    fun editable(amount: Money): String = format(amount).filterNot { it == ',' || it == RUPEE_CHAR }.removeSuffix(".00")
+
+    /**
      * Reads an amount a user typed.
      *
      * Why:    onboarding's quick-setup step (FR-ONB-002) is the first screen that takes a typed
@@ -201,7 +211,7 @@ object MoneyFormatter {
      * Input:  [digits] — the rupee digits, no sign and no separators (may be a single `0`).
      * Output: the same digits with `,` separators.
      */
-    private fun groupIndian(digits: String): String {
+    fun groupIndian(digits: String): String {
         if (digits.length <= FIRST_GROUP) return digits
         val lead = digits.dropLast(FIRST_GROUP)
         val pairs = lead.reversed().chunked(LATER_GROUPS) { it.reversed() }.reversed()

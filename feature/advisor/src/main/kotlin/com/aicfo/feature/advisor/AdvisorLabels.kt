@@ -28,15 +28,6 @@ internal object AdvisorLabels {
             Verdict.NOT_NOW -> R.string.advisor_verdict_not_now
         }
 
-    /** Result: the one-line summary under the banner (§13.2). Input: [verdict]. */
-    @StringRes
-    fun summary(verdict: Verdict): Int =
-        when (verdict) {
-            Verdict.COMFORTABLE -> R.string.advisor_verdict_comfortable_summary
-            Verdict.STRETCH -> R.string.advisor_verdict_stretch_summary
-            Verdict.NOT_NOW -> R.string.advisor_verdict_not_now_summary
-        }
-
     /** Result: the gate's name in the table. Input: [gate]. */
     @StringRes
     fun gate(gate: GateId): Int =

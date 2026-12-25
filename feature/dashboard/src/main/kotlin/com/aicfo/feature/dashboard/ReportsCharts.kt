@@ -48,6 +48,7 @@ import com.aicfo.domain.engines.stream.StreamProfile
  *         unequal length answer it before the numbers are read.
  * Result: two labelled bars, the larger full width; nothing when both are zero.
  * Changelog: 2026-12-03 — Created.
+ *            2026-12-25 — Spent is slate, not red: spending is not a fault.
  * Input:  [income], [expense] — this month's totals from the cash-flow summary. Output: none.
  */
 @Composable
@@ -64,7 +65,7 @@ internal fun CashFlowBars(
     val received = stringResource(R.string.reports_legend_received)
     val spent = stringResource(R.string.reports_legend_spent)
     LabelledBar(received, income.minor.toFloat() / largest, CfoTheme.extendedColors.positive)
-    LabelledBar(spent, expense.minor.toFloat() / largest, CfoTheme.extendedColors.negative)
+    LabelledBar(spent, expense.minor.toFloat() / largest, MaterialTheme.colorScheme.secondary)
 }
 
 /**

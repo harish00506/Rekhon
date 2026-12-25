@@ -7,6 +7,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.flatMap
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Category
@@ -678,7 +679,8 @@ internal class FakeRecurringRepository(
 
     override suspend fun confirm(series: RecurringSeries): Result<Unit, AppError> = record(confirmed, series)
 
-    override suspend fun dismiss(series: RecurringSeries): Result<Unit, AppError> = record(dismissed, series)
+    override suspend fun dismiss(series: RecurringSeries): Result<String, AppError> =
+        record(dismissed, series).flatMap { Ok("rule:${series.merchant}") }
 
     /**
      * Records one answer and removes the proposal, as the real store's re-emission would.
@@ -933,7 +935,11 @@ internal class FakeSmsRepository : SmsRepository {
         )
     }
 
+    /** When non-null, a dismissal is refused with this and the draft stays (ADR-0091). */
+    var dismissFailsWith: AppError? = null
+
     override suspend fun dismiss(draftId: String): Result<Unit, AppError> {
+        dismissFailsWith?.let { return Err(it) }
         dismissed += draftId
         pending.value = pending.value.filterNot { it.id == draftId }
         return Ok(Unit)

@@ -11,7 +11,7 @@
 <resources>
     <string name="dashboard_title">Home</string>
     <string name="dashboard_safe_to_spend_label">Safe to spend</string>
-    <string name="dashboard_spend_split_label">This month</string>
+    <string name="dashboard_spend_split_label">This month\'s plan</string>
     <!-- Issue 4.4: the way from the nature-level bar above to the category-level plan behind it. -->
     <string name="dashboard_budgets_action">Your budgets</string>
     <string name="dashboard_goals_action">Your goals</string>
@@ -26,7 +26,7 @@
     <string name="dashboard_error">Something went wrong. Pull to refresh.</string>
     <string name="dashboard_safe_to_spend_description">Safe to spend this month</string>
     <!-- Issue 2.6: shown before the first daily snapshot has been taken. Never rendered as ₹0. -->
-    <string name="dashboard_spend_split_description">Spending split between needs, wants and savings</string>
+    <string name="dashboard_spend_split_description">Planned split between needs, wants and savings</string>
     <!-- Issue 2.3: shown when the user skipped quick setup, so there is no budget to chart. -->
     <string name="dashboard_spend_split_empty">No needs, wants and savings plan yet. It comes from Your monthly money in Settings.</string>
 
@@ -241,7 +241,7 @@
         <item quantity="other">Imported %1$d rows.</item>
     </plurals>
     <string name="dashboard_archive_dismiss">OK</string>
-    <string name="dashboard_archive_unreadable">That file isn\'t an AI Personal CFO backup.</string>
+    <string name="dashboard_archive_unreadable">That file isn\'t a Rekhon backup.</string>
     <string name="dashboard_archive_wrong_version">That backup was made by a different version of the
         app. Nothing on this device has been changed.</string>
     <!-- Issue 8.2: an archive exported inside the demo, imported into the real profile. -->
@@ -275,8 +275,8 @@
     <string name="foo_dismiss_error">OK</string>
     <string name="foo_back">Back</string>
     <string name="foo_basis_observed">Based on your typical monthly surplus of %1$s.</string>
-    <string name="foo_basis_declared">Based on the %1$s you told us you save each month.</string>
-    <string name="foo_basis_none">We don\'t know your monthly surplus yet, so no amounts are suggested.</string>
+    <string name="foo_basis_declared">Based on the %1$s you said you save each month.</string>
+    <string name="foo_basis_none">The app doesn\'t know your monthly surplus yet, so no amounts are suggested.</string>
     <string name="foo_step">Step %1$d: %2$s</string>
     <string name="foo_this_month">Suggested this month: %1$s</string>
     <string name="foo_needs">Needed: %1$s</string>
@@ -290,6 +290,7 @@
     <string name="foo_open_goals">Open your goals</string>
     <string name="foo_open_emergency_fund">Open your emergency fund</string>
     <string name="foo_open_accounts">Add the card\'s rate in Accounts</string>
+    <string name="foo_open_tax">Compare the two tax regimes</string>
     <string name="foo_disclaimer">Advice, not instructions. The app never moves your money.</string>
 
     <string name="foo_stage_starter_buffer">Build a starter buffer</string>
@@ -305,14 +306,14 @@
     <string name="foo_status_satisfied">Done</string>
     <string name="foo_status_blocked">Waiting on your emergency fund</string>
     <string name="foo_status_skipped">Can\'t check yet</string>
+    <string name="foo_status_compare_tax">Compare your tax first</string>
     <string name="foo_status_not_applicable">Doesn\'t apply to you</string>
     <string name="foo_status_choice">Your call</string>
     <string name="foo_status_defer">Needs a comparison</string>
 
     <string name="foo_reason_buffer_short">A small buffer you can reach instantly stops the first surprise
         bill from landing on a credit card.</string>
-    <string name="foo_reason_buffer_short_unknown">We don\'t know your monthly essentials yet, so this uses
-        the largest starter buffer. A few months of spending will size it for you.</string>
+    <string name="foo_reason_buffer_short_unknown">The app doesn\'t know your monthly essentials yet, so this uses the largest starter buffer. A few months of spending will size it for you.</string>
     <string name="foo_reason_buffer_held">You already have a starter buffer you can reach instantly.</string>
     <string name="foo_reason_no_epf_data">The app can\'t see your EPF contributions yet, so this step is
         skipped. Your payslip shows whether your employer\'s share is going in.</string>
@@ -332,8 +333,7 @@
     <string name="foo_reason_emergency_funded">Your emergency fund is complete.</string>
     <string name="foo_reason_emergency_gate">Waiting until your emergency fund reaches its minimum
         runway.</string>
-    <string name="foo_reason_no_regime_comparator">Tax-saving investments only help if the old tax regime
-        is better for you, and the app can\'t compare the two regimes yet.</string>
+    <string name="foo_reason_no_regime_comparator">Tax-saving investments only help if the old tax regime is better for you, so this step gets no money here.</string>
     <string name="foo_reason_goals_need_funding">Your goals need this much this month to stay on
         track.</string>
     <string name="foo_reason_goals_on_track">Your goals need nothing more this month.</string>
@@ -382,4 +382,7 @@
     <string name="reports_forecast_chart_description">Expected balance over the next 90 days, with its likely range and your buffer</string>
     <string name="reports_streams_chart_description">How your typical month splits between fixed, semi-fixed and flexible spending</string>
     <string name="reports_actual_chart_description">How this month\'s spending splits between needs, wants and what you kept</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="dashboard_sts_beyond">Nothing left to spend. You are %1$s beyond the plan.</string>
 </resources>

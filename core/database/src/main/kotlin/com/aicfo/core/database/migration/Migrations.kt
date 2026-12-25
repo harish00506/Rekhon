@@ -1796,6 +1796,23 @@ internal object Migrations {
             }
         }
 
+    /**
+     * 36 → 37: `account.balance_stated_on_iso_date`, the day a balance was entered (ADR-0092).
+     *
+     * Why:  the user enters what the account holds now. Without the day, an older transaction added
+     *       later would be subtracted from an amount that already includes it.
+     * Result: the column exists. Nullable with no default: no existing account recorded the day, and
+     *       `null` keeps every existing balance exactly as it was. Additive only (DB-003).
+     * Input:  [db]. Output: none.
+     * Changelog: 2026-12-24 — Created.
+     */
+    val MIGRATION_36_37 =
+        object : Migration(VERSION_36, VERSION_37) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `account` ADD COLUMN `balance_stated_on_iso_date` TEXT")
+            }
+        }
+
     /** Every migration, in order, for `CfoDatabaseFactory` to register. */
     val ALL: Array<Migration> =
         arrayOf(
@@ -1834,6 +1851,7 @@ internal object Migrations {
             MIGRATION_33_34,
             MIGRATION_34_35,
             MIGRATION_35_36,
+            MIGRATION_36_37,
         )
 
     /** `yearly_renewal`'s columns (ADR-0090). `cost_minor` is nullable: a forgotten price is not zero. */
@@ -2057,6 +2075,7 @@ internal object Migrations {
 
     /** Schema 36 — owned items and yearly renewals (ADR-0090). */
     private const val VERSION_36 = 36
+    private const val VERSION_37 = 37
 
     /**
      * `wishlist_item`'s columns (issue 10.2).

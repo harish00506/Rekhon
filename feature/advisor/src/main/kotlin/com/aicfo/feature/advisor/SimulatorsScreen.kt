@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +41,7 @@ import com.aicfo.core.model.Money
  * Result: arithmetic the user can act on, or ignore.
  * Changelog: 2026-09-26 — Created for issue 10.3.
  *            2026-12-03 — UI audit: the "nothing moved" footnote is muted body text.
+ *            2026-12-25 — A failure is said beside the button it concerns.
  *
  * Input:  [onDone]; [viewModel] — injected. Output: the screen.
  */
@@ -73,11 +77,16 @@ internal fun SimulatorsContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        PrepayCard(uiState, onEvent)
-        PayoffCard(uiState, onEvent)
+        if (uiState.failure == SimulatorFailure.DEBTS) FailureLine(R.string.sim_debts_error)
+        // Unread debts are not "no debts": the cards would say nothing is owed, which is not known.
+        if (uiState.debts.isNotEmpty() || uiState.failure != SimulatorFailure.DEBTS) {
+            PrepayCard(uiState, onEvent)
+            PayoffCard(uiState, onEvent)
+        }
         // A footnote, so body text in the muted colour. labelSmall is the tracked, semibold overline
         // style, which made a full sentence look like a heading (UI audit 2026-12-03).
-        CfoFootnote(stringResource(R.string.sim_nothing_moved))
+        // Only with something to calculate: with no debt it reassured about nothing.
+        if (uiState.canSimulatePayoff) CfoFootnote(stringResource(R.string.sim_nothing_moved))
     }
 }
 
@@ -105,7 +114,7 @@ private fun PrepayCard(
                     )
                 }
             }
-            NumberField(uiState.lumpSumRupees, R.string.sim_lump_label) { onEvent(SimulatorsEvent.LumpSumChanged(it)) }
+            RupeeField(uiState.lumpSumRupees, R.string.sim_lump_label) { onEvent(SimulatorsEvent.LumpSumChanged(it)) }
             NumberField(uiState.expectedReturnPercent, R.string.sim_return_label) {
                 onEvent(SimulatorsEvent.ExpectedReturnChanged(it))
             }
@@ -115,6 +124,7 @@ private fun PrepayCard(
                 onClick = { onEvent(SimulatorsEvent.SimulatePrepay) },
                 enabled = uiState.canSimulatePrepay && !uiState.isSimulating,
             )
+            if (uiState.failure == SimulatorFailure.PREPAY) FailureLine(R.string.sim_error)
             uiState.prepay?.let { PrepayResult(it, prepayInputs(uiState)) }
         }
     }
@@ -134,7 +144,7 @@ private fun PayoffCard(
                 Text(stringResource(R.string.sim_payoff_none), style = MaterialTheme.typography.bodyMedium)
                 return@Column
             }
-            NumberField(uiState.extraMonthlyRupees, R.string.sim_extra_label) {
+            RupeeField(uiState.extraMonthlyRupees, R.string.sim_extra_label) {
                 onEvent(SimulatorsEvent.ExtraMonthlyChanged(it))
             }
             CfoButton(
@@ -142,6 +152,7 @@ private fun PayoffCard(
                 onClick = { onEvent(SimulatorsEvent.SimulatePayoff) },
                 enabled = uiState.canSimulatePayoff && !uiState.isSimulating,
             )
+            if (uiState.failure == SimulatorFailure.PAYOFF) FailureLine(R.string.sim_error)
             uiState.payoff?.let { PayoffResult(it, payoffInputs(uiState)) }
         }
     }
@@ -184,7 +195,22 @@ private fun payoffInputs(uiState: SimulatorsUiState): String =
         stringResource(R.string.sim_payoff_inputs_none)
     }
 
-/** A whole-number field; paise and basis points are the ViewModel's business, not the user's. */
+/**
+ * What went wrong, beside the control it concerns.
+ * Result: one line in the error colour, announced when it appears. Input: [textRes]. Output: none.
+ * Changelog: 2026-12-25 — Created; a failed calculation used to show nothing.
+ */
+@Composable
+private fun FailureLine(textRes: Int) {
+    Text(
+        stringResource(textRes),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+/** A whole-percent field; basis points are the ViewModel's business, not the user's. */
 @Composable
 private fun NumberField(
     value: String,

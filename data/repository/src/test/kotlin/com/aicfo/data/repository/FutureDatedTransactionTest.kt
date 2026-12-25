@@ -219,7 +219,8 @@ class FutureDatedTransactionTest {
             // and nothing recomputed them. `NetWorthRepository.repairStaleHistory` corrects exactly
             // those days now, so the refusal went with the reason for it (ADR-0012). The *balance* is
             // right immediately either way — it is derived from the ledger, never stored (ADR-0007).
-            val account = newAccount(opening = Money(1_00_000_00L))
+            // An account the user already had: one added today would have yesterday inside its balance.
+            val account = database.trackedSince(newAccount(opening = Money(1_00_000_00L)))
             val yesterday = clock.today().minusDays(1)
 
             val created =

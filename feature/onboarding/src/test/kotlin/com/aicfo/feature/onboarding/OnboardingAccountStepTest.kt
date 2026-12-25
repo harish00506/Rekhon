@@ -185,7 +185,8 @@ class OnboardingAccountStepTest {
 
         assertTrue(accounts.createdDrafts.isEmpty())
         assertFalse(viewModel.uiState.value.isComplete)
-        assertEquals(AppError.Validation("openingBalance").code, viewModel.uiState.value.errorCode)
+        assertEquals(setOf(AccountStepProblem.BALANCE_UNREADABLE), viewModel.uiState.value.accountProblems)
+        assertNull("the field says it, not a banner", viewModel.uiState.value.errorCode)
     }
 
     @Test
@@ -200,6 +201,53 @@ class OnboardingAccountStepTest {
 
         assertFalse(viewModel.uiState.value.isComplete)
         assertEquals(AppError.Storage("disk").code, viewModel.uiState.value.errorCode)
+    }
+
+    @Test
+    fun `a balance with no name is asked about, never dropped`() {
+        val viewModel = viewModel()
+        viewModel.goTo(OnboardingStep.ACCOUNT)
+        viewModel.onEvent(OnboardingEvent.AccountOpeningBalanceChanged("4500000"))
+        repeat(2) { viewModel.onEvent(OnboardingEvent.Next) }
+
+        assertFalse(viewModel.uiState.value.isComplete)
+        assertEquals(setOf(AccountStepProblem.NAME_MISSING), viewModel.uiState.value.accountProblems)
+        assertEquals("so the step scrolls back each time", 2, viewModel.uiState.value.accountAttempts)
+
+        viewModel.onEvent(OnboardingEvent.AccountNameChanged("HDFC"))
+        assertTrue(viewModel.uiState.value.accountProblems.isEmpty())
+        viewModel.onEvent(OnboardingEvent.Next)
+
+        assertEquals(Money(45_00_000_00L), accounts.createdDrafts.single().openingBalance)
+    }
+
+    @Test
+    fun `Skip leaves without an account even when something was typed`() {
+        val viewModel = viewModel()
+        viewModel.goTo(OnboardingStep.ACCOUNT)
+        viewModel.onEvent(OnboardingEvent.AccountNameChanged("HDFC"))
+        viewModel.onEvent(OnboardingEvent.AccountOpeningBalanceChanged("abc"))
+
+        viewModel.onEvent(OnboardingEvent.SkipQuickSetup)
+
+        assertTrue(viewModel.uiState.value.isComplete)
+        assertTrue(accounts.createdDrafts.isEmpty())
+    }
+
+    @Test
+    fun `the balance is today's unless another day is chosen, and the choice survives process death`() {
+        val viewModel = viewModel()
+        assertEquals(clock.today().toString(), viewModel.uiState.value.accountBalanceIsoDate)
+        val earlier = clock.today().minusDays(3).toString()
+        viewModel.goTo(OnboardingStep.ACCOUNT)
+        viewModel.onEvent(OnboardingEvent.AccountNameChanged("HDFC"))
+        viewModel.onEvent(OnboardingEvent.AccountOpeningBalanceChanged("50000"))
+        viewModel.onEvent(OnboardingEvent.AccountBalanceDateChanged(earlier))
+
+        assertEquals(earlier, viewModel().uiState.value.accountBalanceIsoDate)
+        viewModel.onEvent(OnboardingEvent.Next)
+
+        assertEquals(earlier, accounts.createdDrafts.single().statedOnIsoDate)
     }
 
     // --- the money ------------------------------------------------------------------------------
@@ -217,14 +265,14 @@ class OnboardingAccountStepTest {
     }
 
     @Test
-    fun `a negative opening balance keeps its sign`() {
+    fun `what is owed on a card is stored as a debt`() {
         // A card holds what is owed, and the net-worth engine (issue 2.6) subtracts by adding a
         // negative. An absolute value here would silently turn a debt into an asset.
         val viewModel = viewModel()
         viewModel.goTo(OnboardingStep.ACCOUNT)
         viewModel.onEvent(OnboardingEvent.AccountNameChanged("ICICI Card"))
         viewModel.onEvent(OnboardingEvent.AccountTypeChanged(AccountType.CREDIT_CARD))
-        viewModel.onEvent(OnboardingEvent.AccountOpeningBalanceChanged("-18000"))
+        viewModel.onEvent(OnboardingEvent.AccountOpeningBalanceChanged("18000"))
         viewModel.onEvent(OnboardingEvent.Next)
 
         assertEquals(Money(-18_000_00L), accounts.createdDrafts.single().openingBalance)

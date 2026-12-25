@@ -1,9 +1,9 @@
 package com.aicfo.feature.accounts
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -324,7 +324,7 @@ class AccountsFlowTest {
     }
 
     @Test
-    fun `an empty statement leaves the confirm button disabled and promises nothing`() {
+    fun `an empty statement promises nothing`() {
         // **Found by driving the app on a device, not by a test.** The panel used to announce
         // "this adds one adjustment transaction" on an untouched form, while Confirm was disabled
         // and nothing could be added. Every existing test had already typed an amount, so the state
@@ -344,7 +344,6 @@ class AccountsFlowTest {
             }
         }
 
-        compose.onNodeWithText(text(R.string.accounts_reconcile_confirm)).assertIsNotEnabled()
         compose.onNodeWithText(text(R.string.accounts_reconcile_explain)).assertDoesNotExistSafely()
         compose.onNodeWithText(text(R.string.accounts_reconcile_in_step)).assertDoesNotExistSafely()
         // The rule itself stays: it explains the field the user is about to fill in.
@@ -397,6 +396,104 @@ class AccountsFlowTest {
         compose.onNodeWithText(text(R.string.accounts_reconcile_statement)).performTextInput("93000")
 
         assertEquals(listOf(AccountsEvent.StatementChanged("93000")), events)
+    }
+
+    @Test
+    fun `the balance panel opens on screen for an account far down the list`() {
+        val accounts = List(FAR_DOWN) { index -> account { copy(id = "account:$index", name = "Account $index") } }
+        val state = mutableStateOf(AccountsUiState(isLoading = false, accounts = accounts))
+        compose.setContent {
+            CfoTheme {
+                AccountsContent(uiState = state.value, onEvent = {}, actions = AccountsActions({}, {}, {}, {}))
+            }
+        }
+
+        state.value = state.value.copy(reconciling = ReconcileState(account = accounts.last()))
+        compose.waitForIdle()
+
+        compose.onNodeWithText(text(R.string.accounts_reconcile_confirm)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a debt is corrected in words, with no sign to work out`() {
+        val card = account { copy(type = AccountType.CREDIT_CARD, balance = Money(-18_240_00L)) }
+        val state = mutableStateOf(ReconcileState(account = card, statementText = "18000"))
+        compose.setContent { CfoTheme { ReconcilePanel(state = state.value, onEvent = {}) } }
+
+        val less = compose.activity.getString(R.string.accounts_owed_less, "₹18,240.00", "₹18,000.00", "₹240.00")
+        compose.onNodeWithText(less).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.accounts_reconcile_rule)).assertDoesNotExist()
+
+        state.value = state.value.copy(statementText = "18500")
+        compose.waitForIdle()
+        val more = compose.activity.getString(R.string.accounts_owed_more, "₹18,240.00", "₹18,500.00", "₹260.00")
+        compose.onNodeWithText(more).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the panel shows its own errors`() {
+        val state = mutableStateOf(ReconcileState(account = account(), statementText = "1.234", showsProblem = true))
+        compose.setContent { CfoTheme { ReconcilePanel(state = state.value, onEvent = {}) } }
+        compose.onNodeWithText(text(R.string.account_editor_problem_amount)).assertIsDisplayed()
+
+        state.value = state.value.copy(statementText = "1", errorCode = "storage")
+        compose.waitForIdle()
+
+        compose.onNodeWithText(text(AccountLabels.errorMessage("storage"))).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.account_editor_problem_amount)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the panel stays reachable when its account is no longer listed`() {
+        compose.setContent {
+            CfoTheme {
+                AccountsContent(
+                    uiState = AccountsUiState(isLoading = false, reconciling = ReconcileState(account = account())),
+                    onEvent = {},
+                    actions = AccountsActions({}, {}, {}, {}),
+                )
+            }
+        }
+
+        compose.onNodeWithText(text(R.string.accounts_reconcile_confirm)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `each prompt to add details opens the place that takes them`() {
+        val opened = mutableListOf<String>()
+        val types = listOf(AccountType.CREDIT_CARD, AccountType.LOAN, AccountType.INVESTMENT)
+        compose.setContent {
+            CfoTheme {
+                AccountsContent(
+                    uiState =
+                        AccountsUiState(
+                            isLoading = false,
+                            accounts = types.map { account { copy(id = it.name, name = it.name, type = it) } },
+                        ),
+                    onEvent = {},
+                    actions =
+                        AccountsActions(
+                            onAddAccount = {},
+                            onEditAccount = { opened += "edit $it" },
+                            onOpenHoldings = { opened += "holdings $it" },
+                            onOpenAllocation = {},
+                        ),
+                )
+            }
+        }
+
+        listOf(
+            R.string.accounts_card_no_terms,
+            R.string.accounts_loan_no_terms,
+            R.string.accounts_investments_none,
+        ).forEach { compose.onNodeWithText(text(it)).performScrollTo().performClick() }
+
+        assertEquals(listOf("edit CREDIT_CARD", "edit LOAN", "holdings INVESTMENT"), opened)
+    }
+
+    private companion object {
+        /** Enough rows that the last one starts below the screen. */
+        const val FAR_DOWN = 20
     }
 }
 

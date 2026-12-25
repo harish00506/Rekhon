@@ -28,7 +28,7 @@
     <string name="goals_horizon_long">5 ஆண்டுகளுக்கு மேல் — பங்குச் சந்தையும் பொருந்தும்</string>
     <string name="goals_editor_name">நீங்கள் எதற்காகச் சேமிக்கிறீர்கள்?</string>
     <string name="goals_editor_target">இலக்குத் தொகை</string>
-    <string name="goals_editor_target_date">எப்போது தேவை (YYYY-MM-DD)</string>
+    <string name="goals_editor_target_date">எப்போது தேவை</string>
     <string name="goals_editor_saved">இதுவரை சேமித்தது</string>
     <string name="goals_editor_saved_help">நீங்கள் எந்த உண்மையான பரிவர்த்தனையுடனும் இணைக்காத பகுதி மட்டும். மீதியை இலக்கின் சொந்தத் திரையிலிருந்து இணையுங்கள்.</string>
     <string name="goals_editor_planned">மாதம் எவ்வளவு ஒதுக்க நினைக்கிறீர்கள்</string>
@@ -50,9 +50,12 @@
     <string name="goals_plan_leftover">மாதம் %1$s இன்னும் எதற்கும் ஒதுக்கப்படவில்லை.</string>
     <string name="goals_plan_rule">விதி RULE-EMERG-FIRST v1.0</string>
     <string name="goals_allocated">இந்தத் திட்டத்திலிருந்து மாதம் %1$s</string>
-    <string name="goals_allocated_full">இந்தத் திட்டத்தால் முழுமையாக ஈடுசெய்யப்பட்டது</string>
+    <string name="goals_allocated_full">உங்கள் மிச்சப் பணம் இதை முழுமையாக ஈடுசெய்கிறது</string>
+    <string name="goals_reason_raise">உங்கள் திட்டம் மாதம் %1$s, ஆனால் உங்கள் மிச்சப் பணம் முழுத் தொகையையும் ஈடுசெய்யும்</string>
+    <string name="goals_reason_partly">உங்கள் மிச்சப் பணம் மாதம் இதில் %1$s ஈடுசெய்கிறது</string>
+    <string name="goals_reason_nothing_spare">இந்த இலக்குக்கு இப்போது மிச்சப் பணம் இல்லை</string>
     <string name="goals_blocked">உங்கள் அவசரகால நிதிக்காகக் காத்திருக்கிறது</string>
-    <string name="goals_levers_title">இடைவெளியை மூட மூன்று வழிகள்</string>
+    <string name="goals_levers_title">குறையைச் சரிசெய்யும் வழிகள்</string>
     <plurals name="goals_lever_extend">
         <item quantity="one">தேதியை %1$d மாதம் தள்ளிப்போடுங்கள்</item>
         <item quantity="other">தேதியை %1$d மாதங்கள் தள்ளிப்போடுங்கள்</item>
@@ -64,7 +67,7 @@
     <string name="goals_move_down">கீழே நகர்த்து</string>
     <string name="goals_disclaimer">இந்த எண்கள் இலக்கு, தேதி, சேமித்ததிலிருந்து கணிக்கப்பட்டவை. இவை ஒரு திட்டம், எந்தக் குறிப்பிட்ட முதலீடு பற்றிய ஆலோசனையும் அல்ல.</string>
     <string name="goals_open_detail">இந்த எண்ணுக்குப் பின்னால் என்ன</string>
-    <string name="goals_ghost_note">இதில் %1$s உங்கள் சொந்தக் கூற்று; அதற்குப் பின்னால் எதுவும் இணைக்கப்படவில்லை.</string>
+    <string name="goals_open_levers">குறையைச் சரிசெய்யும் வழிகளைப் பாருங்கள்</string>
     <string name="goal_detail_title">இலக்கு</string>
     <string name="goal_detail_missing">இந்த இலக்கு இப்போது இல்லை. நீக்கப்பட்டிருக்கலாம்.</string>
     <string name="goal_detail_back">பின்செல்</string>
@@ -93,4 +96,8 @@
     <string name="goal_detail_saved_label">சேமித்தது</string>
     <string name="goal_detail_target_line">இலக்கு %1$s</string>
     <string name="goal_detail_to_go">%1$s மீதம், %2$s க்குள்</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="goal_detail_ghost_cleared">%1$s நீக்கினீர்கள்.</string>
+    <string name="goal_detail_restore_ghost">மீண்டும் சேர்</string>
 </resources>

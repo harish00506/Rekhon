@@ -27,13 +27,9 @@ import com.aicfo.data.repository.PricedHolding
  */
 @Composable
 internal fun InvestmentSummary(holdings: List<PricedHolding>?) {
-    if (holdings.isNullOrEmpty()) {
-        Text(
-            text = stringResource(R.string.accounts_investments_none),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        return
-    }
+    // The row's button says "Add what this account holds" instead; a sentence saying it too was
+    // something that looked like a link and was not one (UX review 2026-12-24).
+    if (holdings.isNullOrEmpty()) return
     val total =
         holdings.mapNotNull { it.performance.currentValue }.fold(
             Money.ZERO,

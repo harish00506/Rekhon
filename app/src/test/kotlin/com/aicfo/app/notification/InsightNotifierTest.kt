@@ -6,6 +6,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
+import com.aicfo.app.navigation.OpenTarget
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
@@ -69,6 +70,44 @@ class InsightNotifierTest {
             ),
             kinds,
         )
+    }
+
+    @Test
+    fun `each notified insight opens the screen it is about`() {
+        val targets =
+            InsightType.entries
+                .filter { InsightNotifications.kindFor(it) != null }
+                .associateWith(InsightNotifications::targetFor)
+
+        assertEquals(
+            mapOf(
+                InsightType.CRUNCH_DAY to OpenTarget.HOME,
+                InsightType.GOAL_BEHIND to OpenTarget.GOALS,
+                InsightType.RENEWAL_DUE to OpenTarget.OWNED,
+                InsightType.ITEM_SERVICE_DUE to OpenTarget.OWNED,
+                InsightType.ITEM_PAST_LIFE to OpenTarget.OWNED,
+            ),
+            targets,
+        )
+    }
+
+    @Test
+    fun `the posted goal notification carries the goals target`() {
+        assertTrue(notifier.notify(goal(), NotificationKind.GOAL_EVENT, blurAmounts = false))
+
+        val posted = shadowOf(manager).allNotifications.single()
+        assertEquals(OpenTarget.GOALS.action, shadowOf(posted.contentIntent).savedIntent.action)
+    }
+
+    @Test
+    fun `notifications waiting together keep their own targets`() {
+        // Android merges pending intents that differ only in extras, which would send every waiting
+        // notification to whichever screen was asked for last.
+        val waiting = OpenTarget.entries.associateWith { it.pendingIntent(application) }
+
+        waiting.forEach { (target, intent) ->
+            assertEquals(target, OpenTarget.fromAction(shadowOf(intent).savedIntent.action))
+        }
     }
 
     @Test

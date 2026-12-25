@@ -156,7 +156,7 @@ class SmsDraftsFlowTest {
         // rendered as text with no control beside it.
         compose.onNodeWithText(text(R.string.sms_direction_debit)).assertIsDisplayed()
 
-        compose.onNodeWithText("₹1,250.00").performTextReplacement("1300")
+        compose.onNodeWithText("1,250").performTextReplacement("1300")
 
         assertEquals(
             listOf(SmsDraftsEvent.AmountEdited("d1", "1300")),

@@ -110,7 +110,7 @@ class OwnedScreenTest {
         render(LOADED.copy(form = OwnedForm.Item()))
 
         compose.onNodeWithText("Save").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithText("Price paid in ₹ (optional)").performScrollTo().performTextInput("4,999.x")
+        compose.onNodeWithText("Price paid (optional)").performScrollTo().performTextInput("4,999.x")
         assertEquals(listOf<OwnedEvent>(OwnedEvent.Change(OwnedForm.Item(price = "4999"))), events)
     }
 

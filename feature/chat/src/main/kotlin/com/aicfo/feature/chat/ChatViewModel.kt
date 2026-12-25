@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
+import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.data.repository.ChatRepository
+import com.aicfo.data.repository.ForgottenChat
 import com.aicfo.domain.engines.chat.ChatIntent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +30,7 @@ import javax.inject.Inject
  * What: the conversation subscription, the typed question, asking, the chips, and the clear.
  * Result: a `StateFlow<ChatUiState>` the screen renders.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-24 — A cleared conversation can be put back until the next question.
  *
  * Input:  [repository]. Output: the view model.
  */
@@ -38,6 +41,9 @@ class ChatViewModel
         private val repository: ChatRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(ChatUiState())
+
+        /** The conversation just deleted. Only here, never on disk; gone with the next question or this screen. */
+        private var forgotten: ForgottenChat? = null
 
         /** The screen's state. Input: none. Output: `StateFlow<ChatUiState>`. */
         val uiState: StateFlow<ChatUiState> = _uiState.asStateFlow()
@@ -57,6 +63,7 @@ class ChatViewModel
                 ChatEvent.Ask -> ask(_uiState.value.typed)
                 is ChatEvent.AskChip -> ask(CHIP_QUESTIONS.getValue(event.intent))
                 ChatEvent.Clear -> clear()
+                ChatEvent.UndoClear -> undoClear()
             }
         }
 
@@ -68,7 +75,8 @@ class ChatViewModel
          */
         private fun ask(question: String) {
             if (question.isBlank() || _uiState.value.isAsking) return
-            _uiState.update { it.copy(typed = "", isAsking = true, errorCode = null) }
+            forgotten = null
+            _uiState.update { it.copy(typed = "", isAsking = true, errorCode = null, canUndoClear = false) }
             viewModelScope.launch {
                 val result = repository.ask(question)
                 _uiState.update { state ->
@@ -86,14 +94,35 @@ class ChatViewModel
          * Input:  [result]. Output: the chips.
          */
         private fun chipsAfter(result: Result<com.aicfo.data.repository.ChatTurn, AppError>): List<ChatIntent> =
-            (result as? com.aicfo.core.common.Ok)?.value?.reply?.chips?.takeIf { it.isNotEmpty() }
+            (result as? Ok)?.value?.reply?.chips?.takeIf { it.isNotEmpty() }
                 ?: ChatUiState.DEFAULT_CHIPS
 
-        /** Forgets the conversation (CHT-004). Input: none. Output: none. */
+        /**
+         * Forgets the conversation (CHT-004), keeping the way back until the next question.
+         * Input: none. Output: none.
+         * Changelog: 2026-12-24 — Holds the handle [undoClear] uses (ADR-0091).
+         */
         private fun clear() {
             viewModelScope.launch {
                 val result = repository.clear()
-                _uiState.update { it.copy(errorCode = (result as? Err)?.error?.code) }
+                forgotten = (result as? Ok)?.value
+                _uiState.update {
+                    it.copy(errorCode = (result as? Err)?.error?.code, canUndoClear = forgotten != null)
+                }
+            }
+        }
+
+        /**
+         * Puts the deleted conversation back.
+         * Result: the turns return and the offer goes; a failed write keeps the offer, so it can be
+         *         tried again. Input: none. Output: none. Changelog: 2026-12-24 — Created.
+         */
+        private fun undoClear() {
+            val conversation = forgotten ?: return
+            viewModelScope.launch {
+                val failure = conversation.restore() as? Err
+                if (failure == null) forgotten = null
+                _uiState.update { it.copy(errorCode = failure?.error?.code, canUndoClear = failure != null) }
             }
         }
 

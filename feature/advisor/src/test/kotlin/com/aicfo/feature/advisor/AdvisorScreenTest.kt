@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.KeptVerdict
+import com.aicfo.domain.engines.purchase.GateId
+import com.aicfo.domain.engines.purchase.GateOutcome
 import com.aicfo.domain.engines.purchase.InterviewAnswer
 import com.aicfo.domain.engines.purchase.InterviewOutcome
 import com.aicfo.domain.engines.purchase.InterviewQuestion
@@ -47,14 +49,48 @@ class AdvisorScreenTest {
         composeRule.onNodeWithText("A stretch").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Headphones, ₹30,000.00").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(
-            "You can do this, with something to accept below.",
+            "This would delay your goals by 60 days.",
         ).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `the line under the verdict names the check that decided it`() {
+        val card = FakePurchaseAdvisorRepository.card(Verdict.NOT_NOW)
+        val gates =
+            card.gates.map { gate ->
+                if (gate.gate == GateId.OBLIGATIONS) gate.copy(outcome = GateOutcome.FAIL) else gate
+            }
+        show(AdvisorUiState(card = card.copy(gates = gates)))
+
+        // A failed check outranks a warning, wherever it sits in the table.
+        composeRule.onNodeWithText("EMIs and rent would take 30% of your income.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("It is still your call.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `all checks passed is said only when they all did`() {
+        val card = FakePurchaseAdvisorRepository.card(Verdict.COMFORTABLE)
+        show(AdvisorUiState(card = card.copy(gates = card.gates.filter { it.outcome == GateOutcome.PASS })))
+
+        composeRule.onNodeWithText("All checks passed.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `an urgent purchase that is comfortable with a warning still says the warning`() {
+        // Urgency softens the verdict, not the checks (§13.1), so the verdict alone proves nothing.
+        show(AdvisorUiState(card = FakePurchaseAdvisorRepository.card(Verdict.COMFORTABLE)))
+
+        composeRule.onNodeWithText("This would delay your goals by 60 days.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("All checks passed.").assertDoesNotExist()
     }
 
     @Test
     fun `each gate shows what it concluded and the figures behind it`() {
         show(AdvisorUiState(card = FakePurchaseAdvisorRepository.card()))
 
+        // The checks that passed fold away; the ones that object do not (screen review 2026-12-24).
+        composeRule.onNodeWithText("Money available: Fine").assertDoesNotExist()
+        composeRule.onNodeWithText("passed", substring = true).performScrollTo().performClick()
         composeRule.onNodeWithText("Money available: Fine").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Money available now: ₹1,00,000.00").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Left afterwards: ₹70,000.00").performScrollTo().assertIsDisplayed()
@@ -76,7 +112,7 @@ class AdvisorScreenTest {
     fun `the alternatives and the cooling-off note are shown`() {
         show(AdvisorUiState(card = FakePurchaseAdvisorRepository.card()))
 
-        composeRule.onNodeWithText("At ₹5,000.00, nothing would object.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("At ₹5,000.00, this would be comfortable.").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText(
             "This is a big one for your income. Sleep on it — the advisor will say the same tomorrow.",
         ).performScrollTo().assertIsDisplayed()
@@ -86,6 +122,7 @@ class AdvisorScreenTest {
     fun `the card says which engine and rules decided it`() {
         show(AdvisorUiState(card = FakePurchaseAdvisorRepository.card()))
 
+        composeRule.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         composeRule.onNodeWithText("From AI-PA v1.0, RULE-PA-GATES").performScrollTo().assertIsDisplayed()
     }
 

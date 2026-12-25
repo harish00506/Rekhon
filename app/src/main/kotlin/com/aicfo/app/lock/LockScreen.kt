@@ -68,7 +68,7 @@ fun LockScreen(
         // Rekhon redesign: centred, as the design draws the lock screen.
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        LockHeader()
+        LockHeader(uiState.isAllLocal)
 
         // Always composed, two lines tall, empty when there is no error: the keypad must not move.
         // A card that appeared on a wrong PIN and vanished on the next digit shifted every key
@@ -204,12 +204,14 @@ private const val FULL_ATTEMPTS = 5
  *         title. The tile takes the accent fill, so the user's colour greets them at the door; its
  *         glyph takes the on-accent colour, proved readable. Split out of [LockScreen] for the
  *         40-line limit.
- * Result: the header. Input: none. Output: the composition.
+ * Result: the header. Input: [isAllLocal] — whether the on-device line is true. Output: the composition.
  * Changelog: 2026-11-25 — Created.
  *            2026-12-03 — UI audit: the on-device line moved under the body, in sentence case.
+ *            2026-12-24 — The line is blank, not gone, when a cloud feature is on: the keypad below
+ *            must not move while the consents are read.
  */
 @Composable
-private fun LockHeader() {
+private fun LockHeader(isAllLocal: Boolean) {
     CfoIconTile(
         icon = CfoIcons.Lock,
         container = MaterialTheme.colorScheme.primaryContainer,
@@ -220,7 +222,7 @@ private fun LockHeader() {
     // Under the heading in sentence case, not an uppercase line above it that repeated "Locked"
     // (UI audit 2026-12-03).
     Text(
-        text = stringResource(R.string.lock_all_local),
+        text = if (isAllLocal) stringResource(R.string.lock_all_local) else "",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

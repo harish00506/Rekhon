@@ -174,6 +174,15 @@ data class AccountEntity(
     @ColumnInfo(name = "opening_balance_minor")
     val openingBalanceMinor: Long,
     /**
+     * TIM-002: the day the user said the account held [openingBalanceMinor] (schema 37, ADR-0092).
+     *
+     * Transactions booked before this day are already inside that amount, so they never move the
+     * current balance. `null` on every account created before schema 37, and on the demo's: there the
+     * amount is what the account held before its first transaction, and every transaction counts.
+     */
+    @ColumnInfo(name = "balance_stated_on_iso_date")
+    val balanceStatedOnIsoDate: String? = null,
+    /**
      * MNY-001: paise. **A cache, not the truth (DB-001).**
      *
      * The current balance "is derivable from opening balance + transactions" and is "never mutated

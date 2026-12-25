@@ -3,9 +3,11 @@ package com.aicfo.app
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +49,8 @@ import com.aicfo.app.lock.AppLockGate
 import com.aicfo.app.navigation.CfoNavHost
 import com.aicfo.app.navigation.CfoRoute
 import com.aicfo.app.navigation.CfoTabChrome
+import com.aicfo.app.navigation.OpenRequestedScreen
+import com.aicfo.app.navigation.OpenTargetViewModel
 import com.aicfo.app.navigation.TopLevelTab
 import com.aicfo.app.undo.UndoSnackbar
 import com.aicfo.app.work.MarketPriceWorker
@@ -77,6 +81,7 @@ import kotlin.system.exitProcess
  *            2026-11-25 — Rekhon redesign: theme takes the stored mode and accent ([AppThemeViewModel]).
  *            2026-12-03 — UI audit: the Scaffold pads top and sides only; the bottom inset moved
  *            to whoever owns the bottom edge, so the tab bar is no longer inset twice.
+ *            2026-12-25 — A notification or widget tap opens the screen it is about.
  *
  * `enableEdgeToEdge()` before `setContent`, with the `Scaffold`'s insets applied to the content —
  * drawing under the system bars without consuming their insets is how content ends up hidden
@@ -89,6 +94,8 @@ import kotlin.system.exitProcess
  */
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
+    private val openTarget: OpenTargetViewModel by viewModels()
+
     /**
      * Input:  [savedInstanceState] — the saved UI state, if any.
      * Output: none (installs the Compose content).
@@ -99,6 +106,10 @@ class MainActivity : FragmentActivity() {
         // and a flag applied from inside a composition would miss it (§23, FR-PRIV-*).
         SecureWindow.applyTo(this)
         super.onCreate(savedInstanceState)
+        // Only a fresh start: a recreated activity, or one reopened from Recents, is handed the old
+        // intent again, and the user did not tap that notification a second time.
+        val isReplayed = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !isReplayed) openTarget.request(intent.action)
         setContent {
             // Issue 10.8: the language wraps everything, the lock screen included — a PIN prompt in
             // a language the user does not read is a poor way to start. Its own state holder, so
@@ -144,13 +155,23 @@ class MainActivity : FragmentActivity() {
                                 val viewModel: MainViewModel = hiltViewModel()
                                 RereadStartWhenLocked(viewModel)
                                 val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
-                                startDestination?.let { AppContent(it, viewModel) }
+                                startDestination?.let { AppContent(it, viewModel, openTarget) }
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * A notification or widget tap while the app is already running.
+     * Result: the screen it names opens, after the lock if there is one.
+     * Input:  [intent] — the tap's intent. Output: none. Changelog: 2026-12-25 — Created.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openTarget.request(intent.action)
     }
 }
 
@@ -176,14 +197,17 @@ class MainActivity : FragmentActivity() {
  *            moved into each screen's header ([LocalHeaderAction]) and stays off the forms.
  *
  * Input:  [startDestination] — decided by [MainViewModel]; [viewModel] — supplies the demo flag and
- *         the wipe. Output: the rendered app.
+ *         the wipe; [openTarget] — the screen a notification or widget tap asked for.
+ * Output: the rendered app.
  */
 @Composable
 private fun AppContent(
     startDestination: CfoRoute,
     viewModel: MainViewModel,
+    openTarget: OpenTargetViewModel,
 ) {
     val navController = rememberNavController()
+    OpenRequestedScreen(navController, openTarget)
     // Walked back from the context rather than taken from `LocalActivity`, which this project's
     // Compose version does not have. Issue 10.8 established the walk: `LocalContext` here may be a
     // wrapper rather than the Activity itself.

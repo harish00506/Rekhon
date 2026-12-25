@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.domain.engines.nature.NatureVerdict
@@ -79,10 +80,17 @@ internal fun NatureSection(
             }
         }
         Text(
-            text = stringResource(R.string.transactions_detail_nature_reason, verdict.citedRule()),
+            text = stringResource(R.string.transactions_detail_nature_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        CfoWorking {
+            Text(
+                text = stringResource(R.string.transactions_detail_nature_reason, verdict.citedRule()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (verdict.isFlagged) {
             Text(
                 text = stringResource(R.string.transactions_detail_nature_unsure),

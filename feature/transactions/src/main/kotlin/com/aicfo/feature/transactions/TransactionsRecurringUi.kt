@@ -2,6 +2,7 @@ package com.aicfo.feature.transactions
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,12 +12,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoAmountText
-import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.recurring.RecurringSeries
 
@@ -40,9 +47,10 @@ import com.aicfo.domain.engines.recurring.RecurringSeries
  *         would cost every user screen space to tell almost none of them anything. When it does
  *         appear it is above the ledger, because a question the app is asking is the one thing on
  *         this screen the user cannot discover by scrolling.
- * Result: a card per proposal, or nothing at all.
+ * Result: one line that opens the proposals, or nothing at all.
  * Input:  the receiver — the list's scope; [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-08-05 — Created for issue 3.7.
+ *            2026-12-24 — One line until opened, instead of every card at once.
  */
 internal fun LazyListScope.recurringSection(
     uiState: TransactionsUiState,
@@ -51,18 +59,51 @@ internal fun LazyListScope.recurringSection(
     if (!uiState.hasSuggestions) return
 
     item(key = RECURRING_SECTION_KEY) {
-        CfoSectionHeader(title = stringResource(R.string.transactions_recurring_title))
+        RecurringProposals(suggestions = uiState.suggestions, onEvent = onEvent)
     }
-    uiState.suggestions.forEach { series ->
-        // Keyed by merchant, which is what the repository's exclusion is keyed by too: answering one
-        // card removes exactly the proposal that key names, with no index to go stale.
-        // Label and amount since 2026-12-20: one payee can hold several plans (Jio ₹299 and ₹719).
-        item(key = "$RECURRING_SECTION_KEY:${series.label}:${series.medianAmount.minor}") {
-            SuggestionCard(
-                series = series,
-                onConfirm = { onEvent(RecurringEvent.Confirm(series)) },
-                onDismiss = { onEvent(RecurringEvent.Dismiss(series)) },
+}
+
+/**
+ * One line saying how many proposals wait, and the proposals themselves once asked for.
+ * Why:    three open cards filled the first screen, so the user scrolled past questions to reach
+ *         their own transactions (screen review 2026-12-24).
+ * Result: closed on first render; the open state survives rotation and scrolling away.
+ * Input:  [suggestions] — never empty; [onEvent]. Output: none. Changelog: 2026-12-24 — Created.
+ */
+@Composable
+private fun RecurringProposals(
+    suggestions: List<RecurringSeries>,
+    onEvent: (TransactionsEvent) -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    Column {
+        // Sides only: the row already pads its own top and bottom.
+        CfoCard(contentPadding = PaddingValues(horizontal = CfoDimens.spaceMd + CfoDimens.spaceXs)) {
+            CfoListRow(
+                title =
+                    pluralStringResource(
+                        R.plurals.transactions_recurring_summary,
+                        suggestions.size,
+                        suggestions.size,
+                    ),
+                trailing = {
+                    val action =
+                        if (open) R.string.transactions_recurring_hide else R.string.transactions_recurring_review
+                    TextButton(onClick = { open = !open }) { Text(stringResource(action)) }
+                },
             )
+        }
+        if (open) {
+            suggestions.forEach { series ->
+                // Label and amount since 2026-12-20: one payee can hold several plans (Jio ₹299 and ₹719).
+                key(series.label, series.medianAmount.minor) {
+                    SuggestionCard(
+                        series = series,
+                        onConfirm = { onEvent(RecurringEvent.Confirm(series)) },
+                        onDismiss = { onEvent(RecurringEvent.Dismiss(series)) },
+                    )
+                }
+            }
         }
     }
 }

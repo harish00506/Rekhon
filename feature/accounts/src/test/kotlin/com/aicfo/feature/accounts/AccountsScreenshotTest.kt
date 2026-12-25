@@ -65,6 +65,22 @@ class AccountsScreenshotTest {
         paparazzi.snapshot { Screen(loaded(), darkTheme = false) }
     }
 
+    /** Input: a balance being corrected. Output: the panel under the account it belongs to. */
+    @Test
+    fun correcting_light() {
+        val list = loaded()
+        val open = ReconcileState(account = list.accounts.first(), statementText = "75000")
+        paparazzi.snapshot { Screen(list.copy(reconciling = open), darkTheme = false) }
+    }
+
+    /** Input: a card's debt being corrected. Output: a sentence instead of a signed figure. */
+    @Test
+    fun correctingDebt_light() {
+        val list = loaded()
+        val open = ReconcileState(account = list.accounts[1], statementText = "18000")
+        paparazzi.snapshot { Screen(list.copy(reconciling = open), darkTheme = false) }
+    }
+
     /**
      * Input:  a user with no accounts at all.
      * Output: the first screen a new user meets after onboarding. It must read as an invitation

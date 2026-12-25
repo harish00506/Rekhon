@@ -87,7 +87,7 @@ private fun RecordRow(
     CfoListRow(
         title = recordSentence(record),
         supporting = if (beingEdited) stringResource(R.string.vehicles_record_being_edited, day) else day,
-        trailing = {
+        menu = {
             CfoOverflowMenu(items = items, contentDescription = stringResource(R.string.vehicles_record_more, day))
         },
     )

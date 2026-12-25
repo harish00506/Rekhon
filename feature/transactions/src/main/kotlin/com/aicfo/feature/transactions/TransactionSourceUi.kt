@@ -17,7 +17,11 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -256,10 +260,14 @@ private fun ReceiptSection(
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxWidth(),
         )
+        var isAsking by rememberSaveable(receipt.attachmentId) { mutableStateOf(false) }
         CfoSecondaryButton(
             text = stringResource(R.string.transactions_detail_receipt_delete),
-            onClick = { onDelete(receipt.attachmentId) },
+            onClick = { isAsking = true },
         )
+        if (isAsking) {
+            ReceiptDeleteDialog(onConfirm = { onDelete(receipt.attachmentId) }, onClose = { isAsking = false })
+        }
     }
 }
 

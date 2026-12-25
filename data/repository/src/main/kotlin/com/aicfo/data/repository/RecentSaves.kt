@@ -1,8 +1,6 @@
 package com.aicfo.data.repository
 
-import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
 /**
@@ -45,19 +43,12 @@ interface RecentSaves {
 }
 
 /**
- * [RecentSaves] over a one-slot shared flow.
- * Why:    no replay: the snackbar is composed whenever the app is unlocked, and replaying a save to a
- *         new collector (after a rotation, say) would offer Undo on something long past. One buffer
- *         slot, dropping the oldest, so a slow collector is offered only the newest save.
+ * [RecentSaves] over [latestOnlyFlow].
  * Changelog: 2026-12-03 — Created (ADR-0085).
+ *            2026-12-24 — The flow is shared with [RecentDeletes] (ADR-0091).
  */
 internal class InMemoryRecentSaves : RecentSaves {
-    private val flow =
-        MutableSharedFlow<UndoableSave>(
-            replay = 0,
-            extraBufferCapacity = 1,
-            onBufferOverflow = BufferOverflow.DROP_OLDEST,
-        )
+    private val flow = latestOnlyFlow<UndoableSave>()
 
     override val saved: Flow<UndoableSave> = flow.asSharedFlow()
 

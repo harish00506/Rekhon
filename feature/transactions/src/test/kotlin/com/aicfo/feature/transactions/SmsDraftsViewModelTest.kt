@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.data.repository.SmsDraft
 import com.aicfo.domain.engines.sms.SmsDirection
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,7 @@ import java.time.LocalDate
 class SmsDraftsViewModelTest {
     private val sms = FakeSmsRepository()
     private val accounts = FakeAccountRepository()
+    private val recentDeletes = RepositoryFactory.recentDeletes()
 
     @Before
     fun setUp() {
@@ -368,7 +370,7 @@ class SmsDraftsViewModelTest {
     // --- helpers --------------------------------------------------------------------------------
 
     /** Result: a ViewModel over the fakes. Input: none. Output: [SmsDraftsViewModel]. */
-    private fun viewModel(): SmsDraftsViewModel = SmsDraftsViewModel(sms, accounts)
+    private fun viewModel(): SmsDraftsViewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
 
     /** Result: one pending draft. Input: the fields under test. Output: [SmsDraft]. */
     private fun draft(

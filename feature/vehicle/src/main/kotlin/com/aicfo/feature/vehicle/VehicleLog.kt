@@ -105,7 +105,7 @@ private fun ServiceForm(
     uiState: VehiclesUiState,
     onEvent: (VehiclesEvent) -> Unit,
 ) {
-    NumberField(uiState.serviceCostRupees, R.string.vehicles_service_cost) {
+    RupeeField(uiState.serviceCostRupees, R.string.vehicles_service_cost) {
         onEvent(VehiclesEvent.ServiceCostChanged(it))
     }
     NumberField(uiState.serviceOdometerKm, R.string.vehicles_service_km) {
@@ -148,7 +148,7 @@ private fun RenewalForm(
     CfoDateField(uiState.renewalDate, stringResource(R.string.vehicles_renewal_date)) {
         onEvent(VehiclesEvent.RenewalDateChanged(it))
     }
-    NumberField(uiState.renewalCostRupees, R.string.vehicles_renewal_cost) {
+    RupeeField(uiState.renewalCostRupees, R.string.vehicles_renewal_cost) {
         onEvent(VehiclesEvent.RenewalCostChanged(it))
     }
     CfoButton(

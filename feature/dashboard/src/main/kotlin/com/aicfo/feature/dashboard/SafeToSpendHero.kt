@@ -1,6 +1,7 @@
 package com.aicfo.feature.dashboard
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -11,12 +12,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoHeadlineAmountText
 import com.aicfo.core.designsystem.component.CfoHeroCard
+import com.aicfo.core.designsystem.component.CfoHeroPrimaryButton
+import com.aicfo.core.designsystem.component.CfoHeroTone
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
 import com.aicfo.core.model.DateFormatter
+import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.safetospend.SafeToSpend
 import com.aicfo.domain.engines.safetospend.SafeToSpendComponent
 
@@ -49,11 +52,15 @@ internal fun MoneySummary(
     // "add this month's income" repeated the checklist row above it. Safe-to-spend is null exactly
     // when SetupProgress lists INCOME as open, so the checklist is the way in.
     val safeToSpend = uiState.safeToSpend ?: return
-    CfoHeroCard(label = stringResource(R.string.dashboard_safe_to_spend_label)) {
+    // The accent says "good news"; a month already past its plan is not (screen review 2026-12-24).
+    val tone = if (safeToSpend.shortfall() == null) CfoHeroTone.ACCENT else CfoHeroTone.INK
+    CfoHeroCard(label = stringResource(R.string.dashboard_safe_to_spend_label), tone = tone) {
+        val onHero = LocalContentColor.current
         SafeToSpendSection(safeToSpend)
-        CfoButton(
+        CfoHeroPrimaryButton(
             text = stringResource(R.string.dashboard_advisor_action),
             onClick = actions.onNavigateToPurchaseAdvisor,
+            tone = tone,
             modifier = Modifier.fillMaxWidth(),
         )
         // Rule B: one filled button per page. Ask Rekhon is also on the quick-actions sheet, so a
@@ -61,7 +68,7 @@ internal fun MoneySummary(
         TextButton(onClick = actions.onNavigateToChat, modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(R.string.dashboard_chat_action),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = onHero,
             )
         }
     }
@@ -77,7 +84,7 @@ internal fun MoneySummary(
  */
 @Composable
 private fun SafeToSpendSection(safeToSpend: SafeToSpend) {
-    val onHero = MaterialTheme.colorScheme.onPrimaryContainer
+    val onHero = LocalContentColor.current
     CfoHeadlineAmountText(
         amount = safeToSpend.amount,
         contentDescription = stringResource(R.string.dashboard_safe_to_spend_description),
@@ -86,15 +93,7 @@ private fun SafeToSpendSection(safeToSpend: SafeToSpend) {
         // has no contrast guarantee, and a shortfall's minus already says which way it goes (P-02).
         color = onHero,
     )
-    // The meaning comes from the same result: the period the engine read, and the deductions its
-    // working lists. No number is made here (P-03).
-    SafeToSpendMeaning.periodEnd(safeToSpend.provenance.inputWindow)?.let { end ->
-        Text(
-            text = stringResource(R.string.dashboard_sts_meaning, DateFormatter.day(end)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = onHero,
-        )
-    }
+    Meaning(safeToSpend)
     var open by rememberSaveable { mutableStateOf(false) }
     TextButton(onClick = { open = !open }) {
         Text(
@@ -123,16 +122,42 @@ private fun Working(safeToSpend: SafeToSpend) {
                     maskedAmount(line.signedAmount),
                 ),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = LocalContentColor.current,
         )
     }
     val citation = safeToSpend.provenance.evidence.firstOrNull() ?: return
     Text(
         text = stringResource(R.string.dashboard_reason_rule, citation.ruleId, citation.ruleVersion),
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        color = LocalContentColor.current,
     )
 }
+
+/**
+ * What the figure means, in one line.
+ * Why:    the engine stops the headline at zero and names the rest as a shortfall. "Yours to spend"
+ *         over that zero told a user who was past the plan that all was well, and the amount showed
+ *         only in the folded working (screen review 2026-12-24).
+ * Result: how far past the plan the month is, or until when the figure lasts. Both come from the
+ *         engine's own result; no number is made here (P-03). Input: [safeToSpend]. Output: none.
+ * Changelog: 2026-12-24 — Split out of [SafeToSpendSection]; the shortfall is said.
+ */
+@Composable
+private fun Meaning(safeToSpend: SafeToSpend) {
+    val shortfall = safeToSpend.shortfall()
+    val end = SafeToSpendMeaning.periodEnd(safeToSpend.provenance.inputWindow)
+    val text =
+        when {
+            shortfall != null -> stringResource(R.string.dashboard_sts_beyond, maskedAmount(shortfall))
+            end != null -> stringResource(R.string.dashboard_sts_meaning, DateFormatter.day(end))
+            else -> return
+        }
+    Text(text = text, style = MaterialTheme.typography.bodyMedium, color = LocalContentColor.current)
+}
+
+/** Result: how far past the plan the month is, or `null` when it is not. Output: [Money]?. */
+private fun SafeToSpend.shortfall(): Money? =
+    lines.firstOrNull { it.component == SafeToSpendComponent.SHORTFALL }?.amount
 
 /**
  * The `strings.xml` label for one breakdown term (issue 5.2; §21.6).

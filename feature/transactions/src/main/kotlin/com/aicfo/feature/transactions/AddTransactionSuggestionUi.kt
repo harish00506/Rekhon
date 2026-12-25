@@ -1,6 +1,7 @@
 package com.aicfo.feature.transactions
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.classification.CategorySuggestion
 
@@ -113,19 +115,31 @@ internal fun SuggestionNote(
 ) {
     if (suggestion == null) return
 
-    Row(
-        modifier = Modifier.semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
-    ) {
-        Text(
-            text = stringResource(R.string.add_txn_category_suggested, suggestion.categoryName, suggestion.ruleId),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        TextButton(onClick = { onEvent(AddTransactionEvent.SuggestionDismissed) }) {
-            Text(stringResource(R.string.add_txn_category_suggestion_dismiss))
+    Column {
+        Row(
+            modifier = Modifier.semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
+        ) {
+            Text(
+                text = stringResource(R.string.add_txn_category_suggested, suggestion.categoryName),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = { onEvent(AddTransactionEvent.SuggestionDismissed) }) {
+                Text(stringResource(R.string.add_txn_category_suggestion_dismiss))
+            }
+        }
+        // The rule id is still shown verbatim, one tap away like every other citation (2026-12-24).
+        if (suggestion.ruleId.isNotEmpty()) {
+            CfoWorking {
+                Text(
+                    text = stringResource(R.string.add_txn_category_rule, suggestion.ruleId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

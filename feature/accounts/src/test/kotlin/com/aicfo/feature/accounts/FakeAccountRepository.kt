@@ -43,6 +43,12 @@ internal class FakeAccountRepository(
     /** Ids passed to [delete], in order. */
     val deletedIds: MutableList<String> = mutableListOf()
 
+    /** Every draft [create] accepted, in order. */
+    val createdDrafts: MutableList<AccountDraft> = mutableListOf()
+
+    /** The balance each [update] was handed, `null` when the user left it alone (ADR-0092). */
+    val updatedBalances: MutableList<Money?> = mutableListOf()
+
     /**
      * What [reconcile] was asked to do, in order (issue 2.7).
      *
@@ -85,6 +91,7 @@ internal class FakeAccountRepository(
     override suspend fun create(draft: AccountDraft): Result<Account, AppError> {
         failWith?.let { return Err(it) }
         val account = draft.toAccount("account:${accounts.value.size + 1}")
+        createdDrafts += draft
         accounts.value = accounts.value + account
         return Ok(account)
     }
@@ -97,7 +104,8 @@ internal class FakeAccountRepository(
             failWith != null -> Err(failWith!!)
             accounts.value.none { it.id == id } -> Err(AppError.NotFound)
             else ->
-                draft.toAccount(id).also { updated ->
+                draft.toAccount(id, held = accounts.value.first { it.id == id }.balance).also { updated ->
+                    updatedBalances += draft.openingBalance
                     accounts.value = accounts.value.map { if (it.id == id) updated else it }
                 }.let(::Ok)
         }
@@ -165,20 +173,24 @@ internal class FakeAccountRepository(
 }
 
 /**
- * Result: the domain account a draft becomes. Input: the receiver; [id]. Output: [Account].
+ * Result: the domain account a draft becomes. Input: the receiver; [id];
+ *         [held] — the balance to keep when the draft names none. Output: [Account].
  *
  * The balance equals the opening balance because no transactions exist in a ViewModel test — the
  * same value the real repository returns from `create`, for the same reason (DB-001).
  */
-private fun AccountDraft.toAccount(id: String): Account =
+private fun AccountDraft.toAccount(
+    id: String,
+    held: Money = Money.ZERO,
+): Account =
     Account(
         id = id,
         profileId = "local",
         name = name.trim(),
         type = type,
         institution = institution?.trim()?.takeIf { it.isNotBlank() },
-        openingBalance = openingBalance,
-        balance = openingBalance,
+        openingBalance = openingBalance ?: held,
+        balance = openingBalance ?: held,
         currencyCode = currencyCode,
         isArchived = false,
     )

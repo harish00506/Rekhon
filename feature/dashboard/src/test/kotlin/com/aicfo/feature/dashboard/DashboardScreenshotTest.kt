@@ -42,6 +42,16 @@ class DashboardScreenshotTest {
         paparazzi.snapshot { Screen(populatedDashboardState(), darkTheme = false) }
     }
 
+    /**
+     * Input:  a month ₹4,000 past its plan. Output: the hero says so, on the ink card rather than the
+     * accent one. Changelog: 2026-12-24 — Created.
+     */
+    @Test
+    fun overspent_light() {
+        val overspent = populatedDashboardState().copy(safeToSpend = overspentFigure())
+        paparazzi.snapshot { Screen(overspent, darkTheme = false) }
+    }
+
     /** Input: the same state in dark mode. Output: proves dark mode is genuinely themed. */
     @Test
     fun loaded_dark() {

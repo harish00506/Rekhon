@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import com.aicfo.core.designsystem.component.CfoIconTile
 import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.IndianGrouping
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -124,44 +125,48 @@ private fun AmountDecoration(
 }
 
 /**
- * Draws the rupee sign in front of a typed amount, and nothing while the field is empty (the
+ * Draws the rupee sign and Indian commas into a typed amount, and nothing while the field is empty (the
  * placeholder carries the sign then).
  * Why:    a `prefix` slot pins the sign to the field's edge while the digits centre; drawing it as
  *         part of the text keeps "₹1,250" one centred figure, the way payment apps show it.
  * Result: the displayed text with cursor offsets shifted by the sign's length.
  * Input:  [sign] — the localised rupee sign. Output: a [VisualTransformation].
  * Changelog: 2026-12-11 — Created.
+ *            2026-12-25 — Commas, like every other amount box (screen scan).
  */
 internal class RupeePrefix(
     private val sign: String,
 ) : VisualTransformation {
     /**
-     * Result: the text with the sign in front, or unchanged when empty.
+     * Result: the grouped text with the sign in front, or unchanged when empty.
      * Input: [text] — what was typed. Output: the [TransformedText].
      */
     override fun filter(text: AnnotatedString): TransformedText {
         if (text.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
+        val grouped = IndianGrouping.filter(text)
         val shift = sign.length
         val mapping =
             object : OffsetMapping {
-                override fun originalToTransformed(offset: Int): Int = offset + shift
+                override fun originalToTransformed(offset: Int): Int =
+                    grouped.offsetMapping.originalToTransformed(offset) + shift
 
-                override fun transformedToOriginal(offset: Int): Int = (offset - shift).coerceIn(0, text.length)
+                override fun transformedToOriginal(offset: Int): Int =
+                    grouped.offsetMapping.transformedToOriginal((offset - shift).coerceAtLeast(0))
             }
-        return TransformedText(AnnotatedString(sign) + text, mapping)
+        return TransformedText(AnnotatedString(sign) + grouped.text, mapping)
     }
 }
 
 /**
- * Result: red for an expense, green for income, ink for a transfer (theme roles, never a literal).
- * Input: [direction]. Output: the colour.
+ * Why:    an ordinary expense is not a problem, so it is not red (design comparison 2026-12-25).
+ * Result: green for income, ink for the rest (theme roles, never a literal).
+ * Input: [direction]. Output: the colour. Changelog: 2026-12-25 — Expense is ink, was red.
  */
 @Composable
 private fun amountTint(direction: TransactionDirection): Color =
     when (direction) {
-        TransactionDirection.EXPENSE -> CfoTheme.extendedColors.negative
         TransactionDirection.INCOME -> CfoTheme.extendedColors.positive
-        TransactionDirection.TRANSFER -> MaterialTheme.colorScheme.onSurface
+        TransactionDirection.EXPENSE, TransactionDirection.TRANSFER -> MaterialTheme.colorScheme.onSurface
     }
 
 /**

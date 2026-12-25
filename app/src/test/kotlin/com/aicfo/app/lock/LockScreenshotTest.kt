@@ -80,6 +80,7 @@ class LockScreenshotTest {
             attemptsRemaining = 2,
             biometricAvailable = true,
             biometricEnabled = true,
+            isAllLocal = true,
         )
 
     /**

@@ -7,7 +7,7 @@
 <resources>
     <string name="dashboard_title">होम</string>
     <string name="dashboard_safe_to_spend_label">खर्च के लिए सुरक्षित</string>
-    <string name="dashboard_spend_split_label">इस महीने</string>
+    <string name="dashboard_spend_split_label">इस महीने की योजना</string>
     <string name="dashboard_budgets_action">आपके बजट</string>
     <string name="dashboard_goals_action">आपके लक्ष्य</string>
     <string name="dashboard_emergency_fund_action">आपातकालीन कोष</string>
@@ -18,7 +18,7 @@
     <string name="dashboard_loading">आपकी स्थिति निकाली जा रही है…</string>
     <string name="dashboard_error">कुछ गड़बड़ हो गई। ताज़ा करने के लिए खींचें।</string>
     <string name="dashboard_safe_to_spend_description">इस महीने खर्च के लिए सुरक्षित</string>
-    <string name="dashboard_spend_split_description">खर्च का बँटवारा: ज़रूरतें, शौक और बचत</string>
+    <string name="dashboard_spend_split_description">योजना का बँटवारा: ज़रूरतें, शौक और बचत</string>
     <string name="dashboard_spend_split_empty">अभी ज़रूरत, शौक और बचत की कोई योजना नहीं। यह सेटिंग्स में ‘आपका मासिक पैसा’ से आती है।</string>
     <string name="dashboard_safe_to_spend_line">%1$s %2$s</string>
     <string name="dashboard_sts_income">आमदनी</string>
@@ -173,7 +173,7 @@
         <item quantity="other">%1$d पंक्तियाँ आयात हुईं।</item>
     </plurals>
     <string name="dashboard_archive_dismiss">ठीक है</string>
-    <string name="dashboard_archive_unreadable">यह फ़ाइल AI Personal CFO का बैकअप नहीं है।</string>
+    <string name="dashboard_archive_unreadable">यह फ़ाइल Rekhon का बैकअप नहीं है।</string>
     <string name="dashboard_archive_wrong_version">वह बैकअप ऐप के किसी दूसरे संस्करण ने बनाया था। इस डिवाइस पर कुछ नहीं बदला।</string>
     <string name="dashboard_archive_wrong_profile">वह फ़ाइल नमूना डेटा से निर्यात हुई थी, इसलिए उसमें आपका कुछ नहीं है। कुछ नहीं बदला।</string>
     <string name="dashboard_archive_write_failed">उस जगह लिखा नहीं जा सका। कोई और जगह आज़माएँ।</string>
@@ -192,7 +192,7 @@
     <string name="foo_back">वापस</string>
     <string name="foo_basis_observed">आपके आम मासिक बचे हुए %1$s के आधार पर।</string>
     <string name="foo_basis_declared">आपने जो %1$s हर महीने बचाने को कहा था, उसके आधार पर।</string>
-    <string name="foo_basis_none">आपका मासिक बचा हुआ हमें अभी पता नहीं है, इसलिए कोई राशि नहीं सुझाई जा रही।</string>
+    <string name="foo_basis_none">आपका मासिक बचा हुआ ऐप को अभी पता नहीं है, इसलिए कोई राशि नहीं सुझाई जा रही।</string>
     <string name="foo_step">कदम %1$d: %2$s</string>
     <string name="foo_this_month">इस महीने सुझाव: %1$s</string>
     <string name="foo_needs">ज़रूरत: %1$s</string>
@@ -206,6 +206,7 @@
     <string name="foo_open_goals">अपने लक्ष्य खोलें</string>
     <string name="foo_open_emergency_fund">अपना आपातकालीन कोष खोलें</string>
     <string name="foo_open_accounts">खातों में कार्ड की दर जोड़ें</string>
+    <string name="foo_open_tax">दोनों कर व्यवस्थाओं की तुलना करें</string>
     <string name="foo_disclaimer">सलाह है, आदेश नहीं। ऐप आपका पैसा कभी नहीं हिलाता।</string>
     <string name="foo_stage_starter_buffer">एक शुरुआती बफ़र बनाएँ</string>
     <string name="foo_stage_capture_epf_vpf">अपना EPF और VPF पकड़ें</string>
@@ -219,11 +220,12 @@
     <string name="foo_status_satisfied">हो चुका</string>
     <string name="foo_status_blocked">आपके आपातकालीन कोष का इंतज़ार</string>
     <string name="foo_status_skipped">अभी जाँच नहीं सकते</string>
+    <string name="foo_status_compare_tax">पहले अपने टैक्स की तुलना करें</string>
     <string name="foo_status_not_applicable">आप पर लागू नहीं</string>
     <string name="foo_status_choice">आपका फ़ैसला</string>
     <string name="foo_status_defer">तुलना चाहिए</string>
     <string name="foo_reason_buffer_short">तुरंत हाथ में आने वाला छोटा बफ़र पहली अचानक आई रकम को क्रेडिट कार्ड पर जाने से रोक देता है।</string>
-    <string name="foo_reason_buffer_short_unknown">आपके मासिक ज़रूरी खर्च हमें अभी पता नहीं, इसलिए यहाँ सबसे बड़ा शुरुआती बफ़र लिया गया है। कुछ महीनों का खर्च दर्ज होते ही यह आपके हिसाब से तय हो जाएगा।</string>
+    <string name="foo_reason_buffer_short_unknown">आपके मासिक ज़रूरी खर्च ऐप को अभी पता नहीं, इसलिए यहाँ सबसे बड़ा शुरुआती बफ़र लिया गया है। कुछ महीनों का खर्च दर्ज होते ही यह आपके हिसाब से तय हो जाएगा।</string>
     <string name="foo_reason_buffer_held">आपके पास पहले से ऐसा शुरुआती बफ़र है जो तुरंत हाथ में आता है।</string>
     <string name="foo_reason_no_epf_data">ऐप को अभी आपका EPF योगदान नहीं दिखता, इसलिए यह कदम छोड़ा गया है। आपकी सैलरी स्लिप बताती है कि नियोक्ता का हिस्सा जा रहा है या नहीं।</string>
     <string name="foo_reason_fire_debt">इस दर पर कर्ज़ चुकाना उसी दर की पक्की वापसी है। कोई और चीज़ भरोसे से इससे आगे नहीं निकलती।</string>
@@ -234,7 +236,7 @@
     <string name="foo_reason_emergency_building">आपका न्यूनतम टिकाव पूरा हो गया है। इसी रफ़्तार से पूरा कोष बनाते रहें।</string>
     <string name="foo_reason_emergency_funded">आपका आपातकालीन कोष पूरा है।</string>
     <string name="foo_reason_emergency_gate">आपका आपातकालीन कोष अपने न्यूनतम टिकाव तक पहुँचने का इंतज़ार।</string>
-    <string name="foo_reason_no_regime_comparator">टैक्स-बचत के निवेश तभी काम के हैं जब पुरानी कर व्यवस्था आपके लिए बेहतर हो, और ऐप अभी दोनों व्यवस्थाओं की तुलना नहीं कर सकता।</string>
+    <string name="foo_reason_no_regime_comparator">टैक्स-बचत के निवेश तभी काम के हैं जब पुरानी कर व्यवस्था आपके लिए बेहतर हो, इसलिए इस चरण में यहाँ कोई पैसा नहीं रखा गया।</string>
     <string name="foo_reason_goals_need_funding">सही रास्ते पर बने रहने के लिए आपके लक्ष्यों को इस महीने इतना चाहिए।</string>
     <string name="foo_reason_goals_on_track">इस महीने आपके लक्ष्यों को और कुछ नहीं चाहिए।</string>
     <string name="foo_reason_no_goals">आपके अभी कोई लक्ष्य नहीं हैं।</string>
@@ -276,4 +278,7 @@
     <string name="reports_forecast_chart_description">अगले 90 दिनों का अनुमानित बैलेंस, संभावित दायरे और आपके बफ़र के साथ</string>
     <string name="reports_streams_chart_description">आपका आम महीना तय, अर्ध-तय और लचीले खर्च में कैसे बँटता है</string>
     <string name="reports_actual_chart_description">इस महीने का खर्च ज़रूरतों, शौक और रखे गए पैसे में कैसे बँटा</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="dashboard_sts_beyond">खर्च के लिए कुछ नहीं बचा। आप योजना से %1$s आगे हैं।</string>
 </resources>

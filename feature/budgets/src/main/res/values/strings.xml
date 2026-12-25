@@ -16,6 +16,7 @@
     <string name="budgets_set">Set a budget</string>
     <string name="budgets_edit">Change</string>
     <string name="budgets_delete">Remove</string>
+    <string name="budgets_more">More actions for %1$s</string>
 
     <string name="budgets_section_planned">This month\'s plan</string>
     <string name="budgets_section_unplanned">Spending with no budget</string>
@@ -27,9 +28,9 @@
 
     <!-- FR-BUD-003. Remaining is stated against the total so the figure has a size to be judged
          by; a bare "₹2,400 left" hides whether that is most of the budget or the last of it. -->
-    <string name="budgets_planned_supporting">Spent this month</string>
     <string name="budgets_planned_with_rollover">Spent this month, with %1$s carried over</string>
     <string name="budgets_remaining">%1$s left of %2$s</string>
+    <string name="budgets_over_by">%1$s over the %2$s budget</string>
     <!-- Pace is a comparison, not a number: "am I ahead?" is the question, and the safe-pace figure
          is shown so the user can check the answer rather than take it on trust (P-02). -->
     <string name="budgets_pace_within">On pace — even spending would be %1$s by today</string>
@@ -127,7 +128,7 @@
     <string name="budgets_error_dismiss">Dismiss</string>
     <string name="budgets_error_bad_amount">Enter an amount of zero or more.</string>
     <string name="budgets_error_no_category">That category is no longer there.</string>
-    <string name="budgets_error_storage">We couldn\'t reach your saved budgets. Try again.</string>
+    <string name="budgets_error_storage">The app couldn\'t reach your saved budgets. Try again.</string>
     <string name="budgets_error_not_found">That budget is no longer there.</string>
     <string name="budgets_error_generic">Something went wrong. Try again.</string>
     <string name="budgets_progress_description">Spent %1$s of %2$s</string>

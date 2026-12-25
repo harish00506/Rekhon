@@ -10,6 +10,7 @@ import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.budget.BudgetReview
@@ -41,10 +42,10 @@ internal fun BudgetReviewSection(
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
             Text(text = stringResource(R.string.budgets_review_title), style = MaterialTheme.typography.titleMedium)
             Text(text = review.summary(), style = MaterialTheme.typography.bodyMedium)
-            Text(text = review.citation(), style = MaterialTheme.typography.bodySmall)
             review.materialCategories.forEach { category ->
                 ReviewedCategoryRow(category = category, onEvent = onEvent)
             }
+            ReviewRules(review)
             CfoSecondaryButton(
                 text = stringResource(R.string.budgets_review_dismiss),
                 onClick = { onEvent(BudgetsEvent.DismissReview) },
@@ -78,7 +79,6 @@ private fun ReviewedCategoryRow(
         },
     )
     Text(text = category.varianceSentence(), style = MaterialTheme.typography.bodyMedium)
-    Text(text = category.citation(), style = MaterialTheme.typography.bodySmall)
     val proposal = category.proposal
     if (proposal == null) {
         Text(text = stringResource(R.string.budgets_review_no_history), style = MaterialTheme.typography.bodySmall)
@@ -95,6 +95,21 @@ private fun ReviewedCategoryRow(
             text = stringResource(R.string.budgets_suggestion_accept),
             onClick = { onEvent(BudgetsEvent.AcceptReviewProposal(category.categoryId)) },
         )
+    }
+}
+
+/**
+ * Every rule behind the review, once each, one tap away.
+ * Why:    a rule code under every row was most of the card's small print (screen review 2026-12-24).
+ * Result: the composition. Input: [review]. Output: none. Changelog: 2026-12-24 — Created.
+ */
+@Composable
+private fun ReviewRules(review: BudgetReview) {
+    val rules = listOf(review.citation()) + review.materialCategories.map { it.citation() }
+    CfoWorking {
+        rules.filter { it.isNotEmpty() }.distinct().forEach { rule ->
+            Text(text = rule, style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 

@@ -25,11 +25,12 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  * The design's "What would you like to do?" sheet (ADR-0083).
  *
  * Why:  the design gathers the app's create actions in one sheet behind the add button. Each
- *       action is a destination that already exists — capture, the receipt scanner, the account
+ *       action is a destination that already exists — capture, the receipt scanner, bank messages, the account
  *       editor, goals, the assistant — so the sheet is navigation only and holds no rule.
- * What: a modal sheet of five rows and the assistant button.
+ * What: a modal sheet of rows and the assistant button.
  * Result: one tap from the sheet reaches any create flow.
  * Changelog: 2026-11-25 — Created for the Rekhon redesign.
+ *            2026-12-25 — Bank messages, which only the typed form led to.
  *
  * Input:  [onNavigate] — called with the chosen route; the caller closes the sheet;
  *         [onDismiss].
@@ -42,21 +43,32 @@ fun QuickActionsSheet(
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surface) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(CfoDimens.spaceLg).testTag(TAG_QUICK_SHEET),
-            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-        ) {
-            Text(stringResource(R.string.quick_actions_title), style = MaterialTheme.typography.titleLarge)
-            QuickRow(R.string.add_transaction, CfoIcons.Receipt) { onNavigate(CfoRoute.AddTransaction) }
-            QuickRow(R.string.quick_scan_receipt, CfoIcons.Camera) { onNavigate(CfoRoute.ReceiptReview) }
-            QuickRow(R.string.quick_new_account, CfoIcons.Bank) { onNavigate(CfoRoute.AccountEditor()) }
-            QuickRow(R.string.quick_set_goal, CfoIcons.Goal) { onNavigate(CfoRoute.Goals) }
-            CfoAccentButton(
-                text = stringResource(R.string.quick_ask_assistant),
-                onClick = { onNavigate(CfoRoute.Chat) },
-                modifier = Modifier.fillMaxWidth().padding(top = CfoDimens.spaceSm),
-            )
-        }
+        QuickActionsContent(onNavigate)
+    }
+}
+
+/**
+ * The sheet's rows, without the sheet, so a screenshot test can draw them.
+ * Result: the composition. Input: [onNavigate]. Output: none.
+ * Changelog: 2026-12-25 — Split out of [QuickActionsSheet].
+ */
+@Composable
+internal fun QuickActionsContent(onNavigate: (CfoRoute) -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(CfoDimens.spaceLg).testTag(TAG_QUICK_SHEET),
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+    ) {
+        Text(stringResource(R.string.quick_actions_title), style = MaterialTheme.typography.titleLarge)
+        QuickRow(R.string.add_transaction, CfoIcons.Receipt) { onNavigate(CfoRoute.AddTransaction) }
+        QuickRow(R.string.quick_scan_receipt, CfoIcons.Camera) { onNavigate(CfoRoute.ReceiptReview) }
+        QuickRow(R.string.quick_bank_messages, CfoIcons.Sms) { onNavigate(CfoRoute.SmsDrafts) }
+        QuickRow(R.string.quick_new_account, CfoIcons.Bank) { onNavigate(CfoRoute.AccountEditor()) }
+        QuickRow(R.string.quick_set_goal, CfoIcons.Goal) { onNavigate(CfoRoute.Goals) }
+        CfoAccentButton(
+            text = stringResource(R.string.quick_ask_assistant),
+            onClick = { onNavigate(CfoRoute.Chat) },
+            modifier = Modifier.fillMaxWidth().padding(top = CfoDimens.spaceSm),
+        )
     }
 }
 

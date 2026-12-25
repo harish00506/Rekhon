@@ -29,7 +29,7 @@ internal fun ItemForm(
         CfoDateField(form.purchasedOn, stringResource(R.string.owned_item_bought)) {
             change(form.copy(purchasedOn = it))
         }
-        NumberField(form.price, R.string.owned_item_price, { change(form.copy(price = it)) })
+        RupeeField(form.price, R.string.owned_item_price, { change(form.copy(price = it)) })
         NumberField(
             value = form.warrantyMonths,
             label = R.string.owned_item_warranty,
@@ -52,7 +52,7 @@ internal fun RenewalForm(
         NameField(form.label, R.string.owned_renewal_name) { change(form.copy(label = it)) }
         ChoiceChips(RenewalKind.entries, form.kind, RenewalKind::label) { change(form.copy(kind = it)) }
         CfoDateField(form.dueOn, stringResource(R.string.owned_renewal_due)) { change(form.copy(dueOn = it)) }
-        NumberField(form.cost, R.string.owned_renewal_cost, { change(form.copy(cost = it)) })
+        RupeeField(form.cost, R.string.owned_renewal_cost, { change(form.copy(cost = it)) })
         FormButtons(R.string.owned_save, form.canSave, onEvent)
     }
 }
@@ -66,7 +66,7 @@ internal fun CareForm(
     val change = { next: OwnedForm.Care -> onEvent(OwnedEvent.Change(next)) }
     ChoiceChips(CareType.entries, form.type, CareType::label) { change(form.copy(type = it)) }
     CfoDateField(form.doneOn, stringResource(R.string.owned_care_date)) { change(form.copy(doneOn = it)) }
-    NumberField(form.cost, R.string.owned_care_cost, { change(form.copy(cost = it)) })
+    RupeeField(form.cost, R.string.owned_care_cost, { change(form.copy(cost = it)) })
     NameField(form.note, R.string.owned_care_note) { change(form.copy(note = it)) }
     FormButtons(R.string.owned_save, form.canSave, onEvent)
 }

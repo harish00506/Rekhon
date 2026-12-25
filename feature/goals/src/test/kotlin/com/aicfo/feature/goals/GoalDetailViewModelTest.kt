@@ -146,6 +146,23 @@ class GoalDetailViewModelTest {
         }
 
     @Test
+    fun `a cleared figure can be put back, once`() =
+        runTest {
+            goals.save(draft(saved = Money(50_000_00)))
+            val viewModel = viewModel()
+
+            viewModel.onEvent(GoalDetailEvent.ClearGhostProgress)
+            assertEquals(Money(50_000_00), viewModel.uiState.value.clearedSaved)
+            viewModel.onEvent(GoalDetailEvent.RestoreGhostProgress)
+
+            assertEquals(Money(50_000_00), goals.saved.last().saved)
+            assertNull("the offer goes once taken", viewModel.uiState.value.clearedSaved)
+            val writes = goals.saved.size
+            viewModel.onEvent(GoalDetailEvent.RestoreGhostProgress)
+            assertEquals("nothing left to put back", writes, goals.saved.size)
+        }
+
+    @Test
     fun `an account already funding the goal is not offered again`() =
         runTest {
             goals.save(draft())
@@ -184,6 +201,17 @@ class GoalDetailViewModelTest {
             assertEquals(Money(50_000_00), state.goal?.savedDeclared)
         }
 
+    @Test
+    fun `the page carries this goal's share of the plan`() =
+        runTest {
+            goals.save(draft())
+
+            val state = viewModel().uiState.value
+
+            assertEquals(state.goal?.goalId, state.allocation?.goalId)
+            assertEquals(state.goal?.requiredMonthly, state.allocation?.requiredMonthly)
+        }
+
     // --- helpers -------------------------------------------------------------------------------
 
     /** Result: a ViewModel wired to the fakes, reading [goalId] the way the nav graph supplies it. */
@@ -193,6 +221,7 @@ class GoalDetailViewModelTest {
             goals = goals,
             links = links,
             accounts = accounts,
+            waterfall = FakeGoalWaterfallRepository(goals),
         )
 
     /** A draft goal with one field varied. */

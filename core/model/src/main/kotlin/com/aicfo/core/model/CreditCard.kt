@@ -74,7 +74,7 @@ data class CreditCard(
  * getter that nothing ever calls (Kotlin reads the backing field directly), which is one line the
  * 100 % money-math gate can never cover.
  */
-private const val FIRST_DAY_OF_MONTH = 1
+const val FIRST_DAY_OF_MONTH = 1
 
 /** @see FIRST_DAY_OF_MONTH */
-private const val LAST_DAY_OF_MONTH = 31
+const val LAST_DAY_OF_MONTH = 31

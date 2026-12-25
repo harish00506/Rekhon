@@ -1,16 +1,14 @@
 package com.aicfo.app.notification
 
 import android.Manifest
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.aicfo.app.MainActivity
 import com.aicfo.app.R
+import com.aicfo.app.navigation.OpenTarget
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
@@ -61,6 +59,27 @@ object InsightNotifications {
             InsightType.SEASONAL_MONTH,
             InsightType.HEALTH_LEVER,
             -> null
+        }
+
+    /**
+     * The screen a tap on this insight's notification opens (NTF-003, P-02).
+     * Why:    the goal, renewal and item cards have screens of their own; the rest are explained by
+     *         the dashboard's feed. A `when` over every type, so a new one must choose.
+     * Result: the target. Input: [type]. Output: [OpenTarget]. Changelog: 2026-12-25 — Created.
+     */
+    fun targetFor(type: InsightType): OpenTarget =
+        when (type) {
+            InsightType.GOAL_BEHIND -> OpenTarget.GOALS
+            InsightType.BUDGET_OVERSPENT -> OpenTarget.BUDGETS
+            InsightType.RENEWAL_DUE,
+            InsightType.ITEM_SERVICE_DUE,
+            InsightType.ITEM_PAST_LIFE,
+            -> OpenTarget.OWNED
+            InsightType.CRUNCH_DAY,
+            InsightType.EMERGENCY_FUND_SHORT,
+            InsightType.SEASONAL_MONTH,
+            InsightType.HEALTH_LEVER,
+            -> OpenTarget.HOME
         }
 
     /**
@@ -173,7 +192,7 @@ internal class AndroidInsightNotifier
                     // locked screen. The blur is for the user who also wants the title figure-free.
                     .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                     .setAutoCancel(true)
-                    .setContentIntent(openApp())
+                    .setContentIntent(InsightNotifications.targetFor(insight.type).pendingIntent(context))
                     .build(),
             )
             return true
@@ -283,17 +302,4 @@ internal class AndroidInsightNotifier
 
         /** Result: [isoDate] rendered for a person. */
         private fun day(isoDate: String): String = DateFormatter.day(isoDate)
-
-        /**
-         * The tap target (NTF-003): the dashboard, whose feed shows this card with its evidence (P-02).
-         * Result: the pending intent. Input: none. Output: [PendingIntent].
-         */
-        private fun openApp(): PendingIntent =
-            PendingIntent.getActivity(
-                context,
-                0,
-                Intent(context, MainActivity::class.java)
-                    .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
     }

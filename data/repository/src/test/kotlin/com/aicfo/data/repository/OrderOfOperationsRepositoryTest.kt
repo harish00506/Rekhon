@@ -388,9 +388,11 @@ class OrderOfOperationsRepositoryTest {
         type: AccountType,
         opening: Money,
     ): Account =
-        accounts.create(
-            AccountDraft(name = name, type = type, openingBalance = opening, currencyCode = "INR"),
-        ).expectOk()
+        database.trackedSince(
+            accounts.create(
+                AccountDraft(name = name, type = type, openingBalance = opening, currencyCode = "INR"),
+            ).expectOk(),
+        )
 
     /**
      * Seeds three closed months: ₹1,00,000 income and ₹30,000 / ₹40,000 / ₹90,000 of groceries —

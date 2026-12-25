@@ -4,7 +4,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.common.Ok
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -17,6 +19,7 @@ import com.aicfo.domain.engines.investment.HoldingPerformance
 import com.aicfo.domain.engines.investment.InvestmentEngineFactory
 import com.aicfo.domain.engines.investment.PriceFreshnessInput
 import com.aicfo.domain.engines.investment.XirrUnavailable
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -57,6 +60,24 @@ class HoldingsScreenTest {
         id: Int,
         vararg args: Any,
     ): String = compose.activity.getString(id, *args)
+
+    /**
+     * Why:    the editor could always open a saved holding, but no control asked it to, so a price
+     *         could never be updated nor a purchase corrected.
+     * Input:  one holding; its ⋮ menu, then Edit. Output: asserts that holding's editor is requested.
+     * Changelog: 2026-12-24 — Created.
+     */
+    @Test
+    fun `a saved holding can be opened for editing from its menu`() {
+        val holding = priced()
+        val events = mutableListOf<HoldingsEvent>()
+        render(HoldingsUiState(holdings = listOf(holding), isLoading = false), events::add)
+
+        compose.onNodeWithContentDescription(text(R.string.accounts_more, holding.performance.name)).performClick()
+        compose.onNodeWithText(text(R.string.holdings_edit)).performClick()
+
+        assertEquals(listOf(HoldingsEvent.EditHolding(holding.performance.holdingId)), events)
+    }
 
     // --- the price age (issue 6.5) ---------------------------------------------------------------
 
@@ -202,10 +223,13 @@ class HoldingsScreenTest {
     )
 
     /** Renders the screen in the app's theme with [uiState]. */
-    private fun render(uiState: HoldingsUiState) {
+    private fun render(
+        uiState: HoldingsUiState,
+        onEvent: (HoldingsEvent) -> Unit = {},
+    ) {
         compose.setContent {
             CfoTheme {
-                HoldingsContent(uiState = uiState, onEvent = {}, onDone = {})
+                HoldingsContent(uiState = uiState, onEvent = onEvent, onDone = {})
             }
         }
     }

@@ -291,9 +291,11 @@ class EmergencyFundRepositoryTest {
         type: AccountType,
         name: String,
         opening: Money,
-    ) = accounts.create(
-        AccountDraft(name = name, type = type, openingBalance = opening, currencyCode = "INR"),
-    ).expectOk()
+    ) = database.trackedSince(
+        accounts.create(
+            AccountDraft(name = name, type = type, openingBalance = opening, currencyCode = "INR"),
+        ).expectOk(),
+    )
 
     /** Result: the seeded bank's id. Input: none. Output: [String]. */
     private suspend fun bankId(): String = accounts.observeAccounts().first().first { it.name == "HDFC Savings" }.id

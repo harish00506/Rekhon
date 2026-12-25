@@ -6,9 +6,9 @@
 -->
 <resources>
     <string name="market_title">क्या आज निवेश के लिए अच्छा दिन है?</string>
-    <string name="market_intro">उन्हीं भावों से एक स्कोर जो यह ऐप पहले ही सहेज चुका है, साथ में यह कि इसी नतीजे के बाद कितनी बार भाव ऊपर गया।</string>
     <string name="market_empty">अभी स्कोर देने लायक कुछ नहीं है। भाव-कुंजी वाला कोई निवेश जोड़ें, और भाव आते-आते इतिहास बनता जाएगा।</string>
-    <string name="market_verdict_strong">आज लगाने के लिए मज़बूत दिन लग रहा है।</string>
+    <string name="market_error">अभी आपके निवेश पढ़े नहीं जा सके। कुछ नहीं बदला।</string>
+    <string name="market_verdict_strong">आज का भाव बहुत अच्छा स्कोर करता है।</string>
     <string name="market_verdict_good">आज सामान्य से बेहतर दिखता है।</string>
     <string name="market_verdict_neutral">आज आम दिन जैसा है।</string>
     <string name="market_verdict_no_edge">आज कोई खास बढ़त नहीं दिखती।</string>
@@ -39,6 +39,7 @@
         <item quantity="other">अगर निवेश करना ही हो, तो %d किस्तों का आकार सोचने लायक है।</item>
     </plurals>
     <string name="market_tranches_none">अभी कुछ लगाने का सुझाव नहीं है।</string>
+    <string name="market_hold">आपके लिए अभी निवेश का सुझाव नहीं है।</string>
     <string name="market_gate_idle_cash">लगाने के लिए आपके पास कुछ बचा हुआ नहीं है।</string>
     <string name="market_gate_runway">आपका आपातकालीन कोष अभी अपने लक्ष्य तक नहीं पहुँचा है।</string>
     <string name="market_gate_forecast">आपके अगले 90 दिनों में एक तंग दिन है।</string>

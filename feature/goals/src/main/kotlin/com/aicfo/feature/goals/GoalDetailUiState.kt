@@ -6,6 +6,7 @@ import com.aicfo.core.model.Money
 import com.aicfo.core.model.Transaction
 import com.aicfo.data.repository.GoalContribution
 import com.aicfo.data.repository.GoalFundingAccount
+import com.aicfo.domain.engines.goals.GoalAllocation
 import com.aicfo.domain.engines.goals.GoalProjection
 
 /**
@@ -32,6 +33,8 @@ import com.aicfo.domain.engines.goals.GoalProjection
  * @property isLoading true until the first emission, so "no contributions yet" and "not read yet"
  *   are not drawn the same way — the distinction `TransactionsUiState.isEmpty` has had to grow four
  *   times.
+ * @property clearedSaved the hand-typed figure just cleared, offered back until the screen closes (ADR-0091).
+ * @property allocation this goal's share of the month's spare money, or null before the first plan.
  * @property errorCode a dotted key, or null. A key rather than a message, because the domain must
  *   not decide wording.
  */
@@ -46,6 +49,8 @@ data class GoalDetailUiState(
     val isAccountPickerOpen: Boolean = false,
     val isLoading: Boolean = true,
     val errorCode: String? = null,
+    val clearedSaved: Money? = null,
+    val allocation: GoalAllocation? = null,
 ) {
     /**
      * Whether the goal has any progress the ledger does not back.
@@ -115,6 +120,9 @@ sealed interface GoalDetailEvent {
      *         is nonsense. One tap resolves it in the honest direction.
      */
     data object ClearGhostProgress : GoalDetailEvent
+
+    /** Put back the hand-typed figure that was just cleared (ADR-0091). */
+    data object RestoreGhostProgress : GoalDetailEvent
 
     /** Dismiss a storage error. */
     data object DismissError : GoalDetailEvent

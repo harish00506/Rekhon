@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.simulator.PayoffComparison
@@ -145,10 +146,12 @@ private fun Evidence(
     engineVersion: String,
     rules: String,
 ) {
-    Text(
-        stringResource(R.string.sim_evidence, engineId, engineVersion, rules),
-        style = MaterialTheme.typography.labelSmall,
-    )
+    CfoWorking {
+        Text(
+            stringResource(R.string.sim_evidence, engineId, engineVersion, rules),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
 }
 
 /** Result: a count of months, pluralised (§21.6's ICU rule). */

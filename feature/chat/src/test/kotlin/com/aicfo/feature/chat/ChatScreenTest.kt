@@ -40,6 +40,7 @@ class ChatScreenTest {
         render(ChatUiState(turns = listOf(turn(text = "You have ₹9,823.00 available."))))
 
         compose.onNodeWithText("You have ₹9,823.00 available.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         compose.onNodeWithText("Worked out by the app: RULE-STS").performScrollTo().assertIsDisplayed()
     }
 
@@ -51,7 +52,7 @@ class ChatScreenTest {
 
         compose
             .onNodeWithText(
-                "I had an answer, but it contained a figure I could not trace to an engine — so I did not show it.",
+                "I had an answer, but it contained a figure I could not verify, so I did not show it.",
             ).performScrollTo()
             .assertIsDisplayed()
     }
@@ -95,6 +96,17 @@ class ChatScreenTest {
         )
 
         compose.onNodeWithText("Worded by Sarvam").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a deleted conversation offers the way back`() {
+        val events = mutableListOf<ChatEvent>()
+        render(ChatUiState(canUndoClear = true)) { events += it }
+
+        compose.onNodeWithText("Conversation deleted.").assertIsDisplayed()
+        compose.onNodeWithText("Undo").performClick()
+
+        assertEquals(listOf(ChatEvent.UndoClear), events)
     }
 
     @Test

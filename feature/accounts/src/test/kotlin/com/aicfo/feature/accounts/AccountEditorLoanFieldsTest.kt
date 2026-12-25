@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.AccountType
+import com.aicfo.core.model.DateFormatter
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -109,6 +110,20 @@ class AccountEditorLoanFieldsTest {
     }
 
     @Test
+    fun `a debt is asked for as what is owed, and an account you own as its balance`() {
+        // Nobody thinks of a card bill as a negative balance (screen review 2026-12-24).
+        val state = mutableStateOf(AccountEditorUiState(name = "Something", type = AccountType.LOAN))
+        renderEditor(state)
+        compose.onNodeWithText(text(R.string.account_editor_owed)).performScrollTo().assertIsDisplayed()
+
+        state.value = state.value.copy(type = AccountType.BANK)
+        compose.waitForIdle()
+
+        compose.onNodeWithText(text(R.string.account_editor_opening_balance)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.account_editor_owed)).assertDoesNotExist()
+    }
+
+    @Test
     fun `stored loan terms open in the form rather than blank`() {
         // An editor that opens empty and saves would silently clear the loan's principal — the
         // argument `toEditorState` makes for the account itself. The rate is shown in **percent**,
@@ -127,7 +142,7 @@ class AccountEditorLoanFieldsTest {
         compose.onNodeWithText("₹30,00,000.00").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("8.50").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("240").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("2026-09-05").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(DateFormatter.day("2026-09-05")).performScrollTo().assertIsDisplayed()
     }
 
     /** Result: the editor rendered with a fixed [state]. Input: [state]. Output: none. */

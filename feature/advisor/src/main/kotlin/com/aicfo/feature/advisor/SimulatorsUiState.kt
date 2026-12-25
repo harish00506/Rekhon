@@ -14,11 +14,12 @@ import com.aicfo.domain.engines.simulator.PrepayComparison
  * What: the debts to choose from, what the user typed, and whichever comparison came back.
  * Result: a screen that is a function of its state.
  * Changelog: 2026-09-26 — Created for issue 10.3.
+ *            2026-12-25 — [failure] replaces an error code that no part of the screen showed.
  *
  * Input:  [debts] — the household's loans and revolving cards; [selectedAccountId] — the loan a
  *         prepayment is about; [lumpSumRupees] / [expectedReturnPercent] / [taxPercent] /
  *         [extraMonthlyRupees] — as typed; [prepay] and [payoff] — the answers, `null` until asked;
- *         [isSimulating]; [errorCode].
+ *         [isSimulating]; [failure] — the part that failed, `null` when nothing did.
  * Output: an immutable value.
  */
 data class SimulatorsUiState(
@@ -31,7 +32,7 @@ data class SimulatorsUiState(
     val prepay: PrepayComparison? = null,
     val payoff: PayoffComparison? = null,
     val isSimulating: Boolean = false,
-    val errorCode: String? = null,
+    val failure: SimulatorFailure? = null,
 ) {
     /** The loans, which are the only debts a prepayment can shorten — a card has no schedule. */
     val loans: List<SimulatableDebt> get() = debts.filter { it.isLoan }
@@ -83,9 +84,6 @@ sealed interface SimulatorsEvent {
 
     /** Run avalanche against snowball. */
     data object SimulatePayoff : SimulatorsEvent
-
-    /** Dismiss the error banner. */
-    data object DismissError : SimulatorsEvent
 }
 
 /** Result: whole rupees as typed, in paise (MNY-001); blank or unparseable is zero. */

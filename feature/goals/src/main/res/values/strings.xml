@@ -48,7 +48,7 @@
     <!-- The editor. -->
     <string name="goals_editor_name">What are you saving for?</string>
     <string name="goals_editor_target">Target amount</string>
-    <string name="goals_editor_target_date">Needed by (YYYY-MM-DD)</string>
+    <string name="goals_editor_target_date">Needed by</string>
     <string name="goals_editor_saved">Saved so far</string>
     <string name="goals_editor_saved_help">Only the part you have not linked to a real movement. Link the rest from the goal’s own screen.</string>
     <string name="goals_editor_planned">You plan to put aside each month</string>
@@ -84,11 +84,14 @@
 
     <!-- Per goal: what the plan can actually give it. -->
     <string name="goals_allocated">%1$s a month from this plan</string>
-    <string name="goals_allocated_full">Fully covered by this plan</string>
+    <string name="goals_allocated_full">Your spare money covers all of it</string>
+    <string name="goals_reason_raise">Your plan is %1$s a month, but your spare money can cover the full amount</string>
+    <string name="goals_reason_partly">Your spare money covers %1$s of this each month</string>
+    <string name="goals_reason_nothing_spare">No spare money is left for this goal right now</string>
     <string name="goals_blocked">Waiting on your emergency fund</string>
 
     <!-- FR-GOAL-003's three levers. A gap with no way out is a complaint, not advice. -->
-    <string name="goals_levers_title">Three ways to close the gap</string>
+    <string name="goals_levers_title">Ways to close the gap</string>
     <plurals name="goals_lever_extend">
         <item quantity="one">Push the date out by %1$d month</item>
         <item quantity="other">Push the date out by %1$d months</item>
@@ -105,7 +108,7 @@
     <string name="goals_disclaimer">Worked out from your target, date and savings. A plan, not investment advice.</string>
     <!-- Issue 7.4: linked contributions (§15, FR-GOAL-002, FR-GOAL-004). -->
     <string name="goals_open_detail">What is behind this figure</string>
-    <string name="goals_ghost_note">%1$s of this is your own claim, with nothing linked to back it.</string>
+    <string name="goals_open_levers">See ways to close the gap</string>
     <string name="goal_detail_title">Goal</string>
     <string name="goal_detail_missing">This goal is no longer here. It may have been deleted.</string>
     <string name="goal_detail_back">Back</string>
@@ -134,4 +137,8 @@
     <string name="goal_detail_saved_label">Saved</string>
     <string name="goal_detail_target_line">Target %1$s</string>
     <string name="goal_detail_to_go">%1$s to go by %2$s</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="goal_detail_ghost_cleared">You cleared %1$s.</string>
+    <string name="goal_detail_restore_ghost">Put it back</string>
 </resources>

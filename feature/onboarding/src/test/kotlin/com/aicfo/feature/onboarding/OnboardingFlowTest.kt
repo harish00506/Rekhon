@@ -339,6 +339,7 @@ class OnboardingFlowTest {
         // ₹42,500.00 — the needs envelope, formatted the Indian way by MoneyFormatter.
         node("₹42,500.00").assertIsDisplayed()
         node("₹1,27,500.00").assertIsDisplayed()
+        node("How is this worked out?").performClick()
         node(text(R.string.onboarding_quick_setup_summary_rules, "RULE-50-30-20, RULE-EMERG-FIRST"))
             .assertIsDisplayed()
     }

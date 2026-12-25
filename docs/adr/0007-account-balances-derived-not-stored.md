@@ -159,3 +159,12 @@ stops being cheap enough, which is the *Bad* consequence about read cost, and th
 transaction write" is still not done — nothing outside the demo dataset and this issue's adjustment
 writes a transaction yet (Epic 3 owns that). When it does, the maintenance becomes worth having, and
 now it would have a check: this job.
+
+---
+
+## Update — 2026-12-24: the opening balance has a day
+
+[ADR-0092](0092-the-balance-you-type-is-what-the-account-holds-now.md) changes decisions 1 and 2. The
+typed amount is what the account holds on the day it is typed, so transactions dated before that day
+are left out of the sum. An edited balance now goes through `update`, which posts an adjustment.
+Balances are still derived on every read.

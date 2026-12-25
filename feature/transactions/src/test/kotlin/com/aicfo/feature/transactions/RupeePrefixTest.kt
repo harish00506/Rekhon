@@ -2,6 +2,7 @@ package com.aicfo.feature.transactions
 
 import androidx.compose.ui.text.AnnotatedString
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -27,7 +28,7 @@ class RupeePrefixTest {
 
     @Test
     fun `a typed amount is drawn behind the sign`() {
-        assertEquals("₹1250.5", prefix.filter(AnnotatedString("1250.5")).text.text)
+        assertEquals("₹1,250.5", prefix.filter(AnnotatedString("1250.5")).text.text)
     }
 
     @Test
@@ -56,5 +57,19 @@ class RupeePrefixTest {
         assertEquals("Rs 9", RupeePrefix("Rs ").filter(AnnotatedString("9")).text.text)
         assertEquals(3, mapping.originalToTransformed(0))
         assertEquals(1, mapping.transformedToOriginal(4))
+    }
+
+    /** Commas are drawn after the sign, and every cursor position still maps back to itself. */
+    @Test
+    fun `a long amount is grouped and the cursor still lands on the right digit`() {
+        val drawn = prefix.filter(AnnotatedString("125000.5"))
+
+        assertEquals("₹1,25,000.5", drawn.text.text)
+        (0.."125000.5".length).forEach { at ->
+            assertEquals(at, drawn.offsetMapping.transformedToOriginal(drawn.offsetMapping.originalToTransformed(at)))
+        }
+        (0..drawn.text.length).forEach { at ->
+            assertTrue(drawn.offsetMapping.transformedToOriginal(at) in 0.."125000.5".length)
+        }
     }
 }

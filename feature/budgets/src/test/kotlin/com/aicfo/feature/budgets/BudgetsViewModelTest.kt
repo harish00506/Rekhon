@@ -3,9 +3,15 @@ package com.aicfo.feature.budgets
 import app.cash.turbine.test
 import com.aicfo.core.common.AppError
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
+import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.domain.engines.budget.BudgetAlertBand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -36,6 +42,8 @@ import org.junit.Test
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BudgetsViewModelTest {
+    private val recentDeletes = RepositoryFactory.recentDeletes()
+
     /** Input: none. Output: pins `viewModelScope` so collectors and writes run inline. */
     @Before
     fun setUp() {
@@ -54,7 +62,7 @@ class BudgetsViewModelTest {
     fun `the list loads and stops loading`() =
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(name = "Groceries")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.uiState.test {
                 val loaded = awaitItem()
@@ -85,7 +93,7 @@ class BudgetsViewModelTest {
     fun `a read failure sets the error and stops loading`() =
         runTest {
             val repository = FailingBudgetRepository()
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.uiState.test {
                 val failed = awaitItem()
@@ -126,12 +134,12 @@ class BudgetsViewModelTest {
     fun `editing a budgeted category pre-fills the amount it already has`() =
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(name = "Groceries", budgeted = Money(1_000_000L))))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Groceries"))
 
             val editing = viewModel.uiState.value.editing
-            assertEquals("₹10,000.00", editing?.amountText)
+            assertEquals("10000", editing?.amountText)
             assertEquals("Groceries", editing?.categoryName)
         }
 
@@ -139,7 +147,7 @@ class BudgetsViewModelTest {
     fun `setting a budget on an unplanned category opens a blank field, not a zero`() =
         runTest {
             val row = budgetRow(id = null, name = "Cabs", budgeted = Money.ZERO, spent = Money(300_000L))
-            val viewModel = BudgetsViewModel(FakeBudgetRepository(listOf(row)))
+            val viewModel = BudgetsViewModel(FakeBudgetRepository(listOf(row)), recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Cabs"))
 
@@ -164,7 +172,7 @@ class BudgetsViewModelTest {
     fun `saving writes the typed amount and the rollover choice, then closes the sheet`() =
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(name = "Groceries")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Groceries"))
             viewModel.onEvent(BudgetsEvent.AmountChanged("12,500"))
@@ -183,7 +191,7 @@ class BudgetsViewModelTest {
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(name = "Groceries")))
             repository.nextError = AppError.Validation("amount")
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Groceries"))
             viewModel.onEvent(BudgetsEvent.AmountChanged("999"))
@@ -201,7 +209,7 @@ class BudgetsViewModelTest {
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(name = "Groceries")))
             repository.nextError = AppError.Validation("categoryId")
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Groceries"))
             viewModel.onEvent(BudgetsEvent.AmountChanged("999"))
@@ -216,7 +224,7 @@ class BudgetsViewModelTest {
     fun `cancelling closes the sheet and writes nothing`() =
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(name = "Groceries")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Groceries"))
             viewModel.onEvent(BudgetsEvent.AmountChanged("5000"))
@@ -229,7 +237,7 @@ class BudgetsViewModelTest {
     @Test
     fun `editing a category that is not on screen does nothing`() =
         runTest {
-            val viewModel = BudgetsViewModel(FakeBudgetRepository(listOf(budgetRow(name = "Groceries"))))
+            val viewModel = BudgetsViewModel(FakeBudgetRepository(listOf(budgetRow(name = "Groceries"))), recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Gone"))
 
@@ -246,7 +254,7 @@ class BudgetsViewModelTest {
                     initialBudgets = listOf(budgetRow(name = "Groceries")),
                     initialSuggestions = listOf(suggestionRow(name = "Shopping")),
                 )
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             // The whole of P-07 in one assertion: the offer is on screen and nothing was written.
             assertEquals(1, viewModel.uiState.value.suggestions.size)
@@ -259,7 +267,7 @@ class BudgetsViewModelTest {
         runTest {
             val repository =
                 FakeBudgetRepository(initialSuggestions = listOf(suggestionRow(name = "Shopping")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.AcceptSuggestion("category:Shopping"))
 
@@ -275,7 +283,7 @@ class BudgetsViewModelTest {
             val repository =
                 FakeBudgetRepository(initialSuggestions = listOf(suggestionRow(name = "Shopping")))
             repository.nextError = AppError.NotFound
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.AcceptSuggestion("category:Shopping"))
 
@@ -286,7 +294,7 @@ class BudgetsViewModelTest {
     fun `a failing suggestion stream leaves the budgets alone`() =
         runTest {
             val repository = SuggestionlessBudgetRepository(listOf(budgetRow(name = "Groceries")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             val state = viewModel.uiState.value
             // Suggestions are an offer. Reporting an error because the app could not think of one
@@ -296,16 +304,28 @@ class BudgetsViewModelTest {
             assertNull(state.errorCode)
         }
 
+    /**
+     * Collects what the screen offered to undo (ADR-0091).
+     * Result: a list that fills as deletes are announced. Input: the receiver — the running test.
+     * Output: the live list.
+     */
+    private fun TestScope.offeredUndos(): List<DeletedItem> =
+        mutableListOf<DeletedItem>().also { offered ->
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { recentDeletes.deleted.toList(offered) }
+        }
+
     // --- deleting ---------------------------------------------------------------------------------
 
     @Test
     fun `removing a budget deletes it with no confirmation step`() =
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(id = "budget:9")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
+            val offered = offeredUndos()
 
             viewModel.onEvent(BudgetsEvent.DeleteClicked("budget:9"))
 
+            assertEquals(listOf(DeletedItem(DeletedItemKind.BUDGET, "budget:9")), offered)
             // Nothing is destroyed: the spending stays and the row moves to the unplanned section.
             assertEquals(listOf("budget:9"), repository.deleted)
             assertNull(viewModel.uiState.value.errorCode)
@@ -316,10 +336,12 @@ class BudgetsViewModelTest {
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(id = "budget:9")))
             repository.nextError = AppError.NotFound
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
+            val offered = offeredUndos()
 
             viewModel.onEvent(BudgetsEvent.DeleteClicked("budget:9"))
 
+            assertTrue("nothing was deleted, so there is nothing to undo", offered.isEmpty())
             assertEquals(AppError.NotFound.code, viewModel.uiState.value.errorCode)
         }
 
@@ -328,7 +350,7 @@ class BudgetsViewModelTest {
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(id = "budget:9")))
             repository.nextError = AppError.NotFound
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
             viewModel.onEvent(BudgetsEvent.DeleteClicked("budget:9"))
 
             viewModel.onEvent(BudgetsEvent.DismissError)
@@ -347,7 +369,7 @@ class BudgetsViewModelTest {
                     initialAlerts = listOf(alertRow(name = "Groceries", band = BudgetAlertBand.WARN)),
                 )
 
-            val state = BudgetsViewModel(repository).uiState.value
+            val state = BudgetsViewModel(repository, recentDeletes).uiState.value
 
             assertEquals(BudgetAlertBand.WARN, state.bandByCategoryId["category:Groceries"])
             assertEquals(1, state.warnedAlerts.size)
@@ -370,7 +392,7 @@ class BudgetsViewModelTest {
                         ),
                 )
 
-            val state = BudgetsViewModel(repository).uiState.value
+            val state = BudgetsViewModel(repository, recentDeletes).uiState.value
 
             assertEquals(1, state.overspentAlerts.size)
             assertEquals(2, state.warnedAlerts.size)
@@ -380,7 +402,7 @@ class BudgetsViewModelTest {
     fun `spending crossing a band while the screen is open moves it`() =
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(name = "Groceries")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.uiState.test {
                 assertTrue(awaitItem().alerts.isEmpty())
@@ -398,7 +420,7 @@ class BudgetsViewModelTest {
             // The timing is the design: Android offers this prompt twice in an app's life, and a
             // request made before the user has a budget is a request with no visible reason.
             val repository = FakeBudgetRepository(listOf(budgetRow(id = null, name = "Groceries")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Groceries"))
             viewModel.onEvent(BudgetsEvent.AmountChanged("5000"))
 
@@ -411,7 +433,7 @@ class BudgetsViewModelTest {
     fun `accepting a suggestion asks too`() =
         runTest {
             val repository = FakeBudgetRepository(initialSuggestions = listOf(suggestionRow(name = "Shopping")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.AcceptSuggestion("category:Shopping"))
 
@@ -425,7 +447,7 @@ class BudgetsViewModelTest {
             // two prompts Android allows on a write that failed would waste it.
             val repository = FakeBudgetRepository(listOf(budgetRow(id = null, name = "Groceries")))
             repository.nextError = AppError.Storage("disk")
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
             viewModel.onEvent(BudgetsEvent.EditClicked("category:Groceries"))
             viewModel.onEvent(BudgetsEvent.AmountChanged("5000"))
 
@@ -440,7 +462,7 @@ class BudgetsViewModelTest {
             // The flag is one-shot. Left set, the effect behind it would re-fire on every subsequent
             // state change for the rest of the session.
             val repository = FakeBudgetRepository(initialSuggestions = listOf(suggestionRow(name = "Shopping")))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
             viewModel.onEvent(BudgetsEvent.AcceptSuggestion("category:Shopping"))
 
             viewModel.onEvent(BudgetsEvent.NotificationPermissionSettled)
@@ -454,7 +476,7 @@ class BudgetsViewModelTest {
             // The alerts derive from the same read the budget list uses, so a failure that matters
             // has already reached the banner. Two errors on screen for one broken read is worse than
             // one, and the band is the less important of the two things to lose.
-            val viewModel = BudgetsViewModel(FailingBudgetRepository())
+            val viewModel = BudgetsViewModel(FailingBudgetRepository(), recentDeletes)
 
             assertTrue(viewModel.uiState.value.alerts.isEmpty())
         }
@@ -466,7 +488,7 @@ class BudgetsViewModelTest {
         runTest {
             val repository = FakeBudgetRepository(initialReview = reviewRow(name = "Groceries"))
 
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             assertEquals("Groceries", viewModel.uiState.value.review?.categories?.single()?.categoryName)
         }
@@ -476,7 +498,7 @@ class BudgetsViewModelTest {
         runTest {
             // Same reasoning as the alert case above: a review is a look back, not the plan the user
             // came to read, so a broken read here must not blank the list.
-            val viewModel = BudgetsViewModel(FailingBudgetRepository())
+            val viewModel = BudgetsViewModel(FailingBudgetRepository(), recentDeletes)
 
             assertNull(viewModel.uiState.value.review)
         }
@@ -485,7 +507,7 @@ class BudgetsViewModelTest {
     fun `accepting a review proposal routes through the same write outcome as any other save`() =
         runTest {
             val repository = FakeBudgetRepository(initialReview = reviewRow(name = "Groceries"))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.AcceptReviewProposal("category:Groceries"))
 
@@ -500,7 +522,7 @@ class BudgetsViewModelTest {
         runTest {
             val repository = FakeBudgetRepository(initialReview = reviewRow(name = "Groceries"))
             repository.nextError = AppError.NotFound
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.AcceptReviewProposal("category:Groceries"))
 
@@ -512,7 +534,7 @@ class BudgetsViewModelTest {
     fun `dismissing the review clears it from state`() =
         runTest {
             val repository = FakeBudgetRepository(initialReview = reviewRow(name = "Groceries"))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.DismissReview)
 
@@ -525,7 +547,7 @@ class BudgetsViewModelTest {
         runTest {
             val repository = FakeBudgetRepository(initialReview = reviewRow(name = "Groceries"))
             repository.nextError = AppError.Storage("no database")
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.onEvent(BudgetsEvent.DismissReview)
 
@@ -539,7 +561,7 @@ class BudgetsViewModelTest {
     fun `a transaction landing elsewhere moves the figures on this screen`() =
         runTest {
             val repository = FakeBudgetRepository(listOf(budgetRow(name = "Groceries", spent = Money(400_000L))))
-            val viewModel = BudgetsViewModel(repository)
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
 
             viewModel.uiState.test {
                 assertEquals(Money(400_000L), awaitItem().planned.single().status.spent)

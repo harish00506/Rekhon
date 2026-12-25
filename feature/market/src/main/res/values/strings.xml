@@ -7,10 +7,10 @@
 -->
 <resources>
     <string name="market_title">Is today a good day to invest?</string>
-    <string name="market_intro">A score from prices this app has already saved, with how often the same verdict was followed by a higher price.</string>
     <string name="market_empty">Nothing to score yet. Add an investment with a price key, and a history builds up as prices are fetched.</string>
+    <string name="market_error">Your investments could not be read just now. Nothing was changed.</string>
 
-    <string name="market_verdict_strong">Today scores as a strong day to deploy.</string>
+    <string name="market_verdict_strong">The price scores very well today.</string>
     <string name="market_verdict_good">Today scores better than usual.</string>
     <string name="market_verdict_neutral">Today looks ordinary.</string>
     <string name="market_verdict_no_edge">Today shows no particular edge.</string>
@@ -41,11 +41,12 @@
     <string name="market_signal_streak">Days it has fallen in a row</string>
 
     <plurals name="market_tranches">
-        <item quantity="one">If you were going to invest, %d tranche would be the size to consider.</item>
-        <item quantity="other">If you were going to invest, %d tranches would be the size to consider.</item>
+        <item quantity="one">If you invest, do it in parts: %d part now, the rest later.</item>
+        <item quantity="other">If you invest, do it in parts: %d parts now, the rest later.</item>
     </plurals>
-    <string name="market_tranches_none">No deployment is suggested right now.</string>
-    <string name="market_gate_idle_cash">You have nothing spare to deploy.</string>
+    <string name="market_tranches_none">No amount is suggested right now.</string>
+    <string name="market_hold">Investing is not suggested for you right now.</string>
+    <string name="market_gate_idle_cash">You have nothing spare to invest.</string>
     <string name="market_gate_runway">Your emergency fund is not at its target yet.</string>
     <string name="market_gate_forecast">There is a tight day in your next 90.</string>
 

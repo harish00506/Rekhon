@@ -18,6 +18,7 @@ import com.aicfo.core.designsystem.component.CfoOverflowMenu
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoStatusPill
 import com.aicfo.core.designsystem.component.CfoTone
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.VehicleEntry
 import com.aicfo.domain.engines.vehicle.VehicleAlert
@@ -94,7 +95,7 @@ private fun VehicleHeader(
         title = vehicle.label,
         supporting = stringResource(labelFor(vehicle.vehicleClass)),
         leadingIcon = CfoIcons.Vehicle,
-        trailing = {
+        menu = {
             CfoOverflowMenu(
                 items = items,
                 contentDescription = stringResource(R.string.vehicles_more_actions, vehicle.label),
@@ -153,16 +154,18 @@ private fun VehiclePrediction(entry: VehicleEntry) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Text(
-        stringResource(
-            R.string.vehicles_evidence,
-            prediction.provenance.engineId,
-            prediction.provenance.engineVersion,
-            prediction.provenance.evidence.joinToString(", ") { it.ruleId },
-        ),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    CfoWorking {
+        Text(
+            stringResource(
+                R.string.vehicles_evidence,
+                prediction.provenance.engineId,
+                prediction.provenance.engineVersion,
+                prediction.provenance.evidence.joinToString(", ") { it.ruleId },
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /** Result: red for what is already late, amber for what is coming. Input: [alert]. */

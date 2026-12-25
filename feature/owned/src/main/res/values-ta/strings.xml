@@ -15,12 +15,12 @@
     <string name="owned_section_items">உங்கள் பொருட்கள்</string>
     <string name="owned_item_name">பெயர், எ.கா. Sony ஹெட்செட்</string>
     <string name="owned_item_bought">வாங்கிய நாள்</string>
-    <string name="owned_item_price">கொடுத்த விலை ₹ இல் (விருப்பம்)</string>
+    <string name="owned_item_price">கொடுத்த விலை (விருப்பம்)</string>
     <string name="owned_item_warranty">உத்தரவாதம் மாதங்களில் (விருப்பம்)</string>
     <string name="owned_item_life">எத்தனை ஆண்டுகள் உழைக்கும் என எதிர்பார்க்கிறீர்கள் (விருப்பம்)</string>
     <string name="owned_renewal_name">பெயர், எ.கா. example.in</string>
     <string name="owned_renewal_due">அடுத்த புதுப்பிப்பு நாள்</string>
-    <string name="owned_renewal_cost">ஆண்டு விலை ₹ இல் (விருப்பம்)</string>
+    <string name="owned_renewal_cost">ஆண்டு விலை (விருப்பம்)</string>
     <string name="owned_save">சேமி</string>
     <string name="owned_cancel">ரத்துசெய்</string>
     <string name="owned_edit">திருத்து</string>
@@ -52,9 +52,9 @@
     <string name="owned_care_service">சர்வீஸ்</string>
     <string name="owned_care_repair">பழுதுபார்ப்பு</string>
     <string name="owned_care_date">செய்த நாள்</string>
-    <string name="owned_care_cost">செலவு ₹ இல் (விருப்பம்)</string>
+    <string name="owned_care_cost">செலவு (விருப்பம்)</string>
     <string name="owned_care_note">குறிப்பு (விருப்பம்)</string>
-    <string name="owned_quote_cost">சொன்ன பழுதுபார்ப்பு விலை ₹ இல்</string>
+    <string name="owned_quote_cost">சொன்ன பழுதுபார்ப்பு விலை</string>
     <string name="owned_quote_ask">சரிபார்</string>
     <string name="owned_quote_working">சொன்ன விலையும் கடந்த 12 மாதப் பழுதுபார்ப்புகளும் கூட்டப்பட்டு, நீங்கள் கொடுத்த விலையின் ஒரு பங்குடன் ஒப்பிடப்படும்: எதிர்பார்த்த ஆயுளுக்குள் பாதி, அதன் பிறகு கால் பங்கு. நடப்பில் உள்ள உத்தரவாதம் முதலில் வரும்.</string>
     <string name="owned_verdict_warranty">இதற்கு இன்னும் உத்தரவாதம் உள்ளது. பணம் கொடுக்கும் முன் அதைப் பயன்படுத்துங்கள்.</string>

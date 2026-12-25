@@ -21,6 +21,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDate
 
 /**
  * The edit sheet's ViewModel (FR-TXN-005; ARC-004).
@@ -190,6 +191,52 @@ class EditTransactionViewModelTest {
 
         assertFalse(viewModel.uiState.value.planEditable)
         assertFalse(EditTransactionUiState().planEditable)
+    }
+
+    /** Opening shows the amount without a sign or commas, and the row's day. */
+    @Test
+    fun `opening fills the amount and the day`() {
+        val state = opened().uiState.value
+
+        assertEquals("199", state.amountText)
+        assertEquals("2026-11-25", state.bookedOn)
+    }
+
+    /** A corrected amount and day are sent; an untouched pair is not (see the rename test). */
+    @Test
+    fun `a corrected amount and day are sent`() {
+        val viewModel = opened()
+
+        viewModel.onEvent(EditTransactionEvent.AmountChanged("19.90"))
+        viewModel.onEvent(EditTransactionEvent.DateChanged("2026-11-24"))
+        viewModel.onEvent(EditTransactionEvent.Saved)
+
+        val sent = edits.applied.single()
+        assertEquals(Money(19_90L), sent.amount)
+        assertEquals(LocalDate.parse("2026-11-24"), sent.bookedOn)
+    }
+
+    /** An amount that is blank, zero or not a number cannot be saved. */
+    @Test
+    fun `an amount that is not above zero is not saved`() {
+        listOf("", "0", "abc", "-5", "1.234").forEach { typed ->
+            val viewModel = opened()
+            viewModel.onEvent(EditTransactionEvent.AmountChanged(typed))
+            assertFalse(typed, viewModel.uiState.value.canSave)
+            viewModel.onEvent(EditTransactionEvent.Saved)
+        }
+        assertEquals(emptyList<MerchantEdit>(), edits.applied)
+    }
+
+    /** A row recorded with no payee can be corrected and saved without one. */
+    @Test
+    fun `an unnamed row can be saved without a name`() {
+        val viewModel = EditTransactionViewModel(edits, transactions)
+        viewModel.onEvent(EditTransactionEvent.Opened(playstore().copy(merchant = null)))
+        viewModel.onEvent(EditTransactionEvent.AmountChanged("19"))
+        viewModel.onEvent(EditTransactionEvent.Saved)
+
+        assertEquals(listOf(MerchantEdit("txn:1", "", amount = Money(19_00L))), edits.applied)
     }
 
     /** Result: a ViewModel opened on the playstore row. Output: [EditTransactionViewModel]. */

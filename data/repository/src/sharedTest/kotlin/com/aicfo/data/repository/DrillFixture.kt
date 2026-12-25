@@ -748,6 +748,7 @@ object DrillFixture {
             name = "HDFC Savings",
             type = "bank",
             openingBalanceMinor = 5_000_00L,
+            balanceStatedOnIsoDate = "2026-01-01",
             currentBalanceMinor = 4_000_00L,
             currencyCode = "INR",
             institution = "HDFC Bank",

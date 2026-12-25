@@ -531,9 +531,11 @@ class GoalWaterfallRepositoryTest {
         type: AccountType,
         name: String,
         opening: Money,
-    ) = accounts.create(
-        AccountDraft(name = name, type = type, openingBalance = opening, currencyCode = "INR"),
-    ).expectOk()
+    ) = database.trackedSince(
+        accounts.create(
+            AccountDraft(name = name, type = type, openingBalance = opening, currencyCode = "INR"),
+        ).expectOk(),
+    )
 
     /** Result: a saved goal's id. Input: [name]; [target]; [on] — the ISO target date. */
     private suspend fun newGoal(

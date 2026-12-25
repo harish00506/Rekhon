@@ -530,6 +530,18 @@ class DashboardViewModelTest {
             assertEquals(listOf("i-crunch" to true, "i-budget" to false), insights.verdicts)
         }
 
+    @Test
+    fun `a card that could not be put away says so`() =
+        runTest {
+            val vm = viewModel()
+            insights.emit()
+            insights.failWith = AppError.Storage("disk")
+
+            vm.onEvent(DashboardEvent.InsightDismissed("i-budget"))
+
+            assertEquals(AppError.Storage("disk").code, vm.uiState.value.errorCode)
+        }
+
     // --- this month's cash flow (issue 5.1) ---------------------------------------------------
 
     /**

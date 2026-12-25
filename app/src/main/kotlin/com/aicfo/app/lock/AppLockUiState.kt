@@ -52,7 +52,8 @@ enum class LockStatus {
  *         [biometricAvailable] — whether the device has a usable class-3 sensor;
  *         [biometricEnabled] — whether the user turned it on; [isVerifying] — a check is in flight;
  *         [errorCode] — an `AppError.code` or one of [WRONG_PIN] / [BIOMETRIC_FAILED], never a
- *         message, so the wording stays in `strings.xml` (§21.6).
+ *         message, so the wording stays in `strings.xml` (§21.6); [isAllLocal] — no granted feature
+ *         reaches outside this phone, so the screen may say so.
  * Output: an immutable snapshot for the composable.
  */
 @Immutable
@@ -65,6 +66,7 @@ data class AppLockUiState(
     val biometricEnabled: Boolean = false,
     val isVerifying: Boolean = false,
     val errorCode: String? = null,
+    val isAllLocal: Boolean = false,
 ) {
     /** Whether SEC-002's lockout is currently in force, in which case entry is disabled. */
     val isLockedOut: Boolean get() = lockoutRemainingMillis != null

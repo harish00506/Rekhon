@@ -17,7 +17,7 @@
     <string name="vehicles_class_sedan">सेडान</string>
     <string name="vehicles_class_suv">एसयूवी</string>
     <string name="vehicles_class_electric">इलेक्ट्रिक</string>
-    <string name="vehicles_due_distance">अगली सर्विस करीब %1$s को, लगभग %2$s किमी पर — आप उतना चला ही रहे हैं।</string>
+    <string name="vehicles_due_distance">अगली सर्विस करीब %1$s को, लगभग %2$s किमी पर, आपके चलाने के हिसाब से।</string>
     <string name="vehicles_due_time">अगली सर्विस करीब %1$s को — ओडोमीटर से पहले कैलेंडर के हिसाब से आ रही है।</string>
     <string name="vehicles_due_odometer_unknown">अगली सर्विस करीब %1$s को।</string>
     <string name="vehicles_expect">%1$s से %2$s तक की उम्मीद रखें।</string>
@@ -37,7 +37,7 @@
     <string name="vehicles_odometer_km">अभी का ओडोमीटर (किमी)</string>
     <string name="vehicles_odometer_date">किस दिन पढ़ा</string>
     <string name="vehicles_odometer_action">रीडिंग सहेजें</string>
-    <string name="vehicles_service_cost">सर्विस का खर्च (₹)</string>
+    <string name="vehicles_service_cost">सर्विस का खर्च</string>
     <string name="vehicles_service_km">सर्विस के समय ओडोमीटर (किमी)</string>
     <string name="vehicles_service_date">सर्विस की तारीख</string>
     <string name="vehicles_service_action">सर्विस सहेजें</string>
@@ -50,7 +50,7 @@
     <string name="vehicles_renewal_insurance">बीमा</string>
     <string name="vehicles_renewal_puc">पीयूसी</string>
     <string name="vehicles_renewal_date">नवीनीकरण की तारीख</string>
-    <string name="vehicles_renewal_cost">कितना खर्च हुआ (₹, वैकल्पिक)</string>
+    <string name="vehicles_renewal_cost">कितना खर्च हुआ (वैकल्पिक)</string>
     <string name="vehicles_renewal_action">नवीनीकरण सहेजें</string>
     <string name="vehicles_history_title">इतिहास</string>
     <string name="vehicles_history_empty">अभी कुछ दर्ज नहीं है।</string>

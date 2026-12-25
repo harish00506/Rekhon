@@ -74,6 +74,20 @@ class OnboardingScreenshotTest {
         paparazzi.snapshot { Screen(OnboardingUiState(step = OnboardingStep.QUICK_SETUP), darkTheme = false) }
     }
 
+    /** Input: a balance with no name, at Finish. Output: the ₹, the commas, the day and the problem. */
+    @Test
+    fun account_light() {
+        val state =
+            OnboardingUiState(
+                step = OnboardingStep.ACCOUNT,
+                accountOpeningBalanceText = "4500000",
+                accountBalanceIsoDate = "2026-12-22",
+                todayIsoDate = "2026-12-25",
+                accountProblems = setOf(AccountStepProblem.NAME_MISSING),
+            )
+        paparazzi.snapshot { Screen(state, darkTheme = false) }
+    }
+
     /**
      * Input:  the quick-setup step at 200%.
      * Output: the exact case `OnboardingContent`'s own comment describes — "at a 200% font setting the

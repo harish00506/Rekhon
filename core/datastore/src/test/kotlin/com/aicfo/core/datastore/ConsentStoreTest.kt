@@ -41,6 +41,12 @@ import java.time.Duration
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ConsentStoreTest {
+    @Test
+    fun `reading SMS is the only feature that never reaches outside the phone`() {
+        // The lock screen's "Everything stays on this phone" rests on this (P-01).
+        assertEquals(listOf(ConsentFeature.SMS_PARSING), ConsentFeature.entries.filterNot { it.reachesOutside })
+    }
+
     @get:Rule
     val folder = TemporaryFolder()
 

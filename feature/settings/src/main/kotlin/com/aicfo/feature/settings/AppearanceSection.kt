@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -67,7 +68,6 @@ internal fun AppearanceSection(
     onEvent: (SettingsEvent) -> Unit,
 ) {
     CfoCard {
-        Text(text = stringResource(R.string.settings_appearance_title), style = MaterialTheme.typography.titleMedium)
         Text(
             text = stringResource(R.string.settings_appearance_body),
             style = MaterialTheme.typography.bodyMedium,
@@ -103,7 +103,12 @@ private fun AccentPicker(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+    // Wraps on a narrow phone: a Row squashed the last swatch instead (screen scan 2026-12-25). The
+    // rings already leave a gap, so a small space keeps all six on one line on most phones.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+    ) {
         AccentPalette.PRESETS.forEach { color ->
             Swatch(
                 color = color,

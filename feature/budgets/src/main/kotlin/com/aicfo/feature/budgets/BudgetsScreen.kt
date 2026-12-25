@@ -2,8 +2,6 @@ package com.aicfo.feature.budgets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -29,8 +27,6 @@ import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
-import com.aicfo.data.repository.CategoryBudget
-import com.aicfo.domain.engines.budget.BudgetAlertBand
 
 /**
  * The budgets screen (issue 4.4; FR-BUD-001/002/003, ARC-004).
@@ -180,6 +176,7 @@ private fun UnplannedSection(
                 CfoListRow(
                     title = row.category.name,
                     supporting = stringResource(R.string.budgets_unplanned_supporting),
+                    leadingIcon = row.category.icon(),
                     trailing = {
                         BudgetAmountText(
                             amount = row.status.spent,
@@ -195,119 +192,6 @@ private fun UnplannedSection(
         }
     }
 }
-
-/**
- * One planned category: FR-BUD-003's four figures and its actions.
- * Why:    the pace line is stated as a *comparison* rather than as a bare number, because "₹4,838"
- *         means nothing on its own — the user's question is whether they are ahead of it. The
- *         projection is shown only when the engine supplied one; below its elapsed-days floor the
- *         card says the month is too young to project rather than inventing a figure (P-03).
- * Result: a card. Input: [budget]; [band] — FR-BUD-004's crossed band, `null` when none; [onEvent].
- *         Output: the composition.
- * Changelog:
- *   2026-08-11 — Created for issue 4.4.
- *   2026-08-13 — Added the band chip for issue 4.5.
- *   2026-11-25 — Rekhon redesign: progress track above the chip.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun BudgetCard(
-    budget: CategoryBudget,
-    band: BudgetAlertBand?,
-    usedPct: Int,
-    onEvent: (BudgetsEvent) -> Unit,
-) {
-    CfoCard {
-        Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            CfoListRow(
-                title = budget.category.name,
-                supporting = budget.plannedSupporting(),
-                trailing = {
-                    BudgetAmountText(
-                        amount = budget.status.spent,
-                        contentDescription = stringResource(R.string.budgets_spent_description),
-                    )
-                },
-            )
-            BudgetProgress(budget = budget, band = band)
-            BudgetBandChip(band = band, usedPct = usedPct)
-            BudgetFigures(budget = budget)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-                verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
-            ) {
-                CfoSecondaryButton(
-                    text = stringResource(R.string.budgets_edit),
-                    onClick = { onEvent(BudgetsEvent.EditClicked(budget.category.id)) },
-                )
-                budget.id?.let { id ->
-                    CfoSecondaryButton(
-                        text = stringResource(R.string.budgets_delete),
-                        onClick = { onEvent(BudgetsEvent.DeleteClicked(id)) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * FR-BUD-003's figures, as sentences.
- * Why:    split out of [BudgetCard] for the 40-line limit. Written as full lines rather than a
- *         two-column table because a table of six numbers at 200% font is unreadable on a phone, and
- *         because each of these needs a word to mean anything.
- * Result: remaining, pace and projection. Input: [budget]. Output: the composition.
- * Changelog: 2026-08-11 — Created for issue 4.4.
- */
-@Composable
-private fun BudgetFigures(budget: CategoryBudget) {
-    val status = budget.status
-    Text(
-        text =
-            stringResource(
-                R.string.budgets_remaining,
-                maskedAmount(status.remaining),
-                maskedAmount(status.budgeted),
-            ),
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (status.isOverspent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-    )
-    Text(
-        text =
-            stringResource(
-                if (status.isAheadOfPace) R.string.budgets_pace_ahead else R.string.budgets_pace_within,
-                maskedAmount(status.safePaceToDate),
-            ),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    val projected = status.projectedEndOfMonth
-    Text(
-        text =
-            when {
-                // Withheld, not zero: below the engine's elapsed-days floor a run rate would say more
-                // about one coffee than about the month (RULE-BUD-PACE).
-                projected == null -> stringResource(R.string.budgets_projection_pending)
-                status.isProjectedToOverspend ->
-                    stringResource(R.string.budgets_projection_over, maskedAmount(projected))
-                else -> stringResource(R.string.budgets_projection_within, maskedAmount(projected))
-            },
-        style = MaterialTheme.typography.bodySmall,
-    )
-}
-
-/**
- * Result: the row's second line — what was planned, and what carried over if anything did.
- *         Rollover is named on the row rather than only in the sheet, because a budget that is
- *         larger than the number the user typed must say why on the face of it (P-02).
- *         Output: a [String].
- */
-@Composable
-private fun CategoryBudget.plannedSupporting(): String =
-    if (rolloverEnabled && status.carriedOver > Money.ZERO) {
-        stringResource(R.string.budgets_planned_with_rollover, maskedAmount(status.carriedOver))
-    } else {
-        stringResource(R.string.budgets_planned_supporting)
-    }
 
 /**
  * What a user with nothing planned and nothing to suggest sees.

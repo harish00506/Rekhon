@@ -41,6 +41,7 @@ class DebtOverviewScreenTest {
         composeRule.onNodeWithText("132 months").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Paying only the minimums costs ₹9,87,654.32 in interest before you are debt-free.")
             .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         composeRule.onNodeWithText("From AI-SIM v1.0, RULE-PAYOFF-ORDER").performScrollTo().assertIsDisplayed()
     }
 

@@ -4,7 +4,7 @@ import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.Ok
 import com.aicfo.core.database.CfoDatabase
-import com.aicfo.core.database.entity.AccountEntity
+import com.aicfo.core.database.dao.AccountWithBalance
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
@@ -142,22 +142,23 @@ internal class RoomOrderOfOperationsRepository(
             ) { balances, cards, loans ->
                 val cardRates = cards.associate { it.accountId to it.aprBps }
                 val loanRates = loans.associate { it.accountId to it.annualRateBps }
-                balances.mapNotNull { row -> debtOf(row.account, cardRates, loanRates) }
+                balances.mapNotNull { row -> debtOf(row, cardRates, loanRates) }
             }
         }
 
     /**
      * One account as a debt, or null when it is not one this engine can place.
      * Result: a card always; a loan only with a rate; nothing else.
-     * Input:  [account]; [cardRates] and [loanRates] — detail rows by account id.
+     * Input:  [row] — the account and its movement; [cardRates] and [loanRates] — detail rows by account id.
      * Output: [DebtPosition] or null.
      */
     private fun debtOf(
-        account: AccountEntity,
+        row: AccountWithBalance,
         cardRates: Map<String, Int?>,
         loanRates: Map<String, Int>,
     ): DebtPosition? {
-        val outstanding = (Money.ZERO - Money(account.currentBalanceMinor)).coerceAtLeast(Money.ZERO)
+        val account = row.account
+        val outstanding = (Money.ZERO - row.held()).coerceAtLeast(Money.ZERO)
         return when (AccountType.fromStored(account.type)) {
             AccountType.CREDIT_CARD ->
                 DebtPosition(account.id, account.name, DebtKind.CARD, outstanding, cardRates[account.id])

@@ -127,7 +127,7 @@ class EmergencyFundFlowTest {
     fun `an unsizeable fund explains itself rather than showing a zero target`() {
         setContent(FakeEmergencyFundRepository.plan(essentials = null))
 
-        compose.onNodeWithText("We cannot work out your cover yet").assertIsDisplayed()
+        compose.onNodeWithText("The app cannot work out your cover yet").assertIsDisplayed()
         compose.onNodeWithText("Not enough to go on yet").assertIsDisplayed()
         compose.onNodeWithText(
             "Record a few months of spending, or set your monthly needs during setup, and the app can " +

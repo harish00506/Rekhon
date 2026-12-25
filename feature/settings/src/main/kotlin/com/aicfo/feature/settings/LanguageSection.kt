@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +38,6 @@ internal fun LanguageSection(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(text = stringResource(R.string.settings_language_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 text = stringResource(R.string.settings_language_body),
                 style = MaterialTheme.typography.bodyMedium,
@@ -73,7 +73,7 @@ private fun LanguageRow(
             Modifier
                 .fillMaxWidth()
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-                .padding(vertical = CfoDimens.spaceXs),
+                .heightIn(min = CfoDimens.minTouchTarget),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)

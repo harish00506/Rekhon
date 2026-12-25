@@ -39,14 +39,28 @@ internal object OrderOfOperationsLabels {
             FooStage.LOW_RATE_DEBT -> R.string.foo_stage_low_rate_debt
         }
 
-    /** Result: what the stage asks of the user, as a short label. Input: [status]. Output: an id. */
+    /**
+     * What the stage asks of the user, as a short label.
+     * Why:    the tax step waits on a comparison the user can make now, so "Can't check yet" was
+     *         untrue of it; it names the thing to do.
+     * Result: the label. Input: [status]; [reason] — why the stage has that status. Output: an id.
+     * Changelog: 2026-09-17 — Created. 2026-12-25 — [reason], for the tax step.
+     */
     @StringRes
-    fun status(status: StageStatus): Int =
+    fun status(
+        status: StageStatus,
+        reason: StageReason,
+    ): Int =
         when (status) {
             StageStatus.ACTION -> R.string.foo_status_action
             StageStatus.SATISFIED -> R.string.foo_status_satisfied
             StageStatus.BLOCKED -> R.string.foo_status_blocked
-            StageStatus.SKIPPED -> R.string.foo_status_skipped
+            StageStatus.SKIPPED ->
+                if (reason == StageReason.NO_REGIME_COMPARATOR) {
+                    R.string.foo_status_compare_tax
+                } else {
+                    R.string.foo_status_skipped
+                }
             StageStatus.NOT_APPLICABLE -> R.string.foo_status_not_applicable
             StageStatus.CHOICE -> R.string.foo_status_choice
             StageStatus.DEFER_TO_SIMULATOR -> R.string.foo_status_defer

@@ -163,11 +163,13 @@ class ConsentsViewModel
          * Turns the ledger into rows, in the enum's order.
          * Why:    **every** feature appears, including the ones with no record: absence is never
          *         consent (issue 1.9), and a feature the user has never answered for is a "no" they
-         *         are entitled to see rather than a row that simply is not there.
-         * Result: one row per [ConsentFeature]. Input: the receiver. Output: `List<ConsentRow>`.
+         *         are entitled to see rather than a row that simply is not there. The one exception
+         *         is a feature this build cannot use yet, unless it is already granted.
+         * Result: one row per offered [ConsentFeature]. Input: the receiver. Output: `List<ConsentRow>`.
+         * Changelog: 2026-12-24 — A feature that does not work yet is not offered.
          */
         private fun Map<ConsentFeature, ConsentState>.toRows(): List<ConsentRow> =
-            ConsentFeature.entries.map { feature ->
+            ConsentFeature.entries.filter { it.isOffered || this[it]?.granted == true }.map { feature ->
                 val state = this[feature] ?: ConsentState.NOT_GRANTED
                 ConsentRow(
                     feature = feature,

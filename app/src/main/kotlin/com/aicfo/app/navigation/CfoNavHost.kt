@@ -22,7 +22,6 @@ import com.aicfo.feature.categories.CategoriesScreen
 import com.aicfo.feature.chat.ChatScreen
 import com.aicfo.feature.dashboard.DashboardActions
 import com.aicfo.feature.dashboard.DashboardScreen
-import com.aicfo.feature.dashboard.DataExportScreen
 import com.aicfo.feature.dashboard.OrderOfOperationsActions
 import com.aicfo.feature.dashboard.OrderOfOperationsScreen
 import com.aicfo.feature.dashboard.ReportsScreen
@@ -32,10 +31,6 @@ import com.aicfo.feature.goals.GoalsScreen
 import com.aicfo.feature.market.OpportunityScreen
 import com.aicfo.feature.onboarding.OnboardingScreen
 import com.aicfo.feature.owned.OwnedScreen
-import com.aicfo.feature.settings.ConsentsScreen
-import com.aicfo.feature.settings.EraseScreen
-import com.aicfo.feature.settings.SettingsActions
-import com.aicfo.feature.settings.SettingsScreen
 import com.aicfo.feature.tax.TaxScreen
 import com.aicfo.feature.transactions.AddTransactionScreen
 import com.aicfo.feature.transactions.ReceiptReviewScreen
@@ -181,6 +176,7 @@ private fun NavGraphBuilder.planningDestinations(navController: NavHostControlle
                     onOpenGoals = { navController.navigate(CfoRoute.Goals) },
                     onOpenEmergencyFund = { navController.navigate(CfoRoute.EmergencyFund) },
                     onOpenAccounts = { navController.navigate(CfoRoute.Accounts) },
+                    onOpenTax = { navController.navigate(CfoRoute.Tax) }.takeIf { TaxMode.IS_ENABLED },
                 ),
         )
     }
@@ -336,54 +332,6 @@ private fun NavGraphBuilder.onboardingDestination(navController: NavHostControll
 private fun NavGraphBuilder.adviceDestinations(navController: NavHostController) {
     composable<CfoRoute.Opportunity> {
         OpportunityScreen(onDone = { navController.popBackStack() })
-    }
-}
-
-/**
- * Settings and the two pages reached from it (issues 11.3, 11.4; ARC-001).
- *
- * Why:    settings, the consents dashboard and the erase page used to sit inside
- *         `accountsDestinations`, which was never where they belonged — they were there because
- *         settings was once one screen and the group had room. Issue 11.4 added the third and pushed
- *         that function past detekt's length limit, which is the honest moment to split by subject
- *         rather than trim a line.
- * What:   the three privacy-and-preferences destinations.
- * Result: a group whose name says what is in it.
- * Input:  [navController]; [onEraseComplete] — issue 11.4, see [CfoNavHost]. Output: none
- *         (registers destinations).
- * Changelog: 2026-10-01 — Created for issue 11.4.
- */
-private fun NavGraphBuilder.settingsDestinations(
-    navController: NavHostController,
-    onEraseComplete: () -> Unit,
-) {
-    composable<CfoRoute.Settings> {
-        // popBackStack for the reason every pushed screen here gives: settings went on top.
-        SettingsScreen(
-            onDone = { navController.popBackStack() },
-            actions =
-                SettingsActions(
-                    onNavigateToConsents = { navController.navigate(CfoRoute.Consents) },
-                    onNavigateToErase = { navController.navigate(CfoRoute.Erase) },
-                    onNavigateToDataExport = { navController.navigate(CfoRoute.DataExport) },
-                ),
-        )
-    }
-    composable<CfoRoute.DataExport> {
-        DataExportScreen(onDone = { navController.popBackStack() })
-    }
-    composable<CfoRoute.Consents> {
-        ConsentsScreen(onDone = { navController.popBackStack() })
-    }
-    composable<CfoRoute.Erase> {
-        // Issue 11.4: `onErased` ends the process rather than navigating. Every handle this process
-        // holds points at a database whose key no longer exists, so going back to a dashboard would
-        // be a sequence of crashes dressed up as navigation. The app starts clean next launch, which
-        // is exactly what the user asked for.
-        EraseScreen(
-            onDone = { navController.popBackStack() },
-            onErased = onEraseComplete,
-        )
     }
 }
 

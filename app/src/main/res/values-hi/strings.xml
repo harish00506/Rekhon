@@ -16,7 +16,7 @@
     <string name="lock_body">अपना हिसाब खोलने के लिए PIN डालें।</string>
     <string name="lock_unlock">खोलें</string>
     <string name="lock_use_biometric">उंगली या चेहरे से खोलें</string>
-    <string name="lock_biometric_prompt_title">AI Personal CFO अनलॉक करें</string>
+    <string name="lock_biometric_prompt_title">Rekhon अनलॉक करें</string>
     <string name="lock_biometric_prompt_subtitle">अपना हिसाब देखने के लिए पुष्टि करें कि यह आप ही हैं।</string>
     <string name="lock_biometric_prompt_negative">PIN इस्तेमाल करें</string>
     <string name="lock_error_wrong_pin">यह PIN सही नहीं है।</string>
@@ -86,6 +86,7 @@
     <string name="quick_more_actions">और विकल्प</string>
     <string name="quick_actions_title">आप क्या करना चाहेंगे?</string>
     <string name="quick_scan_receipt">रसीद स्कैन करें</string>
+    <string name="quick_bank_messages">बैंक संदेशों से जोड़ें</string>
     <string name="quick_new_account">नया खाता</string>
     <string name="quick_set_goal">लक्ष्य तय करें</string>
     <string name="quick_ask_assistant">Rekhon सहायक से पूछें</string>
@@ -94,4 +95,14 @@
     <string name="undo_action">वापस लें</string>
     <string name="undo_done">हटा दिया गया। और कुछ नहीं बदला।</string>
     <string name="undo_failed">वापस नहीं हो सका — शायद पहले ही हट चुका है। लेन-देन देखें।</string>
+    <string name="undo_deleted_account">खाता हटाया गया</string>
+    <string name="undo_deleted_goal">लक्ष्य हटाया गया</string>
+    <string name="undo_deleted_holding">निवेश हटाया गया</string>
+    <string name="undo_deleted_budget">बजट हटाया गया</string>
+    <string name="undo_restored">पहले जैसा वापस रख दिया गया।</string>
+    <string name="undo_restore_failed">वापस नहीं रखा जा सका।</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="undo_dismissed_sms">अलर्ट हटाया गया</string>
+    <string name="undo_dismissed_recurring">बार-बार नहीं होता, दर्ज किया</string>
 </resources>

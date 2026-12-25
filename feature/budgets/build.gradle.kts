@@ -35,6 +35,8 @@ tasks.withType<Test>()
         exclude("**/PlanLinksTest.class")
         // 2026-12-04: the empty state's Record a spend button (Robolectric Compose).
         exclude("**/BudgetsEmptyStateTest.class")
+        // Same host activity (2026-12-25).
+        exclude("**/BudgetCardTest.class")
     }
 
 dependencies {

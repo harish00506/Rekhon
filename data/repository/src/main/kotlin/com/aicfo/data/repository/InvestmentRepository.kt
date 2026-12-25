@@ -1,5 +1,6 @@
 package com.aicfo.data.repository
 
+import androidx.room.withTransaction
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
@@ -391,8 +392,12 @@ internal class RoomInvestmentRepository(
     override suspend fun deleteHolding(id: String): Result<Unit, AppError> =
         withContext(dispatchers.io) {
             val now = clock.nowUtcMillis()
-            database.investmentLotDao().softDeleteForHolding(id, now)
-            database.investmentHoldingDao().softDelete(id, now)
+            // One transaction and one stamp (DB-004): Undo finds the lots by the stamp they share with
+            // their holding, so the two must never be written apart (ADR-0091).
+            database.withTransaction {
+                database.investmentLotDao().softDeleteForHolding(id, now)
+                database.investmentHoldingDao().softDelete(id, now)
+            }
             Ok(Unit)
         }
 

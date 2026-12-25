@@ -6,9 +6,9 @@
 -->
 <resources>
     <string name="market_title">இன்று முதலீடு செய்ய நல்ல நாளா?</string>
-    <string name="market_intro">இந்த ஆப் ஏற்கெனவே சேமித்த விலைகளிலிருந்து ஒரு மதிப்பெண், இதே தீர்ப்புக்குப் பிறகு எத்தனை முறை விலை உயர்ந்தது என்பதோடு.</string>
     <string name="market_empty">இன்னும் மதிப்பெண் தர எதுவும் இல்லை. விலைக் குறியீடு உள்ள முதலீட்டைச் சேர்த்தால், விலைகள் வரவர வரலாறு உருவாகும்.</string>
-    <string name="market_verdict_strong">இன்று முதலீட்டுக்கு வலுவான நாளாகத் தெரிகிறது.</string>
+    <string name="market_error">உங்கள் முதலீடுகளை இப்போது படிக்க முடியவில்லை. எதுவும் மாறவில்லை.</string>
+    <string name="market_verdict_strong">இன்றைய விலை மிக நல்ல மதிப்பெண் பெறுகிறது.</string>
     <string name="market_verdict_good">இன்று வழக்கத்தைவிட சிறப்பாக உள்ளது.</string>
     <string name="market_verdict_neutral">இன்று சாதாரண நாளாகவே உள்ளது.</string>
     <string name="market_verdict_no_edge">இன்று தனிச் சிறப்பு எதுவும் தெரியவில்லை.</string>
@@ -39,6 +39,7 @@
         <item quantity="other">முதலீடு செய்வதெனில், %d தவணைகள் அளவு பரிசீலிக்கத்தக்கது.</item>
     </plurals>
     <string name="market_tranches_none">இப்போது எதையும் முதலீடு செய்யப் பரிந்துரைக்கப்படவில்லை.</string>
+    <string name="market_hold">உங்களுக்கு இப்போது முதலீடு பரிந்துரைக்கப்படவில்லை.</string>
     <string name="market_gate_idle_cash">முதலீடு செய்ய உங்களிடம் மிச்சம் எதுவும் இல்லை.</string>
     <string name="market_gate_runway">உங்கள் அவசரகால நிதி இன்னும் இலக்கை எட்டவில்லை.</string>
     <string name="market_gate_forecast">அடுத்த 90 நாட்களில் ஒரு நெருக்கடியான நாள் உள்ளது.</string>

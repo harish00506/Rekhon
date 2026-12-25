@@ -25,7 +25,6 @@
 
     <!-- Consents. P-01: explicit, revocable, per feature. -->
     <string name="settings_consents_title">What the app may use</string>
-    <string name="settings_consents_body">All off until you turn them on. Nothing about your money leaves this device unless one is on.</string>
     <string name="consent_sms_parsing">Read bank messages on this device</string>
     <string name="consent_market_data">Fetch gold, crypto and fund prices</string>
     <string name="consent_cloud_llm">Ask Sarvam, a cloud assistant</string>
@@ -113,9 +112,10 @@
       ledger has recorded since issue 1.9 and nothing showed until this screen.
     -->
     <string name="consents_title">What this app may use</string>
-    <string name="consents_intro">Each of these is off until you turn it on, and you can take any of them back here. A withdrawal takes effect at once — the feature stops the moment you tap it, not at the next restart.</string>
+    <string name="consents_intro">Each of these is off until you turn it on, and you can take any of them back here. A withdrawal takes effect at once.</string>
     <string name="consents_nothing_leaves">Nothing about your money leaves this device unless one of these is on.</string>
     <string name="consents_in_use_since">In use since %1$s</string>
+    <string name="consents_if_withdrawn">If you withdraw: %1$s</string>
     <string name="consents_never_given">Never given</string>
     <string name="consents_withdrawn_on">Withdrawn on %1$s (you gave it on %2$s)</string>
     <string name="consents_withdraw">Withdraw</string>
@@ -123,7 +123,6 @@
     <string name="consents_error">That did not save, so nothing has changed. The consent is still as it was.</string>
     <string name="consents_dismiss">Dismiss</string>
     <string name="consents_done">Done</string>
-    <string name="consents_open">Manage what the app may use</string>
 
     <string name="consent_sms_parsing_purpose">Reads transaction alerts from banks and UPI apps to fill in your spending. It happens on this phone; no message is sent anywhere.</string>
     <string name="consent_sms_parsing_withdrawn">No message is read again, and everything already read from your messages is deleted.</string>
@@ -137,7 +136,6 @@
     <string name="consent_account_aggregator_withdrawn">The app stops asking your bank for anything. Statements already fetched stay on this device until you delete them.</string>
 
     <!-- Issue 11.4: erase everything. §34's right to erasure, behind two deliberate gates. -->
-    <string name="erase_open">Erase everything</string>
     <string name="erase_title">Erase everything</string>
     <string name="erase_what_goes">This deletes every account, transaction, budget, goal, loan, receipt and conversation on this phone, along with your PIN and your settings.</string>
     <string name="erase_irreversible">This cannot be undone. The key your data is locked with is destroyed, so no one — not you, not us, not anyone holding this phone — can read what is left.</string>
@@ -173,9 +171,10 @@
     <string name="settings_accent_current">In use: %1$s</string>
     <string name="settings_accent_sample_glyph">Aa</string>
     <string name="settings_data_export">Export or import your data</string>
+    <string name="settings_categories">Categories</string>
     <string name="settings_accent_custom">Custom colour…</string>
     <string name="settings_hide_amounts_title">Hide amounts</string>
-    <string name="settings_hide_amounts_body">Show ₹•••• instead of every figure, for when someone can see your screen. The eye button at the top does the same.</string>
+    <string name="settings_hide_amounts_body">Show ₹•••• instead of every figure</string>
 
     <!-- ADR-0088: the Sarvam key on the cloud-assistant consent card, and CHT-005's call count. -->
     <string name="cloud_key_label">Sarvam API key</string>
@@ -191,9 +190,24 @@
     <string name="cloud_key_accepted">Sarvam accepted this key.</string>
     <string name="cloud_key_no_credit">Sarvam knows this key, but the account has no credit left. Answers are worded on this phone until you add some.</string>
     <string name="cloud_key_unreachable">Sarvam could not be reached, so this key has not been checked.</string>
-    <string name="settings_cloud_key_missing">Sarvam is on, but no key is saved, so it is never asked. Add your key in the screen below.</string>
+    <string name="settings_cloud_key_missing">Sarvam is on but needs your key</string>
     <plurals name="cloud_key_calls">
         <item quantity="one">Sent to Sarvam %d time</item>
         <item quantity="other">Sent to Sarvam %d times</item>
     </plurals>
+
+    <!-- The settings list (2026-12-25): group titles and what each row says is set now. -->
+    <string name="settings_backup_page_title">Backup and restore</string>
+    <string name="settings_group_privacy">Privacy and security</string>
+    <string name="settings_group_money">Your money</string>
+    <string name="settings_group_display">Display</string>
+    <string name="settings_group_data">Your data</string>
+    <string name="settings_value_off">Off</string>
+    <string name="settings_lock_value_pin">On, with a PIN</string>
+    <string name="settings_lock_value_fingerprint">On, with fingerprint or PIN</string>
+    <string name="settings_consents_none_on">All off</string>
+    <string name="settings_consents_some_on">%1$d of %2$d on</string>
+    <string name="settings_money_value_set">Set</string>
+    <string name="settings_money_value_unset">Not set yet</string>
+    <string name="settings_backup_value">Locked with your passphrase</string>
 </resources>

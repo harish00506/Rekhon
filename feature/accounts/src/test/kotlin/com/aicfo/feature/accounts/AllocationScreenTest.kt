@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.AssetClass
 import com.aicfo.core.model.EngineProvenance
@@ -85,7 +86,8 @@ class AllocationScreenTest {
 
         composeRule.onNodeWithText("Gold is 25% of your portfolio", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("above the 10%", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Rule RULE-GOLD-CAP v1.0").assertIsDisplayed()
+        composeRule.onNodeWithText("How is this worked out?").performScrollTo().performClick()
+        composeRule.onNodeWithText("Rule RULE-GOLD-CAP v1.0").performScrollTo().assertIsDisplayed()
     }
 
     /**
@@ -100,7 +102,7 @@ class AllocationScreenTest {
     fun `a clean portfolio is told it is clean`() {
         render(allocation(slices = listOf(slice(AssetClass.EQUITY, 1_000_000, 10_000))))
 
-        composeRule.onNodeWithText("Nothing is over the limits we check.").assertIsDisplayed()
+        composeRule.onNodeWithText("Nothing is over the limits the app checks.").assertIsDisplayed()
     }
 
     /** Input: a split missing two of five holdings. Output: asserts the coverage line is drawn (P-02). */

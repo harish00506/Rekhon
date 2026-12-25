@@ -66,6 +66,108 @@ class SettingsScreenshotTest {
         paparazzi.snapshot { Screen(SettingsUiState(isLoading = false), darkTheme = false) }
     }
 
+    /** Input: a tall screen. Output: every group in one picture, including the ones below the fold. */
+    @Test
+    fun wholeList_light() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = TALL_SCREEN))
+        paparazzi.snapshot { Screen(configured(), darkTheme = false) }
+    }
+
+    @Test
+    fun appLock_light() {
+        paparazzi.snapshot { Page(SettingsPage.APP_LOCK, darkTheme = false) }
+    }
+
+    @Test
+    fun appLock_dark() {
+        paparazzi.snapshot { Page(SettingsPage.APP_LOCK, darkTheme = true) }
+    }
+
+    @Test
+    fun appLock_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Page(SettingsPage.APP_LOCK, darkTheme = false) }
+    }
+
+    @Test
+    fun monthlyMoney_light() {
+        paparazzi.snapshot { Page(SettingsPage.MONTHLY_MONEY, darkTheme = false) }
+    }
+
+    @Test
+    fun monthlyMoney_dark() {
+        paparazzi.snapshot { Page(SettingsPage.MONTHLY_MONEY, darkTheme = true) }
+    }
+
+    @Test
+    fun monthlyMoney_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Page(SettingsPage.MONTHLY_MONEY, darkTheme = false) }
+    }
+
+    @Test
+    fun appearance_light() {
+        paparazzi.snapshot { Page(SettingsPage.APPEARANCE, darkTheme = false) }
+    }
+
+    @Test
+    fun appearance_dark() {
+        paparazzi.snapshot { Page(SettingsPage.APPEARANCE, darkTheme = true) }
+    }
+
+    @Test
+    fun appearance_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Page(SettingsPage.APPEARANCE, darkTheme = false) }
+    }
+
+    @Test
+    fun language_light() {
+        paparazzi.snapshot { Page(SettingsPage.LANGUAGE, darkTheme = false) }
+    }
+
+    @Test
+    fun language_dark() {
+        paparazzi.snapshot { Page(SettingsPage.LANGUAGE, darkTheme = true) }
+    }
+
+    @Test
+    fun language_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Page(SettingsPage.LANGUAGE, darkTheme = false) }
+    }
+
+    @Test
+    fun backup_light() {
+        paparazzi.snapshot { Page(SettingsPage.BACKUP, darkTheme = false) }
+    }
+
+    @Test
+    fun backup_dark() {
+        paparazzi.snapshot { Page(SettingsPage.BACKUP, darkTheme = true) }
+    }
+
+    @Test
+    fun backup_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Page(SettingsPage.BACKUP, darkTheme = false) }
+    }
+
+    /**
+     * One setting's own page.
+     * Result: the page, configured. Input: [page]; [darkTheme]. Output: none.
+     * Changelog: 2026-12-25 — Replaced the pictures of the old single page.
+     */
+    @Composable
+    private fun Page(
+        page: SettingsPage,
+        darkTheme: Boolean,
+    ) {
+        CfoTheme(darkTheme = darkTheme) {
+            Surface { SettingsPageContent(page = page, uiState = configured(), onEvent = {}, onDone = {}) }
+        }
+    }
+
     /**
      * A profile with its money plan entered and cloud backup consented.
      * Result: the state. Input: none. Output: [SettingsUiState].
@@ -107,5 +209,8 @@ class SettingsScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** Tall enough for the whole list, in pixels. */
+        const val TALL_SCREEN = 3_300
     }
 }

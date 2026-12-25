@@ -6,10 +6,9 @@
 -->
 <resources>
     <string name="advisor_title">क्या मैं यह ले सकता हूँ?</string>
-    <string name="advisor_intro">सलाहकार को बताएँ कि आप क्या खरीदने की सोच रहे हैं। यह सात बातें जाँचता है और अपना हिसाब दिखाता है।</string>
     <string name="advisor_item_label">यह क्या है?</string>
-    <string name="advisor_price_label">कीमत (₹)</string>
-    <string name="advisor_emi_label">मासिक किस्त (₹)</string>
+    <string name="advisor_price_label">कीमत</string>
+    <string name="advisor_emi_label">मासिक किस्त</string>
     <string name="advisor_method_label">भुगतान कैसे करेंगे?</string>
     <string name="advisor_method_cash">नकद</string>
     <string name="advisor_method_card">कार्ड</string>
@@ -23,9 +22,22 @@
     <string name="advisor_verdict_comfortable">आराम से</string>
     <string name="advisor_verdict_stretch">थोड़ा खिंचाव</string>
     <string name="advisor_verdict_not_now">अभी नहीं</string>
-    <string name="advisor_verdict_comfortable_summary">इस पर किसी को कोई आपत्ति नहीं।</string>
-    <string name="advisor_verdict_stretch_summary">यह आप कर सकते हैं, पर नीचे दी बात माननी होगी।</string>
-    <string name="advisor_verdict_not_now_summary">यह नीचे दी किसी बात को तोड़ता है। फिर भी फ़ैसला आपका है।</string>
+    <string name="advisor_reason_all_passed">सभी जाँचें ठीक रहीं।</string>
+    <string name="advisor_reason_money_fail">इसकी कीमत आपके पास मौजूद पैसे से ज़्यादा है।</string>
+    <string name="advisor_reason_money_warn">इससे आपका आपातकालीन कोष घटेगा।</string>
+    <string name="advisor_reason_emi_fail">किस्त आपके महीने की बचत से ज़्यादा है।</string>
+    <string name="advisor_reason_emi_warn">किस्त इस महीने सुरक्षित खर्च से ज़्यादा है।</string>
+    <string name="advisor_reason_cash_fail">अगले 90 दिनों में आपका बैलेंस शून्य से नीचे चला जाएगा।</string>
+    <string name="advisor_reason_cash_warn">अगले 90 दिनों में आपका बैलेंस कम रह जाता है।</string>
+    <string name="advisor_reason_obligations">EMI और किराया आपकी आय का %1$d%% ले लेंगे।</string>
+    <plurals name="advisor_reason_goals">
+        <item quantity="one">इससे आपके लक्ष्य %1$d दिन पीछे हो जाएँगे।</item>
+        <item quantity="other">इससे आपके लक्ष्य %1$d दिन पीछे हो जाएँगे।</item>
+    </plurals>
+    <string name="advisor_reason_budget">यह इस महीने के बजट में बची रकम से ज़्यादा है।</string>
+    <string name="advisor_reason_timing">किसी और महीने में यह सस्ता मिलता है।</string>
+    <string name="advisor_reason_invest">निवेश करने पर यह पैसा बढ़ सकता है।</string>
+    <string name="advisor_your_call">फिर भी फ़ैसला आपका है।</string>
     <string name="advisor_verdict_for">%1$s, %2$s</string>
     <string name="advisor_gates_label">क्या-क्या जाँचा गया</string>
     <string name="advisor_gate_affordability">उपलब्ध पैसा</string>
@@ -72,7 +84,7 @@
     <string name="advisor_impact_money">पैसा: %1$s → %2$s</string>
     <string name="advisor_impact_runway">टिकाव: %1$s → %2$s महीने</string>
     <string name="advisor_alternatives_label">जवाब किससे बदलेगा</string>
-    <string name="advisor_alternative_price">%1$s पर किसी को कोई आपत्ति नहीं होती।</string>
+    <string name="advisor_alternative_price">%1$s पर यह आराम से हो जाता।</string>
     <string name="advisor_alternative_date">%1$s से आप इसे अपने आपातकालीन कोष को छुए बिना ले सकते हैं।</string>
     <string name="advisor_alternative_cooloff">आपकी आमदनी के हिसाब से यह बड़ी बात है। एक रात सोच लें — सलाहकार कल भी यही कहेगा।</string>
     <string name="advisor_alternative_none">सिर्फ़ इंतज़ार करने से यह जवाब नहीं बदलेगा।</string>
@@ -83,7 +95,7 @@
     <string name="buylist_label">आपकी खरीद सूची</string>
     <string name="buylist_intro">अभी खरीदने के बजाय इच्छा यहाँ रख दें। ऐप कुछ सवाल पूछता है और आपके जवाब रख लेता है।</string>
     <string name="buylist_name_label">आपको क्या चाहिए?</string>
-    <string name="buylist_price_label">लगभग कितने का? (₹)</string>
+    <string name="buylist_price_label">लगभग कितने का?</string>
     <string name="buylist_add">सूची में जोड़ें</string>
     <string name="buylist_empty">सूची में अभी कुछ नहीं।</string>
     <string name="buylist_row">%1$s, %2$s</string>
@@ -139,7 +151,7 @@
     <string name="sim_intro">दो सवाल, जिनके जवाब पक्के हैं: बचा हुआ पैसा कर्ज़ में लगाएँ या निवेश करें, और पहले कौन सा कर्ज़ चुकाएँ।</string>
     <string name="sim_prepay_label">कर्ज़ चुकाएँ, या निवेश करें?</string>
     <string name="sim_prepay_none">कोई कर्ज़ दर्ज नहीं है, इसलिए पहले चुकाने को कुछ नहीं।</string>
-    <string name="sim_lump_label">बचा हुआ पैसा (₹)</string>
+    <string name="sim_lump_label">बचा हुआ पैसा</string>
     <string name="sim_return_label">आप कितनी वापसी की उम्मीद रखते हैं (%)</string>
     <string name="sim_tax_label">उस वापसी पर टैक्स (%)</string>
     <string name="sim_prepay_run">दोनों की तुलना करें</string>
@@ -158,7 +170,7 @@
     <string name="sim_breakeven">जवाब करीब %1$d%% सालाना वापसी पर पलट जाता है।</string>
     <string name="sim_payoff_label">पहले कौन सा कर्ज़?</string>
     <string name="sim_payoff_none">कुछ बकाया नहीं है, इसलिए योजना बनाने को कुछ नहीं।</string>
-    <string name="sim_extra_label">हर महीने बचा हुआ (₹)</string>
+    <string name="sim_extra_label">हर महीने बचा हुआ</string>
     <string name="sim_payoff_run">दोनों तरीकों की तुलना करें</string>
     <string name="sim_avalanche">सबसे महंगा पहले: %1$s में कर्ज़-मुक्त, %2$s ब्याज।</string>
     <string name="sim_snowball">सबसे छोटा पहले: %1$s में कर्ज़-मुक्त, %2$s ब्याज।</string>
@@ -168,12 +180,13 @@
     <string name="sim_evidence">%1$s v%2$s से, %3$s</string>
     <string name="sim_simulating">हिसाब लगाया जा रहा है…</string>
     <string name="sim_nothing_moved">कुछ भी चुकाया या भेजा नहीं गया — यह सिर्फ़ गणित है।</string>
+    <string name="sim_debts_error">अभी आपके कर्ज़ पढ़े नहीं जा सके। कुछ नहीं बदला।</string>
+    <string name="sim_error">अभी इसका हिसाब नहीं हो सका। कुछ नहीं बदला। कृपया फिर कोशिश करें।</string>
     <string name="advisor_error">आपका डेटा पढ़ने में कुछ गड़बड़ हो गई। कुछ नहीं बदला।</string>
     <string name="advisor_error_dismiss">बंद करें</string>
     <string name="advisor_back">वापस</string>
     <!-- कर्ज़ का सार (gap report 2026-11-28 §3.1) -->
     <string name="debt_title">आपके कर्ज़</string>
-    <string name="debt_intro">लोन और कार्ड पर आपका पूरा बकाया, और सिर्फ़ न्यूनतम भुगतान करने की कीमत।</string>
     <string name="debt_loading">जोड़ रहे हैं…</string>
     <string name="debt_error">अभी आपके कर्ज़ पढ़े नहीं जा सके। दिखाई गई जानकारी पुरानी हो सकती है।</string>
     <string name="debt_none">दर्ज किसी भी लोन या कार्ड पर कुछ बकाया नहीं है।</string>
@@ -191,4 +204,10 @@
     <string name="debt_row_supporting">%1$s%% सालाना, न्यूनतम %2$s</string>
     <string name="debt_missing_note">कार्ड तभी दिखता है जब उसकी दर, स्टेटमेंट बैलेंस और न्यूनतम देय दर्ज हों।</string>
     <string name="debt_plan_action">जल्दी चुकाने की योजना</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <plurals name="advisor_gates_passed">
+        <item quantity="one">%1$d जाँच ठीक रही</item>
+        <item quantity="other">%1$d जाँचें ठीक रहीं</item>
+    </plurals>
 </resources>

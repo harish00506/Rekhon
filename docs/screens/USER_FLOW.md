@@ -41,8 +41,8 @@ There are four ways into the app, and they do not all land in the same place.
 |-------------|-------------|-----|
 | Tap the launcher icon, first ever time | Onboarding | No profile exists yet, so the app opens on the three questions that make one. |
 | Tap the launcher icon, any later time | Dashboard | The profile exists; the dashboard is the start destination. |
-| Tap the home-screen widget | Dashboard | The widget opens the app's normal launch intent — it is a shortcut to the app, not to a screen. |
-| Tap a notification (budget, card due, insight) | Dashboard | Same: the notification opens the app rather than the screen it is about. See *What this map gets wrong*. |
+| Tap the home-screen widget | Dashboard | The dashboard explains the widget's safe-to-spend figure. |
+| Tap a notification | Budgets, Accounts, Goals, Things you own, or Dashboard | The screen the notification is about. |
 
 **Before any of those, if an app lock is set, the lock screen comes first.** It is not a
 destination you can navigate to — it is a gate drawn over whatever is behind it. Unlock, and you
@@ -84,6 +84,7 @@ two cannot disagree.
 | Accounts | **See allocation** | Allocation |
 | Goals | **What is behind this figure**, on a goal | Goal detail |
 | Settings | **Manage what the app may use** | Consents |
+| Settings | **Categories** | Categories |
 | Settings | **Erase everything** | Erase everything |
 | Order of operations | **Open your goals** | Goals |
 | Order of operations | **Open your emergency fund** | Emergency fund |
@@ -203,8 +204,8 @@ the ledger you check when a figure elsewhere surprises you.
 
 **You arrive from** the dashboard's **View transactions**.
 
-**You can leave to** the category editor, via **Categories** at the top. That is the only way into
-it — see *What this map gets wrong*.
+**You can leave to** the category editor, via **Categories** at the top. Settings and Reports lead
+there too.
 
 **Back** returns to the dashboard.
 
@@ -216,8 +217,8 @@ it — see *What this map gets wrong*.
 transaction — the shop, the date, the total, the tax, and a warning if it looks like one you
 already recorded.
 
-**You arrive from** **Scan a receipt** on the add-transaction screen. The screen opens the camera
-or picker itself, so there is no other way in.
+**You arrive from** **Scan a receipt** on the add-transaction screen or in the quick-actions sheet
+(hold the **+**). The screen opens the camera or picker itself.
 
 **You can leave to** nowhere new. Confirm or discard, and you are back.
 
@@ -231,7 +232,8 @@ dashboard. Changing your mind about a scan should not throw away what you had ty
 **What it is for.** The payments the app read out of your bank's SMS alerts, offered as drafts for
 you to accept or reject. Nothing here is recorded until you say so.
 
-**You arrive from** **From your bank messages** on the add-transaction screen.
+**You arrive from** **From bank SMS** on the add-transaction screen, or **Add from bank messages**
+in the quick-actions sheet (hold the **+**).
 
 **You can leave to** nowhere new. Accept the drafts you recognise and go back.
 
@@ -246,12 +248,12 @@ showing a stale set of drafts.
 **What it is for.** Renaming, adding and retiring the categories your spending is sorted into. It
 decides what every budget and every chart elsewhere is counting.
 
-**You arrive from** **Categories** on the transaction list. **Not from Settings** — which is where
-most people will look first, and a known gap.
+**You arrive from** **Categories** on the transaction list, **Manage categories** in Reports, or
+**Categories** in Settings.
 
 **You can leave to** nowhere new.
 
-**Back** returns to the transaction list.
+**Back** returns to where you came from.
 
 ## 10 · Accounts
 
@@ -265,7 +267,8 @@ balance worked out from your transactions rather than from what you typed when y
 on the order-of-operations screen.
 
 **You can leave to** four places. **Add account** and **Edit account** both open the account
-editor. **Holdings** appears only on an investment account's row. **See allocation** appears only
+editor, as do **Add this card's limit and dates** and **Add this loan's amount, rate and tenure**.
+**Correct balance** opens a panel under the account instead. **Holdings** appears only on an investment account's row. **See allocation** appears only
 once you hold something investable — offering it otherwise would be a button whose screen can only
 shrug.
 
@@ -275,7 +278,7 @@ shrug.
 
 ![Entering a loan's terms](../../feature/accounts/src/test/snapshots/images/com.aicfo.feature.accounts_AccountEditorScreenshotTest_loanTerms_light.png)
 
-**What it is for.** Creating one account, or changing one — its name, type, opening balance, and
+**What it is for.** Creating one account, or changing one — its name, type, current balance, and
 for a card or a loan, the terms that let the app work out interest and due dates.
 
 **You arrive from** the accounts list: **Add account** for a new one, **Edit account** on a row for
@@ -284,7 +287,7 @@ account to load.
 
 **You can leave to** nowhere new.
 
-**Back** returns to the accounts list — and only ever one list, never a stack of them, however
+**Back** and **Cancel** ask first if something was typed, then return to the accounts list — and only ever one list, never a stack of them, however
 many accounts you edit in a row.
 
 ## 12 · Holdings
@@ -599,21 +602,22 @@ dashboard whose data no longer exists. Open it again and it is a fresh install, 
 
 *Flow:* a notification > [Dashboard](../../feature/dashboard/src/test/snapshots/images/com.aicfo.feature.dashboard_DashboardScreenshotTest_loaded_light.png) > [Budgets](../../feature/budgets/src/test/snapshots/images/com.aicfo.feature.budgets_BudgetsScreenshotTest_planned_light.png)
 
-A budget alert says groceries will overshoot. Tapping it opens the app — but on the dashboard,
-not on the budget it is about, so you still have to find **Your budgets** yourself. The same is
-true of the card-due alert, the insight alert, and the home-screen widget. See the next section.
+A budget alert opens your budgets, a card alert your accounts, a goal alert your goals, and a
+renewal or service alert the things you own. A crunch-day alert and the home-screen widget open the
+dashboard, which explains both. If the app is locked, the PIN comes first. **Back** returns to what
+you were doing.
 
 ## What this map gets wrong
 
 Reading the graph end to end turns up six things worth fixing. None of them is a bug — the app does
-what it was written to do — and none has been changed by this document.
+what it was written to do. The first four have since been fixed.
 
 | # | What happens | Why it matters |
 |---|--------------|----------------|
-| 1 | All three notifications open the app, not the screen they are about. A budget alert, a card-due alert and an insight alert all land you on the dashboard. | The notification names a destination ("your groceries budget will overshoot") and then makes the reader go and find it. A deep link into the route is the fix, and the routes are already typed. |
-| 2 | The home-screen widget opens the launcher intent, so it too lands on the dashboard rather than the figure it was showing. | Same shape as 1, and the same fix. |
-| 3 | The category editor is reachable only from the transaction list. | The requirement files it under Settings, and Settings is where a first-time user will look. The route's own note says the entry point will move; it has not. |
-| 4 | Receipt review and bank-alert drafts can only be reached through the typed capture form. | Somebody who wants to clear a week of bank alerts has to open a form for typing a payment by hand to get there. Both are first-class ways to capture, and neither has a first-class entry. |
+| 1 | All three notifications open the app, not the screen they are about. A budget alert, a card-due alert and an insight alert all land you on the dashboard. | **Fixed 2026-12-25.** Each notification opens the screen it is about. |
+| 2 | The home-screen widget opens the launcher intent, so it too lands on the dashboard rather than the figure it was showing. | **Fixed 2026-12-25.** The widget always opens the dashboard, where its figure is explained. |
+| 3 | The category editor is reachable only from the transaction list. | **Fixed 2026-12-25.** Settings has a Categories row. |
+| 4 | Receipt review and bank-alert drafts can only be reached through the typed capture form. | **Fixed 2026-12-25.** Both are in the quick-actions sheet (hold the **+**). |
 | 5 | The **+** button is shown on every screen but onboarding and the capture form — including the erase page, the consents page and the assistant. | The code comment beside it claims it appears on four screens. The code and the comment disagree, and a **+** floating over *Erase everything* is not a button anyone wants there. |
 | 6 | The dashboard carries twelve navigation links in one stack. | This is exactly the "shelf of links" the design language was written to remove: a row of equally weighted destinations tells a newcomer nothing about which one they need. All three redesign proposals replace it; see below. |
 

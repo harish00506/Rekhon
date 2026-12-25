@@ -61,6 +61,15 @@ class DashboardHomeRulesTest {
         ).assertIsDisplayed()
     }
 
+    /** Input: a month ₹4,000 past its plan. Output: the shortfall is said; "Yours to spend" is not. */
+    @Test
+    fun `a month past its plan says by how much`() {
+        show(populatedDashboardState().copy(safeToSpend = overspentFigure()))
+
+        compose.onNodeWithText("Nothing left to spend. You are ₹4,000.00 beyond the plan.").assertIsDisplayed()
+        compose.onAllNodesWithText("Yours to spend", substring = true).assertCountEquals(0)
+    }
+
     // --- rule B: one filled button on the page ------------------------------------------------
 
     /** Input: the populated state. Output: Ask Rekhon still opens the chat, as a text button. */

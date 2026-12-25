@@ -19,7 +19,7 @@
 
     <!-- §10.1's headline metric. Rendered from runwayMonthsBps, which the engine computed. -->
     <string name="emf_runway">%1$s months of cover</string>
-    <string name="emf_runway_unknown">We cannot work out your cover yet</string>
+    <string name="emf_runway_unknown">The app cannot work out your cover yet</string>
     <string name="emf_target">Target %1$s</string>
     <string name="emf_saved_of_target">%1$s of %2$s set aside</string>
     <string name="emf_shortfall">%1$s still to find</string>
@@ -37,11 +37,11 @@
     <string name="emf_status_urgent">Under a month of cover</string>
 
     <!-- §10.1's coach behaviour. Every one a suggestion, never an instruction (P-07). -->
-    <string name="emf_coach_surplus">You are well past your target. The extra could work towards a goal instead of sitting idle.</string>
-    <string name="emf_coach_funded">Your emergency fund covers its target. Anything you save beyond this could go towards your goals instead.</string>
-    <string name="emf_coach_building">Your cushion is not full yet. Adding what you have spare each month is usually the next step.</string>
+    <string name="emf_coach_surplus">The extra could work towards a goal instead of sitting idle.</string>
+    <string name="emf_coach_funded">Anything you save beyond this could go towards your goals instead.</string>
+    <string name="emf_coach_building">Adding what you have spare each month is usually the next step.</string>
     <string name="emf_coach_unknown">Record a few months of spending, or set your monthly needs during setup, and the app can size this for you.</string>
-    <string name="emf_coach_urgent">Less than a month of essentials is covered. Pausing non-essential goals for now is usually wise.</string>
+    <string name="emf_coach_urgent">Pausing non-essential goals for now is usually wise.</string>
 
     <!-- The evidence §10.1 requires: "every number links to its evidence". -->
     <string name="emf_evidence_show">Show the working</string>
@@ -86,7 +86,8 @@
 
     <!-- §11.1's tone: the app advises, it does not instruct (P-07). -->
     <string name="emf_disclaimer">Worked out from what you have recorded. A guide, not advice about a product.</string>
-    <string name="emf_ready_pct">%1$d%% ready</string>
+    <string name="emf_ready_pct">%1$d%%</string>
+    <string name="emf_ready">ready</string>
     <string name="emf_ring_description">Emergency fund %1$d%% of its target</string>
     <string name="emf_monthly_need">Monthly need</string>
     <string name="emf_current_runway">Current runway</string>

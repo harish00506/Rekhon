@@ -9,6 +9,9 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.common.toAppError
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.BudgetRepository
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
+import com.aicfo.data.repository.RecentDeletes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +46,8 @@ import javax.inject.Inject
  * query that throws must not blank out the budgets the user came to read — and combining them would
  * also hold the screen at `isLoading` until both had answered.
  *
- * Input:  [repository] — the budget store. Output: an observable screen state.
+ * Input:  [repository] — the budget store; [recentDeletes] — offers Undo (ADR-0091).
+ * Output: an observable screen state.
  *
  * **Thirteen event handlers and collectors** — four collectors and nine event handlers, one per
  * thing this screen's user can do (budgets, suggestions, alerts, and now the monthly review). The
@@ -56,6 +60,7 @@ class BudgetsViewModel
     @Inject
     constructor(
         private val repository: BudgetRepository,
+        private val recentDeletes: RecentDeletes,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(BudgetsUiState())
 
@@ -198,7 +203,7 @@ class BudgetsViewModel
                             categoryId = row.category.id,
                             categoryName = row.category.name,
                             amountText =
-                                if (row.isUnbudgeted) "" else MoneyFormatter.format(row.status.budgeted),
+                                if (row.isUnbudgeted) "" else MoneyFormatter.editable(row.status.budgeted),
                             rolloverEnabled = row.rolloverEnabled,
                         ),
                     errorCode = null,
@@ -283,13 +288,15 @@ class BudgetsViewModel
          *         how past transactions read; deleting a budget destroys nothing — the spending stays,
          *         the row simply moves to the unplanned section, and setting it again is two taps. A
          *         confirmation on a reversible action trains the user to dismiss confirmations.
-         * Result: the row becomes unplanned; on failure the banner explains.
+         *         Undo is offered instead (ADR-0091): it costs nothing when the tap was meant.
+         * Result: the row becomes unplanned, with Undo offered; on failure the banner explains.
          * Input:  [id] — the budget row. Output: none (launches on `viewModelScope`).
          * Changelog: 2026-08-11 — Created for issue 4.4.
          */
         private fun delete(id: String) {
             viewModelScope.launch {
                 val outcome = repository.deleteBudget(id)
+                if (outcome is Ok) recentDeletes.announce(DeletedItem(DeletedItemKind.BUDGET, id))
                 _uiState.update { it.copy(errorCode = (outcome as? Err)?.error?.displayCode()) }
             }
         }

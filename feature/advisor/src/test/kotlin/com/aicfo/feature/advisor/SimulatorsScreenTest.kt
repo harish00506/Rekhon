@@ -2,12 +2,15 @@ package com.aicfo.feature.advisor
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.simulator.PayoffPlan
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,6 +120,7 @@ class SimulatorsScreenTest {
     fun `each answer says which engine and rule produced it`() {
         show(SimulatorsUiState(debts = FakeSimulatorRepository.DEBTS, prepay = FakeSimulatorRepository.PREPAY))
 
+        composeRule.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         composeRule.onNodeWithText("From AI-SIM v1.0, RULE-PREPAY-VS-INVEST").performScrollTo().assertIsDisplayed()
     }
 
@@ -140,6 +144,29 @@ class SimulatorsScreenTest {
         composeRule.onNodeWithText("Compare the two ways").assertDoesNotExist()
         composeRule.onNodeWithText("Nothing is owed, so there is nothing to plan.")
             .performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a failed calculation says so beside the button that was tapped`() {
+        show(SimulatorsUiState(debts = FakeSimulatorRepository.DEBTS, failure = SimulatorFailure.PAYOFF))
+
+        val message = composeRule.onNodeWithText(CALCULATION_FAILED).performScrollTo().assertIsDisplayed()
+        val button = composeRule.onNodeWithText("Compare the two ways")
+        assertTrue(message.getUnclippedBoundsInRoot().top > button.getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    fun `unread debts are reported, and never called no debts`() {
+        show(SimulatorsUiState(failure = SimulatorFailure.DEBTS))
+
+        composeRule.onNodeWithText("Your debts could not be read just now. Nothing was changed.").assertIsDisplayed()
+        composeRule.onNodeWithText("Nothing is owed, so there is nothing to plan.").assertDoesNotExist()
+        composeRule.onNodeWithText("No loans on file, so there is nothing to prepay.").assertDoesNotExist()
+    }
+
+    private companion object {
+        const val CALCULATION_FAILED =
+            "This could not be worked out just now. Nothing was changed. Please try again."
     }
 
     private fun show(uiState: SimulatorsUiState) {

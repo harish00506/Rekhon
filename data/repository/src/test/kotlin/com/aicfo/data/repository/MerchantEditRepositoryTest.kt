@@ -1,34 +1,19 @@
 package com.aicfo.data.repository
 
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
-import com.aicfo.core.common.FakeClock
-import com.aicfo.core.common.Ok
-import com.aicfo.core.common.Result
-import com.aicfo.core.common.TestDispatchers
-import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.RecurringRuleEntity
-import com.aicfo.core.database.entity.TransactionEntity
-import com.aicfo.core.database.entity.TransactionSplitEntity
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.TransactionType
 import com.aicfo.domain.engines.recurring.Cadence
-import com.aicfo.domain.engines.recurring.RecurringEngineFactory
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
 
 /**
  * Editing a payee once renames every transaction and recurring rule that carries it (FR-TXN-005).
@@ -44,25 +29,7 @@ import java.time.Instant
  * Input: none. Output: JUnit results.
  */
 @RunWith(RobolectricTestRunner::class)
-class MerchantEditRepositoryTest {
-    private lateinit var database: CfoDatabase
-    private lateinit var repository: MerchantEditRepository
-    private val clock = FakeClock(initialMillis = Instant.parse("2026-12-20T06:30:00Z").toEpochMilli())
-
-    @Before
-    fun setUp() {
-        database =
-            Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), CfoDatabase::class.java)
-                .allowMainThreadQueries()
-                .build()
-        repository = RepositoryFactory.merchantEdit(database, clock, TestDispatchers(Dispatchers.Unconfined))
-    }
-
-    @After
-    fun tearDown() {
-        database.close()
-    }
-
+class MerchantEditRepositoryTest : MerchantEditFixture() {
     // --- the user's case ---------------------------------------------------------------------------
 
     /** Every spelling of the payee is renamed; another payee is not. */
@@ -276,97 +243,5 @@ class MerchantEditRepositoryTest {
         assertEquals("playstore@ybl", merchantKey("  PlayStore@YBL "))
         assertNull(merchantKey("   "))
         assertNull(merchantKey(null))
-    }
-
-    // --- fixtures ----------------------------------------------------------------------------------
-
-    /** Result: a recurring repository over the same database. Output: [RecurringRepository]. */
-    private fun recurring(): RecurringRepository =
-        RepositoryFactory.recurring(
-            database,
-            RecurringEngineFactory.create(),
-            clock,
-            TestDispatchers(Dispatchers.Unconfined),
-            MutableStateFlow(PROFILE),
-        )
-
-    /** Result: one row written straight to the DAO. Input: the fields these tests vary. */
-    @Suppress("LongParameterList") // A row fixture: the count is the table's, not a design choice.
-    private suspend fun insert(
-        id: String,
-        merchant: String?,
-        bookedOn: String,
-        amountMinor: Long = -100_00L,
-        type: String = "expense",
-        categoryId: String? = null,
-        transferId: String? = null,
-        profileId: String = PROFILE,
-    ) = database.transactionDao().upsert(
-        TransactionEntity(
-            id = id,
-            profileId = profileId,
-            accountId = "a:bank",
-            amountMinor = amountMinor,
-            currencyCode = "INR",
-            occurredAtUtcMillis = clock.nowUtcMillis(),
-            bookedOnIsoDate = bookedOn,
-            categoryId = categoryId,
-            merchant = merchant,
-            source = "sms",
-            type = type,
-            transferId = transferId,
-            createdAtUtcMillis = clock.nowUtcMillis(),
-            updatedAtUtcMillis = clock.nowUtcMillis(),
-        ),
-    )
-
-    /** Result: a recurring rule named [name]. Input: [name]; [dismissed]. Output: the entity. */
-    private fun rule(
-        name: String,
-        dismissed: Boolean,
-    ) = RecurringRuleEntity(
-        id = recurringRuleId(PROFILE, name),
-        profileId = PROFILE,
-        name = name,
-        amountMinor = -100_00L,
-        cadence = "monthly",
-        nextDueIsoDate = "2026-12-25",
-        source = "detected",
-        isConfirmed = !dismissed,
-        dismissedAtUtcMillis = clock.nowUtcMillis().takeIf { dismissed },
-        createdAtUtcMillis = clock.nowUtcMillis(),
-        updatedAtUtcMillis = clock.nowUtcMillis(),
-    )
-
-    /** Result: one live split line under [parentId]. Output: the entity. */
-    private fun split(parentId: String) =
-        TransactionSplitEntity(
-            id = "s:$parentId",
-            profileId = PROFILE,
-            transactionId = parentId,
-            amountMinor = -100_00L,
-            createdAtUtcMillis = clock.nowUtcMillis(),
-            updatedAtUtcMillis = clock.nowUtcMillis(),
-        )
-
-    /** Result: the rules named after [key]. Input: a trimmed, lower-cased name. Output: the rows. */
-    private suspend fun rulesNamed(key: String): List<RecurringRuleEntity> =
-        database.merchantEditDao().recurringRulesNamed(PROFILE, key)
-
-    /** Result: the live row, or a test failure. Input: [id]. Output: [TransactionEntity]. */
-    private suspend fun row(id: String): TransactionEntity =
-        checkNotNull(database.transactionDao().findById(id)) { "row $id is missing" }
-
-    /** Result: a row's stored name, deleted or not. Input: [id]. Output: the merchant column. */
-    private fun storedMerchant(id: String): String? =
-        database.openHelper.readableDatabase
-            .query("SELECT merchant FROM transactions WHERE id = ?", arrayOf(id))
-            .use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-
-    /** Result: the value of an `Ok`, or a test failure naming the error. */
-    private fun <T> Result<T, AppError>.ok(): T = (this as? Ok)?.value ?: throw AssertionError("expected Ok, got $this")
-
-    private companion object {
-        const val PROFILE = "p:test"
     }
 }

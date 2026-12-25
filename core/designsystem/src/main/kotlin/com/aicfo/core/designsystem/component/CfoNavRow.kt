@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.Role
  * What: a clickable [CfoListRow] with a trailing chevron.
  * Result: `CfoNavRow("Goals", CfoIcons.Goal, onClick = …)`.
  * Changelog: 2026-11-25 — Created for the Rekhon redesign.
+ *            2026-12-25 — The chevron keeps its place at a large font.
  *
  * Input:  [title]; [icon]; [onClick]; [modifier]; [supporting] — optional second line.
  * Output: the rendered row, announced as a button with its title.
@@ -34,7 +35,8 @@ fun CfoNavRow(
         supporting = supporting,
         leadingIcon = icon,
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
-        trailing = {
+        // `menu`, so at a large font the chevron stays at the edge instead of dropping below the text.
+        menu = {
             Icon(
                 imageVector = CfoIcons.Chevron,
                 contentDescription = null,

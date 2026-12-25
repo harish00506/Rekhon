@@ -293,10 +293,10 @@ internal class FakeAccountRepository(
                 name = draft.name,
                 type = draft.type,
                 institution = draft.institution,
-                openingBalance = draft.openingBalance,
+                openingBalance = draft.openingBalance ?: Money.ZERO,
                 // No transactions exist in a ViewModel test, so the derived balance is the opening
                 // one — the same thing the real repository returns from `create`.
-                balance = draft.openingBalance,
+                balance = draft.openingBalance ?: Money.ZERO,
                 currencyCode = draft.currencyCode,
                 isArchived = false,
             )

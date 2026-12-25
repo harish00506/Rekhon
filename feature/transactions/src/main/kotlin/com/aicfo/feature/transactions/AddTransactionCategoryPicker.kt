@@ -19,11 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aicfo.core.designsystem.component.CfoCategoryGlyph
 import com.aicfo.core.designsystem.component.CfoIcons
@@ -102,6 +105,7 @@ internal fun CategoryTileGrid(
  *         the accent **and** gains a tick badge, so the choice also reads in greyscale.
  * Result: a selectable tile announced by the name alone. Input: [category]; [selected]; [onClick].
  * Output: none. Changelog: 2026-12-11 — Created.
+ *            2026-12-25 — A wider tile and two lines: "Subscriptions" was cut to "Subscripti…".
  *            2026-12-11 — The category's icon instead of its initial; the tick became a badge.
  */
 @Composable
@@ -116,7 +120,7 @@ private fun CategoryTile(
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
         modifier =
             Modifier
-                .width(TILE_WIDTH)
+                .width(tileWidth())
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
                 .padding(vertical = CfoDimens.spaceXs),
     ) {
@@ -134,9 +138,10 @@ private fun CategoryTile(
         }
         Text(
             text = category.name,
-            style = MaterialTheme.typography.labelMedium,
+            // Hyphenated, so a long single word breaks as one rather than mid-syllable.
+            style = MaterialTheme.typography.labelMedium.copy(hyphens = Hyphens.Auto),
             color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )
@@ -191,5 +196,17 @@ private val BADGE_SIZE = 20.dp
 private val BADGE_RING = 2.dp
 private val BADGE_ICON = 12.dp
 
+/**
+ * A tile's width at the user's font size.
+ * Why:    a fixed width cut "Dining out" to "Dini…" at 200%. The cap keeps two tiles to a row on a
+ *         360dp phone.
+ * Result: the width. Input: none. Output: [Dp]. Changelog: 2026-12-25 — Created.
+ */
+@Composable
+private fun tileWidth(): Dp = (TILE_WIDTH * LocalDensity.current.fontScale).coerceIn(TILE_WIDTH, MAX_TILE_WIDTH)
+
 /** Four tiles to a row on a phone, with the name readable under each. */
-private val TILE_WIDTH = 72.dp
+private val TILE_WIDTH = 84.dp
+
+/** The widest a tile grows at a large font. */
+private val MAX_TILE_WIDTH = 156.dp

@@ -6,6 +6,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -358,7 +360,8 @@ class AddTransactionFlowTest {
         // CfoAmountText rather than an amount interpolated into a sentence.
         setContent(state = splitState(amountText = "123456.78", lines = listOf("", "")))
 
-        compose.onNodeWithText("₹1,23,456.78", substring = true).assertIsDisplayed()
+        // The amount box shows the same grouped figure since 2026-12-25, so it is left out here.
+        compose.onNode(hasText("₹1,23,456.78", substring = true) and hasSetTextAction().not()).assertIsDisplayed()
     }
 
     @Test
@@ -644,8 +647,11 @@ class AddTransactionFlowTest {
     fun `a suggested category shows which rule proposed it`() {
         setContent(state = suggestedState())
 
-        compose.onNodeWithText(text(R.string.add_txn_category_suggested).format("Fuel", "CLS-MER-008"))
-            .assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.add_txn_category_suggested).format("Fuel"))
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
+        compose.onNodeWithText(text(R.string.add_txn_category_rule).format("CLS-MER-008"))
+            .performScrollTo().assertIsDisplayed()
     }
 
     /**

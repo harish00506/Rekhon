@@ -103,7 +103,7 @@ class SimulatorsViewModelTest {
         }
 
     @Test
-    fun `a failure is a banner, not a crash, and no answer`() =
+    fun `a failed calculation names its part, gives no answer, and clears on a retry`() =
         runTest(dispatcher) {
             repository.failure = AppError.Storage("disk")
             val viewModel = viewModel()
@@ -111,10 +111,15 @@ class SimulatorsViewModelTest {
 
             viewModel.onEvent(SimulatorsEvent.SimulatePrepay)
 
-            assertEquals("storage", viewModel.uiState.value.errorCode)
+            assertEquals(SimulatorFailure.PREPAY, viewModel.uiState.value.failure)
             assertNull(viewModel.uiState.value.prepay)
-            viewModel.onEvent(SimulatorsEvent.DismissError)
-            assertNull(viewModel.uiState.value.errorCode)
+
+            viewModel.onEvent(SimulatorsEvent.SimulatePayoff)
+            assertEquals(SimulatorFailure.PAYOFF, viewModel.uiState.value.failure)
+
+            repository.failure = null
+            viewModel.onEvent(SimulatorsEvent.SimulatePayoff)
+            assertNull(viewModel.uiState.value.failure)
         }
 
     @Test

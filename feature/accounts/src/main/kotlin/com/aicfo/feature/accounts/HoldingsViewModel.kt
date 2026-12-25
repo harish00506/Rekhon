@@ -12,9 +12,12 @@ import com.aicfo.core.model.AssetClass
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.Quantity
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
 import com.aicfo.data.repository.HoldingDraft
 import com.aicfo.data.repository.InvestmentRepository
 import com.aicfo.data.repository.LotDraft
+import com.aicfo.data.repository.RecentDeletes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,7 +49,8 @@ import javax.inject.Inject
  *
  * **The ViewModel sees domain models and engine results, never a Room entity** (ARC-005).
  *
- * Input:  [repository] — the holdings store; [savedState] — carries the route's `accountId`.
+ * Input:  [repository] — the holdings store; [recentDeletes] — offers Undo (ADR-0091);
+ *         [savedState] — carries the route's `accountId`.
  * Output: an observable screen state.
  */
 @HiltViewModel
@@ -54,6 +58,7 @@ class HoldingsViewModel
     @Inject
     constructor(
         private val repository: InvestmentRepository,
+        private val recentDeletes: RecentDeletes,
         savedState: SavedStateHandle,
     ) : ViewModel() {
         private val accountId: String = savedState.get<String>(ACCOUNT_ID_KEY).orEmpty()
@@ -115,7 +120,12 @@ class HoldingsViewModel
                     }
                 is HoldingsEvent.RemoveLot ->
                     editEditor { state ->
-                        state.copy(lots = state.lots.filterIndexed { i, _ -> i != event.index })
+                        state.copy(
+                            lots = state.lots.filterIndexed { i, _ -> i != event.index },
+                            // Remembered, not deleted yet: Cancel must still be able to keep it.
+                            removedLotIds =
+                                state.removedLotIds + listOfNotNull(state.lots.getOrNull(event.index)?.lotId),
+                        )
                     }
                 else -> Unit
             }
@@ -172,7 +182,7 @@ class HoldingsViewModel
                                 holdingId = holding.id,
                                 name = holding.name,
                                 assetClass = holding.assetClass,
-                                unitPrice = holding.unitPrice?.let(MoneyFormatter::format).orEmpty(),
+                                unitPrice = holding.unitPrice?.let(MoneyFormatter::editable).orEmpty(),
                                 pricedOn = holding.pricedOnIsoDate.orEmpty(),
                                 lots =
                                     lots.map { lot ->
@@ -181,7 +191,7 @@ class HoldingsViewModel
                                             kind = lot.kind,
                                             day = lot.transactedOnIsoDate,
                                             units = lot.quantity.plain(),
-                                            amount = MoneyFormatter.format(lot.amount),
+                                            amount = MoneyFormatter.editable(lot.amount),
                                         )
                                     },
                             ),
@@ -228,34 +238,41 @@ class HoldingsViewModel
         }
 
         /**
-         * Writes every lot in the editor against a saved holding.
+         * Brings the stored lots in line with the editor, against a saved holding.
+         * Why:    the removals too. Until 2026-12-24 only the remaining lots were written, so a
+         *         purchase the user removed stayed in the store, came back when the editor reopened
+         *         and kept counting towards the holding's value and return.
          * Result: the first failure, or `null` when all of them landed.
          * Input:  [holdingId] — the id the holding was written under; [editor]; [drafts].
          * Output: [AppError]?.
          * Changelog: 2026-08-24 — Created for issue 6.3.
+         *            2026-12-24 — Deletes the lots removed in the editor.
          */
         private suspend fun writeLots(
             holdingId: String,
             editor: HoldingEditorState,
             drafts: List<LotDraft>,
         ): AppError? {
-            for ((index, draft) in drafts.withIndex()) {
-                val written = repository.saveLot(draft.copy(holdingId = holdingId), editor.lots[index].lotId)
-                if (written is Err) return written.error
+            val refusedRemoval =
+                editor.removedLotIds.firstNotNullOfOrNull { lotId -> (repository.deleteLot(lotId) as? Err)?.error }
+            return refusedRemoval ?: drafts.withIndex().firstNotNullOfOrNull { (index, draft) ->
+                (repository.saveLot(draft.copy(holdingId = holdingId), editor.lots[index].lotId) as? Err)?.error
             }
-            return null
         }
 
         /**
-         * Soft-deletes a holding and everything under it.
+         * Soft-deletes a holding and everything under it, and offers to put it back.
          * Result: the row leaves the list on the next emission; nothing is erased (DB-003).
          * Input:  [holdingId]. Output: none.
          * Changelog: 2026-08-24 — Created for issue 6.3.
+         *            2026-12-24 — Offers Undo (ADR-0091).
          */
         private fun delete(holdingId: String) {
             viewModelScope.launch {
-                val outcome: Result<Unit, AppError> = repository.deleteHolding(holdingId)
-                if (outcome is Err) _uiState.update { it.copy(errorCode = outcome.error.code) }
+                when (val outcome: Result<Unit, AppError> = repository.deleteHolding(holdingId)) {
+                    is Ok -> recentDeletes.announce(DeletedItem(DeletedItemKind.HOLDING, holdingId))
+                    is Err -> _uiState.update { it.copy(errorCode = outcome.error.code) }
+                }
             }
         }
 

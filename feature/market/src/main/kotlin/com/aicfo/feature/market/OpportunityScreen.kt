@@ -17,13 +17,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoFootnote
+import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.OpportunityView
 import com.aicfo.domain.engines.marketsignal.AssessmentOutcome
 import com.aicfo.domain.engines.marketsignal.MarketKnowledge
+import com.aicfo.domain.engines.marketsignal.OpportunityAssessment
 import com.aicfo.domain.engines.marketsignal.OpportunityBand
-import com.aicfo.domain.engines.marketsignal.SignalContribution
 
 /**
  * §30's Opportunity screen (issue 10.7; P-02, P-03, P-07).
@@ -65,11 +66,14 @@ internal fun OpportunityContent(
     ) {
         // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
         CfoTopBar(title = stringResource(R.string.market_title), onBack = onDone)
-        Text(
-            stringResource(R.string.market_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // Said, not left blank: an empty page read as "nothing to see here" (2026-12-25).
+        if (uiState.errorCode != null) {
+            Text(
+                stringResource(R.string.market_error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         if (uiState.isLoaded && uiState.views.isEmpty()) {
             Text(stringResource(R.string.market_empty), style = MaterialTheme.typography.bodyMedium)
         }
@@ -79,98 +83,72 @@ internal fun OpportunityContent(
 }
 
 /**
- * One instrument: the verdict, the score behind it, the signals, the hit rate and the suggestion.
+ * One instrument: the answer, the score as a bar, the record behind it and the suggestion.
+ * Why:    ten lines of one size hid the answer (screen review 2026-12-24). The hit rate stays in
+ *         view because §30 never allows a verdict without it; the signals fold behind a tap.
  * Result: the card. Input: [view]. Output: none.
+ * Changelog: 2026-12-24 — A closed gate leads the card, above the price verdict (screen review).
+ *            2026-12-24 — One headline, a score bar, and the signals in [OpportunityWorking].
  */
 @Composable
 private fun OpportunityCard(view: OpportunityView) {
     val assessment = view.assessment
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(view.holdingLabel, style = MaterialTheme.typography.titleMedium)
+            Text(
+                view.holdingLabel,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            HoldLine(view)
             Text(
                 stringResource(verdictLabel(assessment.outcome, assessment.band)),
-                style = MaterialTheme.typography.bodyLarge,
+                style =
+                    if (view.closedGates().isEmpty()) {
+                        MaterialTheme.typography.headlineSmall
+                    } else {
+                        MaterialTheme.typography.bodyLarge
+                    },
             )
             if (assessment.outcome == AssessmentOutcome.SCORED) {
-                Text(
-                    pluralStringResource(
-                        R.plurals.market_score,
-                        assessment.score,
-                        assessment.score,
-                        assessment.possibleScore,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                ScoreBar(assessment)
                 HitRateLine(view)
-                assessment.signals.forEach { signal -> SignalLine(signal) }
                 TrancheLine(view)
             }
-            Text(stalenessSentence(view), style = MaterialTheme.typography.labelSmall)
             Text(
-                stringResource(
-                    R.string.market_evidence,
-                    assessment.provenance.engineId,
-                    assessment.provenance.engineVersion,
-                    assessment.provenance.evidence.joinToString(", ") { it.ruleId },
-                ),
-                style = MaterialTheme.typography.labelSmall,
+                stalenessSentence(view),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            OpportunityWorking(assessment)
         }
     }
+}
+
+/** The score as a length and in words; the sentence is what TalkBack reads. Input: [assessment]. */
+@Composable
+private fun ScoreBar(assessment: OpportunityAssessment) {
+    val words =
+        pluralStringResource(R.plurals.market_score, assessment.score, assessment.score, assessment.possibleScore)
+    CfoProgressBar(
+        fraction = assessment.score.toFloat() / assessment.possibleScore.coerceAtLeast(1),
+        contentDescription = words,
+    )
+    Text(words, style = MaterialTheme.typography.bodyMedium)
 }
 
 /** §30.3's line: the verdict's measured record, or the honest absence of one. */
 @Composable
 private fun HitRateLine(view: OpportunityView) {
     val rate = view.assessment.hitRate
-    if (rate == null) {
-        Text(stringResource(R.string.market_hit_rate_unknown), style = MaterialTheme.typography.bodyMedium)
-    } else {
-        Text(stringResource(R.string.market_hit_rate, rate.ratePct), style = MaterialTheme.typography.bodyMedium)
-        Text(
-            pluralStringResource(R.plurals.market_hit_samples, rate.samples, rate.samples),
-            style = MaterialTheme.typography.labelSmall,
-        )
-    }
-}
-
-/** One signal's points and the number behind them — or that it could not be measured (P-02). */
-@Composable
-private fun SignalLine(signal: SignalContribution) {
-    val name = stringResource(signalLabel(signal.id))
-    val text =
-        if (!signal.evaluated) {
-            stringResource(R.string.market_signal_unavailable, name)
+    Text(
+        if (rate == null) {
+            stringResource(R.string.market_hit_rate_unknown)
         } else {
-            val measured =
-                signal.measuredBps?.let { stringResource(R.string.market_signal_pct, it / BPS_PER_PERCENT) }
-                    ?: signal.measuredCount?.toString()
-            stringResource(
-                R.string.market_signal_points,
-                "$name${measured?.let { " ($it)" } ?: ""}",
-                signal.points,
-                signal.maxPoints,
-            )
-        }
-    Text(text, style = MaterialTheme.typography.bodySmall)
-}
-
-/** §30.4's suggestion, or the gate that closed it. */
-@Composable
-private fun TrancheLine(view: OpportunityView) {
-    val plan = view.assessment.tranches
-    if (plan.suggested > 0) {
-        Text(
-            pluralStringResource(R.plurals.market_tranches, plan.suggested, plan.suggested),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    } else {
-        Text(stringResource(R.string.market_tranches_none), style = MaterialTheme.typography.bodyMedium)
-        plan.gates.filter { !it.passed }.forEach { gate ->
-            Text(stringResource(gateLabel(gate.ruleId)), style = MaterialTheme.typography.bodySmall)
-        }
-    }
+            stringResource(R.string.market_hit_rate, rate.ratePct)
+        },
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 /** Result: how old the price is, in words (P-04). Input: [view]. Output: [String]. */
@@ -224,6 +202,3 @@ internal fun gateLabel(ruleId: String): Int =
         "RULE-RUNWAY-M" -> R.string.market_gate_runway
         else -> R.string.market_gate_forecast
     }
-
-/** A basis point is a hundredth of a percent (MNY-002). */
-private const val BPS_PER_PERCENT = 100

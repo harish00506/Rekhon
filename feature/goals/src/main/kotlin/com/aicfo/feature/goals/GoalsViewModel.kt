@@ -6,9 +6,12 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
 import com.aicfo.data.repository.GoalDraft
 import com.aicfo.data.repository.GoalRepository
 import com.aicfo.data.repository.GoalWaterfallRepository
+import com.aicfo.data.repository.RecentDeletes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +54,7 @@ class GoalsViewModel
     constructor(
         private val repository: GoalRepository,
         private val waterfallRepository: GoalWaterfallRepository,
+        private val recentDeletes: RecentDeletes,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(GoalsUiState())
         val uiState: StateFlow<GoalsUiState> = _uiState.asStateFlow()
@@ -186,15 +190,15 @@ class GoalsViewModel
                         GoalEditorState(
                             goalId = goal.goalId,
                             name = goal.name,
-                            target = MoneyFormatter.format(goal.target),
+                            target = MoneyFormatter.editable(goal.target),
                             targetDate = goal.targetDateIso,
                             // The DECLARED half, never the total (issue 7.4). `saved` is now what
                             // the user typed *plus* what their linked movements sum to, and the
                             // editor writes its field straight back to `goal.saved_minor` — so
                             // loading the total here would fold the evidenced half into the typed
                             // one on every edit, and it would double again on the next.
-                            saved = MoneyFormatter.format(goal.savedDeclared),
-                            plannedMonthly = MoneyFormatter.format(goal.plannedMonthly),
+                            saved = MoneyFormatter.editable(goal.savedDeclared),
+                            plannedMonthly = MoneyFormatter.editable(goal.plannedMonthly),
                         ),
                 )
             }
@@ -223,11 +227,15 @@ class GoalsViewModel
             }
         }
 
-        /** Result: the goal is tombstoned and leaves the list. Input: [goalId]. Output: none. */
+        /**
+         * Result: the goal is tombstoned and leaves the list, with Undo offered (ADR-0091).
+         * Input: [goalId]. Output: none. Changelog: 2026-12-24 — Offers Undo.
+         */
         private fun delete(goalId: String) {
             viewModelScope.launch {
-                if (repository.delete(goalId) is Err) {
-                    _uiState.update { it.copy(errorCode = STORAGE_ERROR) }
+                when (repository.delete(goalId)) {
+                    is Ok -> recentDeletes.announce(DeletedItem(DeletedItemKind.GOAL, goalId))
+                    is Err -> _uiState.update { it.copy(errorCode = STORAGE_ERROR) }
                 }
             }
         }

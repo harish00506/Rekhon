@@ -185,7 +185,7 @@ private fun CategoryRow(
         title = category.name,
         supporting = category.rowSupporting(),
         modifier = modifier.clickable(role = Role.Button) { onEvent(CategoriesEvent.EditClicked(category.id)) },
-        trailing = {
+        menu = {
             Box {
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(

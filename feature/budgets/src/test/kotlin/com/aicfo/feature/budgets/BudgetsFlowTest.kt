@@ -1,10 +1,12 @@
 package com.aicfo.feature.budgets
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -69,6 +71,19 @@ class BudgetsFlowTest {
     ): String = if (args.isEmpty()) compose.activity.getString(id) else compose.activity.getString(id, *args)
 
     // --- FR-BUD-003's figures ---------------------------------------------------------------------
+
+    @Test
+    fun `an overspent budget says how much it is over, with no minus sign to undo`() {
+        setContent(
+            BudgetsUiState(
+                isLoading = false,
+                budgets = listOf(budgetRow(name = "Groceries", budgeted = Money(400_000L), spent = Money(460_000L))),
+            ),
+        )
+
+        compose.onNodeWithText(text(R.string.budgets_over_by, "₹600.00", "₹4,000.00")).assertIsDisplayed()
+        compose.onAllNodesWithText("-₹600.00", substring = true).assertCountEquals(0)
+    }
 
     @Test
     fun `a budget renders spent, remaining, pace and projection`() {
@@ -169,6 +184,7 @@ class BudgetsFlowTest {
         // festival is named as a person would say it rather than as the id the knowledge base uses.
         val reason = text(R.string.budgets_reason_seasonal, "₹5,000.00", 38, text(R.string.budgets_season_diwali))
         compose.onNodeWithText(reason).assertIsDisplayed()
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.budgets_reason_rule, "RULE-BUD-SUGGEST", "1.0")).assertIsDisplayed()
     }
 
@@ -421,6 +437,7 @@ class BudgetsFlowTest {
         // RULE-BUD-REVIEW decided this month was worth reviewing, RULE-BUD-SUGGEST priced the row.
         val variance = text(R.string.budgets_review_over, "₹13,000.00", "₹10,000.00", 30)
         compose.onNodeWithText(variance).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.budgets_reason_rule, "RULE-BUD-REVIEW", "1.0")).assertIsDisplayed()
         compose.onNodeWithText(text(R.string.budgets_reason_rule, "RULE-BUD-SUGGEST", "1.0")).assertIsDisplayed()
         // The assertion this test was **named** for and did not make until 2026-08-16. Without it,

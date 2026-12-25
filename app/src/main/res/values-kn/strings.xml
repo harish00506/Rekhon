@@ -16,7 +16,7 @@
     <string name="lock_body">ನಿಮ್ಮ ಹಣಕಾಸು ನೋಡಲು PIN ಹಾಕಿ.</string>
     <string name="lock_unlock">ತೆರೆಯಿರಿ</string>
     <string name="lock_use_biometric">ಬೆರಳಚ್ಚು ಅಥವಾ ಮುಖ ಬಳಸಿ</string>
-    <string name="lock_biometric_prompt_title">AI Personal CFO ಅನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ</string>
+    <string name="lock_biometric_prompt_title">Rekhon ಅನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಿ</string>
     <string name="lock_biometric_prompt_subtitle">ನಿಮ್ಮ ಹಣಕಾಸು ನೋಡಲು ನೀವೇ ಎಂದು ದೃಢಪಡಿಸಿ.</string>
     <string name="lock_biometric_prompt_negative">PIN ಬಳಸಿ</string>
     <string name="lock_error_wrong_pin">ಆ PIN ಸರಿಯಿಲ್ಲ.</string>
@@ -86,6 +86,7 @@
     <string name="quick_more_actions">ಇನ್ನಷ್ಟು ಕ್ರಿಯೆಗಳು</string>
     <string name="quick_actions_title">ನೀವು ಏನು ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?</string>
     <string name="quick_scan_receipt">ರಸೀದಿ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
+    <string name="quick_bank_messages">ಬ್ಯಾಂಕ್ ಸಂದೇಶಗಳಿಂದ ಸೇರಿಸಿ</string>
     <string name="quick_new_account">ಹೊಸ ಖಾತೆ</string>
     <string name="quick_set_goal">ಗುರಿ ನಿಗದಿಪಡಿಸಿ</string>
     <string name="quick_ask_assistant">Rekhon ಸಹಾಯಕನನ್ನು ಕೇಳಿ</string>
@@ -94,4 +95,14 @@
     <string name="undo_action">ರದ್ದುಮಾಡಿ</string>
     <string name="undo_done">ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಬೇರೇನೂ ಬದಲಾಗಿಲ್ಲ.</string>
     <string name="undo_failed">ರದ್ದುಮಾಡಲಾಗಲಿಲ್ಲ — ಈಗಾಗಲೇ ತೆಗೆದಿರಬಹುದು. ವಹಿವಾಟುಗಳನ್ನು ನೋಡಿ.</string>
+    <string name="undo_deleted_account">ಖಾತೆ ಅಳಿಸಲಾಗಿದೆ</string>
+    <string name="undo_deleted_goal">ಗುರಿ ಅಳಿಸಲಾಗಿದೆ</string>
+    <string name="undo_deleted_holding">ಹೂಡಿಕೆ ಅಳಿಸಲಾಗಿದೆ</string>
+    <string name="undo_deleted_budget">ಬಜೆಟ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ</string>
+    <string name="undo_restored">ಮೊದಲಿನಂತೆಯೇ ಮರಳಿ ತರಲಾಗಿದೆ.</string>
+    <string name="undo_restore_failed">ಮರಳಿ ತರಲಾಗಲಿಲ್ಲ.</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="undo_dismissed_sms">ಅಲರ್ಟ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ</string>
+    <string name="undo_dismissed_recurring">ಪುನರಾವರ್ತನೆ ಅಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ</string>
 </resources>

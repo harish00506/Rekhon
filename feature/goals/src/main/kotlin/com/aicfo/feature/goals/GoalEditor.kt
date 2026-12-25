@@ -3,15 +3,15 @@ package com.aicfo.feature.goals
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -82,13 +82,9 @@ private fun EditorFields(
         label = stringResource(R.string.goals_editor_target),
         onValueChange = { onEvent(GoalsEvent.TargetChanged(it)) },
     )
-    OutlinedTextField(
-        value = state.targetDate,
-        onValueChange = { onEvent(GoalsEvent.TargetDateChanged(it)) },
-        label = { Text(stringResource(R.string.goals_editor_target_date)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    CfoDateField(state.targetDate, stringResource(R.string.goals_editor_target_date)) {
+        onEvent(GoalsEvent.TargetDateChanged(it))
+    }
     MoneyField(
         value = state.saved,
         label = stringResource(R.string.goals_editor_saved),
@@ -116,13 +112,5 @@ private fun MoneyField(
     onValueChange: (String) -> Unit,
     supporting: String? = null,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(label) },
-        supportingText = supporting?.let { { Text(it) } },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
-    )
+    CfoAmountField(value = value, label = label, onValueChange = onValueChange, help = supporting)
 }

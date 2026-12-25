@@ -2,6 +2,7 @@ package com.aicfo.feature.accounts
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Ok
 import com.aicfo.core.model.AssetClass
 import com.aicfo.core.model.InvestmentHolding
@@ -9,9 +10,15 @@ import com.aicfo.core.model.InvestmentLot
 import com.aicfo.core.model.LotKind
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.Quantity
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
+import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.domain.engines.investment.XirrUnavailable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -45,6 +52,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class HoldingsViewModelTest {
     private val repository = FakeInvestmentRepository()
+    private val recentDeletes = RepositoryFactory.recentDeletes()
 
     /** Input: none. Output: pins `viewModelScope` to a test dispatcher so writes run inline. */
     @Before
@@ -62,6 +70,7 @@ class HoldingsViewModelTest {
     private fun viewModel() =
         HoldingsViewModel(
             repository,
+            recentDeletes,
             SavedStateHandle(mapOf(HoldingsViewModel.ACCOUNT_ID_KEY to ACCOUNT)),
         )
 
@@ -269,16 +278,105 @@ class HoldingsViewModelTest {
             assertEquals("2027-01-01", editor?.pricedOn)
         }
 
+    /** Input: a stored purchase removed in the editor, then Save. Output: asserts it is gone from the store. */
+    @Test
+    fun `a purchase removed in the editor is gone after saving`() =
+        runTest {
+            repository.setHoldings(holding())
+            repository.setLots(lot("lot:1"), lot("lot:2"))
+            val subject = viewModel()
+
+            subject.onEvent(HoldingsEvent.EditHolding("holding:1"))
+            subject.onEvent(HoldingsEvent.RemoveLot(0))
+            subject.onEvent(HoldingsEvent.SaveEditor)
+
+            assertEquals(listOf("lot:2"), storedLotIds())
+            assertNull("the editor closes on success", subject.uiState.value.editor)
+        }
+
+    /** Input: a purchase removed, then Cancel. Output: asserts the store is untouched. */
+    @Test
+    fun `cancelling the editor keeps a removed purchase`() =
+        runTest {
+            repository.setHoldings(holding())
+            repository.setLots(lot("lot:1"), lot("lot:2"))
+            val subject = viewModel()
+
+            subject.onEvent(HoldingsEvent.EditHolding("holding:1"))
+            subject.onEvent(HoldingsEvent.RemoveLot(0))
+            subject.onEvent(HoldingsEvent.CancelEditor)
+
+            assertEquals(listOf("lot:1", "lot:2"), storedLotIds())
+        }
+
+    /** Input: a removal the store refuses. Output: asserts the editor stays open with the error. */
+    @Test
+    fun `a purchase that could not be removed is reported`() =
+        runTest {
+            repository.setHoldings(holding())
+            repository.setLots(lot("lot:1"))
+            repository.failDeleteWith = AppError.Storage("disk")
+            val subject = viewModel()
+
+            subject.onEvent(HoldingsEvent.EditHolding("holding:1"))
+            subject.onEvent(HoldingsEvent.RemoveLot(0))
+            subject.onEvent(HoldingsEvent.SaveEditor)
+
+            assertEquals(AppError.Storage("disk").code, subject.uiState.value.errorCode)
+            assertNotNull("the editor stays open to try again", subject.uiState.value.editor)
+        }
+
+    /** Result: a stored purchase of the fixture holding. Input: [id]. Output: [InvestmentLot]. */
+    private fun lot(id: String) =
+        InvestmentLot(
+            id = id,
+            holdingId = "holding:1",
+            kind = LotKind.BUY,
+            transactedOnIsoDate = "2026-01-05",
+            quantity = Quantity(10 * Quantity.SCALE),
+            amount = Money(50_000),
+        )
+
+    /** Result: the ids of the purchases the fake holds. Input: none. Output: the ids. */
+    private suspend fun storedLotIds(): List<String> = (repository.lotsOf("holding:1") as Ok).value.map { it.id }
+
     /** Input: a delete. Output: asserts the row leaves the list. */
     @Test
     fun `deleting a holding removes it from the list`() =
         runTest {
             repository.setHoldings(holding())
             val subject = viewModel()
+            val offered = offeredUndos()
 
             subject.onEvent(HoldingsEvent.DeleteHolding("holding:1"))
 
             assertTrue(subject.uiState.value.holdings.isEmpty())
+            assertEquals(listOf(DeletedItem(DeletedItemKind.HOLDING, "holding:1")), offered)
+        }
+
+    /** Input: a delete the store refuses. Output: asserts the error shows and no Undo is offered. */
+    @Test
+    fun `a refused delete offers no undo`() =
+        runTest {
+            repository.setHoldings(holding())
+            repository.failDeleteWith = AppError.Storage("disk")
+            val subject = viewModel()
+            val offered = offeredUndos()
+
+            subject.onEvent(HoldingsEvent.DeleteHolding("holding:1"))
+
+            assertEquals(AppError.Storage("disk").code, subject.uiState.value.errorCode)
+            assertTrue(offered.isEmpty())
+        }
+
+    /**
+     * Collects what the screen offered to undo (ADR-0091).
+     * Result: a list that fills as deletes are announced. Input: the receiver — the running test.
+     * Output: the live list.
+     */
+    private fun TestScope.offeredUndos(): List<DeletedItem> =
+        mutableListOf<DeletedItem>().also { offered ->
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { recentDeletes.deleted.toList(offered) }
         }
 
     /** Input: a holding with lots but no price. Output: asserts the reason travels to the state. */

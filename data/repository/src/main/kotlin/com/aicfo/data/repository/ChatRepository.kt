@@ -1,5 +1,6 @@
 package com.aicfo.data.repository
 
+import androidx.room.withTransaction
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
@@ -61,11 +62,25 @@ interface ChatRepository {
 
     /**
      * Forgets the conversation (CHT-004).
-     * Result: `Ok(Unit)`; a **hard** delete — a conversation the user asked to forget must not sit
-     *         in the table behind a tombstone.
-     * Input:  none. Output: `Result<Unit, AppError>`.
+     * Result: a **hard** delete — a conversation the user asked to forget must not sit in the table
+     *         behind a tombstone. The rows survive only in the returned handle, in memory.
+     * Input:  none. Output: `Result<ForgottenChat, AppError>`.
+     * Changelog: 2026-12-24 — Returns the handle that can put it back (ADR-0091).
      */
-    suspend fun clear(): Result<Unit, AppError>
+    suspend fun clear(): Result<ForgottenChat, AppError>
+}
+
+/**
+ * A conversation that has just been deleted, and the one way back (ADR-0091, CHT-004).
+ * Why:    one tap on a bin wiped everything at once. Delaying the delete would break §19's promise
+ *         if the app closed first, so the rows go immediately and are held here instead: drop the
+ *         handle, or close the app, and they are gone for good.
+ * Result: [restore] writes the turns back exactly as they were.
+ * Changelog: 2026-12-24 — Created.
+ */
+fun interface ForgottenChat {
+    /** Result: the conversation is back. Input: none. Output: `Result<Unit, AppError>`. */
+    suspend fun restore(): Result<Unit, AppError>
 }
 
 /**
@@ -119,13 +134,29 @@ internal class PipelineChatRepository(
             }
         }
 
-    override suspend fun clear(): Result<Unit, AppError> =
+    override suspend fun clear(): Result<ForgottenChat, AppError> =
         withContext(dispatchers.io) {
             runCatchingToResult {
-                // The row count is not a question with a consequence; that the rows are gone is.
-                database.chatDao().deleteAll(activeProfileId.first())
-                Unit
+                val profileId = activeProfileId.first()
+                val rows =
+                    database.withTransaction {
+                        // The row count is not a question with a consequence; that the rows are gone is.
+                        database.chatDao().observeMessages(profileId).first().also {
+                            database.chatDao().deleteAll(profileId)
+                        }
+                    }
+                ForgottenChat { restore(rows) }
             }
+        }
+
+    /**
+     * Writes deleted turns back, into the profile they came from.
+     * Result: all of them, or none. Input: [rows] — as they were stored. Output: `Result<Unit, AppError>`.
+     * Changelog: 2026-12-24 — Created.
+     */
+    private suspend fun restore(rows: List<ChatMessageEntity>): Result<Unit, AppError> =
+        withContext(dispatchers.io) {
+            runCatchingToResult { database.withTransaction { rows.forEach { database.chatDao().upsert(it) } } }
         }
 
     /**

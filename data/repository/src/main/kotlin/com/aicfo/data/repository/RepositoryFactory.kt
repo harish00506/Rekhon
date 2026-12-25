@@ -758,6 +758,27 @@ object RepositoryFactory {
     fun recentSaves(): RecentSaves = InMemoryRecentSaves()
 
     /**
+     * Builds the hand-off for "Deleted · Undo" (ADR-0091).
+     * Result: a [RecentDeletes] — one per app, so every screen and the snackbar share it.
+     * Input: none. Output: the channel.
+     * Changelog: 2026-12-24 — Created (ADR-0091).
+     */
+    fun recentDeletes(): RecentDeletes = InMemoryRecentDeletes()
+
+    /**
+     * Builds the store that puts a deleted item back (ADR-0091; DB-002).
+     * Result: a [DeletedItemRepository]. Input: [database]; [clock]; [dispatchers];
+     *         [activeProfileId] — the demo or real profile. Output: the repository.
+     * Changelog: 2026-12-24 — Created (ADR-0091).
+     */
+    fun deletedItems(
+        database: CfoDatabase,
+        clock: Clock,
+        dispatchers: DispatcherProvider,
+        activeProfileId: Flow<String>,
+    ): DeletedItemRepository = RoomDeletedItemRepository(database, clock, dispatchers, activeProfileId)
+
+    /**
      * Builds the regime comparison (ADR-0084; §38).
      * Why:    AI-TAX needs today's date in the profile's zone; the repository is where the clock is
      *         read, so the engine stays pure and the ViewModel never sees a clock (P-08, ARC-005).

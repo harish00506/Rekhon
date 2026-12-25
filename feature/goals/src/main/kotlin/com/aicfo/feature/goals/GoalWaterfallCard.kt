@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
@@ -54,7 +55,9 @@ internal fun GoalWaterfallCard(waterfall: GoalWaterfall) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        Text(text = stringResource(R.string.goals_plan_rule), style = MaterialTheme.typography.bodySmall)
+        CfoWorking {
+            Text(text = stringResource(R.string.goals_plan_rule), style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
@@ -150,6 +153,7 @@ internal fun GoalAllocationLines(line: GoalAllocation) {
                     text = stringResource(R.string.goals_blocked),
                     color = CfoTheme.extendedColors.negative,
                 )
+            line.allocatedMonthly == Money.ZERO -> Text(text = stringResource(R.string.goals_reason_nothing_spare))
             else ->
                 Text(
                     text =
@@ -182,7 +186,8 @@ private fun Levers(levers: GoalLevers) {
     levers.extendByMonths?.let { months ->
         Text(text = pluralStringResource(R.plurals.goals_lever_extend, months, months), style = style)
     }
-    levers.reduceTargetTo?.let { target ->
+    // With nothing spare the engine's reachable target is ₹0, which is "drop the goal", not a way out.
+    levers.reduceTargetTo?.takeIf { it > Money.ZERO }?.let { target ->
         Text(text = stringResource(R.string.goals_lever_reduce, MoneyFormatter.format(target)), style = style)
     }
     Text(

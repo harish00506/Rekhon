@@ -10,6 +10,7 @@ import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.CategoryBudgetSuggestion
@@ -69,7 +70,7 @@ private fun SuggestionCard(
                 },
             )
             Text(text = suggestion.reason(), style = MaterialTheme.typography.bodyMedium)
-            Text(text = suggestion.citation(), style = MaterialTheme.typography.bodySmall)
+            CfoWorking { Text(text = suggestion.citation(), style = MaterialTheme.typography.bodySmall) }
             CfoButton(
                 text = stringResource(R.string.budgets_suggestion_accept),
                 onClick = { onEvent(BudgetsEvent.AcceptSuggestion(suggestion.category.id)) },
@@ -108,10 +109,11 @@ private fun CategoryBudgetSuggestion.reason(): String {
 /**
  * Result: the rule that produced the amount, named and versioned (P-02, AI-ARC-006).
  *
- * Shown on the card rather than hidden behind a tap: §29's governance clause is that a figure the app
- * proposes can be traced to the row that produced it, and a citation nobody can see is not a
- * citation. The evidence list's first entry is the rule; a seasonal suggestion appends the calendar
- * event, which the sentence above already names in words. Output: a [String].
+ * One tap away under "How is this worked out?" since 2026-12-24, like every other card: a rule code
+ * on every card told most readers nothing, and §29's governance clause asks only that a figure can be
+ * traced to the row that produced it. The evidence list's first entry is the rule; a seasonal
+ * suggestion appends the calendar event, which the sentence above already names in words.
+ * Output: a [String].
  */
 @Composable
 private fun CategoryBudgetSuggestion.citation(): String {

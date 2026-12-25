@@ -15,7 +15,8 @@ import com.aicfo.domain.engines.chat.ChatIntent
  *
  * Input:  [turns] — oldest first; [typed] — the question being written; [isAsking] — true while the
  *         pipeline runs, so the screen can say it is thinking rather than looking broken;
- *         [chips] — what to offer (CHT-003); [errorCode] — the field a refusal named, or `null`.
+ *         [chips] — what to offer (CHT-003); [errorCode] — the field a refusal named, or `null`;
+ *         [canUndoClear] — the conversation was just deleted and can still be put back.
  * Output: an immutable value.
  */
 data class ChatUiState(
@@ -24,6 +25,7 @@ data class ChatUiState(
     val isAsking: Boolean = false,
     val chips: List<ChatIntent> = DEFAULT_CHIPS,
     val errorCode: String? = null,
+    val canUndoClear: Boolean = false,
 ) {
     /** Whether the ask button does anything. */
     val canAsk: Boolean get() = typed.isNotBlank() && !isAsking
@@ -54,4 +56,7 @@ sealed interface ChatEvent {
 
     /** Forget the conversation (CHT-004). */
     data object Clear : ChatEvent
+
+    /** Put back the conversation just forgotten (ADR-0091). */
+    data object UndoClear : ChatEvent
 }

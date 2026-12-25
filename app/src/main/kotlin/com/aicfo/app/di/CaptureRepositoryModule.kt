@@ -11,9 +11,11 @@ import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.data.repository.ArchiveRepository
 import com.aicfo.data.repository.AuditLogRepository
 import com.aicfo.data.repository.BackupRepository
+import com.aicfo.data.repository.DeletedItemRepository
 import com.aicfo.data.repository.DemoModeRepository
 import com.aicfo.data.repository.MerchantEditRepository
 import com.aicfo.data.repository.ReceiptRepository
+import com.aicfo.data.repository.RecentDeletes
 import com.aicfo.data.repository.RecentSaves
 import com.aicfo.data.repository.RecurringRepository
 import com.aicfo.data.repository.RepositoryFactory
@@ -76,6 +78,26 @@ object CaptureRepositoryModule {
     @Provides
     @Singleton
     fun provideRecentSaves(): RecentSaves = RepositoryFactory.recentSaves()
+
+    /**
+     * The "Deleted · Undo" hand-off (ADR-0091).
+     * Result: one [RecentDeletes] for the app — the screens write it, the snackbar reads it.
+     * Input: none. Output: the channel.
+     * Changelog: 2026-12-24 — Created (ADR-0091).
+     */
+    @Provides
+    @Singleton
+    fun provideRecentDeletes(): RecentDeletes = RepositoryFactory.recentDeletes()
+
+    /** Result: the store that puts a deleted item back (ADR-0091). Input: its collaborators. */
+    @Provides
+    @Singleton
+    fun provideDeletedItemRepository(
+        database: CfoDatabase,
+        clock: Clock,
+        dispatchers: DispatcherProvider,
+        demoMode: DemoModeRepository,
+    ): DeletedItemRepository = RepositoryFactory.deletedItems(database, clock, dispatchers, demoMode.activeProfileId)
 
     /** Result: §38's tax estimator (ADR-0084). Input: none. */
     @Provides

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -41,7 +42,7 @@ internal fun NumberField(
     value: String,
     @StringRes label: Int,
     onChange: (String) -> Unit,
-    maxDigits: Int = MAX_RUPEE_DIGITS,
+    maxDigits: Int,
 ) {
     OutlinedTextField(
         value = value,
@@ -50,6 +51,25 @@ internal fun NumberField(
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+/**
+ * A rupee field: grouped as it is typed, whole rupees, and capped in length.
+ * Result: digits only go up. Input: [value]; [label]; [onChange]. Output: none.
+ * Changelog: 2026-12-25 — Created; these were plain digits, so a wrong zero was easy to miss.
+ */
+@Composable
+internal fun RupeeField(
+    value: String,
+    @StringRes label: Int,
+    onChange: (String) -> Unit,
+) {
+    CfoAmountField(
+        value = value,
+        label = stringResource(label),
+        onValueChange = { typed -> onChange(typed.filter(Char::isDigit).take(MAX_RUPEE_DIGITS)) },
+        wholeRupees = true,
     )
 }
 

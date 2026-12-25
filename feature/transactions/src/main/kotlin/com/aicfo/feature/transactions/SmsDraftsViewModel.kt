@@ -7,6 +7,9 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.toAppError
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.AccountRepository
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
+import com.aicfo.data.repository.RecentDeletes
 import com.aicfo.data.repository.SmsDraft
 import com.aicfo.data.repository.SmsRepository
 import com.aicfo.data.repository.TransactionDraft
@@ -49,6 +52,7 @@ class SmsDraftsViewModel
     constructor(
         private val sms: SmsRepository,
         private val accounts: AccountRepository,
+        private val recentDeletes: RecentDeletes,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(SmsDraftsUiState())
         private val bulk = SmsBulkAccept(sms)
@@ -259,14 +263,16 @@ class SmsDraftsViewModel
 
         /**
          * Says no to one draft, for good.
-         * Result: the draft leaves the list and no later scan re-proposes it.
-         * Input:  [draftId]. Output: none.
+         * Result: the draft leaves the list, no later scan re-proposes it, and Undo is offered.
+         * Input:  [draftId]. Output: none. Changelog: 2026-12-24 — Offers Undo (ADR-0091).
          */
 
         private fun dismiss(draftId: String) {
             viewModelScope.launch {
-                val result = sms.dismiss(draftId)
-                if (result is Err) _uiState.update { it.copy(errorCode = result.error.code) }
+                when (val result = sms.dismiss(draftId)) {
+                    is Ok -> recentDeletes.announce(DeletedItem(DeletedItemKind.SMS_DRAFT, draftId))
+                    is Err -> _uiState.update { it.copy(errorCode = result.error.code) }
+                }
             }
         }
     }

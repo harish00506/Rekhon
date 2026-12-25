@@ -1,11 +1,13 @@
 package com.aicfo.feature.chat
 
 import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.data.repository.ChatRepository
 import com.aicfo.data.repository.ChatTurn
+import com.aicfo.data.repository.ForgottenChat
 import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.ChatReply
 import com.aicfo.domain.engines.chat.ReplyAuthor
@@ -20,6 +22,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -132,6 +135,46 @@ class ChatViewModelTest {
             assertTrue(repository.cleared)
         }
 
+    @Test
+    fun `a cleared conversation can be put back, once`() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.onEvent(ChatEvent.Clear)
+            assertTrue(model.uiState.first().canUndoClear)
+
+            model.onEvent(ChatEvent.UndoClear)
+            model.onEvent(ChatEvent.UndoClear)
+
+            assertEquals(1, repository.restores)
+            assertFalse(model.uiState.first().canUndoClear)
+        }
+
+    @Test
+    fun `a failed undo keeps the offer`() =
+        runTest(dispatcher) {
+            repository.restoreResult = Err(AppError.Storage("test"))
+            val model = viewModel()
+            model.onEvent(ChatEvent.Clear)
+
+            model.onEvent(ChatEvent.UndoClear)
+
+            assertTrue(model.uiState.first().canUndoClear)
+            assertEquals("storage", model.uiState.first().errorCode)
+        }
+
+    @Test
+    fun `the next question ends the offer, so nothing deleted lingers`() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.onEvent(ChatEvent.Clear)
+
+            model.onEvent(ChatEvent.AskChip(ChatIntent.BALANCE))
+            model.onEvent(ChatEvent.UndoClear)
+
+            assertFalse(model.uiState.first().canUndoClear)
+            assertEquals(0, repository.restores)
+        }
+
     private fun viewModel() = ChatViewModel(repository)
 
     private fun turn(chips: List<ChatIntent> = emptyList()) =
@@ -157,6 +200,8 @@ class ChatViewModelTest {
         val turns = MutableStateFlow(emptyList<ChatTurn>())
         val asked = mutableListOf<String>()
         var cleared = false
+        var restores = 0
+        var restoreResult: Result<Unit, AppError> = Ok(Unit)
         var reply: ChatTurn = turn()
 
         override fun observeConversation(): Flow<List<ChatTurn>> = turns
@@ -166,9 +211,14 @@ class ChatViewModelTest {
             return Ok(reply)
         }
 
-        override suspend fun clear(): Result<Unit, AppError> {
+        override suspend fun clear(): Result<ForgottenChat, AppError> {
             cleared = true
-            return Ok(Unit)
+            return Ok(
+                ForgottenChat {
+                    restores++
+                    restoreResult
+                },
+            )
         }
     }
 

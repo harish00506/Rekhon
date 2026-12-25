@@ -2,8 +2,10 @@ package com.aicfo.feature.market
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.RuleCitation
@@ -36,6 +38,7 @@ import org.robolectric.RobolectricTestRunner
  *       the blocked suggestion and its named gate, the staleness line and the standing promise.
  * Result: a screen a user can argue with.
  * Changelog: 2026-09-27 — Created for issue 10.7.
+ *            2026-12-24 — A closed gate leads the card (screen review).
  */
 @RunWith(RobolectricTestRunner::class)
 class OpportunityScreenTest {
@@ -46,7 +49,7 @@ class OpportunityScreenTest {
     fun `a strong day is shown with the score it came from`() {
         render(OpportunityUiState(views = listOf(view()), isLoaded = true))
 
-        compose.onNodeWithText("Today scores as a strong day to deploy.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("The price scores very well today.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("72 points out of a possible 85.").performScrollTo().assertIsDisplayed()
     }
 
@@ -60,6 +63,7 @@ class OpportunityScreenTest {
                 "In this household's own history, this verdict was followed by a higher price 64% of the time.",
             ).performScrollTo()
             .assertIsDisplayed()
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         compose.onNodeWithText("Measured over 44 comparable days.").performScrollTo().assertIsDisplayed()
     }
 
@@ -74,9 +78,18 @@ class OpportunityScreenTest {
     }
 
     @Test
+    fun `a failed read is said, and is not called an empty list`() {
+        render(OpportunityUiState(errorCode = "IOException"))
+
+        compose.onNodeWithText("Your investments could not be read just now. Nothing was changed.").assertIsDisplayed()
+        compose.onNodeWithText("Nothing to score yet", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `a signal that could not be measured says so, and not zero`() {
         render(OpportunityUiState(views = listOf(view()), isLoaded = true))
 
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         compose
             .onNodeWithText("How cheap the market is — not measured, so it counts for nothing either way")
             .performScrollTo()
@@ -87,15 +100,30 @@ class OpportunityScreenTest {
     fun `a measured signal shows the number behind its points`() {
         render(OpportunityUiState(views = listOf(view()), isLoaded = true))
 
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         compose.onNodeWithText("How far below its 52-week high (-13%) — 15 of 20").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun `a blocked suggestion names what blocked it`() {
+    fun `a blocked suggestion leads with the hold and names what blocked it`() {
+        // Screen review 2026-12-24: "a strong day to deploy" above "No deployment is suggested" was
+        // two opposite answers on one card. What the user should do comes first; the price follows.
         render(OpportunityUiState(views = listOf(view()), isLoaded = true))
 
-        compose.onNodeWithText("No deployment is suggested right now.").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Your emergency fund is not at its target yet.").performScrollTo().assertIsDisplayed()
+        val hold = compose.onNodeWithText(HOLD).getUnclippedBoundsInRoot()
+        val reason = compose.onNodeWithText(RUNWAY_GATE).getUnclippedBoundsInRoot()
+        val price = compose.onNodeWithText("The price scores very well today.").getUnclippedBoundsInRoot()
+        assertTrue("the hold leads", hold.top < reason.top)
+        assertTrue("its reason comes before the price", reason.top < price.top)
+        compose.onNodeWithText(NO_SIZE).assertDoesNotExist()
+    }
+
+    @Test
+    fun `an ordinary day with every gate open is not called a hold`() {
+        render(OpportunityUiState(views = listOf(view(band = OpportunityBand.NEUTRAL, runwayPassed = true))))
+
+        compose.onNodeWithText(HOLD).assertDoesNotExist()
+        compose.onNodeWithText(NO_SIZE).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -159,6 +187,7 @@ class OpportunityScreenTest {
         outcome: AssessmentOutcome = AssessmentOutcome.SCORED,
         band: OpportunityBand? = OpportunityBand.STRONG_BUY_DAY,
         hitRate: HitRate? = HitRate(samples = 44, hits = 28, ratePct = 64, horizonDays = 90),
+        runwayPassed: Boolean = false,
     ) = OpportunityView(
         assessment =
             OpportunityAssessment(
@@ -179,7 +208,7 @@ class OpportunityScreenTest {
                         gates =
                             listOf(
                                 CapacityGate("RULE-IDLE-CASH", passed = true),
-                                CapacityGate("RULE-RUNWAY-M", passed = false),
+                                CapacityGate("RULE-RUNWAY-M", passed = runwayPassed),
                                 CapacityGate("AI-FCT", passed = true),
                             ),
                     ),
@@ -201,5 +230,8 @@ class OpportunityScreenTest {
 
     private companion object {
         const val NOW = 1_790_000_000_000L
+        const val HOLD = "Investing is not suggested for you right now."
+        const val RUNWAY_GATE = "Your emergency fund is not at its target yet."
+        const val NO_SIZE = "No amount is suggested right now."
     }
 }

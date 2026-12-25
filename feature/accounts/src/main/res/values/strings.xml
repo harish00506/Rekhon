@@ -20,22 +20,21 @@
     <string name="accounts_more">More actions for %1$s</string>
     <string name="accounts_archived_label">Closed</string>
     <!-- The list row\'s second line: the institution when there is one, then what it opened with. -->
-    <string name="accounts_row_supporting">%1$s, opened with %2$s</string>
-    <string name="accounts_row_supporting_no_institution">opened with %1$s</string>
     <string name="accounts_error_dismiss">Dismiss</string>
-    <string name="accounts_error_storage">We couldn\'t reach your saved accounts. Try again.</string>
+    <string name="accounts_error_storage">The app couldn\'t reach your saved accounts. Try again.</string>
     <string name="accounts_error_not_found">That account is no longer there.</string>
     <string name="accounts_error_generic">Something went wrong. Try again.</string>
 
     <!-- Issue 2.7 (FR-ACC-006): reconciling an account against a real statement. The copy has to
          carry P-02 — the user sees what the app holds, what they typed, and the rule between the
          two — because the adjustment it posts is a permanent row in their history. -->
-    <string name="accounts_reconcile">Reconcile</string>
-    <string name="accounts_reconcile_title">Reconcile %1$s</string>
+    <string name="accounts_reconcile">Correct balance</string>
+    <string name="accounts_reconcile_title">Correct the balance of %1$s</string>
     <string name="accounts_reconcile_app_balance">What the app has</string>
     <string name="accounts_reconcile_statement">Balance on your statement</string>
-    <string name="accounts_reconcile_statement_help">Enter it exactly as your bank shows it. For a
-        card or a loan, enter what you owe as a negative amount.</string>
+    <string name="accounts_reconcile_owed">What the statement says you owe</string>
+    <string name="accounts_reconcile_statement_help">Enter it exactly as your bank shows it.</string>
+    <string name="accounts_reconcile_owed_help">The app counts it as a debt. Type a minus only if you have overpaid.</string>
     <string name="accounts_reconcile_adjustment">Adjustment</string>
     <!-- The rule that fired, in plain language (P-02). Shown even when the delta is zero. -->
     <string name="accounts_reconcile_rule">Adjustment = statement balance − app balance</string>
@@ -43,7 +42,7 @@
         in your history is changed.</string>
     <string name="accounts_reconcile_in_step">The app already matches your statement. Nothing will
         be added.</string>
-    <string name="accounts_reconcile_confirm">Post adjustment</string>
+    <string name="accounts_reconcile_confirm">Save correction</string>
     <string name="accounts_reconcile_cancel">Cancel</string>
 
     <string name="account_editor_title_new">New account</string>
@@ -52,12 +51,30 @@
     <string name="account_editor_name_hint">What you call it, e.g. HDFC Salary</string>
     <string name="account_editor_type">Type</string>
     <string name="account_editor_institution">Bank or provider (optional)</string>
-    <string name="account_editor_opening_balance">Opening balance</string>
-    <!-- Says plainly why the balance is not editable here: it is derived, not stated (DB-001). -->
-    <string name="account_editor_opening_balance_help">What it held when you started tracking it.
-        The current balance is worked out from your transactions.</string>
-    <string name="account_editor_liability_help">For a card or a loan, enter what you owe as a
-        negative amount.</string>
+    <string name="account_editor_opening_balance">Current balance</string>
+    <string name="account_editor_owed">How much do you owe?</string>
+    <!-- ADR-0092: the amount is today's; a later change is an adjustment, not a rewrite. -->
+    <string name="account_editor_opening_balance_help">What it holds now, or on the date you choose. Anything dated before that day is already counted. Anything dated that day or later changes the balance.</string>
+    <string name="account_editor_balance_date">Balance as of</string>
+    <string name="account_editor_discard_title">Discard your changes?</string>
+    <string name="account_editor_discard_body">What you typed here has not been saved.</string>
+    <string name="account_editor_discard_confirm">Discard</string>
+    <string name="account_editor_discard_keep">Keep editing</string>
+    <string name="accounts_owed_less">You owed %1$s and now owe %2$s: %3$s less.</string>
+    <string name="accounts_owed_more">You owed %1$s and now owe %2$s: %3$s more.</string>
+    <string name="accounts_reconcile_app_owed">What the app says you owe</string>
+    <string name="account_editor_opening_balance_help_edit">What it holds right now.</string>
+    <string name="account_editor_owed_help">What you owe now, or on the date you choose. Anything dated before that day is already counted. Anything dated that day or later changes it. Type a minus only if you have overpaid.</string>
+    <string name="account_editor_owed_help_edit">What you owe right now. Type a minus only if you have overpaid.</string>
+    <string name="account_editor_change_adjusts">Saving adds an adjustment of %1$s to your transactions.</string>
+    <string name="account_editor_change_corrects">Saving corrects the amount. No transaction is added.</string>
+    <string name="account_editor_type_change">Change</string>
+    <string name="account_editor_problem_missing">Fill this in to save</string>
+    <string name="account_editor_problem_amount">Enter an amount like 1250.50</string>
+    <string name="account_editor_problem_day">Enter a day from 1 to 31</string>
+    <string name="account_editor_problem_rate">Enter a rate like 8.5</string>
+    <string name="account_editor_problem_months">Enter the number of months, up to 600</string>
+    <string name="account_editor_problem_emi">This EMI is too small to repay the loan</string>
     <!-- Issue 2.6 (FR-ACC-005): the opt-out, for an account that is open but not yours to count. -->
     <string name="account_editor_include_in_networth">Count towards net worth</string>
     <string name="account_editor_include_in_networth_help">Turn this off for an account you use but do not own, like a company card. It stays in your list.</string>
@@ -116,7 +133,7 @@
     <string name="account_editor_loan_principal">Loan amount</string>
     <string name="account_editor_loan_rate">Interest rate (%)</string>
     <string name="account_editor_loan_tenure">Tenure (months)</string>
-    <string name="account_editor_loan_first_emi">First EMI date (YYYY-MM-DD)</string>
+    <string name="account_editor_loan_first_emi">First EMI date</string>
     <string name="account_editor_loan_emi_override">Your bank\'s EMI (optional)</string>
     <string name="account_editor_loan_help">Amount, rate, tenure and first EMI date are needed together. Leave the EMI blank to have it calculated, or enter the figure from your bank.</string>
 
@@ -144,6 +161,7 @@
     <string name="holdings_add">Add a holding</string>
     <string name="holdings_add_lot">Add a purchase or sale</string>
     <string name="holdings_delete">Delete</string>
+    <string name="holdings_edit">Edit</string>
 
     <!-- The value line. The units and the price are named beside the value because a value with
          neither is a figure the reader has no way to check (P-02). -->
@@ -183,9 +201,9 @@
     <string name="holdings_name">Name</string>
     <string name="holdings_asset_class">Asset class</string>
     <string name="holdings_unit_price">Price per unit</string>
-    <string name="holdings_priced_on_field">Priced on (YYYY-MM-DD)</string>
+    <string name="holdings_priced_on_field">Price as of</string>
     <string name="holdings_lot_kind">Bought, sold or paid out</string>
-    <string name="holdings_lot_date">Date (YYYY-MM-DD)</string>
+    <string name="holdings_lot_date">Date</string>
     <string name="holdings_lot_units">Units</string>
     <string name="holdings_lot_amount">Amount</string>
     <string name="holdings_save">Save</string>
@@ -218,7 +236,7 @@
     <string name="allocation_unpriced_title">Nothing is priced yet</string>
     <string name="allocation_unpriced_body">Add a price per unit to what you hold and the split
         will appear here. We will not guess a value you have not given us.</string>
-    <string name="allocation_error">We could not read your holdings just now.</string>
+    <string name="allocation_error">The app couldn\'t read your holdings just now.</string>
 
     <!-- Coverage. A split computed over part of the portfolio says so (P-02). -->
     <plurals name="allocation_unvalued">
@@ -228,13 +246,10 @@
 
     <!-- The concentration warnings. Observations with their numbers, never instructions (P-07). -->
     <string name="allocation_flags_title">Worth a look</string>
-    <string name="allocation_flags_none">Nothing is over the limits we check.</string>
-    <string name="allocation_flag_class_cap">%1$s is %2$s of your portfolio, above the %3$s we
-        flag at</string>
-    <string name="allocation_flag_single_class">%1$s is %2$s of your portfolio, above the %3$s we
-        flag at for one asset class</string>
-    <string name="allocation_flag_single_holding">%1$s is %2$s of your portfolio, above the %3$s we
-        flag at for one holding</string>
+    <string name="allocation_flags_none">Nothing is over the limits the app checks.</string>
+    <string name="allocation_flag_class_cap">%1$s is %2$s of your portfolio, above the %3$s limit</string>
+    <string name="allocation_flag_single_class">%1$s is %2$s of your portfolio, above the %3$s limit for one asset class</string>
+    <string name="allocation_flag_single_holding">%1$s is %2$s of your portfolio, above the %3$s limit for one holding</string>
     <string name="allocation_flag_amount">%1$s</string>
     <string name="allocation_reason_rule">Rule %1$s v%2$s</string>
 
@@ -245,10 +260,7 @@
     <!-- §11.1 requires this wording in the module footer, and issue 6.3 is what first puts an
          investment figure on screen. It is not decoration: the app analyses and flags, it does not
          recommend securities, and it is not SEBI-registered advice (P-07). -->
-    <string name="holdings_disclaimer">This screen analyses and explains what you already own. It
-        does not recommend specific securities or funds, and it is not SEBI-registered investment
-        advice. Every figure here is computed from what you entered - tap a number to see its
-        inputs.</string>
+    <string name="holdings_disclaimer">This screen analyses and explains what you already own. It does not recommend specific securities or funds, and it is not SEBI-registered investment advice.</string>
     <string name="accounts_net_worth_label">Total net worth</string>
     <string name="accounts_own">Own</string>
     <string name="accounts_owe">Owe</string>

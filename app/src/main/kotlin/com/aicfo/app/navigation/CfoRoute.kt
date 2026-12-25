@@ -114,6 +114,26 @@ sealed interface CfoRoute {
     @Serializable
     data object Settings : CfoRoute
 
+    /** The app lock's page, opened from Settings (2026-12-25), like the four below. */
+    @Serializable
+    data object SettingsAppLock : CfoRoute
+
+    /** The monthly income, rent and savings. */
+    @Serializable
+    data object SettingsMonthlyMoney : CfoRoute
+
+    /** Light or dark, and the accent colour. */
+    @Serializable
+    data object SettingsAppearance : CfoRoute
+
+    /** The app's language. */
+    @Serializable
+    data object SettingsLanguage : CfoRoute
+
+    /** The encrypted backup, and restoring one. */
+    @Serializable
+    data object SettingsBackup : CfoRoute
+
     /**
      * The consents dashboard (issue 11.3; §23, P-01, DPDP).
      *

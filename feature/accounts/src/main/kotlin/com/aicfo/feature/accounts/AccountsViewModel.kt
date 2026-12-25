@@ -6,12 +6,16 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.onOk
 import com.aicfo.core.common.toAppError
 import com.aicfo.data.repository.AccountRepository
 import com.aicfo.data.repository.CreditCardRepository
+import com.aicfo.data.repository.DeletedItem
+import com.aicfo.data.repository.DeletedItemKind
 import com.aicfo.data.repository.InvestmentRepository
 import com.aicfo.data.repository.LoanRepository
 import com.aicfo.data.repository.NetWorthRepository
+import com.aicfo.data.repository.RecentDeletes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +45,8 @@ import javax.inject.Inject
  * **The ViewModel sees `Account`, never a Room entity** (ARC-005) — the repository is the only DAO
  * toucher, and this class holds only what `:core:model` defines.
  *
- * Input:  [repository] — the accounts store. Output: an observable screen state.
+ * Input:  [repository] — the accounts store; [recentDeletes] — offers Undo (ADR-0091).
+ * Output: an observable screen state.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -53,6 +58,7 @@ class AccountsViewModel
         private val loans: LoanRepository,
         private val investments: InvestmentRepository,
         private val netWorthRepository: NetWorthRepository,
+        private val recentDeletes: RecentDeletes,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(AccountsUiState())
 
@@ -183,11 +189,17 @@ class AccountsViewModel
             when (event) {
                 is AccountsEvent.ToggleArchived -> _uiState.update { it.copy(showArchived = event.show) }
                 is AccountsEvent.SetArchived -> write { repository.setArchived(event.id, event.archived) }
-                is AccountsEvent.Delete -> write { repository.delete(event.id) }
+                is AccountsEvent.Delete -> delete(event.id)
                 is AccountsEvent.OpenReconcile -> openReconcile(event.id)
                 is AccountsEvent.StatementChanged ->
                     _uiState.update { state ->
-                        state.copy(reconciling = state.reconciling?.copy(statementText = event.value))
+                        val edited =
+                            state.reconciling?.copy(
+                                statementText = event.value,
+                                showsProblem = false,
+                                errorCode = null,
+                            )
+                        state.copy(reconciling = edited)
                     }
                 AccountsEvent.ConfirmReconcile -> confirmReconcile()
                 AccountsEvent.CancelReconcile -> _uiState.update { it.copy(reconciling = null) }
@@ -218,27 +230,43 @@ class AccountsViewModel
          *         balance, so a transaction landing while the panel was open cannot be silently
          *         absorbed into the correction (P-03: the number comes from one place).
          * Result: closes the panel on success and lets the list's `Flow` re-emit the new balance;
-         *         on failure keeps it open with `errorCode` set, so the user's typing survives.
+         *         on failure keeps it open with its own `errorCode` set, so the user's typing survives
+         *         and the reason is in the panel. An amount it cannot read is marked on the field.
          * Input:  none. Output: none (launches on `viewModelScope`).
          * Changelog: 2026-08-02 — Created for issue 2.7.
          */
         private fun confirmReconcile() {
             val reconciling = _uiState.value.reconciling ?: return
-            val statement = reconciling.statement ?: return
-            _uiState.update { it.copy(reconciling = reconciling.copy(isSaving = true), errorCode = null) }
+            val statement = reconciling.statement
+            if (statement == null || reconciling.delta == null) {
+                _uiState.update { it.copy(reconciling = reconciling.copy(showsProblem = true)) }
+                return
+            }
+            _uiState.update { it.copy(reconciling = reconciling.copy(isSaving = true, errorCode = null)) }
             viewModelScope.launch {
                 when (val outcome = repository.reconcile(reconciling.account.id, statement)) {
                     is Ok -> _uiState.update { it.copy(reconciling = null) }
                     is Err ->
                         _uiState.update { state ->
-                            state.copy(
-                                reconciling = state.reconciling?.copy(isSaving = false),
-                                errorCode = outcome.error.code,
-                            )
+                            val open = state.reconciling?.copy(isSaving = false, errorCode = outcome.error.code)
+                            state.copy(reconciling = open)
                         }
                 }
             }
         }
+
+        /**
+         * Deletes an account and offers to put it back (ADR-0091).
+         * Why:    one tap removed an account with no way back. The offer is announced only once the
+         *         store has accepted the delete, so Undo is never shown for something still there.
+         * Result: the row leaves the list and "Undo" appears, or `errorCode` is set.
+         * Input:  [id]. Output: none (launches on `viewModelScope`).
+         * Changelog: 2026-12-24 — Created (ADR-0091).
+         */
+        private fun delete(id: String) =
+            write {
+                repository.delete(id).onOk { recentDeletes.announce(DeletedItem(DeletedItemKind.ACCOUNT, id)) }
+            }
 
         /**
          * Runs a write and surfaces its failure.

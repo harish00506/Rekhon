@@ -86,7 +86,7 @@ private fun ItemHeader(
         title = item.label,
         supporting = boughtLine(entry.assessment),
         leadingIcon = CfoIcons.Category,
-        trailing = {
+        menu = {
             CfoOverflowMenu(
                 items =
                     listOf(
@@ -224,7 +224,7 @@ private fun CareRow(
     CfoListRow(
         title = day,
         supporting = careLine(care),
-        trailing = {
+        menu = {
             CfoOverflowMenu(
                 items = listOf(CfoMenuItem(stringResource(R.string.owned_remove)) { actions.confirm(question) }),
                 contentDescription = stringResource(R.string.owned_more_actions, day),

@@ -28,7 +28,7 @@
     <string name="goals_horizon_long">5 ವರ್ಷಕ್ಕಿಂತ ಹೆಚ್ಚು — ಈಕ್ವಿಟಿ ಸಹ ಸಾಧ್ಯ</string>
     <string name="goals_editor_name">ನೀವು ಯಾವುದಕ್ಕಾಗಿ ಉಳಿಸುತ್ತಿದ್ದೀರಿ?</string>
     <string name="goals_editor_target">ಗುರಿ ಮೊತ್ತ</string>
-    <string name="goals_editor_target_date">ಯಾವಾಗ ಬೇಕು (YYYY-MM-DD)</string>
+    <string name="goals_editor_target_date">ಯಾವಾಗ ಬೇಕು</string>
     <string name="goals_editor_saved">ಇಲ್ಲಿಯವರೆಗೆ ಉಳಿಸಿದ್ದು</string>
     <string name="goals_editor_saved_help">ನೀವು ಯಾವ ನಿಜವಾದ ವಹಿವಾಟಿಗೂ ಜೋಡಿಸದ ಭಾಗ ಮಾತ್ರ. ಉಳಿದದ್ದನ್ನು ಗುರಿಯ ತನ್ನದೇ ಪರದೆಯಿಂದ ಜೋಡಿಸಿ.</string>
     <string name="goals_editor_planned">ಪ್ರತಿ ತಿಂಗಳು ಎಷ್ಟು ಪಕ್ಕಕ್ಕಿಡಲು ಯೋಚಿಸಿದ್ದೀರಿ</string>
@@ -50,9 +50,12 @@
     <string name="goals_plan_leftover">ತಿಂಗಳಿಗೆ %1$s ಇನ್ನೂ ಯಾವುದಕ್ಕೂ ಮೀಸಲಾಗಿಲ್ಲ.</string>
     <string name="goals_plan_rule">ನಿಯಮ RULE-EMERG-FIRST v1.0</string>
     <string name="goals_allocated">ಈ ಯೋಜನೆಯಿಂದ ತಿಂಗಳಿಗೆ %1$s</string>
-    <string name="goals_allocated_full">ಈ ಯೋಜನೆಯಿಂದ ಪೂರ್ತಿ ಭರಿಸಲಾಗಿದೆ</string>
+    <string name="goals_allocated_full">ನಿಮ್ಮ ಉಳಿಕೆ ಹಣ ಇದನ್ನು ಪೂರ್ತಿ ಭರಿಸುತ್ತದೆ</string>
+    <string name="goals_reason_raise">ನಿಮ್ಮ ಯೋಜನೆ ತಿಂಗಳಿಗೆ %1$s, ಆದರೆ ನಿಮ್ಮ ಉಳಿಕೆ ಹಣ ಪೂರ್ತಿ ಮೊತ್ತವನ್ನು ಭರಿಸಬಲ್ಲದು</string>
+    <string name="goals_reason_partly">ನಿಮ್ಮ ಉಳಿಕೆ ಹಣ ತಿಂಗಳಿಗೆ ಇದರಲ್ಲಿ %1$s ಭರಿಸುತ್ತದೆ</string>
+    <string name="goals_reason_nothing_spare">ಈ ಗುರಿಗೆ ಸದ್ಯಕ್ಕೆ ಉಳಿಕೆ ಹಣ ಇಲ್ಲ</string>
     <string name="goals_blocked">ನಿಮ್ಮ ತುರ್ತು ನಿಧಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ</string>
-    <string name="goals_levers_title">ಅಂತರ ಮುಚ್ಚಲು ಮೂರು ದಾರಿ</string>
+    <string name="goals_levers_title">ಕೊರತೆ ತುಂಬುವ ದಾರಿಗಳು</string>
     <plurals name="goals_lever_extend">
         <item quantity="one">ದಿನಾಂಕವನ್ನು %1$d ತಿಂಗಳು ಮುಂದೂಡಿ</item>
         <item quantity="other">ದಿನಾಂಕವನ್ನು %1$d ತಿಂಗಳು ಮುಂದೂಡಿ</item>
@@ -64,7 +67,7 @@
     <string name="goals_move_down">ಕೆಳಕ್ಕೆ ಸರಿಸಿ</string>
     <string name="goals_disclaimer">ಈ ಅಂಕಿಗಳು ಗುರಿ, ದಿನಾಂಕ ಮತ್ತು ಉಳಿಸಿದ್ದರಿಂದ ಲೆಕ್ಕ ಹಾಕಲಾಗಿವೆ. ಇವು ಒಂದು ಯೋಜನೆ, ಯಾವುದೇ ನಿರ್ದಿಷ್ಟ ಹೂಡಿಕೆಯ ಸಲಹೆ ಅಲ್ಲ.</string>
     <string name="goals_open_detail">ಈ ಅಂಕಿಯ ಹಿಂದೆ ಏನಿದೆ</string>
-    <string name="goals_ghost_note">ಇದರಲ್ಲಿ %1$s ನಿಮ್ಮದೇ ಹೇಳಿಕೆ, ಅದರ ಹಿಂದೆ ಏನೂ ಜೋಡಿಸಿಲ್ಲ.</string>
+    <string name="goals_open_levers">ಕೊರತೆ ತುಂಬುವ ದಾರಿಗಳನ್ನು ನೋಡಿ</string>
     <string name="goal_detail_title">ಗುರಿ</string>
     <string name="goal_detail_missing">ಈ ಗುರಿ ಈಗ ಇಲ್ಲ. ಬಹುಶಃ ಅಳಿಸಲಾಗಿದೆ.</string>
     <string name="goal_detail_back">ಹಿಂದೆ</string>
@@ -93,4 +96,8 @@
     <string name="goal_detail_saved_label">ಉಳಿಸಿದ್ದು</string>
     <string name="goal_detail_target_line">ಗುರಿ %1$s</string>
     <string name="goal_detail_to_go">%1$s ಬಾಕಿ, %2$s ರೊಳಗೆ</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="goal_detail_ghost_cleared">ನೀವು %1$s ತೆಗೆದುಹಾಕಿದ್ದೀರಿ.</string>
+    <string name="goal_detail_restore_ghost">ಮರಳಿ ತನ್ನಿ</string>
 </resources>

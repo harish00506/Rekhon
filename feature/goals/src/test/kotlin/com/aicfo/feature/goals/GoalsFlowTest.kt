@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import com.aicfo.core.common.Ok
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
@@ -65,14 +67,15 @@ class GoalsFlowTest {
     }
 
     @Test
-    fun `the card shows its inputs and cites its rule, not just the verdict`() {
+    fun `the card shows its inputs and one way to the working`() {
         // P-02: the figure above is checkable rather than asserted.
         setContent(state(goals = listOf(behindGoal())))
 
         compose.onNodeWithText(string(R.string.goals_saved_of_target, "₹1,00,000.00", "₹5,00,000.00"))
             .performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.goals_target_date, "30 Apr 2028")).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.goals_rule)).performScrollTo().assertIsDisplayed()
+        // The date, the rule and the plan's arithmetic are on the page this opens: see GoalDetailFlowTest.
+        compose.onNodeWithText(string(R.string.goals_open_detail)).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText("How is this worked out?").assertCountEquals(0)
     }
 
     @Test
@@ -101,13 +104,12 @@ class GoalsFlowTest {
     }
 
     @Test
-    fun `a fully funded goal is not told it gets there at zero a month`() {
-        // Found by running the app: the engine dates an already-funded goal today, which is true and
-        // reads as "At ₹0.00 a month you get there 2026-08-30". Every assertion about the figure
-        // passed. The engine is right; the sentence was wrong.
+    fun `a fully funded goal needs no second sentence`() {
+        // "At ₹0.00 a month you get there 30 Aug 2026" was once printed here (issue 7.1).
         setContent(state(goals = listOf(fundedGoal())))
 
-        compose.onNodeWithText(string(R.string.goals_eta_reached)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.goals_status_over_funded)).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText(string(R.string.goals_eta_reached)).assertCountEquals(0)
         compose.onAllNodesWithText(string(R.string.goals_eta, "₹0.00", "30 Aug 2026")).assertCountEquals(0)
     }
 
@@ -228,30 +230,42 @@ class GoalsFlowTest {
 
         compose.onNodeWithText(string(R.string.goals_plan_basis_observed, "₹30,000.00"))
             .performScrollTo().assertIsDisplayed()
+        // Drawn at its text's height, still a full-size target to touch (ACC-*).
+        compose.onAllNodesWithText("How is this worked out?")[0].assertTouchHeightIsEqualTo(48.dp)
+        val folds = compose.onAllNodesWithText("How is this worked out?")
+        while (folds.fetchSemanticsNodes().isNotEmpty()) folds[0].performScrollTo().performClick()
         compose.onNodeWithText(string(R.string.goals_plan_rule)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun `an under-funded goal is offered all three levers FR-GOAL-003 requires`() {
+    fun `an under-funded goal says what is covered and leads to the ways out`() {
         val goals = listOf(behindGoal())
         setContent(state(goals = goals, waterfall = waterfall(goals, surplus = Money(10_000_00))))
 
-        compose.onNodeWithText(string(R.string.goals_levers_title)).performScrollTo().assertIsDisplayed()
-        // ₹4,00,000 left at ₹10,000 a month is 40 months against the 20 it has: 20 more.
-        compose.onNodeWithText(plural(R.plurals.goals_lever_extend, 20, 20)).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.goals_lever_reduce, "₹3,00,000.00"))
-            .performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(string(R.string.goals_lever_increase, "₹10,000.00"))
-            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.goals_reason_partly, "₹10,000.00")).performScrollTo().assertIsDisplayed()
+        // The three levers themselves are one tap away: see GoalDetailFlowTest.
+        compose.onNodeWithText(string(R.string.goals_open_levers)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun `a goal the plan covers is not offered levers it does not need`() {
+    fun `with nothing spare the card says so instead of covering zero rupees`() {
+        // Found on the sample household, whose spare money all goes to the steps before goals.
+        val goals = listOf(behindGoal())
+        setContent(state(goals = goals, waterfall = waterfall(goals, surplus = Money.ZERO)))
+
+        compose.onNodeWithText(string(R.string.goals_reason_nothing_spare)).performScrollTo().assertIsDisplayed()
+        compose.onAllNodesWithText(string(R.string.goals_reason_partly, "₹0.00")).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a goal behind its own plan but covered by spare money says both in one sentence`() {
         val goals = listOf(behindGoal())
         setContent(state(goals = goals, waterfall = waterfall(goals, surplus = Money(50_000_00))))
 
-        compose.onNodeWithText(string(R.string.goals_allocated_full)).performScrollTo().assertIsDisplayed()
-        compose.onAllNodesWithText(string(R.string.goals_levers_title)).assertCountEquals(0)
+        compose.onNodeWithText(string(R.string.goals_reason_raise, "₹15,000.00")).performScrollTo().assertIsDisplayed()
+        // "Behind" beside "Fully covered" read as a contradiction (screen review 2026-12-24).
+        compose.onAllNodesWithText(string(R.string.goals_allocated_full)).assertCountEquals(0)
+        compose.onAllNodesWithText(string(R.string.goals_open_levers)).assertCountEquals(0)
     }
 
     @Test
@@ -405,13 +419,6 @@ class GoalsFlowTest {
                 saved = Money.ZERO,
             ),
         )
-
-    /** Result: a plural string, resolved the way `pluralStringResource` resolves it in the card. */
-    private fun plural(
-        id: Int,
-        count: Int,
-        vararg args: Any,
-    ): String = compose.activity.resources.getQuantityString(id, count, *args)
 
     private fun noPlanGoal() = project(behindSpec().copy(plannedMonthly = Money.ZERO))
 

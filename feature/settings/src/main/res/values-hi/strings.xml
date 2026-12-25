@@ -17,7 +17,6 @@
     <string name="settings_money_saved">सहेज लिया। आपका डैशबोर्ड अपडेट हो गया है।</string>
     <string name="settings_income_required">अपनी मासिक आमदनी अंकों में लिखें, जैसे 95000।</string>
     <string name="settings_consents_title">ऐप क्या-क्या इस्तेमाल कर सकता है</string>
-    <string name="settings_consents_body">जब तक आप चालू न करें, सब बंद हैं। जब तक इनमें से कोई चालू न हो, आपके पैसे की कोई बात इस डिवाइस से बाहर नहीं जाती।</string>
     <string name="consent_sms_parsing">इस फ़ोन के बैंक संदेश पढ़ें</string>
     <string name="consent_market_data">सोना, क्रिप्टो और फंड के भाव लाएँ</string>
     <string name="consent_cloud_llm">Sarvam से पूछें (क्लाउड सहायक)</string>
@@ -68,9 +67,10 @@
     <string name="settings_language_tamil">தமிழ்</string>
 
     <string name="consents_title">यह ऐप क्या-क्या इस्तेमाल कर सकता है</string>
-    <string name="consents_intro">इनमें से हर एक तब तक बंद है जब तक आप चालू न करें, और किसी को भी आप यहीं से वापस ले सकते हैं। वापस लेना तुरंत लागू होता है — टैप करते ही वह सुविधा रुक जाती है, अगली बार ऐप खोलने पर नहीं।</string>
+    <string name="consents_intro">इनमें से हर एक तब तक बंद है जब तक आप चालू न करें, और किसी को भी आप यहीं से वापस ले सकते हैं। वापस लेना तुरंत लागू होता है।</string>
     <string name="consents_nothing_leaves">जब तक इनमें से कोई चालू न हो, आपके पैसे की कोई बात इस डिवाइस से बाहर नहीं जाती।</string>
     <string name="consents_in_use_since">%1$s से इस्तेमाल में</string>
+    <string name="consents_if_withdrawn">वापस लेने पर: %1$s</string>
     <string name="consents_never_given">कभी नहीं दी गई</string>
     <string name="consents_withdrawn_on">%1$s को वापस ली, आपने %2$s को दी थी</string>
     <string name="consents_withdraw">वापस लें</string>
@@ -78,7 +78,6 @@
     <string name="consents_error">यह सहेजा नहीं गया, इसलिए कुछ नहीं बदला। अनुमति जैसी थी वैसी ही है।</string>
     <string name="consents_dismiss">बंद करें</string>
     <string name="consents_done">हो गया</string>
-    <string name="consents_open">ऐप क्या इस्तेमाल कर सकता है, वह देखें</string>
     <string name="consent_sms_parsing_purpose">बैंकों और UPI ऐप्स के लेन-देन अलर्ट पढ़कर आपका खर्च भरता है। यह इसी फ़ोन पर होता है; कोई संदेश कहीं नहीं भेजा जाता।</string>
     <string name="consent_sms_parsing_withdrawn">फिर कोई संदेश नहीं पढ़ा जाएगा, और आपके संदेशों से अब तक पढ़ा हुआ सब मिटा दिया जाता है।</string>
     <string name="consent_market_data_purpose">सोना, क्रिप्टो और फंड के भाव लाता है ताकि आपकी होल्डिंग की कीमत निकाली जा सके। सिर्फ़ भाव-कुंजी भेजी जाती है — कोई राशि नहीं, और यह भी नहीं कि आपके पास क्या है।</string>
@@ -89,7 +88,6 @@
     <string name="consent_cloud_backup_withdrawn">इस डिवाइस से बाहर कोई बैकअप नहीं लिखा जा सकता, और सहेजे जाने की राह देखता बैकअप छोड़ दिया जाता है।</string>
 
     <!-- Issue 11.4: erase everything (Hindi). -->
-    <string name="erase_open">सब कुछ मिटाएँ</string>
     <string name="erase_title">सब कुछ मिटाएँ</string>
     <string name="erase_what_goes">यह इस फ़ोन पर मौजूद हर खाता, लेन-देन, बजट, लक्ष्य, क़र्ज़, रसीद और बातचीत मिटा देता है, साथ ही आपका पिन और आपकी सेटिंग भी।</string>
     <string name="erase_irreversible">यह पलटा नहीं जा सकता। जिस चाबी से आपका डेटा बंद है वह नष्ट कर दी जाती है, इसलिए जो बचेगा उसे कोई नहीं पढ़ सकता — न आप, न हम, न इस फ़ोन को रखने वाला कोई और।</string>
@@ -128,9 +126,10 @@
     <string name="settings_accent_current">अभी: %1$s</string>
     <string name="settings_accent_sample_glyph">अ</string>
     <string name="settings_data_export">अपना डेटा निर्यात या आयात करें</string>
+    <string name="settings_categories">श्रेणियाँ</string>
     <string name="settings_accent_custom">अपना रंग…</string>
     <string name="settings_hide_amounts_title">राशि छिपाएँ</string>
-    <string name="settings_hide_amounts_body">जब कोई आपकी स्क्रीन देख सकता हो, तब हर आँकड़े की जगह ₹•••• दिखाएँ। ऊपर का आँख वाला बटन भी यही करता है।</string>
+    <string name="settings_hide_amounts_body">हर आँकड़े की जगह ₹•••• दिखाएँ</string>
 
     <!-- ADR-0088: the Sarvam key on the cloud-assistant consent card, and CHT-005's call count. -->
     <string name="cloud_key_label">Sarvam API कुंजी</string>
@@ -146,9 +145,24 @@
     <string name="cloud_key_accepted">Sarvam ने यह कुंजी स्वीकार की।</string>
     <string name="cloud_key_no_credit">Sarvam इस कुंजी को पहचानता है, पर खाते में क्रेडिट नहीं बचा है। क्रेडिट जोड़ने तक जवाब इसी फ़ोन पर लिखे जाएँगे।</string>
     <string name="cloud_key_unreachable">Sarvam से संपर्क नहीं हो सका, इसलिए यह कुंजी जाँची नहीं गई है।</string>
-    <string name="settings_cloud_key_missing">Sarvam चालू है, पर कोई कुंजी सहेजी नहीं है, इसलिए उससे कभी नहीं पूछा जाता। नीचे की स्क्रीन में अपनी कुंजी जोड़ें।</string>
+    <string name="settings_cloud_key_missing">Sarvam चालू है, पर आपकी कुंजी चाहिए</string>
     <plurals name="cloud_key_calls">
         <item quantity="one">Sarvam को %d बार भेजा गया</item>
         <item quantity="other">Sarvam को %d बार भेजा गया</item>
     </plurals>
+
+    <!-- The settings list (2026-12-25): group titles and what each row says is set now. -->
+    <string name="settings_backup_page_title">बैकअप और रीस्टोर</string>
+    <string name="settings_group_privacy">निजता और सुरक्षा</string>
+    <string name="settings_group_money">आपका पैसा</string>
+    <string name="settings_group_display">डिस्प्ले</string>
+    <string name="settings_group_data">आपका डेटा</string>
+    <string name="settings_value_off">बंद</string>
+    <string name="settings_lock_value_pin">चालू, PIN के साथ</string>
+    <string name="settings_lock_value_fingerprint">चालू, उंगली के निशान या PIN के साथ</string>
+    <string name="settings_consents_none_on">सब बंद</string>
+    <string name="settings_consents_some_on">%2$d में से %1$d चालू</string>
+    <string name="settings_money_value_set">सेट है</string>
+    <string name="settings_money_value_unset">अभी सेट नहीं है</string>
+    <string name="settings_backup_value">आपके पासफ़्रेज़ से बंद</string>
 </resources>

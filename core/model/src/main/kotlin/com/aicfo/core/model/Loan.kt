@@ -75,7 +75,7 @@ data class Loan(
  * same reason [CreditCard]'s day bounds are: a companion property compiles to a getter nothing
  * calls, which is one line the 100% money-math gate can never cover.
  */
-private const val MIN_TENURE_MONTHS = 1
+const val MIN_TENURE_MONTHS = 1
 
 /** @see MIN_TENURE_MONTHS */
-private const val MAX_TENURE_MONTHS = 600
+const val MAX_TENURE_MONTHS = 600

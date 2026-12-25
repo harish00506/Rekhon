@@ -60,6 +60,7 @@ data class HoldingsUiState(
  * @property unitPrice the price per unit as typed, in rupees; blank means "not valued yet".
  * @property pricedOn the ISO day the price was observed; blank alongside a blank price.
  * @property lots the lot rows being edited beneath the holding.
+ * @property removedLotIds stored lots the user has removed here; deleted on save, forgotten on cancel.
  * @property fieldError which field the last save refused, or `null`.
  */
 @Immutable
@@ -70,6 +71,7 @@ data class HoldingEditorState(
     val unitPrice: String = "",
     val pricedOn: String = "",
     val lots: List<LotEditorState> = emptyList(),
+    val removedLotIds: List<String> = emptyList(),
     val fieldError: String? = null,
 )
 

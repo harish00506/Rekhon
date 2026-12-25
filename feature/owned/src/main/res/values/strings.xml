@@ -16,12 +16,12 @@
     <string name="owned_section_items">Your things</string>
     <string name="owned_item_name">Name, such as Sony headset</string>
     <string name="owned_item_bought">Bought on</string>
-    <string name="owned_item_price">Price paid in ₹ (optional)</string>
+    <string name="owned_item_price">Price paid (optional)</string>
     <string name="owned_item_warranty">Warranty in months (optional)</string>
     <string name="owned_item_life">Years you expect it to last (optional)</string>
     <string name="owned_renewal_name">Name, such as example.in</string>
     <string name="owned_renewal_due">Next renewal date</string>
-    <string name="owned_renewal_cost">Price a year in ₹ (optional)</string>
+    <string name="owned_renewal_cost">Price a year (optional)</string>
     <string name="owned_save">Save</string>
     <string name="owned_cancel">Cancel</string>
     <string name="owned_edit">Edit</string>
@@ -53,9 +53,9 @@
     <string name="owned_care_service">Service</string>
     <string name="owned_care_repair">Repair</string>
     <string name="owned_care_date">Done on</string>
-    <string name="owned_care_cost">Cost in ₹ (optional)</string>
+    <string name="owned_care_cost">Cost (optional)</string>
     <string name="owned_care_note">Note (optional)</string>
-    <string name="owned_quote_cost">Repair price quoted in ₹</string>
+    <string name="owned_quote_cost">Repair price quoted</string>
     <string name="owned_quote_ask">Check</string>
     <string name="owned_quote_working">The quote and the last 12 months of repairs are added up and compared with a share of the price you paid: half while the thing is within its expected life, a quarter after that. An active warranty comes first.</string>
     <string name="owned_verdict_warranty">It is still under warranty. Claim that before you pay.</string>

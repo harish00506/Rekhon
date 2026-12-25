@@ -7,7 +7,7 @@
 <resources>
     <string name="dashboard_title">முகப்பு</string>
     <string name="dashboard_safe_to_spend_label">செலவழிக்கப் பாதுகாப்பானது</string>
-    <string name="dashboard_spend_split_label">இந்த மாதம்</string>
+    <string name="dashboard_spend_split_label">இந்த மாதத் திட்டம்</string>
     <string name="dashboard_budgets_action">உங்கள் பட்ஜெட்டுகள்</string>
     <string name="dashboard_goals_action">உங்கள் இலக்குகள்</string>
     <string name="dashboard_emergency_fund_action">அவசரகால நிதி</string>
@@ -18,7 +18,7 @@
     <string name="dashboard_loading">உங்கள் நிலை கணிக்கப்படுகிறது…</string>
     <string name="dashboard_error">ஏதோ தவறு நடந்தது. புதுப்பிக்க இழுங்கள்.</string>
     <string name="dashboard_safe_to_spend_description">இந்த மாதம் செலவழிக்கப் பாதுகாப்பானது</string>
-    <string name="dashboard_spend_split_description">தேவை, விருப்பம், சேமிப்பு இடையே செலவின் பிரிவு</string>
+    <string name="dashboard_spend_split_description">தேவை, விருப்பம், சேமிப்பு இடையே திட்டமிட்ட பிரிவு</string>
     <string name="dashboard_spend_split_empty">இன்னும் தேவை, விருப்பம், சேமிப்புத் திட்டம் இல்லை. இது அமைப்புகளில் உள்ள ‘உங்கள் மாதப் பணம்’ பகுதியிலிருந்து வரும்.</string>
     <string name="dashboard_safe_to_spend_line">%1$s %2$s</string>
     <string name="dashboard_sts_income">வருமானம்</string>
@@ -173,7 +173,7 @@
         <item quantity="other">%1$d வரிகள் இறக்குமதியாகின.</item>
     </plurals>
     <string name="dashboard_archive_dismiss">சரி</string>
-    <string name="dashboard_archive_unreadable">அந்தக் கோப்பு AI Personal CFO காப்புப்பிரதி அல்ல.</string>
+    <string name="dashboard_archive_unreadable">அந்தக் கோப்பு Rekhon காப்புப்பிரதி அல்ல.</string>
     <string name="dashboard_archive_wrong_version">அந்தக் காப்புப்பிரதி ஆப்பின் வேறு பதிப்பால் உருவாக்கப்பட்டது. இந்தச் சாதனத்தில் எதுவும் மாறவில்லை.</string>
     <string name="dashboard_archive_wrong_profile">அந்தக் கோப்பு மாதிரித் தரவிலிருந்து ஏற்றுமதியானது, எனவே அதில் உங்களுடையது எதுவும் இல்லை. எதுவும் மாறவில்லை.</string>
     <string name="dashboard_archive_write_failed">அந்த இடத்தில் எழுத முடியவில்லை. வேறு இடத்தில் முயலுங்கள்.</string>
@@ -192,7 +192,7 @@
     <string name="foo_back">பின்செல்</string>
     <string name="foo_basis_observed">உங்கள் வழக்கமான மாத மிச்சம் %1$s என்பதன் அடிப்படையில்.</string>
     <string name="foo_basis_declared">மாதம் %1$s சேமிப்பதாக நீங்கள் சொன்னதன் அடிப்படையில்.</string>
-    <string name="foo_basis_none">உங்கள் மாத மிச்சம் எங்களுக்கு இன்னும் தெரியாது, எனவே எந்தத் தொகையும் பரிந்துரைக்கப்படவில்லை.</string>
+    <string name="foo_basis_none">உங்கள் மாத மிச்சம் ஆப்பிற்கு இன்னும் தெரியாது, எனவே எந்தத் தொகையும் பரிந்துரைக்கப்படவில்லை.</string>
     <string name="foo_step">படி %1$d: %2$s</string>
     <string name="foo_this_month">இந்த மாதப் பரிந்துரை: %1$s</string>
     <string name="foo_needs">தேவை: %1$s</string>
@@ -206,6 +206,7 @@
     <string name="foo_open_goals">உங்கள் இலக்குகளைத் திற</string>
     <string name="foo_open_emergency_fund">உங்கள் அவசரகால நிதியைத் திற</string>
     <string name="foo_open_accounts">கணக்குகளில் கார்டின் விகிதத்தைச் சேருங்கள்</string>
+    <string name="foo_open_tax">இரு வரி முறைகளையும் ஒப்பிடுங்கள்</string>
     <string name="foo_disclaimer">ஆலோசனை, ஆணை அல்ல. ஆப் உங்கள் பணத்தை ஒருபோதும் நகர்த்துவதில்லை.</string>
     <string name="foo_stage_starter_buffer">ஒரு தொடக்க இருப்பை உருவாக்குங்கள்</string>
     <string name="foo_stage_capture_epf_vpf">உங்கள் EPF, VPF-ஐப் பதியுங்கள்</string>
@@ -219,11 +220,12 @@
     <string name="foo_status_satisfied">முடிந்தது</string>
     <string name="foo_status_blocked">உங்கள் அவசரகால நிதிக்காகக் காத்திருக்கிறது</string>
     <string name="foo_status_skipped">இன்னும் சரிபார்க்க முடியாது</string>
+    <string name="foo_status_compare_tax">முதலில் உங்கள் வரியை ஒப்பிடுங்கள்</string>
     <string name="foo_status_not_applicable">உங்களுக்குப் பொருந்தாது</string>
     <string name="foo_status_choice">உங்கள் முடிவு</string>
     <string name="foo_status_defer">ஒப்பீடு தேவை</string>
     <string name="foo_reason_buffer_short">உடனே கைக்கு எட்டும் சிறு இருப்பு, முதல் எதிர்பாராத பில் கிரெடிட் கார்டில் விழாமல் தடுக்கும்.</string>
-    <string name="foo_reason_buffer_short_unknown">உங்கள் மாத அத்தியாவசியங்கள் எங்களுக்கு இன்னும் தெரியாது, எனவே இங்கே மிகப் பெரிய தொடக்க இருப்பு பயன்படுத்தப்பட்டுள்ளது. சில மாதச் செலவுகள் பதிந்தால் இது உங்களுக்கேற்ப அமையும்.</string>
+    <string name="foo_reason_buffer_short_unknown">உங்கள் மாத அத்தியாவசியங்கள் ஆப்பிற்கு இன்னும் தெரியாது, எனவே இங்கே மிகப் பெரிய தொடக்க இருப்பு பயன்படுத்தப்பட்டுள்ளது. சில மாதச் செலவுகள் பதிந்தால் இது உங்களுக்கேற்ப அமையும்.</string>
     <string name="foo_reason_buffer_held">உடனே கைக்கு எட்டும் தொடக்க இருப்பு ஏற்கெனவே உங்களிடம் உள்ளது.</string>
     <string name="foo_reason_no_epf_data">உங்கள் EPF பங்களிப்புகள் ஆப்புக்கு இன்னும் தெரியவில்லை, எனவே இந்தப் படி தவிர்க்கப்பட்டது. முதலாளியின் பங்கு செல்கிறதா என்பதை உங்கள் ஊதியச் சீட்டு காட்டும்.</string>
     <string name="foo_reason_fire_debt">இந்த விகிதத்தில் கடனை அடைப்பது அதே விகிதத்தில் உறுதியான வருவாய். வேறு எதுவும் அதை நம்பகமாக மிஞ்சாது.</string>
@@ -234,7 +236,7 @@
     <string name="foo_reason_emergency_building">உங்கள் குறைந்தபட்சத் தாங்கும் காலம் ஈடுசெய்யப்பட்டுள்ளது. இதே வேகத்தில் முழு நிதியையும் கட்டுங்கள்.</string>
     <string name="foo_reason_emergency_funded">உங்கள் அவசரகால நிதி நிறைவடைந்தது.</string>
     <string name="foo_reason_emergency_gate">உங்கள் அவசரகால நிதி குறைந்தபட்சத் தாங்கும் காலத்தை எட்டும் வரை காத்திருக்கிறது.</string>
-    <string name="foo_reason_no_regime_comparator">பழைய வரி முறை உங்களுக்குச் சிறந்ததாக இருந்தால் மட்டுமே வரிச் சேமிப்பு முதலீடுகள் உதவும்; இரு முறைகளையும் ஆப் இன்னும் ஒப்பிட முடியாது.</string>
+    <string name="foo_reason_no_regime_comparator">பழைய வரி முறை உங்களுக்குச் சிறந்ததாக இருந்தால் மட்டுமே வரிச் சேமிப்பு முதலீடுகள் உதவும், எனவே இந்தப் படிக்கு இங்கே பணம் ஒதுக்கப்படவில்லை.</string>
     <string name="foo_reason_goals_need_funding">சரியான பாதையில் இருக்க உங்கள் இலக்குகளுக்கு இந்த மாதம் இவ்வளவு தேவை.</string>
     <string name="foo_reason_goals_on_track">இந்த மாதம் உங்கள் இலக்குகளுக்கு மேலும் எதுவும் தேவையில்லை.</string>
     <string name="foo_reason_no_goals">உங்களுக்கு இன்னும் இலக்குகள் இல்லை.</string>
@@ -276,4 +278,7 @@
     <string name="reports_forecast_chart_description">அடுத்த 90 நாட்களின் எதிர்பார்க்கும் இருப்பு, சாத்தியமான வரம்பு மற்றும் உங்கள் இருப்புடன்</string>
     <string name="reports_streams_chart_description">உங்கள் வழக்கமான மாதம் நிலையான, அரை-நிலையான, நெகிழ்வான செலவுகளாக எப்படிப் பிரிகிறது</string>
     <string name="reports_actual_chart_description">இந்த மாதச் செலவு தேவைகள், விருப்பங்கள், சேமித்தது எனப் எப்படிப் பிரிந்தது</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="dashboard_sts_beyond">செலவழிக்க எதுவும் மிச்சமில்லை. திட்டத்தை %1$s தாண்டிவிட்டீர்கள்.</string>
 </resources>

@@ -20,6 +20,7 @@ import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.datastore.ThemeSetting
 import com.aicfo.core.designsystem.theme.accent.HexColor
 import com.aicfo.core.designsystem.theme.accent.HexColorError
+import com.aicfo.core.model.Money
 import com.aicfo.data.repository.BackupRepository
 import com.aicfo.data.repository.ImportSummary
 import kotlinx.coroutines.Dispatchers
@@ -512,6 +513,20 @@ class SettingsViewModelTest {
 
         assertFalse(state.cloudKeyMissing)
     }
+
+    /** The field draws ₹ and commas itself; "₹95,000.00" inside it showed the sign twice. */
+    @Test
+    fun `the stored monthly figures fill the fields as plain digits`() =
+        runTest {
+            val seeds = QuickSetupSeeds(monthlyIncome = Money(95_000_00L), rentOrEmi = Money(28_000_50L))
+            settings.setQuickSetupSeeds(seeds)
+
+            val state = viewModel().uiState.value
+
+            assertEquals("95000", state.monthlyIncomeText)
+            assertEquals("28000.50", state.rentOrEmiText)
+            assertEquals("never supplied stays blank", "", state.typicalSavingsText)
+        }
 
     @Test
     fun `the language the screen offers is the one that is stored`() =

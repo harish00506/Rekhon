@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.MoneyFormatter
@@ -112,6 +113,7 @@ class TaxScreenTest {
         val estimate = FakeTaxRepository.TYPICAL
         show(TaxUiState(estimate = estimate))
 
+        composeRule.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         val expected =
             "From ${estimate.provenance.engineId} v${estimate.provenance.engineVersion}, " +
                 "tax rules FY ${estimate.fyRulesVersion}"

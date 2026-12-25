@@ -80,7 +80,7 @@ data class SmsDraftsUiState(
      */
     fun editFor(draft: SmsDraft): SmsDraftEdit =
         edits[draft.id] ?: SmsDraftEdit(
-            amountText = MoneyFormatter.format(draft.amount),
+            amountText = MoneyFormatter.editable(draft.amount),
             merchantText = draft.counterparty.orEmpty(),
         )
 

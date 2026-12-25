@@ -1,6 +1,7 @@
 package com.aicfo.feature.dashboard
 
 import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.Money
@@ -41,12 +42,17 @@ internal class FakeInsightRepository : InsightRepository {
         return Ok(feed.value.size)
     }
 
+    /** When non-null, a verdict is refused with this and nothing is recorded. */
+    var failWith: AppError? = null
+
     override suspend fun dismiss(id: String): Result<Unit, AppError> {
+        failWith?.let { return Err(it) }
         verdicts += id to false
         return Ok(Unit)
     }
 
     override suspend fun snooze(id: String): Result<Unit, AppError> {
+        failWith?.let { return Err(it) }
         verdicts += id to true
         return Ok(Unit)
     }

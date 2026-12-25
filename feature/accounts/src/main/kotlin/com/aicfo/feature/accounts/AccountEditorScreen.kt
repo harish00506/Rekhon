@@ -1,8 +1,7 @@
 package com.aicfo.feature.accounts
 
-import androidx.annotation.StringRes
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -19,6 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,13 +28,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.ScrollHereWhen
+import com.aicfo.core.designsystem.component.fieldError
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -57,6 +59,8 @@ fun AccountEditorScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    var isLeaving by rememberSaveable { mutableStateOf(false) }
+
     // Navigation is a side effect of state, not of the tap: a save that failed must not leave the
     // screen, and the ViewModel is the only thing that knows whether it succeeded.
     LaunchedEffect(uiState.isSaved) {
@@ -66,9 +70,12 @@ fun AccountEditorScreen(
     AccountEditorContent(
         uiState = uiState,
         onEvent = viewModel::onEvent,
-        onCancel = onDone,
+        onCancel = { if (uiState.hasUnsavedEdits) isLeaving = true else onDone() },
         modifier = modifier,
     )
+    // The phone's Back does what Cancel does: neither may drop a half-filled form without asking.
+    BackHandler(enabled = uiState.hasUnsavedEdits) { isLeaving = true }
+    if (isLeaving) DiscardDialog(onDiscard = onDone, onKeep = { isLeaving = false })
 }
 
 /**
@@ -78,6 +85,7 @@ fun AccountEditorScreen(
  * Output: the composition.
  * Changelog: 2026-07-28 — Created for issue 2.5.
  *            2026-12-03 — UI audit: the type picker comes before the fields.
+ *            2026-12-24 — UX review: errors sit on their field, or beside Save.
  */
 @Composable
 fun AccountEditorContent(
@@ -107,16 +115,19 @@ fun AccountEditorContent(
                 ),
         )
 
-        uiState.errorCode?.let { code ->
-            EditorErrorBanner(code = code, onDismiss = { onEvent(AccountEditorEvent.DismissError) })
-        }
-
         // The type first: it decides which fields matter (a card's terms, a loan's schedule, the
         // negative opening balance), so the form follows the choice instead of asking for it last
         // (UI audit 2026-12-03, Tesler: settle the decision that shapes the rest before the rest).
-        AccountTypePicker(selected = uiState.type, onSelect = { onEvent(AccountEditorEvent.TypeChanged(it)) })
+        AccountTypeField(uiState = uiState, onEvent = onEvent)
 
         EditorFields(uiState = uiState, onEvent = onEvent)
+
+        // Beside Save, where the user is looking. A problem with one field is shown on that field.
+        uiState.errorCode?.takeIf { uiState.problems.isEmpty() }?.let { code ->
+            ScrollHereWhen(trigger = code to uiState.saveAttempts) {
+                EditorErrorBanner(code = code, onDismiss = { onEvent(AccountEditorEvent.DismissError) })
+            }
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
             CfoButton(
@@ -130,7 +141,7 @@ fun AccountEditorContent(
 }
 
 /**
- * The three text fields, with the two explanations that go under the amount.
+ * The fields every type has, then the section only this type has.
  * Why:    split from [AccountEditorContent] to stay within the 40-line function limit (§21.6). The
  *         seam is the form itself against its chrome — the title, the error and the actions.
  * Result: the composition. Input: [uiState], [onEvent]. Output: none.
@@ -141,14 +152,18 @@ private fun EditorFields(
     uiState: AccountEditorUiState,
     onEvent: (AccountEditorEvent) -> Unit,
 ) {
-    OutlinedTextField(
-        value = uiState.name,
-        onValueChange = { onEvent(AccountEditorEvent.NameChanged(it)) },
-        label = { Text(stringResource(R.string.account_editor_name)) },
-        placeholder = { Text(stringResource(R.string.account_editor_name_hint)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    EditorFieldFrame(uiState, NameField) { error ->
+        OutlinedTextField(
+            value = uiState.name,
+            onValueChange = { onEvent(AccountEditorEvent.NameChanged(it)) },
+            label = { Text(stringResource(R.string.account_editor_name)) },
+            placeholder = { Text(stringResource(R.string.account_editor_name_hint)) },
+            isError = error != null,
+            supportingText = fieldError(error),
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     OutlinedTextField(
         value = uiState.institution,
         onValueChange = { onEvent(AccountEditorEvent.InstitutionChanged(it)) },
@@ -156,17 +171,7 @@ private fun EditorFields(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
-        value = uiState.openingBalanceText,
-        onValueChange = { onEvent(AccountEditorEvent.OpeningBalanceChanged(it)) },
-        label = { Text(stringResource(R.string.account_editor_opening_balance)) },
-        // A decimal keypad, not a number pad: a liability is entered negative, and the minus sign
-        // is missing from KeyboardType.Number on most IMEs.
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    BalanceHelp()
+    BalanceField(uiState = uiState, onEvent = onEvent)
     NetWorthToggle(
         checked = uiState.includeInNetWorth,
         onCheckedChange = { onEvent(AccountEditorEvent.IncludeInNetWorthChanged(it)) },
@@ -180,116 +185,6 @@ private fun EditorFields(
     if (uiState.showsLoanFields) {
         LoanFields(uiState = uiState, onEvent = onEvent)
     }
-}
-
-/**
- * The two sentences under the opening-balance field.
- * Why:    P-02 — the user must be able to see *why* the current balance is not theirs to type here,
- *         not merely discover that it is missing. Extracted from [EditorFields] when issue 6.1's
- *         card branch pushed that function past the 40-line limit (§21.6); the seam is the fields
- *         themselves against the prose explaining them.
- * Result: the composition. Input: none. Output: none.
- * Changelog: 2026-08-17 — Extracted for issue 6.1.
- */
-@Composable
-private fun BalanceHelp() {
-    Text(
-        text = stringResource(R.string.account_editor_opening_balance_help),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    Text(
-        text = stringResource(R.string.account_editor_liability_help),
-        style = MaterialTheme.typography.bodySmall,
-    )
-}
-
-/**
- * The credit-card terms (issue 6.1; FR-ACC-002).
- *
- * Why:    shown only for `CREDIT_CARD`, because a limit and a statement day mean nothing on a
- *         savings account and offering them would invite a user to fill in fields the app ignores.
- *         Split into its own composable to stay inside the 40-line function limit (§21.6), and
- *         because 6.2's loan terms will sit beside it as a sibling rather than inside `EditorFields`.
- *
- *         **The two days are separate fields rather than a date picker.** FR-ACC-002 stores days,
- *         not dates: a card bills on the 5th every month, and asking for a date would make the user
- *         answer a question about one particular month.
- * Result: the composition. Input: [uiState], [onEvent]. Output: none.
- * Changelog: 2026-08-17 — Created for issue 6.1.
- *            2026-09-17 — The APR field (card APR follow-up to 7.5).
- */
-@Composable
-private fun CardFields(
-    uiState: AccountEditorUiState,
-    onEvent: (AccountEditorEvent) -> Unit,
-) {
-    Text(
-        text = stringResource(R.string.account_editor_card_section),
-        style = MaterialTheme.typography.titleSmall,
-    )
-    CardField(R.string.account_editor_card_limit, uiState.creditLimitText, CardField.LIMIT, onEvent)
-    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-        Box(Modifier.weight(1f)) {
-            CardField(
-                R.string.account_editor_card_statement_day,
-                uiState.statementDayText,
-                CardField.STATEMENT_DAY,
-                onEvent,
-                numeric = true,
-            )
-        }
-        Box(Modifier.weight(1f)) {
-            CardField(
-                R.string.account_editor_card_due_day,
-                uiState.dueDayText,
-                CardField.DUE_DAY,
-                onEvent,
-                numeric = true,
-            )
-        }
-    }
-    CardField(R.string.account_editor_card_last_statement, uiState.lastStatementText, CardField.LAST_STATEMENT, onEvent)
-    CardField(R.string.account_editor_card_minimum_due, uiState.minimumDueText, CardField.MINIMUM_DUE, onEvent)
-    // The rate the order-of-operations screen ranks the card by (7.5). Percent, with a decimal pad —
-    // Indian card APRs are quoted like "42.5".
-    CardField(R.string.account_editor_card_apr, uiState.aprText, CardField.APR, onEvent)
-    // P-02: the user should know why three of these are asked for together and two are not.
-    Text(
-        text = stringResource(R.string.account_editor_card_help),
-        style = MaterialTheme.typography.bodySmall,
-    )
-}
-
-/**
- * One card field.
- * Why:    six near-identical text fields, differing in label, value, which [CardField] they emit
- *         and whether the keypad shows a decimal point. Writing them out five times is how one of
- *         them ends up wired to the wrong event.
- * Result: the composition.
- * Input:  [label] — a string resource; [value]; [field]; [onEvent]; [numeric] — `true` for the two
- *         day fields, which are whole numbers and get a plain number pad.
- * Output: none.
- * Changelog: 2026-08-17 — Created for issue 6.1.
- */
-@Composable
-private fun CardField(
-    @StringRes label: Int,
-    value: String,
-    field: CardField,
-    onEvent: (AccountEditorEvent) -> Unit,
-    numeric: Boolean = false,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { onEvent(AccountEditorEvent.CardFieldChanged(field, it)) },
-        label = { Text(stringResource(label)) },
-        keyboardOptions =
-            KeyboardOptions(
-                keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Decimal,
-            ),
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 /**

@@ -55,4 +55,18 @@ class MoneyFormatterTest {
         assertEquals("₹92,23,37,20,36,85,47,758.07", MoneyFormatter.format(Money(Long.MAX_VALUE)))
         assertEquals("-₹92,23,37,20,36,85,47,758.08", MoneyFormatter.format(Money(Long.MIN_VALUE)))
     }
+
+    @Test
+    fun `editable text carries no sign or commas, and reads back as the same amount`() {
+        mapOf(
+            0L to "0",
+            4_500_000_00L to "4500000",
+            1_234_50L to "1234.50",
+            -500_00L to "-500",
+            -5L to "-0.05",
+        ).forEach { (minor, expected) ->
+            assertEquals(expected, MoneyFormatter.editable(Money(minor)))
+            assertEquals(Money(minor), MoneyFormatter.parse(expected))
+        }
+    }
 }

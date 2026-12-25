@@ -6,6 +6,7 @@ import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.AccountType
+import com.aicfo.core.model.Money
 import org.junit.Rule
 import org.junit.Test
 
@@ -67,6 +68,62 @@ class AccountEditorScreenshotTest {
     fun loanTerms_light() {
         paparazzi.snapshot { Screen(loanEditor(), darkTheme = false) }
     }
+
+    /** Input: an edit whose balance was changed. Output: the one-line type and what saving will do. */
+    @Test
+    fun balanceChanged_light() {
+        paparazzi.snapshot { Screen(bankEditor(), darkTheme = false) }
+    }
+
+    /** Input: a new account with a balance typed. Output: the day it is from, and the commas. */
+    @Test
+    fun createWithBalance_light() {
+        val typed =
+            AccountEditorUiState(
+                name = "HDFC Savings",
+                openingBalanceText = "4500000",
+                balanceDateText = "2026-12-22",
+                todayIsoDate = "2026-12-25",
+            )
+        paparazzi.snapshot { Screen(typed, darkTheme = false) }
+    }
+
+    /** Input: a card refused at Save. Output: each problem on its own field. */
+    @Test
+    fun cardProblems_light() {
+        val refused = cardEditor().run { refused(findProblems()) }
+        paparazzi.snapshot { Screen(refused, darkTheme = false) }
+    }
+
+    /** Input: the same card at a 2x font scale. Output: the error sentences wrap rather than clip. */
+    @Test
+    fun cardProblems_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        val refused = cardEditor().run { refused(findProblems()) }
+        paparazzi.snapshot { Screen(refused, darkTheme = false) }
+    }
+
+    /** Result: a bank account holding ₹45,00,000, retyped as ₹44,99,500. Input: none. Output: the state. */
+    private fun bankEditor(): AccountEditorUiState =
+        AccountEditorUiState(
+            id = "account:hdfc",
+            name = "HDFC Savings",
+            institution = "HDFC Bank",
+            openingBalanceText = "4499500",
+            loadedBalance = Money(45_00_000_00L),
+            hasMovement = true,
+        )
+
+    /** Result: an existing card with a bad day and a missing one. Input: none. Output: the state. */
+    private fun cardEditor(): AccountEditorUiState =
+        AccountEditorUiState(
+            id = "account:icici",
+            name = "ICICI Amazon Pay",
+            type = AccountType.CREDIT_CARD,
+            openingBalanceText = "18240",
+            creditLimitText = "200000",
+            statementDayText = "45",
+        )
 
     /**
      * An existing home loan, mid-edit.

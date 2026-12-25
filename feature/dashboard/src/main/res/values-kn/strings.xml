@@ -7,7 +7,7 @@
 <resources>
     <string name="dashboard_title">ಮುಖಪುಟ</string>
     <string name="dashboard_safe_to_spend_label">ಖರ್ಚಿಗೆ ಸುರಕ್ಷಿತ</string>
-    <string name="dashboard_spend_split_label">ಈ ತಿಂಗಳು</string>
+    <string name="dashboard_spend_split_label">ಈ ತಿಂಗಳ ಯೋಜನೆ</string>
     <string name="dashboard_budgets_action">ನಿಮ್ಮ ಬಜೆಟ್‌ಗಳು</string>
     <string name="dashboard_goals_action">ನಿಮ್ಮ ಗುರಿಗಳು</string>
     <string name="dashboard_emergency_fund_action">ತುರ್ತು ನಿಧಿ</string>
@@ -18,7 +18,7 @@
     <string name="dashboard_loading">ನಿಮ್ಮ ಸ್ಥಿತಿ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…</string>
     <string name="dashboard_error">ಏನೋ ತಪ್ಪಾಯಿತು. ಮರುಲೋಡ್ ಮಾಡಲು ಎಳೆಯಿರಿ.</string>
     <string name="dashboard_safe_to_spend_description">ಈ ತಿಂಗಳು ಖರ್ಚಿಗೆ ಸುರಕ್ಷಿತ</string>
-    <string name="dashboard_spend_split_description">ಅಗತ್ಯ, ಬಯಕೆ ಮತ್ತು ಉಳಿತಾಯದ ನಡುವೆ ಖರ್ಚಿನ ಹಂಚಿಕೆ</string>
+    <string name="dashboard_spend_split_description">ಅಗತ್ಯ, ಬಯಕೆ ಮತ್ತು ಉಳಿತಾಯದ ನಡುವೆ ಯೋಜಿತ ಹಂಚಿಕೆ</string>
     <string name="dashboard_spend_split_empty">ಇನ್ನೂ ಅಗತ್ಯ, ಬಯಕೆ, ಉಳಿತಾಯ ಯೋಜನೆ ಇಲ್ಲ. ಇದು ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿನ ‘ನಿಮ್ಮ ಮಾಸಿಕ ಹಣ’ದಿಂದ ಬರುತ್ತದೆ.</string>
     <string name="dashboard_safe_to_spend_line">%1$s %2$s</string>
     <string name="dashboard_sts_income">ಆದಾಯ</string>
@@ -173,7 +173,7 @@
         <item quantity="other">%1$d ಸಾಲುಗಳನ್ನು ಆಮದು ಮಾಡಲಾಗಿದೆ.</item>
     </plurals>
     <string name="dashboard_archive_dismiss">ಸರಿ</string>
-    <string name="dashboard_archive_unreadable">ಆ ಕಡತ AI Personal CFO ನ ಬ್ಯಾಕಪ್ ಅಲ್ಲ.</string>
+    <string name="dashboard_archive_unreadable">ಆ ಕಡತ Rekhon ನ ಬ್ಯಾಕಪ್ ಅಲ್ಲ.</string>
     <string name="dashboard_archive_wrong_version">ಆ ಬ್ಯಾಕಪ್ ಅನ್ನು ಆ್ಯಪ್‌ನ ಬೇರೆ ಆವೃತ್ತಿ ಮಾಡಿದೆ. ಈ ಸಾಧನದಲ್ಲಿ ಏನೂ ಬದಲಾಗಿಲ್ಲ.</string>
     <string name="dashboard_archive_wrong_profile">ಆ ಕಡತ ಮಾದರಿ ಮಾಹಿತಿಯಿಂದ ರಫ್ತಾಗಿದೆ, ಹಾಗಾಗಿ ಅದರಲ್ಲಿ ನಿಮ್ಮದೇನೂ ಇಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ.</string>
     <string name="dashboard_archive_write_failed">ಆ ಜಾಗಕ್ಕೆ ಬರೆಯಲಾಗಲಿಲ್ಲ. ಬೇರೆ ಕಡೆ ಪ್ರಯತ್ನಿಸಿ.</string>
@@ -192,7 +192,7 @@
     <string name="foo_back">ಹಿಂದೆ</string>
     <string name="foo_basis_observed">ನಿಮ್ಮ ಸಾಮಾನ್ಯ ಮಾಸಿಕ ಉಳಿಕೆ %1$s ರ ಆಧಾರದಲ್ಲಿ.</string>
     <string name="foo_basis_declared">ನೀವು ತಿಂಗಳಿಗೆ %1$s ಉಳಿಸುತ್ತೇನೆಂದು ಹೇಳಿದ್ದರ ಆಧಾರದಲ್ಲಿ.</string>
-    <string name="foo_basis_none">ನಿಮ್ಮ ಮಾಸಿಕ ಉಳಿಕೆ ನಮಗೆ ಇನ್ನೂ ಗೊತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಯಾವ ಮೊತ್ತವನ್ನೂ ಸೂಚಿಸಿಲ್ಲ.</string>
+    <string name="foo_basis_none">ನಿಮ್ಮ ಮಾಸಿಕ ಉಳಿಕೆ ಆ್ಯಪ್‌ಗೆ ಇನ್ನೂ ಗೊತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಯಾವ ಮೊತ್ತವನ್ನೂ ಸೂಚಿಸಿಲ್ಲ.</string>
     <string name="foo_step">ಹೆಜ್ಜೆ %1$d: %2$s</string>
     <string name="foo_this_month">ಈ ತಿಂಗಳ ಸಲಹೆ: %1$s</string>
     <string name="foo_needs">ಬೇಕಾಗಿರುವುದು: %1$s</string>
@@ -206,6 +206,7 @@
     <string name="foo_open_goals">ನಿಮ್ಮ ಗುರಿಗಳನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="foo_open_emergency_fund">ನಿಮ್ಮ ತುರ್ತು ನಿಧಿಯನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="foo_open_accounts">ಖಾತೆಗಳಲ್ಲಿ ಕಾರ್ಡ್‌ನ ದರ ಸೇರಿಸಿ</string>
+    <string name="foo_open_tax">ಎರಡೂ ತೆರಿಗೆ ಪದ್ಧತಿಗಳನ್ನು ಹೋಲಿಸಿ</string>
     <string name="foo_disclaimer">ಸಲಹೆ, ಆದೇಶವಲ್ಲ. ಆ್ಯಪ್ ನಿಮ್ಮ ಹಣವನ್ನು ಎಂದಿಗೂ ಸರಿಸುವುದಿಲ್ಲ.</string>
     <string name="foo_stage_starter_buffer">ಆರಂಭಿಕ ಮೀಸಲು ಕಟ್ಟಿ</string>
     <string name="foo_stage_capture_epf_vpf">ನಿಮ್ಮ EPF ಮತ್ತು VPF ಹಿಡಿಯಿರಿ</string>
@@ -219,11 +220,12 @@
     <string name="foo_status_satisfied">ಆಗಿದೆ</string>
     <string name="foo_status_blocked">ನಿಮ್ಮ ತುರ್ತು ನಿಧಿಗಾಗಿ ಕಾಯುತ್ತಿದೆ</string>
     <string name="foo_status_skipped">ಇನ್ನೂ ಪರಿಶೀಲಿಸಲಾಗದು</string>
+    <string name="foo_status_compare_tax">ಮೊದಲು ನಿಮ್ಮ ತೆರಿಗೆಯನ್ನು ಹೋಲಿಸಿ</string>
     <string name="foo_status_not_applicable">ನಿಮಗೆ ಅನ್ವಯಿಸುವುದಿಲ್ಲ</string>
     <string name="foo_status_choice">ನಿಮ್ಮ ನಿರ್ಧಾರ</string>
     <string name="foo_status_defer">ಹೋಲಿಕೆ ಬೇಕು</string>
     <string name="foo_reason_buffer_short">ಕೂಡಲೇ ಕೈಗೆ ಸಿಗುವ ಸಣ್ಣ ಮೀಸಲು, ಮೊದಲ ಅನಿರೀಕ್ಷಿತ ಬಿಲ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಮೇಲೆ ಬೀಳದಂತೆ ತಡೆಯುತ್ತದೆ.</string>
-    <string name="foo_reason_buffer_short_unknown">ನಿಮ್ಮ ಮಾಸಿಕ ಅಗತ್ಯಗಳು ನಮಗೆ ಇನ್ನೂ ಗೊತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಇಲ್ಲಿ ಅತಿ ದೊಡ್ಡ ಆರಂಭಿಕ ಮೀಸಲನ್ನು ಬಳಸಲಾಗಿದೆ. ಕೆಲವು ತಿಂಗಳ ಖರ್ಚು ದಾಖಲಾದರೆ ಅದು ನಿಮಗೆ ತಕ್ಕಂತೆ ಹೊಂದುತ್ತದೆ.</string>
+    <string name="foo_reason_buffer_short_unknown">ನಿಮ್ಮ ಮಾಸಿಕ ಅಗತ್ಯಗಳು ಆ್ಯಪ್‌ಗೆ ಇನ್ನೂ ಗೊತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಇಲ್ಲಿ ಅತಿ ದೊಡ್ಡ ಆರಂಭಿಕ ಮೀಸಲನ್ನು ಬಳಸಲಾಗಿದೆ. ಕೆಲವು ತಿಂಗಳ ಖರ್ಚು ದಾಖಲಾದರೆ ಅದು ನಿಮಗೆ ತಕ್ಕಂತೆ ಹೊಂದುತ್ತದೆ.</string>
     <string name="foo_reason_buffer_held">ಕೂಡಲೇ ಕೈಗೆ ಸಿಗುವ ಆರಂಭಿಕ ಮೀಸಲು ನಿಮ್ಮ ಬಳಿ ಈಗಾಗಲೇ ಇದೆ.</string>
     <string name="foo_reason_no_epf_data">ನಿಮ್ಮ EPF ಕೊಡುಗೆಗಳು ಆ್ಯಪ್‌ಗೆ ಇನ್ನೂ ಕಾಣಿಸುತ್ತಿಲ್ಲ, ಹಾಗಾಗಿ ಈ ಹೆಜ್ಜೆಯನ್ನು ಬಿಡಲಾಗಿದೆ. ಉದ್ಯೋಗದಾತರ ಪಾಲು ಹೋಗುತ್ತಿದೆಯೇ ಎಂಬುದನ್ನು ನಿಮ್ಮ ಸಂಬಳ ಚೀಟಿ ತೋರಿಸುತ್ತದೆ.</string>
     <string name="foo_reason_fire_debt">ಈ ದರದಲ್ಲಿ ಸಾಲ ತೀರಿಸುವುದು ಅದೇ ದರದ ಖಚಿತ ಲಾಭ. ಬೇರೆ ಯಾವುದೂ ಅದನ್ನು ಭರವಸೆಯಿಂದ ಮೀರಲಾರದು.</string>
@@ -234,7 +236,7 @@
     <string name="foo_reason_emergency_building">ನಿಮ್ಮ ಕನಿಷ್ಠ ಬಾಳಿಕೆ ಪೂರೈಸಿದೆ. ಇದೇ ವೇಗದಲ್ಲಿ ಪೂರ್ಣ ನಿಧಿಯನ್ನು ಕಟ್ಟುತ್ತಿರಿ.</string>
     <string name="foo_reason_emergency_funded">ನಿಮ್ಮ ತುರ್ತು ನಿಧಿ ಪೂರ್ಣವಾಗಿದೆ.</string>
     <string name="foo_reason_emergency_gate">ನಿಮ್ಮ ತುರ್ತು ನಿಧಿ ತನ್ನ ಕನಿಷ್ಠ ಬಾಳಿಕೆ ತಲುಪುವವರೆಗೆ ಕಾಯಲಾಗುತ್ತಿದೆ.</string>
-    <string name="foo_reason_no_regime_comparator">ಹಳೆಯ ತೆರಿಗೆ ಪದ್ಧತಿ ನಿಮಗೆ ಉತ್ತಮವಾದರೆ ಮಾತ್ರ ತೆರಿಗೆ ಉಳಿತಾಯದ ಹೂಡಿಕೆಗಳು ಸಹಾಯ ಮಾಡುತ್ತವೆ, ಮತ್ತು ಎರಡೂ ಪದ್ಧತಿಗಳನ್ನು ಆ್ಯಪ್ ಇನ್ನೂ ಹೋಲಿಸಲಾರದು.</string>
+    <string name="foo_reason_no_regime_comparator">ಹಳೆಯ ತೆರಿಗೆ ಪದ್ಧತಿ ನಿಮಗೆ ಉತ್ತಮವಾದರೆ ಮಾತ್ರ ತೆರಿಗೆ ಉಳಿತಾಯದ ಹೂಡಿಕೆಗಳು ಸಹಾಯ ಮಾಡುತ್ತವೆ, ಹಾಗಾಗಿ ಈ ಹಂತಕ್ಕೆ ಇಲ್ಲಿ ಹಣ ಇಟ್ಟಿಲ್ಲ.</string>
     <string name="foo_reason_goals_need_funding">ಸರಿಯಾದ ಹಾದಿಯಲ್ಲಿರಲು ನಿಮ್ಮ ಗುರಿಗಳಿಗೆ ಈ ತಿಂಗಳು ಇಷ್ಟು ಬೇಕು.</string>
     <string name="foo_reason_goals_on_track">ಈ ತಿಂಗಳು ನಿಮ್ಮ ಗುರಿಗಳಿಗೆ ಇನ್ನೇನೂ ಬೇಕಿಲ್ಲ.</string>
     <string name="foo_reason_no_goals">ನಿಮಗೆ ಇನ್ನೂ ಗುರಿಗಳಿಲ್ಲ.</string>
@@ -276,4 +278,7 @@
     <string name="reports_forecast_chart_description">ಮುಂದಿನ 90 ದಿನಗಳ ಅಂದಾಜು ಬಾಕಿ, ಸಂಭಾವ್ಯ ವ್ಯಾಪ್ತಿ ಮತ್ತು ನಿಮ್ಮ ಮೀಸಲಿನೊಂದಿಗೆ</string>
     <string name="reports_streams_chart_description">ನಿಮ್ಮ ಸಾಮಾನ್ಯ ತಿಂಗಳು ನಿಗದಿತ, ಅರೆ-ನಿಗದಿತ ಮತ್ತು ಹೊಂದಿಕೊಳ್ಳುವ ಖರ್ಚಿನಲ್ಲಿ ಹೇಗೆ ಹಂಚಿಕೆಯಾಗುತ್ತದೆ</string>
     <string name="reports_actual_chart_description">ಈ ತಿಂಗಳ ಖರ್ಚು ಅಗತ್ಯ, ಬಯಕೆ ಮತ್ತು ಉಳಿಸಿದ್ದರಲ್ಲಿ ಹೇಗೆ ಹಂಚಿಕೆಯಾಯಿತು</string>
+
+    <!-- Screen review 2026-12-24. -->
+    <string name="dashboard_sts_beyond">ಖರ್ಚಿಗೆ ಏನೂ ಉಳಿದಿಲ್ಲ. ನೀವು ಯೋಜನೆಯನ್ನು %1$s ಮೀರಿದ್ದೀರಿ.</string>
 </resources>

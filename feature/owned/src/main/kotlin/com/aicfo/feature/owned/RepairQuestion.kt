@@ -24,7 +24,7 @@ internal fun RepairQuestion(
     onEvent: (OwnedEvent) -> Unit,
     replace: @Composable () -> Unit,
 ) {
-    NumberField(form.cost, R.string.owned_quote_cost, { onEvent(OwnedEvent.Change(form.copy(cost = it))) })
+    RupeeField(form.cost, R.string.owned_quote_cost, { onEvent(OwnedEvent.Change(form.copy(cost = it))) })
     FormButtons(R.string.owned_quote_ask, form.canSave, onEvent)
     if (verdict == null) return
     Text(verdictLine(verdict), style = MaterialTheme.typography.bodyLarge)

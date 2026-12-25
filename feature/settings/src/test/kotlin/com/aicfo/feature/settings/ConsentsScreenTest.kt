@@ -38,7 +38,7 @@ class ConsentsScreenTest {
     private val events = mutableListOf<ConsentsEvent>()
 
     @Test
-    fun `every consent is on the screen, with what it is for and what stops without it`() {
+    fun `a consent never given says what it is for, and nothing about withdrawing`() {
         setContent(
             ConsentsUiState(rows = ConsentFeature.entries.map { ConsentRow(it, granted = false) }, isLoading = false),
         )
@@ -46,7 +46,21 @@ class ConsentsScreenTest {
         ConsentFeature.entries.forEach { feature ->
             compose.onNodeWithText(text(feature.label())).performScrollTo().assertIsDisplayed()
             compose.onNodeWithText(text(feature.purpose())).performScrollTo().assertIsDisplayed()
-            compose.onNodeWithText(text(feature.whenWithdrawn())).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText(text(feature.whenWithdrawn()), substring = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `a consent in force says what stops if it is withdrawn`() {
+        setContent(
+            ConsentsUiState(rows = ConsentFeature.entries.map { ConsentRow(it, granted = true) }, isLoading = false),
+        )
+
+        ConsentFeature.entries.forEach { feature ->
+            compose
+                .onNodeWithText(text(R.string.consents_if_withdrawn, text(feature.whenWithdrawn())))
+                .performScrollTo()
+                .assertIsDisplayed()
         }
     }
 

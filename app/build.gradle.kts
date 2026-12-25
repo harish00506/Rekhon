@@ -107,8 +107,14 @@ tasks.withType<Test>()
         // UI audit 2026-12-03: the header slot, the privacy toggle and the list-row layout.
         exclude("**/HeaderActionTest.class")
         exclude("**/ListRowLayoutTest.class")
+        // Screen review 2026-12-24: a pair of stat tiles stacks before it cuts off a digit.
+        exclude("**/StatRowLayoutTest.class")
+        // ADR-0091: the delete half of the Undo snackbar.
+        exclude("**/DeleteUndoTest.class")
         // Onboarding walk 2026-12-04: the lock keypad must not move when an error comes and goes.
         exclude("**/LockScreenLayoutTest.class")
+        // 2026-12-25: a notification tap, driven through a real navigation graph.
+        exclude("**/OpenRequestedScreenTest.class")
     }
 
 dependencies {

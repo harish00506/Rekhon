@@ -39,7 +39,7 @@ class VehiclesScreenTest {
     fun `the due date says which limit decided it`() {
         render(VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true))
 
-        compose.onNodeWithText("Next service around 31 Oct 2026, at about 50000 km — you are driving it there.")
+        compose.onNodeWithText("Next service around 31 Oct 2026, at about 50000 km, based on how much you drive.")
             .performScrollTo()
             .assertIsDisplayed()
     }
@@ -83,6 +83,7 @@ class VehiclesScreenTest {
     fun `every figure names the engine and the rows behind it`() {
         render(VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true))
 
+        compose.onNodeWithText("How is this worked out?").performScrollTo().performClick()
         compose.onNodeWithText("From AI-VEH v1.0, VEH-KB.service").performScrollTo().assertIsDisplayed()
     }
 

@@ -8,6 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.domain.engines.quicksetup.BudgetNature
 import com.aicfo.domain.engines.quicksetup.ObligationVerdict
 import com.aicfo.domain.engines.quicksetup.QuickSetupPlan
@@ -97,10 +98,12 @@ private fun QuickSetupCaveats(plan: QuickSetupPlan) {
             style = MaterialTheme.typography.bodyMedium,
         )
     }
-    Text(
-        text = stringResource(R.string.onboarding_quick_setup_summary_rules, plan.citedRuleIds()),
-        style = MaterialTheme.typography.bodySmall,
-    )
+    CfoWorking {
+        Text(
+            text = stringResource(R.string.onboarding_quick_setup_summary_rules, plan.citedRuleIds()),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
     Text(
         text = stringResource(R.string.onboarding_quick_setup_summary_editable),
         style = MaterialTheme.typography.bodySmall,

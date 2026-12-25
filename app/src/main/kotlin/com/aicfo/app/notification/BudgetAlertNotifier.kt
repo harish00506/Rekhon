@@ -1,15 +1,13 @@
 package com.aicfo.app.notification
 
 import android.Manifest
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.aicfo.app.MainActivity
 import com.aicfo.app.R
+import com.aicfo.app.navigation.OpenTarget
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
@@ -150,7 +148,7 @@ internal class AndroidBudgetAlertNotifier
                     .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)
                     .setAutoCancel(true)
-                    .setContentIntent(openBudgets())
+                    .setContentIntent(OpenTarget.BUDGETS.pendingIntent(context))
                     .build(),
             )
             return true
@@ -215,20 +213,4 @@ internal class AndroidBudgetAlertNotifier
                 ) to context.getString(R.string.budget_alert_warn_body, spent, budgeted)
             }
         }
-
-        /**
-         * The tap target: the budgets screen.
-         * Why:    P-02 — a notification that states a figure has to lead somewhere the user can see
-         *         the working. `CLEAR_TOP` rather than a new task, so tapping it lands in the app the
-         *         user already has rather than a second copy of it.
-         * Result: the pending intent. Input: none. Output: [PendingIntent].
-         */
-        private fun openBudgets(): PendingIntent =
-            PendingIntent.getActivity(
-                context,
-                0,
-                Intent(context, MainActivity::class.java)
-                    .setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
     }

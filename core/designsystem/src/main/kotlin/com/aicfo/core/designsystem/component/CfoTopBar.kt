@@ -61,7 +61,8 @@ fun CfoTopBar(
             text = title,
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
-            maxLines = 2,
+            // Three, so "Export or import your data" is not cut at a 200% font (scan 2026-12-25).
+            maxLines = 3,
             overflow = TextOverflow.Ellipsis,
             // A gap on both sides: a long title ran into the back tile (UI audit 2026-12-03).
             modifier = Modifier.weight(1f).padding(horizontal = CfoDimens.spaceSm).semantics { heading() },

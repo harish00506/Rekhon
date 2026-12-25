@@ -150,6 +150,7 @@ private fun HoldingsList(
  * Result: the row. Input: [holding]; [onEvent]. Output: none.
  * Changelog: 2026-08-24 — Created for issue 6.3.
  *            2026-12-04 — Delete moved into a ⋮ menu on the row.
+ *            2026-12-24 — Edit added to the menu: nothing on screen opened a saved holding before.
  */
 @Composable
 private fun HoldingRow(
@@ -166,10 +167,13 @@ private fun HoldingRow(
                 supporting = stringResource(AccountLabels.assetClassLabel(holding.assetClass)),
                 leadingIcon = CfoIcons.Growth,
                 // Delete in a ⋮ menu, as on every other list (screen review 2026-12-04).
-                trailing = {
+                menu = {
                     CfoOverflowMenu(
                         items =
                             listOf(
+                                CfoMenuItem(stringResource(R.string.holdings_edit)) {
+                                    onEvent(HoldingsEvent.EditHolding(holding.holdingId))
+                                },
                                 CfoMenuItem(stringResource(R.string.holdings_delete)) {
                                     onEvent(HoldingsEvent.DeleteHolding(holding.holdingId))
                                 },

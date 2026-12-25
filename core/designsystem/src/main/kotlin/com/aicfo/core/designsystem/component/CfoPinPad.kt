@@ -98,7 +98,11 @@ private fun KeyRow(content: @Composable () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth().height(KEY), horizontalArrangement = Arrangement.SpaceEvenly) { content() }
 }
 
-/** One digit key. Input: [digit], [enabled], [onDigit]. Output: the key. */
+/**
+ * One digit key, greyed while it takes no input.
+ * Why:    a locked-out pad that looks live reads as a broken phone (screen review 2026-12-24).
+ * Input: [digit], [enabled], [onDigit]. Output: the key.
+ */
 @Composable
 private fun DigitKey(
     digit: Char,
@@ -109,13 +113,16 @@ private fun DigitKey(
         Text(
             text = digit.toString(),
             style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else DISABLED_ALPHA),
         )
     }
 }
 
 /** The design's 64px keys — above the 48dp floor with room to spare. */
 private val KEY = 64.dp
+
+/** Material's disabled-content opacity. */
+private const val DISABLED_ALPHA = 0.38f
 
 /** The PIN dots. */
 private val DOT = 12.dp

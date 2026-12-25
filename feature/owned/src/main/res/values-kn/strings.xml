@@ -15,12 +15,12 @@
     <string name="owned_section_items">ನಿಮ್ಮ ವಸ್ತುಗಳು</string>
     <string name="owned_item_name">ಹೆಸರು, ಉದಾ. Sony ಹೆಡ್‌ಸೆಟ್</string>
     <string name="owned_item_bought">ಕೊಂಡ ದಿನ</string>
-    <string name="owned_item_price">ಕೊಟ್ಟ ಬೆಲೆ ₹ ನಲ್ಲಿ (ಐಚ್ಛಿಕ)</string>
+    <string name="owned_item_price">ಕೊಟ್ಟ ಬೆಲೆ (ಐಚ್ಛಿಕ)</string>
     <string name="owned_item_warranty">ವಾರಂಟಿ ತಿಂಗಳುಗಳಲ್ಲಿ (ಐಚ್ಛಿಕ)</string>
     <string name="owned_item_life">ಎಷ್ಟು ವರ್ಷ ಬಾಳಿಕೆ ನಿರೀಕ್ಷೆ (ಐಚ್ಛಿಕ)</string>
     <string name="owned_renewal_name">ಹೆಸರು, ಉದಾ. example.in</string>
     <string name="owned_renewal_due">ಮುಂದಿನ ನವೀಕರಣ ದಿನ</string>
-    <string name="owned_renewal_cost">ವಾರ್ಷಿಕ ಬೆಲೆ ₹ ನಲ್ಲಿ (ಐಚ್ಛಿಕ)</string>
+    <string name="owned_renewal_cost">ವಾರ್ಷಿಕ ಬೆಲೆ (ಐಚ್ಛಿಕ)</string>
     <string name="owned_save">ಉಳಿಸಿ</string>
     <string name="owned_cancel">ರದ್ದುಮಾಡಿ</string>
     <string name="owned_edit">ತಿದ್ದಿ</string>
@@ -52,9 +52,9 @@
     <string name="owned_care_service">ಸರ್ವಿಸ್</string>
     <string name="owned_care_repair">ರಿಪೇರಿ</string>
     <string name="owned_care_date">ಮಾಡಿದ ದಿನ</string>
-    <string name="owned_care_cost">ಖರ್ಚು ₹ ನಲ್ಲಿ (ಐಚ್ಛಿಕ)</string>
+    <string name="owned_care_cost">ಖರ್ಚು (ಐಚ್ಛಿಕ)</string>
     <string name="owned_care_note">ಟಿಪ್ಪಣಿ (ಐಚ್ಛಿಕ)</string>
-    <string name="owned_quote_cost">ಹೇಳಿದ ರಿಪೇರಿ ಬೆಲೆ ₹ ನಲ್ಲಿ</string>
+    <string name="owned_quote_cost">ಹೇಳಿದ ರಿಪೇರಿ ಬೆಲೆ</string>
     <string name="owned_quote_ask">ಪರಿಶೀಲಿಸಿ</string>
     <string name="owned_quote_working">ಹೇಳಿದ ಬೆಲೆ ಮತ್ತು ಕಳೆದ 12 ತಿಂಗಳ ರಿಪೇರಿಗಳನ್ನು ಕೂಡಿಸಿ, ನೀವು ಕೊಟ್ಟ ಬೆಲೆಯ ಒಂದು ಪಾಲಿಗೆ ಹೋಲಿಸಲಾಗುತ್ತದೆ: ನಿರೀಕ್ಷಿತ ಬಾಳಿಕೆಯೊಳಗೆ ಅರ್ಧ, ನಂತರ ಕಾಲು ಭಾಗ. ಚಾಲ್ತಿಯಲ್ಲಿರುವ ವಾರಂಟಿಗೆ ಮೊದಲ ಆದ್ಯತೆ.</string>
     <string name="owned_verdict_warranty">ಇದಕ್ಕೆ ಇನ್ನೂ ವಾರಂಟಿ ಇದೆ. ಹಣ ಕೊಡುವ ಮೊದಲು ವಾರಂಟಿ ಬಳಸಿ.</string>

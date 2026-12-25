@@ -1,7 +1,9 @@
 package com.aicfo.feature.accounts
 
 import com.aicfo.core.common.AppError
+import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.RepositoryFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -52,6 +54,7 @@ class ReconcileViewModelTest {
             loans,
             FakeInvestmentRepository(),
             FakeNetWorthRepository(),
+            RepositoryFactory.recentDeletes(),
         )
 
     /** Input: none. Output: pins `viewModelScope` to a test dispatcher so writes run inline. */
@@ -102,7 +105,7 @@ class ReconcileViewModelTest {
         }
 
     @Test
-    fun `a blank field is not zero, and cannot be confirmed`() =
+    fun `a blank field is not zero, and confirming it only says what is missing`() =
         runTest {
             // Zero is a legitimate statement balance the user may genuinely type. An *empty* field
             // means they have not answered, and confirming it would offer to wipe the balance.
@@ -113,21 +116,31 @@ class ReconcileViewModelTest {
             val panel = viewModel.uiState.value.reconciling!!
             assertNull(panel.statement)
             assertNull(panel.delta)
-            assertFalse(panel.canConfirm)
+            assertNull("nothing is wrong before the user tries", panel.problem)
+
+            viewModel.onEvent(AccountsEvent.ConfirmReconcile)
+
+            assertEquals(FieldProblem.MISSING, viewModel.uiState.value.reconciling!!.problem)
+            assertTrue(repository.reconciled.isEmpty())
         }
 
     @Test
     fun `an amount that cannot be represented exactly is refused, not rounded`() =
         runTest {
             // MNY-001. `MoneyFormatter.parse` returns null rather than guessing at a third decimal;
-            // the panel's job is to stay disabled rather than to invent a figure (P-03).
+            // the panel's job is to say so rather than to invent a figure (P-03).
             repository.setAccounts(account())
             val viewModel = viewModel()
             viewModel.onEvent(AccountsEvent.OpenReconcile("account:1"))
 
             viewModel.onEvent(AccountsEvent.StatementChanged("1,00,500.345"))
+            viewModel.onEvent(AccountsEvent.ConfirmReconcile)
 
-            assertFalse(viewModel.uiState.value.reconciling!!.canConfirm)
+            assertEquals(FieldProblem.AMOUNT, viewModel.uiState.value.reconciling!!.problem)
+            assertTrue(repository.reconciled.isEmpty())
+
+            viewModel.onEvent(AccountsEvent.StatementChanged("1,00,500.34"))
+            assertNull(viewModel.uiState.value.reconciling!!.problem)
         }
 
     @Test
@@ -149,11 +162,12 @@ class ReconcileViewModelTest {
         runTest {
             // The direction a credit card moves in. Getting the sign backwards here would show the
             // user a correction that reads as the opposite of what is about to be written.
-            repository.setAccounts(account { copy(balance = Money(-18_000_00L)) })
+            repository.setAccounts(account { copy(type = AccountType.CREDIT_CARD, balance = Money(-18_000_00L)) })
             val viewModel = viewModel()
             viewModel.onEvent(AccountsEvent.OpenReconcile("account:1"))
 
-            viewModel.onEvent(AccountsEvent.StatementChanged("-19250"))
+            // Typed as what the statement says is owed; the app adds the minus.
+            viewModel.onEvent(AccountsEvent.StatementChanged("19250"))
 
             assertEquals(Money(-1_250_00L), viewModel.uiState.value.reconciling!!.delta)
         }
@@ -234,7 +248,8 @@ class ReconcileViewModelTest {
             assertNotNull("closing it would throw away what the user read off a statement", state.reconciling)
             assertEquals("93000", state.reconciling!!.statementText)
             assertFalse("and the button must come back", state.reconciling.isSaving)
-            assertEquals(AppError.Storage("disk").code, state.errorCode)
+            assertEquals("beside the button", AppError.Storage("disk").code, state.reconciling.errorCode)
+            assertNull("not at the top of the page", state.errorCode)
         }
 
     @Test

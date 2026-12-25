@@ -8,20 +8,23 @@ package com.aicfo.feature.settings
  *       the signature about settings again, and follows the same argument `AccountsActions` records:
  *       a feature receives its navigation as lambdas so it never holds a `NavController` or knows a
  *       sibling destination exists.
- * What: the three departures, with defaults so a preview or a test can leave them out.
+ * What: the departures, with defaults so a preview or a test can leave them out.
  * Result: one parameter instead of three, and a compile error if a new destination is added without
  *       being wired.
  * Changelog: 2026-10-01 — Created for issue 11.4.
  *            2026-11-29 — onNavigateToDataExport (ADR-0085).
+ *            2026-12-25 — onNavigateToCategories; onOpenPage replaced the file picker.
  *
- * Input:  [onPickBackup] — opens the system file picker (issue 8.2); [onNavigateToConsents] — the
+ * Input:  [onOpenPage] — one setting's own page; [onNavigateToConsents] — the
  *         consents dashboard (issue 11.3); [onNavigateToErase] — erase everything (issue 11.4);
- *         [onNavigateToDataExport] — the plain-data export, moved from the dashboard (ADR-0085).
+ *         [onNavigateToDataExport] — the plain-data export, moved from the dashboard (ADR-0085);
+ *         [onNavigateToCategories] — the category editor.
  * Output: an immutable value.
  */
 data class SettingsActions(
-    val onPickBackup: () -> Unit = {},
+    val onOpenPage: (SettingsPage) -> Unit = {},
     val onNavigateToConsents: () -> Unit = {},
     val onNavigateToErase: () -> Unit = {},
     val onNavigateToDataExport: () -> Unit = {},
+    val onNavigateToCategories: () -> Unit = {},
 )

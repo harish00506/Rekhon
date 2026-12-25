@@ -12,7 +12,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoSegmentedTabs
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.MoneyFormatter
@@ -221,30 +221,28 @@ private fun AmountRangeFields(
     filter: TransactionFilter,
     onEvent: (TransactionsEvent) -> Unit,
 ) {
-    var minText by remember { mutableStateOf(filter.minAmount?.let(MoneyFormatter::format).orEmpty()) }
-    var maxText by remember { mutableStateOf(filter.maxAmount?.let(MoneyFormatter::format).orEmpty()) }
+    var minText by remember { mutableStateOf(filter.minAmount?.let(MoneyFormatter::editable).orEmpty()) }
+    var maxText by remember { mutableStateOf(filter.maxAmount?.let(MoneyFormatter::editable).orEmpty()) }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
     ) {
-        OutlinedTextField(
+        CfoAmountField(
             value = minText,
+            label = stringResource(R.string.transactions_filter_min_amount),
             onValueChange = {
                 minText = it
                 onEvent(FilterEvent.Changed(filter.copy(minAmount = MoneyFormatter.parse(it))))
             },
-            label = { Text(stringResource(R.string.transactions_filter_min_amount)) },
-            singleLine = true,
             modifier = Modifier.weight(1f),
         )
-        OutlinedTextField(
+        CfoAmountField(
             value = maxText,
+            label = stringResource(R.string.transactions_filter_max_amount),
             onValueChange = {
                 maxText = it
                 onEvent(FilterEvent.Changed(filter.copy(maxAmount = MoneyFormatter.parse(it))))
             },
-            label = { Text(stringResource(R.string.transactions_filter_max_amount)) },
-            singleLine = true,
             modifier = Modifier.weight(1f),
         )
     }

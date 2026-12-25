@@ -9,15 +9,20 @@ import com.aicfo.core.crypto.PinVerifier
 import com.aicfo.core.crypto.SessionLock
 import com.aicfo.core.datastore.AppLockSettings
 import com.aicfo.core.datastore.AppLockStore
+import com.aicfo.core.datastore.ConsentStore
 import com.aicfo.core.model.AuditEvent
 import com.aicfo.core.model.AuditMethod
 import com.aicfo.data.repository.AuditLogRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -43,8 +48,8 @@ import javax.inject.Inject
  *
  * Input:  [appLockStore] — the persisted lock state and failure counter; [pinVerifier] — the
  *         Keystore-bound PIN check; [sessionLock] — the session gate the database provider reads;
- *         [auditLog] — where every outcome is recorded (§21.6); [clock] — TIM-001, never the wall
- *         clock.
+ *         [auditLog] — where every outcome is recorded (§21.6); [consents] — read only to decide
+ *         whether "Everything stays on this phone" is true; [clock] — TIM-001, never the wall clock.
  * Output: an observable [AppLockUiState].
  */
 @HiltViewModel
@@ -55,6 +60,7 @@ class AppLockViewModel
         private val pinVerifier: PinVerifier,
         private val sessionLock: SessionLock,
         private val auditLog: AuditLogRepository,
+        consents: ConsentStore,
         private val clock: Clock,
     ) : ViewModel() {
         /** The parts of the state the user is driving, as opposed to the parts on disk. */
@@ -80,11 +86,12 @@ class AppLockViewModel
                 appLockStore.observe(),
                 sessionLock.isUnlocked,
                 input,
-            ) { stored, unlocked, current ->
+                consents.nothingReachesOutside(),
+            ) { stored, unlocked, current, allLocal ->
                 // A read failure is deliberately NOT distinguished from "locked" here: `getOrNull`
                 // collapses it to null, and a null `AppLockSettings` falls through to LOCKED below.
                 // Erring the other way would mean a storage fault opens the app.
-                toUiState(stored.getOrNull(), unlocked, current)
+                toUiState(stored.getOrNull(), unlocked, current).copy(isAllLocal = allLocal)
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MILLIS),
@@ -291,6 +298,23 @@ class AppLockViewModel
             const val MILLIS_PER_SECOND = 1_000L
         }
     }
+
+/**
+ * Whether no granted feature can reach outside this phone.
+ * Why:    the lock screen promised "Everything stays on this phone" even with Sarvam switched on. A
+ *         privacy claim is made only when it is known to be true, so an unread or unreadable store
+ *         answers no (P-01). Starts with that answer, so a slow read never holds up the lock.
+ * Result: re-emits as consents change. Input: the receiver. Output: `Flow<Boolean>`.
+ * Changelog: 2026-12-24 — Created.
+ */
+private fun ConsentStore.nothingReachesOutside(): Flow<Boolean> =
+    observeAll()
+        .map {
+                stored ->
+            stored.getOrNull()?.none { (feature, state) -> feature.reachesOutside && state.granted } == true
+        }
+        .catch { emit(false) }
+        .onStart { emit(false) }
 
 /**
  * The parts of the lock's state the user drives rather than the disk.

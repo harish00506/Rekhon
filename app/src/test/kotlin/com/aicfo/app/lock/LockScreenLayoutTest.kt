@@ -67,6 +67,21 @@ class LockScreenLayoutTest {
         assertEquals(before, compose.onNodeWithText("5").getUnclippedBoundsInRoot())
     }
 
+    @Test
+    fun `learning that nothing leaves the phone does not move the keypad`() {
+        // The consents are read a moment after the screen draws; a digit must not slide under a thumb.
+        var state by mutableStateOf(locked(error = null))
+        compose.setContent { CfoTheme { LockScreen(uiState = state, onEvent = {}, onBiometricRequested = {}) } }
+        val before = compose.onNodeWithText("5").getUnclippedBoundsInRoot()
+        compose.onNodeWithText("Everything stays on this phone.").assertDoesNotExist()
+
+        state = state.copy(isAllLocal = true)
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Everything stays on this phone.").assertIsDisplayed()
+        assertEquals(before, compose.onNodeWithText("5").getUnclippedBoundsInRoot())
+    }
+
     /**
      * Input:  [error] — the error code, or `null`; [attempts] — tries left, 5 meaning none used.
      * Output: a locked screen.

@@ -15,6 +15,7 @@ import com.aicfo.core.model.TransactionType
 import com.aicfo.domain.engines.recurring.PLAN_SEPARATOR
 import com.aicfo.domain.engines.recurring.sameTierAs
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 /**
  * Edits a payee's name, category and type once, for every transaction that carries it (FR-TXN-005).
@@ -40,11 +41,14 @@ interface MerchantEditRepository {
     suspend fun countSameName(transactionId: String): Result<Int, AppError>
 
     /**
-     * Applies [edit] to every live transaction with the same payee name as the edited row.
+     * Applies [edit] to every live transaction with the same payee name as the edited row. The
+     * amount and the day are the edited row's alone.
      * Why:    one database transaction, so a crash half-way can never leave the ledger with two
      *         names for one payee, or a recurring rule under a name no transaction carries.
-     * Result: `Ok(rows renamed)`; `Err(Validation("name"))` for a blank name; `Err(NotFound)` when
-     *         the row is gone; `Err(Storage)` with nothing written when the database refuses.
+     * Result: `Ok(rows changed)`; `Err(Validation("name"))` for a blank name on a row that has one;
+     *         `Err(Validation("amount"))` for a zero or negative amount, or for an amount or a day on
+     *         a transfer, a split or a balance correction; `Err(NotFound)` when the row is gone; `Err(Storage)`
+     *         with nothing written when the database refuses.
      * Input:  [edit]. Output: `Result<Int, AppError>`.
      */
     suspend fun apply(edit: MerchantEdit): Result<Int, AppError>
@@ -66,7 +70,10 @@ interface MerchantEditRepository {
  *         [plan] — a recharge plan to tag this row and every row of the payee at the same amount
  *         with, `""` to clear the tag, or `null` to leave it (schema 35).
  * Output: an immutable value.
+ *         [amount] — this row's new amount, without a sign, or `null` to leave it;
+ *         [bookedOn] — this row's new day, or `null` to leave it.
  * Changelog: 2026-12-20 — [plan].
+ *            2026-12-25 — [amount] and [bookedOn]: a mistyped amount could not be corrected.
  */
 data class MerchantEdit(
     val transactionId: String,
@@ -74,6 +81,8 @@ data class MerchantEdit(
     val categoryId: String? = null,
     val type: TransactionType? = null,
     val plan: String? = null,
+    val amount: Money? = null,
+    val bookedOn: LocalDate? = null,
 )
 
 /**
@@ -101,31 +110,52 @@ internal class RoomMerchantEditRepository(
 
     override suspend fun apply(edit: MerchantEdit): Result<Int, AppError> {
         val name = edit.name.trim()
-        invalidField(name, edit.type)?.let { field -> return Err(AppError.Validation(field)) }
+        invalidField(edit)?.let { field -> return Err(AppError.Validation(field)) }
         return withContext(dispatchers.io) {
-            runCatchingToResult {
-                database.withTransaction {
-                    val row = database.transactionDao().findById(edit.transactionId) ?: return@withTransaction null
-                    applyTo(row, edit.copy(name = name), clock.nowUtcMillis())
-                }
-            }.flatMapPresent()
+            var refused: String? = null
+            val changed =
+                runCatchingToResult {
+                    database.withTransaction {
+                        val row = database.transactionDao().findById(edit.transactionId) ?: return@withTransaction null
+                        refused = refusedFor(row, name, edit)
+                        if (refused == null) applyTo(row, edit.copy(name = name), clock.nowUtcMillis()) else 0
+                    }
+                }.flatMapPresent()
+            refused?.let { field -> Err(AppError.Validation(field)) } ?: changed
         }
     }
 
     /**
      * Names the field an edit gets wrong, checked before any thread switch or write.
-     * Result: `"name"` for a blank name, `"type"` for a type other than expense or income, else
-     *         `null`. Input: [name] — already trimmed; [type]. Output: [String]?.
+     * Result: `"type"` for a type other than expense or income, `"amount"` for an amount that is not
+     *         above zero, else `null`. Input: [edit]. Output: [String]?.
      */
-    private fun invalidField(
-        name: String,
-        type: TransactionType?,
-    ): String? =
+    private fun invalidField(edit: MerchantEdit): String? =
         when {
-            name.isEmpty() -> "name"
-            type != null && type !in EDITABLE_TYPES -> "type"
+            edit.type != null && edit.type !in EDITABLE_TYPES -> "type"
+            edit.amount != null && edit.amount <= Money.ZERO -> "amount"
             else -> null
         }
+
+    /**
+     * Names the field this particular row cannot take.
+     * Why:    a row that never had a payee may be saved without one, so its amount can be corrected
+     *         without inventing a name. A transfer leg must equal its sibling, a split must equal its
+     *         lines, and a correction is not a payment, so none of those takes an amount or a day.
+     * Result: `"name"`, `"amount"` or `null`. Input: [row]; [name] — trimmed; [edit].
+     * Output: [String]?. Changelog: 2026-12-25 — Created.
+     */
+    private suspend fun refusedFor(
+        row: TransactionEntity,
+        name: String,
+        edit: MerchantEdit,
+    ): String? {
+        if (name.isEmpty() && merchantKey(row.merchant) != null) return "name"
+        if (edit.amount == null && edit.bookedOn == null) return null
+        val isPlain = row.transferId == null && EDITABLE_TYPES.any { it.storedValue == row.type }
+        val isSplit = isPlain && database.transactionSplitDao().findForTransaction(row.id).isNotEmpty()
+        return if (isPlain && !isSplit) null else "amount"
+    }
 
     /**
      * Writes the edit for one payee, inside the caller's transaction.
@@ -141,6 +171,7 @@ internal class RoomMerchantEditRepository(
         edit: MerchantEdit,
         now: Long,
     ): Int {
+        if (edit.name.isEmpty()) return applyToUnnamed(row, edit, now)
         val dao = database.merchantEditDao()
         val oldKey = merchantKey(row.merchant)
         val newKey = checkNotNull(merchantKey(edit.name)) { "apply() refuses a blank name" }
@@ -153,8 +184,74 @@ internal class RoomMerchantEditRepository(
         edit.categoryId?.let { dao.recategoriseMerchant(row.profileId, newKey, it, now) }
         edit.type?.let { dao.retypeMerchant(row.profileId, newKey, it.storedValue, now) }
         if (oldKey != null) renameRecurringRules(row.profileId, oldKey, edit, now)
+        // Before the plan, which tags every row at this row's amount.
+        correctRow(row.id, edit, now)
         edit.plan?.let { plan -> tagPlan(row.id, edit.name, plan.trim().ifEmpty { null }, now) }
         return renamed
+    }
+
+    /**
+     * Edits a row that has no payee and is not being given one.
+     * Why:    with no name there is nothing to match, so the edit is this row's alone.
+     * Result: 1. Input: [row]; [edit]; [now]. Output: [Int]. Changelog: 2026-12-25 — Created.
+     */
+    private suspend fun applyToUnnamed(
+        row: TransactionEntity,
+        edit: MerchantEdit,
+        now: Long,
+    ): Int {
+        val isRetyped = edit.type != null && edit.type.storedValue != row.type
+        database.transactionDao().upsert(
+            row.copy(
+                categoryId = edit.categoryId ?: row.categoryId,
+                type = edit.type?.storedValue ?: row.type,
+                amountMinor = if (isRetyped) -row.amountMinor else row.amountMinor,
+                recurringPlan = if (edit.plan == null) row.recurringPlan else edit.plan.trim().ifEmpty { null },
+                updatedAtUtcMillis = now,
+            ),
+        )
+        correctRow(row.id, edit, now)
+        return 1
+    }
+
+    /**
+     * Gives one row its corrected amount and day.
+     * Why:    unlike the name, these belong to one payment, so no other row follows. The row keeps
+     *         its id, so its receipt, tags and goal links stay attached.
+     *
+     *         **A moved row leaves a deleted copy on its old day.** `findEarliestStaleDay` finds the
+     *         days to recompute from the rows booked on or before them, and once the row has moved
+     *         nothing is left on the old day to find. Without the copy, net worth between the two
+     *         days would stay wrong for good. Every other query skips deleted rows.
+     * Result: none. Input: [rowId]; [edit]; [now]. Output: none.
+     * Changelog: 2026-12-25 — Created.
+     */
+    private suspend fun correctRow(
+        rowId: String,
+        edit: MerchantEdit,
+        now: Long,
+    ) {
+        if (edit.amount == null && edit.bookedOn == null) return
+        val dao = database.transactionDao()
+        val row = dao.findById(rowId) ?: return
+        // Read after any type change, so the sign is the one the row has now.
+        val amountMinor = edit.amount?.let { if (row.amountMinor < 0) -it.minor else it.minor } ?: row.amountMinor
+        val day = edit.bookedOn?.takeIf { it.toString() != row.bookedOnIsoDate }
+        val stamps = day?.let { clock.stampsFor(it) }
+        if (stamps == null) {
+            dao.upsert(row.copy(amountMinor = amountMinor, updatedAtUtcMillis = now))
+            return
+        }
+        dao.upsert(row.copy(id = "$rowId:moved:$now", updatedAtUtcMillis = now, deletedAtUtcMillis = now))
+        dao.upsert(
+            row.copy(
+                amountMinor = amountMinor,
+                bookedOnIsoDate = stamps.bookedOnIsoDate,
+                occurredAtUtcMillis = stamps.occurredAtUtcMillis,
+                postedAtUtcMillis = stamps.postedAtUtcMillis,
+                updatedAtUtcMillis = now,
+            ),
+        )
     }
 
     /**

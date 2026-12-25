@@ -66,6 +66,7 @@ class TransactionNatureFlowTest {
         }
 
         compose.onNodeWithText(text(R.string.nature_need)).assertIsDisplayed()
+        compose.onNodeWithText("How is this worked out?").performClick()
         compose.onNodeWithText(text(R.string.transactions_detail_nature_reason).format("CLS-NAT-005"))
             .assertIsDisplayed()
     }

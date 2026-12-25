@@ -10,7 +10,7 @@
     <string name="emf_dismiss_error">बंद करें</string>
     <string name="emf_back">वापस</string>
     <string name="emf_runway">%1$s महीने का खर्च निकल जाएगा</string>
-    <string name="emf_runway_unknown">अभी हम आपका कवर नहीं निकाल पा रहे</string>
+    <string name="emf_runway_unknown">ऐप अभी आपका कवर नहीं निकाल सकता</string>
     <string name="emf_target">लक्ष्य %1$s</string>
     <string name="emf_saved_of_target">%2$s में से %1$s अलग रखा गया</string>
     <string name="emf_shortfall">%1$s अभी और जुटाने हैं</string>
@@ -24,11 +24,11 @@
     <string name="emf_status_building">बन रहा है</string>
     <string name="emf_status_unknown">अभी कहने लायक जानकारी नहीं</string>
     <string name="emf_status_urgent">एक महीने से भी कम का कवर</string>
-    <string name="emf_coach_surplus">आप अपने लक्ष्य से काफ़ी आगे हैं। ज़्यादा रकम यूँ पड़े रहने के बजाय किसी लक्ष्य में लग सकती है।</string>
-    <string name="emf_coach_funded">आपका आपातकालीन कोष अपने लक्ष्य जितना हो गया है। इसके आगे जो बचत हो, वह आपके लक्ष्यों में जा सकती है।</string>
-    <string name="emf_coach_building">आपका सहारा अभी पूरा नहीं है। हर महीने जो बचता है उसे जोड़ना आम तौर पर अगला कदम होता है।</string>
+    <string name="emf_coach_surplus">ज़्यादा रकम यूँ पड़े रहने के बजाय किसी लक्ष्य में लग सकती है।</string>
+    <string name="emf_coach_funded">इसके आगे जो बचत हो, वह आपके लक्ष्यों में जा सकती है।</string>
+    <string name="emf_coach_building">हर महीने जो बचता है उसे जोड़ना आम तौर पर अगला कदम होता है।</string>
     <string name="emf_coach_unknown">कुछ महीनों का खर्च दर्ज करें, या सेटअप में अपनी मासिक ज़रूरतें बताएँ, तो ऐप इसका आकार निकाल सकेगा।</string>
-    <string name="emf_coach_urgent">ज़रूरी खर्चों का एक महीना भी कवर नहीं है। फ़िलहाल ग़ैर-ज़रूरी लक्ष्यों को रोक रखना आम तौर पर ठीक रहता है।</string>
+    <string name="emf_coach_urgent">फ़िलहाल ग़ैर-ज़रूरी लक्ष्यों को रोक रखना आम तौर पर ठीक रहता है।</string>
     <string name="emf_evidence_show">हिसाब दिखाएँ</string>
     <string name="emf_evidence_hide">हिसाब छिपाएँ</string>
     <string name="emf_evidence_essentials">एक महीने के ज़रूरी खर्च: %1$s</string>
@@ -50,7 +50,8 @@
     <string name="emf_evidence_liquid_note">फ़िलहाल सिर्फ़ बचत और नकद गिने जाते हैं। जमा और निवेश शामिल नहीं हैं, इसलिए आपका असली कवर इससे लंबा हो सकता है।</string>
     <string name="emf_rule">नियम RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0</string>
     <string name="emf_disclaimer">ये आँकड़े आपके दर्ज किए हुए से निकाले गए हैं। ये मार्गदर्शन हैं, किसी खास उत्पाद की सलाह नहीं।</string>
-    <string name="emf_ready_pct">%1$d%% तैयार</string>
+    <string name="emf_ready_pct">%1$d%%</string>
+    <string name="emf_ready">तैयार</string>
     <string name="emf_ring_description">आपात निधि अपने लक्ष्य का %1$d%%</string>
     <string name="emf_monthly_need">मासिक ज़रूरत</string>
     <string name="emf_current_runway">अभी कितना चलेगा</string>

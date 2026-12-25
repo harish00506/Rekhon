@@ -6,9 +6,9 @@
 -->
 <resources>
     <string name="market_title">ಇಂದು ಹೂಡಿಕೆಗೆ ಒಳ್ಳೆಯ ದಿನವೇ?</string>
-    <string name="market_intro">ಈ ಆ್ಯಪ್ ಈಗಾಗಲೇ ಉಳಿಸಿಕೊಂಡ ಬೆಲೆಗಳಿಂದ ಒಂದು ಅಂಕ, ಇದೇ ತೀರ್ಪಿನ ನಂತರ ಎಷ್ಟು ಬಾರಿ ಬೆಲೆ ಏರಿತು ಎಂಬುದರೊಂದಿಗೆ.</string>
     <string name="market_empty">ಅಂಕ ನೀಡಲು ಇನ್ನೂ ಏನೂ ಇಲ್ಲ. ಬೆಲೆ-ಕೀಲಿ ಇರುವ ಹೂಡಿಕೆಯೊಂದನ್ನು ಸೇರಿಸಿ; ಬೆಲೆಗಳು ಬರುತ್ತಿದ್ದಂತೆ ಇತಿಹಾಸ ಬೆಳೆಯುತ್ತದೆ.</string>
-    <string name="market_verdict_strong">ಇಂದು ಹೂಡಿಕೆಗೆ ಬಲವಾದ ದಿನದಂತೆ ಕಾಣುತ್ತದೆ.</string>
+    <string name="market_error">ನಿಮ್ಮ ಹೂಡಿಕೆಗಳನ್ನು ಈಗ ಓದಲಾಗಲಿಲ್ಲ. ಏನೂ ಬದಲಾಗಿಲ್ಲ.</string>
+    <string name="market_verdict_strong">ಇಂದಿನ ಬೆಲೆಗೆ ಬಹಳ ಉತ್ತಮ ಅಂಕ ಸಿಕ್ಕಿದೆ.</string>
     <string name="market_verdict_good">ಇಂದು ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಉತ್ತಮವಾಗಿದೆ.</string>
     <string name="market_verdict_neutral">ಇಂದು ಸಾಧಾರಣ ದಿನದಂತಿದೆ.</string>
     <string name="market_verdict_no_edge">ಇಂದು ವಿಶೇಷ ಲಾಭದ ಸೂಚನೆ ಇಲ್ಲ.</string>
@@ -39,6 +39,7 @@
         <item quantity="other">ಹೂಡಿಕೆ ಮಾಡುವುದೇ ಆದರೆ, %d ಕಂತುಗಳ ಗಾತ್ರವನ್ನು ಪರಿಗಣಿಸಬಹುದು.</item>
     </plurals>
     <string name="market_tranches_none">ಸದ್ಯಕ್ಕೆ ಹೂಡಿಕೆಯ ಸಲಹೆ ಇಲ್ಲ.</string>
+    <string name="market_hold">ನಿಮಗೆ ಸದ್ಯಕ್ಕೆ ಹೂಡಿಕೆಯ ಸಲಹೆ ಇಲ್ಲ.</string>
     <string name="market_gate_idle_cash">ಹೂಡಲು ನಿಮ್ಮ ಬಳಿ ಹೆಚ್ಚುವರಿ ಏನೂ ಇಲ್ಲ.</string>
     <string name="market_gate_runway">ನಿಮ್ಮ ತುರ್ತು ನಿಧಿ ಇನ್ನೂ ಗುರಿ ತಲುಪಿಲ್ಲ.</string>
     <string name="market_gate_forecast">ಮುಂದಿನ 90 ದಿನಗಳಲ್ಲಿ ಒಂದು ಬಿಗಿಯಾದ ದಿನವಿದೆ.</string>

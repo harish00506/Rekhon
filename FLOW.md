@@ -144,6 +144,10 @@ process start
 │
 └─ MainActivity.onCreate()                                    app/MainActivity.kt
     ├─ enableEdgeToEdge()                    BEFORE super.onCreate + setContent
+    ├─ openTarget.request(intent.action)     a notification or widget tap; also from onNewIntent.
+    │                                        OpenTarget is a closed list, so no other action navigates.
+    │                                        OpenRequestedScreen (inside the lock gate) pushes the
+    │                                        screen and clears the request once it has stayed up 1 s
     └─ setContent
         └─ CfoTheme                          design tokens; a screen never themes itself
             └─ Scaffold                      owns the window insets — the only one that does
@@ -1150,7 +1154,7 @@ into app storage. No key this app holds opens it (ADR-0060).
 path that finally reads them out.
 
 ```
-SettingsScreen → "Manage what the app may use" → ConsentsScreen
+SettingsScreen → "What the app may use" → ConsentsScreen
 └─ ConsentsViewModel
    ├─ ConsentStore.observeAll()                every ConsentFeature, absent ones as NOT_GRANTED
    ├─ Clock.toProfileDate(grantedAt/revokedAt) the profile's day, never UTC's (TIM-001)
@@ -1219,7 +1223,7 @@ MainActivity.setContent
       └─ CompositionLocalProvider(LocalContext, LocalConfiguration, LocalLayoutDirection)
          └─ CfoTheme → AppLockGate → CfoNavHost               every stringResource below resolves in `tag`
 
-SettingsScreen → "Language" → SettingsEvent.LanguageChosen → SettingsStore.setLanguage
+SettingsScreen → "Language" → SettingsPageScreen(LANGUAGE) → SettingsEvent.LanguageChosen → SettingsStore.setLanguage
   ⇣ read back from the store, never set optimistically: the picker cannot show a choice that
     never reached disk
 ```
@@ -1244,7 +1248,7 @@ MainActivity.setContent
                  fill → primaryContainer · onFill → onPrimaryContainer
                  readable → primary · soft → secondaryContainer      every pair ≥ 4.5:1
 
-SettingsScreen → AppearanceSection
+SettingsScreen → "Appearance" → SettingsPageScreen(APPEARANCE) → AppearanceSection
 ├─ ThemeChosen          → AppearanceActions → SettingsStore.setTheme
 ├─ AccentInputChanged   → the field only — typing never recolours the app
 ├─ ApplyAccent          → HexColor.parse ─ Valid → setAccentHex("#RRGGBB") ─┐
@@ -1258,6 +1262,8 @@ AppContent
 ├─ headerActionFor(entry) → LocalHeaderAction
 │     Dashboard → Row { CfoYouButton → navigate(CfoRoute.Settings) ; CfoPrivacyBlurToggle }
 │     other     → CfoPrivacyBlurToggle         Onboarding / AddTransaction → null
+│   (2026-12-25) Settings is a list; onOpenPage(SettingsPage) → one route per page, each with its own
+│   SettingsViewModel over the same stores: lock, monthly money, appearance, language, backup.
 │   Settings is pushed on top of Home and leaves by CfoTopBar's back arrow (onDone → popBackStack).
 ├─ CfoAddTransactionFab only when tab == null && showsFloatingAdd(): Transactions, Holdings
 │   (an allow-list since the 2026-12-03 flow review; elsewhere it covered the screen's own controls —
@@ -1369,11 +1375,14 @@ The write side is the same account-then-terms order issue 6.1 established, with 
 ```
 AccountEditorScreen  ⇡ onEvent(AccountEditorEvent.Save)
 └─ AccountEditorViewModel.save()
+    ├─ state.findProblems()                               every field checked BEFORE any write
+    │   └─ not empty → problems + saveAttempts            the form scrolls to the first; nothing stored
     ├─ repository.create(draft) / .update(id, draft)      the account row first — loan is keyed by it
+    ├─ savedState[accountId] = saved.id                   so a second Save updates, never duplicates
     └─ saveTypeTerms(savedId, state)                      the two sections are mutually exclusive
         ├─ saveCardTerms(...)      6.1, unchanged
         └─ saveLoanTerms(...)
-            ├─ !showsLoanFields || !hasLoanTerms → Ok(Unit)     blank section is a supported state
+            ├─ !showsLoanFields || !hasLoanInput → Ok(Unit)     a wholly blank section is supported
             ├─ state.toLoan(id)                                 parsed ONCE, here (MNY-001)
             │   ├─ MoneyFormatter.parse(principalText)          → Money paise
             │   ├─ parseRateBps(annualRateText)                 "8.5" → 850 bps (MNY-002)
@@ -1382,7 +1391,7 @@ AccountEditorScreen  ⇡ onEvent(AccountEditorEvent.Save)
                 ├─ accountDao().findWithBalance(...) == null      → Err(NotFound)
                 ├─ type != LOAN                                   → Err(Validation("account.notALoan"))
                 ├─ engine.emi(LoanTermsInput(loan)) is Err        → that Err, NOTHING WRITTEN
-                │   └─ EMI ≤ first month's interest ⇒ never amortises
+                │   └─ EMI ≤ first month's interest ⇒ never amortises → shown on the EMI field
                 └─ loanDao().upsert(LoanEntity(...))              createdAt preserved across an edit
                     └─ Room invalidates → observeNextInstalments() re-emits → the row updates
 ```
@@ -1942,6 +1951,46 @@ MainActivity.AppContent → UndoSnackbar → UndoSaveViewModel.saved.collect
              └─ "Removed. Nothing else changed." | "Could not undo — …"
 ```
 
+**Deleted · Undo (ADR-0091), in the same snackbar host.**
+
+```
+Accounts | Goals | Holdings | Budgets ViewModel.delete ─ Ok ─→ RecentDeletes.announce(DeletedItem(kind, id))
+SmsDraftsViewModel.dismiss | RecurringEvent.Dismiss ─ Ok ─→ the same announce
+MainActivity.AppContent → UndoSnackbar → DeleteUndoEffect → UndoDeleteViewModel.deleted.collectLatest
+   └─ showSnackbar("Account deleted", action = "Undo", Long)
+        └─ ActionPerformed → UndoDeleteViewModel.undo → DeletedItemRepository.restore(item)
+             ├─ TombstoneDao.restore…(activeProfileId, id)     a holding: its lots first, one transaction
+             ├─ TombstoneDao.reopenSmsDraft | forgetDismissedRule     the two dismissals
+             └─ "Put back as it was." | "Could not put it back."
+Transactions, one row or many → TransactionRepository.deleteAll → UndoBatch → the list's own snackbar → restoreAll
+GoalDetailEvent.ClearGhostProgress → clearedSaved in the state → RestoreGhostProgress → GoalRepository.save
+ChatEvent.Clear → ChatRepository.clear → ForgottenChat (rows hard-deleted, held in memory) → UndoClear → restore
+Receipt photo "Delete" → ReceiptDeleteDialog ─ confirmed ─→ ReceiptDeleted → deleteImage     no Undo: the file is gone
+Holding ⋮ "Edit" → HoldingsEvent.EditHolding → openEditor (find + lotsOf)
+HoldingsEvent.RemoveLot → removedLotIds ─ Save ─→ InvestmentRepository.deleteLot, then saveLot     Cancel keeps them
+```
+
+**Four reads added by the screen review (2026-12-24).**
+
+```
+AppLockViewModel ← ConsentStore      no consent that reaches outside → "Everything stays on this phone."
+GoalDetailViewModel ← GoalWaterfallRepository.observeWaterfall → this goal's line → GoalPlanCard (levers, date)
+OrderOfOperationsScreen, tax step → onOpenTax → CfoRoute for the regime comparison   null when tax is off
+Account editor | Correct balance | Onboarding: typed amount → AccountType.signed(amount)   owed types store it negative
+```
+
+**The typed balance is today's (ADR-0092).**
+
+```
+create → account.opening_balance_minor + balance_stated_on_iso_date = the day chosen, never after today
+onboarding Finish → findAccountProblems → refused on the field | persistFirstAccount;  Skip → no account
+every balance read → MOVEMENT_AS_OF     rows dated before the stated day are already in the amount
+edit → AccountRepository.update → writeAccountEdit
+   ├─ amount untouched            → details only
+   ├─ nothing recorded yet        → the amount and its day are corrected in place
+   └─ otherwise                   → writeAdjustment, the same row "Correct balance" posts
+```
+
 ### 2.35 · Editing a payee, and a new import learning the edit (ADR-0086)
 
 **One edit, every row with that name.** The sheet sends only what changed; the repository writes it
@@ -1952,8 +2001,10 @@ TransactionDetailContent "Edit name, category or type"
 └─ TransactionsScreen.onEdit → TransactionsEvent.DetailDismissed
                              → EditTransactionViewModel.onEvent(Opened(row))
       └─ MerchantEditRepository.countSameName(id)    "Also changes 3 other transactions from …"
-   Save → EditTransactionUiState.toEdit(row)          name always; category/type only if changed
+   Save → EditTransactionUiState.toEdit(row)          name always; category/type/amount/day only if changed
       └─ MerchantEditRepository.apply(MerchantEdit)   withTransaction:
+         ├─ correctRow(amount, day)                   this row only; a new day leaves a deleted copy
+         │                                            on the old one, so repairStaleHistory starts there
          ├─ MerchantEditDao.renameMerchant            merchant_raw = COALESCE(merchant_raw, merchant)
          ├─ MerchantEditDao.recategoriseMerchant      not transfers, not split parents
          ├─ MerchantEditDao.retypeMerchant            expense|income only; sign flips with the type

@@ -228,6 +228,21 @@ class ChatRepositoryTest {
         }
 
     @Test
+    fun `a cleared conversation can be put back exactly as it was`() =
+        runTest(dispatcher) {
+            repository.ask("what is my balance?").expectOk()
+            val before = database.chatDao().observeMessages(PROFILE).first()
+            val forgotten = repository.clear().expectOk()
+            // Switching profile in between must not move the conversation to the other one.
+            activeProfileId.value = "demo"
+
+            forgotten.restore().expectOk()
+
+            assertEquals(before, database.chatDao().observeMessages(PROFILE).first())
+            assertTrue(repository.observeConversation().first().isEmpty())
+        }
+
+    @Test
     fun `another profile's conversation is not this profile's`() =
         runTest(dispatcher) {
             repository.ask("what is my balance?").expectOk()

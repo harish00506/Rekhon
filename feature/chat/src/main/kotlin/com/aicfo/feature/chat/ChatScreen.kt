@@ -23,11 +23,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoBubbleSide
 import com.aicfo.core.designsystem.component.CfoButton
+import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoChatBubble
 import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTileButton
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.ChatTurn
 import com.aicfo.domain.engines.chat.ChatIntent
@@ -91,6 +94,7 @@ internal fun ChatContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (uiState.canUndoClear) ForgottenCard(hasFailed = uiState.errorCode != null, onEvent = onEvent)
         if (uiState.turns.isEmpty()) {
             Text(stringResource(R.string.chat_empty), style = MaterialTheme.typography.bodyMedium)
         }
@@ -106,6 +110,27 @@ internal fun ChatContent(
             }
         }
         AskBox(uiState, onEvent)
+    }
+}
+
+/**
+ * What was just deleted, with the tap that puts it back (ADR-0091).
+ * Why:    the bin is one tap beside the title, and a conversation cannot be typed again.
+ * Result: the card. Input: [hasFailed] — the last try did not work; [onEvent]. Output: none.
+ * Changelog: 2026-12-24 — Created.
+ */
+@Composable
+private fun ForgottenCard(
+    hasFailed: Boolean,
+    onEvent: (ChatEvent) -> Unit,
+) {
+    CfoCard {
+        Text(stringResource(R.string.chat_forgotten), style = MaterialTheme.typography.bodyMedium)
+        if (hasFailed) Text(stringResource(R.string.chat_undo_failed), color = MaterialTheme.colorScheme.error)
+        CfoSecondaryButton(
+            text = stringResource(R.string.chat_undo),
+            onClick = { onEvent(ChatEvent.UndoClear) },
+        )
     }
 }
 
@@ -181,16 +206,18 @@ private fun ReplyEvidence(turn: ChatTurn) {
         )
     }
     if (turn.reply.citations.isNotEmpty()) {
-        Text(
-            stringResource(
-                R.string.chat_evidence,
-                // The rule ids only. The provenance's input window ("model=template, tools=1") is
-                // for the audit trail, not for a person (screen review 2026-12-04); it stays stored.
-                turn.reply.citations.joinToString(", "),
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        CfoWorking {
+            Text(
+                stringResource(
+                    R.string.chat_evidence,
+                    // The rule ids only. The provenance's input window ("model=template, tools=1") is
+                    // for the audit trail, not for a person (screen review 2026-12-04); it stays stored.
+                    turn.reply.citations.joinToString(", "),
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
     if (turn.reply.verified.isNotEmpty()) {
         Text(

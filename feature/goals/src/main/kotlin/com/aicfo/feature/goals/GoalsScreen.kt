@@ -34,8 +34,6 @@ import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
-import com.aicfo.core.model.DateFormatter
-import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.goals.GoalAllocation
 import com.aicfo.domain.engines.goals.GoalProjection
@@ -241,6 +239,9 @@ private fun Modifier.reorderable(
  *            figure. The `saved` shown here is now two numbers added together, so a card that said
  *            only the total would be hiding the distinction §15 asks to be shown.
  *            2026-12-04 — Edit and Delete moved into a ⋮ menu beside the name.
+ *            2026-12-24 — One link instead of two: the rule moved to the page that link opens.
+ *            2026-12-24 — Status, monthly amount and one reason. The date, the plan, the levers and
+ *            the typed figure moved to that page too: ten lines a goal hid which goal needed help.
  */
 @Composable
 private fun GoalCard(
@@ -251,21 +252,7 @@ private fun GoalCard(
     onOpenGoal: (String) -> Unit = {},
 ) {
     CfoCard(modifier = modifier) {
-        // Edit and Delete in a ⋮ menu beside the name, as on every other list; three stacked
-        // buttons made Delete as prominent as the way into the figure (screen review 2026-12-04).
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = goal.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            CfoOverflowMenu(
-                items =
-                    listOf(
-                        CfoMenuItem(stringResource(R.string.goals_edit)) { onEvent(GoalsEvent.EditGoal(goal.goalId)) },
-                        CfoMenuItem(stringResource(R.string.goals_editor_delete)) {
-                            onEvent(GoalsEvent.DeleteGoal(goal.goalId))
-                        },
-                    ),
-                contentDescription = stringResource(R.string.goals_more, goal.name),
-            )
-        }
+        GoalCardTitle(goal, onEvent)
         Text(text = stringResource(GoalLabels.status(goal.status)))
         // Rekhon redesign (ADR-0083): the design's progress track, drawn from the engine's figures.
         GoalProgressBar(goal)
@@ -273,86 +260,53 @@ private fun GoalCard(
             text = stringResource(R.string.goals_required_monthly, MoneyFormatter.format(goal.requiredMonthly)),
             style = MaterialTheme.typography.headlineSmall,
         )
-        if (!goal.onTrack) {
-            Text(
-                text = stringResource(R.string.goals_shortfall, MoneyFormatter.format(goal.shortfallMonthly)),
-                color = CfoTheme.extendedColors.negative,
-            )
-        }
-        // What the shared surplus can actually give this goal, which is a different question from
-        // what the goal needs — and the one the user can act on (7.3, FR-GOAL-003).
-        allocation?.let { GoalAllocationLines(line = it) }
-        GoalProgressLines(goal)
-        Text(text = stringResource(R.string.goals_target_date, DateFormatter.day(goal.targetDateIso)))
-        GoalEta(goal)
-        Text(text = stringResource(GoalLabels.horizon(goal.horizon)), style = MaterialTheme.typography.bodySmall)
-        Text(text = stringResource(R.string.goals_rule), style = MaterialTheme.typography.bodySmall)
+        goalReason(goal, allocation)?.let { Text(text = it) }
+        Text(
+            text =
+                stringResource(
+                    R.string.goals_saved_of_target,
+                    MoneyFormatter.format(goal.saved),
+                    MoneyFormatter.format(goal.target),
+                ),
+            style = MaterialTheme.typography.bodySmall,
+        )
         CfoSecondaryButton(
-            text = stringResource(R.string.goals_open_detail),
+            // Named for what is there: a goal that is short has ways out on that page.
+            text =
+                stringResource(
+                    if (allocation?.levers != null) R.string.goals_open_levers else R.string.goals_open_detail,
+                ),
             onClick = { onOpenGoal(goal.goalId) },
         )
     }
 }
 
 /**
- * What is saved, out of what is needed — and how much of it is only claimed (issue 7.4; §15).
- *
- * Why:    split from [GoalCard] to keep it inside the 40-line limit (§21.6), and because the two
- *         lines answer one question together. The `saved` figure is now two numbers added up, so a
- *         card showing only the total would hide the distinction §15 asks to be shown.
- *
- *         **In words, not by colour alone** — the same decision issue 6.5 recorded for the price
- *         staleness label, so the distinction survives greyscale and TalkBack.
- * Result: the composition. Input: [goal]. Output: none.
- * Changelog: 2026-09-06 — Created for issue 7.4.
+ * The goal's name and its ⋮ menu.
+ * Why:    split from [GoalCard] at the 40-line limit (§21.6).
+ * Result: the composition. Input: [goal]; [onEvent]. Output: none.
+ * Changelog: 2026-12-24 — Split out.
  */
 @Composable
-private fun GoalProgressLines(goal: GoalProjection) {
-    // The inputs, so the figure above is checkable rather than asserted (P-02).
-    Text(
-        text =
-            stringResource(
-                R.string.goals_saved_of_target,
-                MoneyFormatter.format(goal.saved),
-                MoneyFormatter.format(goal.target),
-            ),
-    )
-    if (goal.savedDeclared > Money.ZERO) {
-        Text(
-            text = stringResource(R.string.goals_ghost_note, MoneyFormatter.format(goal.savedDeclared)),
-            style = MaterialTheme.typography.bodySmall,
+private fun GoalCardTitle(
+    goal: GoalProjection,
+    onEvent: (GoalsEvent) -> Unit,
+) {
+    // Edit and Delete in a ⋮ menu beside the name, as on every other list; three stacked
+    // buttons made Delete as prominent as the way into the figure (screen review 2026-12-04).
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text = goal.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        CfoOverflowMenu(
+            items =
+                listOf(
+                    CfoMenuItem(stringResource(R.string.goals_edit)) { onEvent(GoalsEvent.EditGoal(goal.goalId)) },
+                    CfoMenuItem(stringResource(R.string.goals_editor_delete)) {
+                        onEvent(GoalsEvent.DeleteGoal(goal.goalId))
+                    },
+                ),
+            contentDescription = stringResource(R.string.goals_more, goal.name),
         )
     }
-}
-
-/**
- * Where the user's own plan gets them.
- *
- * Why:    the absence is rendered rather than hidden. "No monthly plan set" is information; a blank
- *         line is not, and a made-up date would be worse than either (P-03).
- *
- *         **Three cases, not two.** The engine dates an already-funded goal *today*, which is true
- *         and reads absurdly beside a zero plan — "at ₹0.00 a month you get there 2026-08-30". Found
- *         by running the app, not by a test: every assertion about the figure passed. The engine is
- *         right; the sentence was wrong, so the branch is here rather than there.
- * Result: the composition. Input: [goal]. Output: none.
- * Changelog: 2026-08-30 — Created for issue 7.1.
- */
-@Composable
-private fun GoalEta(goal: GoalProjection) {
-    val eta = goal.etaIsoDate
-    val text =
-        when {
-            goal.remaining == Money.ZERO -> stringResource(R.string.goals_eta_reached)
-            eta == null -> stringResource(R.string.goals_eta_never)
-            else ->
-                stringResource(
-                    R.string.goals_eta,
-                    MoneyFormatter.format(goal.plannedMonthly),
-                    DateFormatter.day(eta),
-                )
-        }
-    Text(text = text, style = MaterialTheme.typography.bodySmall)
 }
 
 /**

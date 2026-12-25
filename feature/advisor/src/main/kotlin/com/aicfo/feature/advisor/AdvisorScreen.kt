@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -17,10 +16,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
@@ -69,11 +68,6 @@ internal fun AdvisorContent(
     ) {
         // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
         CfoTopBar(title = stringResource(R.string.advisor_title), onBack = onDone)
-        Text(
-            stringResource(R.string.advisor_intro),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
 
         QuestionCard(uiState, onEvent)
         uiState.errorCode?.let { ErrorCard(onEvent) }
@@ -119,19 +113,12 @@ private fun QuestionCard(
 
 /** A whole-rupee field. The ViewModel keeps only the digits; paise are its business, not the user's. */
 @Composable
-private fun RupeeField(
+internal fun RupeeField(
     value: String,
     labelRes: Int,
     onChange: (String) -> Unit,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(stringResource(labelRes)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth(),
-    )
+    CfoAmountField(value = value, label = stringResource(labelRes), onValueChange = onChange, wholeRupees = true)
 }
 
 /** How it would be paid for — §13.1's gates 1 and 3 read this. */
