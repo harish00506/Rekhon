@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.aicfo.app.R
 import com.aicfo.app.navigation.OpenTarget
 import com.aicfo.core.common.getOrNull
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.CardAlertForAccount
 import com.aicfo.domain.engines.card.CardAlertKind
@@ -40,12 +41,14 @@ fun interface CardAlertNotifier {
      *         mean the user was not told this way, which is a supported state rather than a failure.
      * Input:  [alert] — the kind, the card's name, and every figure that may appear;
      *         [blurAmounts] — issue 5.3's privacy blur. When `true` the message keeps the card's
-     *         name and carries **no digits at all**, per NTF-004.
+     *         name and carries **no digits at all**, per NTF-004;
+     *         [currency] — the profile's (ADR-0093).
      * Output: [Boolean].
      */
     fun notify(
         alert: CardAlertForAccount,
         blurAmounts: Boolean,
+        currency: AppCurrency,
     ): Boolean
 }
 
@@ -90,6 +93,7 @@ internal class AndroidCardAlertNotifier
         override fun notify(
             alert: CardAlertForAccount,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Boolean {
             // Two separate refusals, both the user's: the runtime permission on API 33+, and the
             // per-app or per-channel switch. **Inline rather than extracted**, which reads worse and
@@ -102,7 +106,7 @@ internal class AndroidCardAlertNotifier
             }
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
 
-            val (title, body) = compose(alert, blurAmounts)
+            val (title, body) = compose(alert, blurAmounts, currency)
 
             // Checked on the composed text against exactly the values the engine returned. A figure
             // not in this list may not appear on the user's phone.
@@ -118,6 +122,7 @@ internal class AndroidCardAlertNotifier
                         percents = listOfNotNull(alert.alert.ratioBps?.let { alert.alert.usedPercent }),
                         counts = listOf(alert.alert.daysUntilDue),
                         names = listOf(alert.accountName),
+                        currency = currency,
                     ),
                 )
             ) {
@@ -173,6 +178,7 @@ internal class AndroidCardAlertNotifier
         private fun compose(
             alert: CardAlertForAccount,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Pair<String, String> {
             val name = alert.accountName
             val due = alert.alert.kind == CardAlertKind.DUE_SOON
@@ -187,7 +193,7 @@ internal class AndroidCardAlertNotifier
                 }
             }
 
-            val amount = MoneyFormatter.format(alert.alert.amount)
+            val amount = MoneyFormatter.format(alert.alert.amount, currency)
             return if (due) {
                 val title =
                     if (alert.alert.daysUntilDue == 0) {
@@ -202,7 +208,7 @@ internal class AndroidCardAlertNotifier
                     }
                 val body =
                     alert.alert.minimumDue
-                        ?.let { context.getString(R.string.card_due_body, amount, MoneyFormatter.format(it)) }
+                        ?.let { context.getString(R.string.card_due_body, amount, MoneyFormatter.format(it, currency)) }
                         ?: context.getString(R.string.card_due_body_no_minimum, amount)
                 title to body
             } else {
@@ -210,7 +216,7 @@ internal class AndroidCardAlertNotifier
                     context.getString(
                         R.string.card_utilisation_body,
                         amount,
-                        MoneyFormatter.format(alert.alert.creditLimit),
+                        MoneyFormatter.format(alert.alert.creditLimit, currency),
                     )
             }
         }

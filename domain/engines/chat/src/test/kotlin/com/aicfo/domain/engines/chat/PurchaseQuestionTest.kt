@@ -31,6 +31,9 @@ class PurchaseQuestionTest {
             "should i buy a car for 8 lakhs?" to 8_00_000_00L,
             "can i afford a flat for 1.25 crore" to 1_25_00_000_00L,
             "is a ₹99 pen worth it" to 99_00L,
+            "can i afford a phone for $1,299.50?" to 1_299_50L,
+            "can i afford lunch for 15 dollars" to 15_00L,
+            "can i afford a laptop for usd 900" to 900_00L,
         ).forEach { (question, paise) ->
             assertEquals(question, Money(paise), PurchaseQuestion.price(question))
         }

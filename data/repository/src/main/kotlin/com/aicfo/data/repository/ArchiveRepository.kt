@@ -8,6 +8,7 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.common.flatMap
+import com.aicfo.core.common.map
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.dao.ArchiveDao
@@ -15,6 +16,7 @@ import com.aicfo.core.database.dao.DemoDao
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
+import com.aicfo.core.datastore.SettingsStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -99,6 +101,8 @@ internal class RoomArchiveRepository(
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
     private val consents: ConsentStore,
+    /** Where the restored profile's currency is written (ADR-0093); `null` in tests that ignore it. */
+    private val settings: SettingsStore? = null,
 ) : ArchiveRepository {
     override suspend fun export(): Result<String, AppError> =
         withContext(dispatchers.io) {
@@ -257,7 +261,7 @@ internal class RoomArchiveRepository(
                     restore(archive)
                 }
                 ImportSummary(rowsImported = archive.rowCount(), exportedAtUtcMillis = archive.exportedAtUtcMillis)
-            }
+            }.flatMap { summary -> settings.restoreCurrency(archive, profileId).map { summary } }
         }
 
     /**
@@ -514,4 +518,25 @@ private suspend fun wipeLaterEpics(
     demo.deleteApplianceConsumables(profileId)
     demo.deleteAppliances(profileId)
     demo.deleteYearlyRenewals(profileId)
+}
+
+/**
+ * Shows the restored amounts in the currency they were saved in (ADR-0093).
+ * Why:    the currency on screen comes from settings, which an archive does not carry. Without
+ *         this, a dollar backup restored on a phone set up in rupees would show $500 as ₹500.
+ *         Not for the demo, whose currency is fixed.
+ * Result: `Ok`, or the settings store's failure, so a wrong label is never reported as a success.
+ * Input:  the receiver; [archive]; [profileId]. Output: `Result<Unit, AppError>`.
+ * Changelog: 2026-12-26 — Created.
+ */
+private suspend fun SettingsStore?.restoreCurrency(
+    archive: CfoArchive,
+    profileId: String,
+): Result<Unit, AppError> {
+    val code = archive.profiles.firstOrNull()?.currencyCode
+    return if (this == null || code == null || profileId == DemoModeRepository.DEMO_PROFILE_ID) {
+        Ok(Unit)
+    } else {
+        setCurrencyCode(code)
+    }
 }

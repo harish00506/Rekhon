@@ -7,11 +7,14 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.aicfo.app.R
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.data.repository.DeletedItemKind
 import kotlinx.coroutines.flow.collectLatest
 
@@ -55,11 +58,12 @@ private fun SaveUndoEffect(
     viewModel: UndoSaveViewModel,
 ) {
     val context = LocalContext.current
+    val currency by rememberUpdatedState(LocalCurrency.current)
     LaunchedEffect(viewModel) {
         viewModel.saved.collect { save ->
             val result =
                 host.showSnackbar(
-                    message = context.getString(R.string.undo_saved, save.amountText),
+                    message = context.getString(R.string.undo_saved, "${currency.symbol}${save.amountText}"),
                     actionLabel = save.transactionId?.let { context.getString(R.string.undo_action) },
                     duration = SnackbarDuration.Short,
                 )

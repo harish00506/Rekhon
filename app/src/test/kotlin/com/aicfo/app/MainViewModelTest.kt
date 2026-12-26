@@ -12,6 +12,7 @@ import com.aicfo.core.datastore.QuickSetupSeeds
 import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.datastore.ThemeSetting
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.data.repository.CategoryRepository
@@ -83,6 +84,21 @@ class MainViewModelTest {
                 assertFalse(awaitItem())
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    /** Input: a dollar profile, then its demo. Output: dollars, then rupees (ADR-0093). */
+    @Test
+    fun `amounts are in the profile's currency, and the demo is in rupees`() =
+        runTest {
+            val settings = FakeAppSettingsStore()
+            val viewModel = viewModel(settings)
+            assertEquals(AppCurrency.INR, viewModel.currency.value)
+
+            settings.setCurrencyCode("USD")
+            assertEquals(AppCurrency.USD, viewModel.currency.value)
+
+            settings.setDemoModeActive(true)
+            assertEquals(AppCurrency.INR, viewModel.currency.value)
         }
 
     /**
@@ -428,6 +444,8 @@ private class StubDemoModeRepository(
         active.map { on ->
             if (on) DemoModeRepository.DEMO_PROFILE_ID else QuickSetupRepository.DEFAULT_PROFILE_ID
         }
+
+    override val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT)
 
     override suspend fun enter(): Result<Unit, AppError> = Ok(Unit).also { active.value = true }
 

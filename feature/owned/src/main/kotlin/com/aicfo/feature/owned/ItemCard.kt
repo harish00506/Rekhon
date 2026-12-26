@@ -128,18 +128,19 @@ private fun ItemAnswer(entry: OwnedEntry) {
     entry.service?.let { ServiceLine(it) }
 }
 
-/** When AI-APP expects the next service, and its usual price. Input: [service]. */
+/** When AI-APP expects the next service, and its usual price where one is known. Input: [service]. */
 @Composable
 private fun ServiceLine(service: ServiceForecast) {
-    Text(
-        stringResource(
-            R.string.owned_service_next,
-            DateFormatter.day(service.dueIsoDate),
-            maskedWholeAmount(service.low),
-            maskedWholeAmount(service.high),
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    val day = DateFormatter.day(service.dueIsoDate)
+    val low = service.low
+    val high = service.high
+    val words =
+        if (low == null || high == null) {
+            stringResource(R.string.owned_service_due, day)
+        } else {
+            stringResource(R.string.owned_service_next, day, maskedWholeAmount(low), maskedWholeAmount(high))
+        }
+    Text(words, style = MaterialTheme.typography.bodyMedium)
 }
 
 /**

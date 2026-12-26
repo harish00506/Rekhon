@@ -58,8 +58,9 @@ internal class ClaimExtractor(
      */
     private fun patterns(): List<Pair<Regex, ClaimKind>> =
         buildList {
-            add(RUPEES to ClaimKind.AMOUNT)
-            if (rules.allowMinorUnits) add(PAISE to ClaimKind.AMOUNT)
+            add(SCALED_AMOUNT to ClaimKind.AMOUNT)
+            add(AMOUNT to ClaimKind.AMOUNT)
+            if (rules.allowMinorUnits) add(MINOR_UNITS to ClaimKind.AMOUNT)
             add(PERCENT to ClaimKind.PERCENT)
             add(ISO_DATE to ClaimKind.DATE)
             add(DAY_MONTH_YEAR to ClaimKind.DATE)
@@ -88,17 +89,32 @@ internal class ClaimExtractor(
 
     private companion object {
         /**
-         * A rupee figure, with optional grouping, decimals, and Indian magnitude wording.
+         * A figure with any currency's sign, with optional grouping, decimals and Indian wording.
+         *
+         * Every sign is read whatever the profile's currency, so a figure in the wrong one is an
+         * amount that fails rather than a bare number that might match a count (ADR-0093).
          *
          * It must **end on a digit**: "₹1,23,457, which is" is one figure followed by the
          * sentence's comma, and a pattern that swallowed the comma would report the app's own
          * correct amount as unverifiable. The golden oracle caught exactly that.
          */
-        val RUPEES =
-            Regex("""-?₹\s?\d(?:[\d,]*\d)?(?:\.\d+)?(?:\s?(?:lakhs?|crores?))?""", RegexOption.IGNORE_CASE)
+        val AMOUNT =
+            Regex("""-?\p{Sc}\s?\d(?:[\d,]*\d)?(?:\.\d+)?(?:\s?(?:lakhs?|crores?))?""", RegexOption.IGNORE_CASE)
 
-        /** An amount spelled in minor units: "15000000 paise". */
-        val PAISE = Regex("""\b\d(?:[\d,]*\d)?\s?paise\b""", RegexOption.IGNORE_CASE)
+        /**
+         * The same figure with a western magnitude: "$1.5 million", "$12k".
+         *
+         * Read before [AMOUNT], which would otherwise stop at "$1.5" and pass it as one dollar
+         * fifty. No rendering permits these words, so such a claim is always refused.
+         */
+        val SCALED_AMOUNT =
+            Regex(
+                """-?\p{Sc}\s?\d(?:[\d,.]*\d)?\s?(?:thousand|million|billion|bn|[kmb])\b""",
+                RegexOption.IGNORE_CASE,
+            )
+
+        /** An amount spelled in minor units: "15000000 paise", "1500 cents". */
+        val MINOR_UNITS = Regex("""\b\d(?:[\d,]*\d)?\s?(?:paise|cents)\b""", RegexOption.IGNORE_CASE)
 
         /** A percentage, decimals included so "79.5%" is judged rather than silently allowed. */
         val PERCENT = Regex("""\d+(?:\.\d+)?\s?%""")

@@ -5,6 +5,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.FigureKind
@@ -64,7 +65,7 @@ class TemplateLlmEngine(
             // should, and the screen shows it rather than a half-answer.
             Ok(context.getString(R.string.llm_nothing))
         } else {
-            formatted(template, slots.filterNotNull())
+            formatted(template, slots.filterNotNull(), draft.currency)
         }
     }
 
@@ -82,7 +83,7 @@ class TemplateLlmEngine(
         val amounts =
             draft.results
                 .flatMap { it.figures }
-                .associate { it.key to it.amount?.let(MoneyFormatter::format) }
+                .associate { it.key to it.amount?.let { money -> MoneyFormatter.format(money, draft.currency) } }
         val price = amounts["price"]
         val left = amounts["leftAfter"]
         val short = amounts["shortBy"]
@@ -102,16 +103,17 @@ class TemplateLlmEngine(
      * Why:    a template that printed a count where an amount belongs would produce "₹23.00" from
      *         a transaction count — which the guardrail would then block, correctly, leaving the
      *         user with silence and nobody any the wiser. Failing here says which slot was wrong.
-     * Input:  [template]; [figures] — in slot order. Output: `Result<String, AppError>`.
+     * Input:  [template]; [figures] — in slot order; [currency]. Output: `Result<String, AppError>`.
      */
     private fun formatted(
         template: Template,
         figures: List<ToolFigure>,
+        currency: AppCurrency,
     ): Result<String, AppError> {
         val arguments =
             figures.map { figure ->
                 when (figure.kind) {
-                    FigureKind.AMOUNT -> figure.amount?.let(MoneyFormatter::format)
+                    FigureKind.AMOUNT -> figure.amount?.let { MoneyFormatter.format(it, currency) }
                     FigureKind.COUNT, FigureKind.PERCENT -> figure.number
                     FigureKind.DATE -> figure.isoDate
                 }

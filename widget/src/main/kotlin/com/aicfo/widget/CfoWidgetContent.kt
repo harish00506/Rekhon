@@ -16,6 +16,7 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 
 /**
@@ -61,6 +62,7 @@ fun CfoWidgetContent(
             label = context.getString(R.string.widget_safe_to_spend_label),
             amount = snapshot.safeToSpend,
             blurred = snapshot.blurred,
+            currency = snapshot.currency,
             context = context,
             headline = true,
         )
@@ -69,6 +71,7 @@ fun CfoWidgetContent(
             label = context.getString(R.string.widget_net_worth_label),
             amount = snapshot.netWorth,
             blurred = snapshot.blurred,
+            currency = snapshot.currency,
             context = context,
             headline = false,
         )
@@ -91,11 +94,13 @@ fun CfoWidgetContent(
  * Output: the composed rows.
  * Changelog: 2026-08-17 — Created for issue 5.5.
  */
+@Suppress("LongParameterList") // one figure, and how to write it
 @Composable
 private fun Figure(
     label: String,
     amount: Money?,
     blurred: Boolean,
+    currency: AppCurrency,
     context: Context,
     headline: Boolean,
 ) {
@@ -108,7 +113,7 @@ private fun Figure(
             ),
     )
     Text(
-        text = amountText(amount, blurred, context.getString(R.string.widget_pending)),
+        text = amountText(amount, blurred, context.getString(R.string.widget_pending), currency),
         style =
             TextStyle(
                 color = GlanceTheme.colors.onSurface,

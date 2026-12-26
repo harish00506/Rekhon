@@ -50,7 +50,9 @@
     <string name="onboarding_profile_body">Kept on this device only.</string>
     <string name="onboarding_profile_name_label">What should we call you?</string>
     <string name="onboarding_profile_currency_label">Currency</string>
-    <string name="onboarding_profile_currency_only">Amounts are in %1$s.</string>
+    <string name="onboarding_currency_inr">Indian rupee (₹)</string>
+    <string name="onboarding_currency_usd">US dollar ($)</string>
+    <string name="onboarding_profile_currency_note">Amounts are never converted, so this can\'t be changed after setup.</string>
     <string name="onboarding_profile_time_zone_label">Time zone</string>
     <string name="onboarding_profile_time_zone_help">This decides when your day and month roll over, so budgets and due dates line up with your life rather than your phone.</string>
     <string name="onboarding_profile_selected">Selected</string>

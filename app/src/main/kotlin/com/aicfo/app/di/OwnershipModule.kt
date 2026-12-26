@@ -58,6 +58,7 @@ object OwnershipModule {
             clock = clock,
             dispatchers = dispatchers,
             activeProfileId = demoMode.activeProfileId,
+            activeCurrency = demoMode.activeCurrency,
             idGenerator = idGenerator,
         )
 }

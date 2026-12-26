@@ -11,6 +11,7 @@ import com.aicfo.core.database.dao.MonthlyCategorySpendRow
 import com.aicfo.core.database.dao.NatureCandidateRow
 import com.aicfo.core.database.entity.RecurringRuleEntity
 import com.aicfo.core.model.Account
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.forecast.Cadence
 import com.aicfo.domain.engines.forecast.CashFlowForecast
@@ -33,6 +34,7 @@ import com.aicfo.domain.engines.stream.StreamProfile
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -97,6 +99,8 @@ internal class RoomForecastRepository(
     ownedOutflows: Flow<List<OwnedOutflow>> = flowOf(emptyList()),
     private val rules: ForecastRules = ForecastRules(),
     private val seasonalityRules: SeasonalityRules = SeasonalityRules(),
+    /** The active profile's currency: rupee reference amounts apply to rupee profiles only (ADR-0093). */
+    private val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
 ) : ForecastRepository {
     /** Every predicted cost, from vehicles and from owned things. */
     private val predicted: Flow<List<ScheduledItem>> =
@@ -135,7 +139,8 @@ internal class RoomForecastRepository(
                     today.withDayOfMonth(1).minusDays(1).toString(),
                 )
             combine(context, ledger, history, predicted) { ctx, rows, months, predicted ->
-                forecastOf(today, ctx, rows, months, predicted)
+                val applied = rules.forCurrency(activeCurrency.first())
+                forecastOf(today, ctx, rows, months, predicted, applied)
             }.flowOn(dispatchers.io)
         }
 
@@ -144,7 +149,8 @@ internal class RoomForecastRepository(
      * Why:    the seasonal factor is weighted by the **same** everyday rows the forecast predicts
      *         from, so the two engines cannot disagree about what "everyday" means.
      * Result: the forecast, or the first engine's refusal. Input: [today]; [ctx]; [rows] — the ledger
-     *         from the lookback's start to the horizon's end; [history] — closed months per category.
+     *         from the lookback's start to the horizon's end; [history] — closed months per category;
+     *         [predicted] — costs the engines expect; [applied] — the rules in the profile's currency.
      * Output: `Result<CashFlowForecast, AppError>`.
      */
     private fun forecastOf(
@@ -153,11 +159,12 @@ internal class RoomForecastRepository(
         rows: List<NatureCandidateRow>,
         history: List<MonthlyCategorySpendRow>,
         predicted: List<ScheduledItem>,
+        applied: ForecastRules,
     ): Result<CashFlowForecast, AppError> {
         val liquid = rows.filter(::movesLiquidMoney)
         val everyday = everydayRows(liquid, today, Obligations.of(ctx.recurring), fixedStreams(ctx.streams).keys)
         val input = inputOf(today, ctx, liquid, everyday)
-        val withPredicted = input.copy(oneOffs = input.oneOffs + predicted)
+        val withPredicted = input.copy(oneOffs = input.oneOffs + predicted, rules = applied)
         return when (val seasonal = seasonality.index(seasonalityInput(today, ctx, everyday, history))) {
             is Err -> Err(seasonal.error)
             is Ok -> engine.forecast(withPredicted.copy(seasonality = seasonal.value))

@@ -172,8 +172,8 @@ class ChatEngineTest {
 
         assertEquals(results, draft.results)
         assertEquals(
-            "the draft's whole surface is the intent, the results and the attempt",
-            3,
+            "the draft's whole surface is the intent, the results, the attempt and the currency",
+            4,
             VerbalisationDraft::class.java.declaredFields.count { !it.isSynthetic },
         )
     }

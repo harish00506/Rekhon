@@ -3,6 +3,8 @@ package com.aicfo.widget
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 
@@ -40,6 +42,7 @@ data class WidgetSnapshot(
     val safeToSpend: Money? = null,
     val netWorth: Money? = null,
     val blurred: Boolean = false,
+    val currency: AppCurrency = AppCurrency.DEFAULT,
 )
 
 /**
@@ -66,6 +69,9 @@ object WidgetKeys {
      * widget even while the app is locked and the figures could not be recomputed. See ADR-0024.
      */
     val Blurred = booleanPreferencesKey("blurred")
+
+    /** ISO-4217 code of the figures (ADR-0093). Absent = written by an older build, so rupees. */
+    val CurrencyCode = stringPreferencesKey("currency_code")
 }
 
 /**
@@ -87,6 +93,7 @@ fun Preferences.toWidgetSnapshot(): WidgetSnapshot =
         safeToSpend = this[WidgetKeys.SafeToSpendMinor]?.let(::Money),
         netWorth = this[WidgetKeys.NetWorthMinor]?.let(::Money),
         blurred = this[WidgetKeys.Blurred] == true,
+        currency = AppCurrency.fromCode(this[WidgetKeys.CurrencyCode]),
     )
 
 /**
@@ -104,7 +111,7 @@ fun Preferences.toWidgetSnapshot(): WidgetSnapshot =
  *       claim ₹0.00 when what it has is no answer (P-03).
  * Input:  [amount] — paise (MNY-001) or `null` when no engine has produced one; [blurred] — the
  *         privacy flag; [pending] — the already-resolved `widget_pending` string, passed in so this
- *         stays free of Android and of resource lookup.
+ *         stays free of Android and of resource lookup; [currency] — how to write it.
  * Output: the string to draw.
  * Changelog: 2026-08-17 — Created for issue 5.5.
  */
@@ -112,9 +119,10 @@ fun amountText(
     amount: Money?,
     blurred: Boolean,
     pending: String,
+    currency: AppCurrency,
 ): String =
     when {
         amount == null -> pending
-        blurred -> MoneyFormatter.mask(amount)
-        else -> MoneyFormatter.format(amount)
+        blurred -> MoneyFormatter.mask(amount, currency)
+        else -> MoneyFormatter.format(amount, currency)
     }

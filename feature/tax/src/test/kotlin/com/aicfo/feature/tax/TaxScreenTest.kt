@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.MoneyFormatter
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -42,7 +43,7 @@ class TaxScreenTest {
         show(TaxUiState(estimate = FakeTaxRepository.TYPICAL))
 
         composeRule.onNodeWithText("The new regime is lower").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("by ${MoneyFormatter.format(FakeTaxRepository.TYPICAL.margin)}")
+        composeRule.onNodeWithText("by ${MoneyFormatter.format(FakeTaxRepository.TYPICAL.margin, AppCurrency.INR)}")
             .performScrollTo().assertIsDisplayed()
     }
 
@@ -84,8 +85,8 @@ class TaxScreenTest {
 
         // CfoStatTile draws its label in capitals.
         composeRule.onNodeWithText("Old regime total").performScrollTo().assertIsDisplayed()
-        composeRule.onAllNodesWithText(MoneyFormatter.format(estimate.old.totalTax))[0].assertExists()
-        composeRule.onAllNodesWithText(MoneyFormatter.format(estimate.new.totalTax))[0].assertExists()
+        composeRule.onAllNodesWithText(MoneyFormatter.format(estimate.old.totalTax, AppCurrency.INR))[0].assertExists()
+        composeRule.onAllNodesWithText(MoneyFormatter.format(estimate.new.totalTax, AppCurrency.INR))[0].assertExists()
     }
 
     @Test
@@ -95,7 +96,10 @@ class TaxScreenTest {
         show(TaxUiState(estimate = estimate))
 
         composeRule.onNodeWithText(
-            "The old regime would only win with ${MoneyFormatter.format(more)} more in deductions than you entered.",
+            "The old regime would only win with ${MoneyFormatter.format(
+                more,
+                AppCurrency.INR,
+            )} more in deductions than you entered.",
         ).performScrollTo().assertIsDisplayed()
     }
 

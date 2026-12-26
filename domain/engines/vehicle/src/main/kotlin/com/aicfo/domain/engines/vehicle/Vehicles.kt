@@ -182,7 +182,7 @@ data class VehiclePrediction(
     val kmPerMonth: Long,
     val latestOdometerKm: Long?,
     val nextService: NextService,
-    val predictedCost: CostRange,
+    val predictedCost: CostRange?,
     val personalIndexBps: Int?,
     val alerts: List<VehicleAlert>,
     val scheduled: List<PredictedOutflow>,

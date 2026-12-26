@@ -45,6 +45,7 @@
     <string name="owned_pill_overdue">தேதி கடந்தது</string>
     <string name="owned_warranty_until">%1$s வரை உத்தரவாதம் உள்ளது.</string>
     <string name="owned_warranty_ended">உத்தரவாதம் %1$s அன்று முடிந்தது.</string>
+    <string name="owned_service_due">சர்வீஸ் நாள் சுமார் %1$s.</string>
     <string name="owned_service_next">சர்வீஸ் நாள் சுமார் %1$s, பொதுவாக %2$s முதல் %3$s வரை.</string>
     <string name="owned_record_care">சர்வீஸ் அல்லது பழுதுபார்ப்பைப் பதிவுசெய்</string>
     <string name="owned_ask_repair">பழுது பார்ப்பது சரியா?</string>

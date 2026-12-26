@@ -1,5 +1,6 @@
 package com.aicfo.feature.accounts
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.CreditCard
 import com.aicfo.core.model.Loan
 import com.aicfo.core.model.Money
@@ -205,29 +206,32 @@ internal fun parseRateBps(text: String): Int? {
  * Shows a stored rate back in percent (issue 6.2; MNY-002).
  * Why:    the inverse of [parseRateBps], and the same correspondence: formatting basis points as
  *         if they were paise gives the percentage with its two decimals, so `850` reads `8.50`.
- *         The rupee sign and the grouping commas `MoneyFormatter.format` adds are stripped — a rate
+ *         Plain digits, without a sign or commas — a rate
  *         is not an amount, and `₹8.50` in a field labelled "Interest rate" would be nonsense.
  * Result: the rate as a plain decimal string.
  * Input:  [bps] — the stored rate. Output: [String].
  * Changelog: 2026-08-20 — Created for issue 6.2.
  */
-internal fun formatRatePercent(bps: Int): String =
-    MoneyFormatter.format(Money(bps.toLong())).filterNot { it == '₹' || it == ',' }
+internal fun formatRatePercent(bps: Int): String = MoneyFormatter.plain(Money(bps.toLong()))
 
 /** 1 000 000 bps = 10 000%. Above this the user has typed a principal into the rate field. */
 private const val MAX_RATE_BPS = 1_000_000L
 
 /**
  * What the form asks the repository to store.
- * Result: the draft. Input: the receiver; [balance] — the parsed amount. Output: [AccountDraft].
+ * Result: the draft. Input: the receiver; [balance] — the parsed amount; [currency] — the profile's.
+ * Output: [AccountDraft].
  * Changelog: 2026-12-24 — Extracted from the ViewModel's `save`.
  */
-internal fun AccountEditorUiState.toDraft(balance: Money): AccountDraft =
+internal fun AccountEditorUiState.toDraft(
+    balance: Money,
+    currency: AppCurrency,
+): AccountDraft =
     AccountDraft(
         name = name,
         type = type,
         openingBalance = changedBalance(balance),
-        currencyCode = AccountEditorViewModel.DEFAULT_CURRENCY_CODE,
+        currencyCode = currency.code,
         institution = institution,
         includeInNetWorth = includeInNetWorth,
         statedOnIsoDate = balanceDateText.takeIf { showsBalanceDate },

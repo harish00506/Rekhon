@@ -3,7 +3,7 @@ package com.aicfo.core.model
 import java.math.BigInteger
 
 /**
- * Renders a [Money] in Indian rupee notation: ₹1,23,456.78.
+ * Renders a [Money] in its currency's notation: ₹1,23,456.78 or $123,456.78.
  *
  * Why:  CLAUDE.md §5 and issue 1.2 AC3 require Indian digit grouping, which is **2,2,3** — one
  *       lakh is `1,00,000`, never `100,000`. Two obvious approaches do not work:
@@ -17,16 +17,16 @@ import java.math.BigInteger
  * Result: one canonical amount string, identical on every JVM and device, safe to assert on.
  * Changelog: 2026-07-25 — Created for issue 1.2 (AC3).
  *            2026-12-03 — formatWhole, for headline figures (ADR-0085).
+ *            2026-12-26 — Every rendering takes an [AppCurrency]; dollars group in threes (ADR-0093).
+ *            It has no default on purpose: a forgotten one would print ₹ beside a dollar amount, so
+ *            it must not compile.
  *
  * Lives in `:core:model` rather than the UI layer because this uses only Kotlin/JVM stdlib — no
  * Android import, so ARC-002 holds and engines can format for logs and exports too.
  */
 object MoneyFormatter {
-    private const val RUPEE_SIGN = "₹"
-    private const val RUPEE_CHAR = '₹'
     private const val PAISE_DIGITS = 2
     private const val FIRST_GROUP = 3
-    private const val LATER_GROUPS = 2
 
     /**
      * The mask body. Seven dots: wide enough that a masked ₹1,23,456.78 does not read as a short
@@ -36,6 +36,9 @@ object MoneyFormatter {
     private const val MASK_DOTS = "•••••••"
 
     private const val PAISE_IN_A_RUPEE = 100L
+
+    /** The signs [parse] ignores: every currency the app can show. */
+    private val SYMBOLS = AppCurrency.entries.map { it.symbol }.toSet()
 
     /** Only `0`–`9`. `Char.isDigit()` is deliberately not used — see [parse]. */
     private val ASCII_DIGITS = '0'..'9'
@@ -50,16 +53,40 @@ object MoneyFormatter {
      *         `Long.MIN_VALUE` overflows and no `Double` may touch an amount), peels off the two
      *         paise digits, groups the rupees, and puts any minus sign before the ₹.
      * Result: a string like `₹1,23,456.78`; refunds render as `-₹1,23,456.78`; zero as `₹0.00`.
-     * Input:  [amount] — any [Money], positive, zero or negative.
+     * Input:  [amount] — any [Money], positive, zero or negative; [currency] — the profile's.
      * Output: the display string, always with exactly two paise digits.
      */
-    fun format(amount: Money): String {
-        val digits = BigInteger.valueOf(amount.minor).abs().toString().padStart(FIRST_GROUP, '0')
-        val rupees = groupIndian(digits.dropLast(PAISE_DIGITS))
-        val paise = digits.takeLast(PAISE_DIGITS)
-        val sign = if (amount.minor < 0L) "-" else ""
-        return "$sign$RUPEE_SIGN$rupees.$paise"
+    fun format(
+        amount: Money,
+        currency: AppCurrency,
+    ): String {
+        val (rupees, paise) = digitsOf(amount)
+        return "${amount.sign}${currency.symbol}${group(rupees, currency)}.$paise"
     }
+
+    /**
+     * An amount as bare digits, always with two decimals.
+     * Why:    an amount put back into a field, and a rate formatted as if it were an amount, want the
+     *         digits without a sign or commas. Callers used to format and then strip the ₹.
+     * Result: `1234.50`, `-0.05`. Input: [amount]. Output: [String].
+     * Changelog: 2026-12-26 — Created for ADR-0093.
+     */
+    fun plain(amount: Money): String {
+        val (rupees, paise) = digitsOf(amount)
+        return "${amount.sign}$rupees.$paise"
+    }
+
+    /**
+     * Result: the whole digits, and the two after the point, of the magnitude. Input: [amount].
+     * Output: a pair of [String]. Changelog: 2026-12-26 — Split out of [format].
+     */
+    private fun digitsOf(amount: Money): Pair<String, String> {
+        val digits = BigInteger.valueOf(amount.minor).abs().toString().padStart(FIRST_GROUP, '0')
+        return digits.dropLast(PAISE_DIGITS) to digits.takeLast(PAISE_DIGITS)
+    }
+
+    /** `-` for a negative amount, else nothing. */
+    private val Money.sign: String get() = if (minor < 0L) "-" else ""
 
     /**
      * Formats an amount to the nearest whole rupee, for a headline figure (ADR-0085).
@@ -74,15 +101,18 @@ object MoneyFormatter {
      *         grouped 2,2,3 with the minus before the ₹. A negative amount that rounds to nothing
      *         shows as `₹0`, not `-₹0`: a sign on zero would claim a direction that is not there.
      * Result: e.g. `₹34,600`; `-₹1,23,457` for −₹1,23,456.78; `₹0` for −₹0.40.
-     * Input:  [amount] — any [Money].
+     * Input:  [amount] — any [Money]; [currency] — the profile's.
      * Output: the display string, with no decimal point.
      * Changelog: 2026-12-03 — Created for the laws-of-UX review's headline figures (ADR-0085).
      */
-    fun formatWhole(amount: Money): String {
+    fun formatWhole(
+        amount: Money,
+        currency: AppCurrency,
+    ): String {
         val parts = BigInteger.valueOf(amount.minor).abs().divideAndRemainder(PAISE_PER_RUPEE)
         val rupees = parts[0] + roundUpUnit(parts[0], parts[1])
         val sign = if (amount.minor < 0L && rupees.signum() > 0) "-" else ""
-        return "$sign$RUPEE_SIGN${groupIndian(rupees.toString())}"
+        return "$sign${currency.symbol}${group(rupees.toString(), currency)}"
     }
 
     /**
@@ -126,25 +156,25 @@ object MoneyFormatter {
      *       Android in it — the same argument [format] gives for living here — so both callers now
      *       read one definition and the mask cannot drift to two widths.
      * Result: `₹•••••••` or `-₹•••••••` — identical for every magnitude.
-     * Input:  [amount] — read only for its sign, never its digits.
+     * Input:  [amount] — read only for its sign, never its digits; [currency] — the profile's.
      * Output: the mask.
      * Changelog: 2026-08-16 — Created for issue 5.3 as `maskOf` in `:core:designsystem`.
      *            2026-08-17 — Issue 5.5: moved here so `:widget` can mask without Compose.
      */
-    fun mask(amount: Money): String {
-        val sign = if (amount.minor < 0L) "-" else ""
-        return "$sign$RUPEE_SIGN$MASK_DOTS"
-    }
+    fun mask(
+        amount: Money,
+        currency: AppCurrency,
+    ): String = "${amount.sign}${currency.symbol}$MASK_DOTS"
 
     /**
-     * An amount as text a person can edit: no ₹, no commas, no empty paise.
+     * An amount as text a person can edit: no currency sign, no commas, no empty paise.
      * Why:    an amount field draws the sign and the commas itself, so text that carried them would
      *         show them twice, and a comma the user has to delete around is in the way.
      * Result: `4500000`, `1234.5` as `1234.50`, `-500`; [parse] reads it back exactly.
      * Input:  [amount]. Output: [String].
      * Changelog: 2026-12-24 — Created for the UX review.
      */
-    fun editable(amount: Money): String = format(amount).filterNot { it == ',' || it == RUPEE_CHAR }.removeSuffix(".00")
+    fun editable(amount: Money): String = plain(amount).removeSuffix(".00")
 
     /**
      * Reads an amount a user typed.
@@ -154,7 +184,7 @@ object MoneyFormatter {
      *         `text.toDouble() * 100` — is exactly what MNY-001 forbids: `"0.07".toDouble() * 100`
      *         is `7.000000000000001`. So the whole path stays on text and [BigInteger], the same
      *         reason [format] uses it, and the two are proved to round-trip.
-     * What:   strips the decoration [format] adds (₹, grouping commas, spaces), splits on the
+     * What:   strips the decoration [format] adds (either sign, grouping commas, spaces), splits on the
      *         decimal point, pads the paise, and refuses anything it cannot represent exactly.
      * Result: the amount, or `null` for input that is empty, malformed, more precise than paise, or
      *         outside the [Long] range. Never a rounded or wrapped approximation — a parser that
@@ -164,7 +194,7 @@ object MoneyFormatter {
      * Changelog: 2026-07-25 — Created for issue 2.1.
      */
     fun parse(text: String): Money? {
-        val cleaned = text.filterNot { it == ',' || it.isWhitespace() || it == RUPEE_CHAR }
+        val cleaned = text.filterNot { it == ',' || it.isWhitespace() || it in SYMBOLS }
         val negative = cleaned.startsWith('-')
         val parts = cleaned.removePrefix("-").split('.')
         val rupees = parts.first()
@@ -204,17 +234,23 @@ object MoneyFormatter {
             paise.all { it in ASCII_DIGITS }
 
     /**
-     * Inserts Indian thousands separators into a run of digits.
-     * Why:    the 2,2,3 rule is the one piece of formatting no stdlib class will do for us.
-     * What:   keeps the last three digits together, then groups everything to their left in twos.
-     * Result: `123456` → `1,23,456`; `999` → `999`; `9223372036854775807` → `92,23,37,…,758`.
-     * Input:  [digits] — the rupee digits, no sign and no separators (may be a single `0`).
+     * Inserts a currency's thousands separators into a run of digits.
+     * Why:    the Indian 2,2,3 rule is the one piece of formatting no stdlib class will do for us.
+     * What:   keeps the last three digits together, then groups everything to their left in twos for
+     *         rupees and threes for dollars.
+     * Result: `123456` → `1,23,456` or `123,456`; `999` → `999`.
+     * Input:  [digits] — the whole digits, no sign and no separators (may be a single `0`);
+     *         [currency] — whose grouping to use.
      * Output: the same digits with `,` separators.
+     * Changelog: 2026-12-26 — Was `groupIndian`; takes the currency (ADR-0093).
      */
-    fun groupIndian(digits: String): String {
+    fun group(
+        digits: String,
+        currency: AppCurrency,
+    ): String {
         if (digits.length <= FIRST_GROUP) return digits
         val lead = digits.dropLast(FIRST_GROUP)
-        val pairs = lead.reversed().chunked(LATER_GROUPS) { it.reversed() }.reversed()
-        return pairs.joinToString(separator = ",") + "," + digits.takeLast(FIRST_GROUP)
+        val groups = lead.reversed().chunked(currency.laterGroupSize) { it.reversed() }.reversed()
+        return groups.joinToString(separator = ",") + "," + digits.takeLast(FIRST_GROUP)
     }
 }

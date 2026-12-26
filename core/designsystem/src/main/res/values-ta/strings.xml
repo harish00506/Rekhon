@@ -17,6 +17,5 @@
     <string name="cfo_hide_working">கணக்கை மறை</string>
     <string name="cfo_date_confirm">சரி</string>
     <string name="cfo_date_clear">அழி</string>
-    <string name="cfo_rupee_sign">₹</string>
     <string name="cfo_cancel">ரத்துசெய்</string>
 </resources>

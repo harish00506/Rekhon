@@ -152,7 +152,7 @@ class MoneyParseTest {
             )
         samples.forEach { minor ->
             val amount = Money(minor)
-            val rendered = MoneyFormatter.format(amount)
+            val rendered = MoneyFormatter.format(amount, AppCurrency.INR)
             assertEquals(rendered, amount, MoneyFormatter.parse(rendered))
         }
     }

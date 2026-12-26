@@ -52,7 +52,7 @@ class VehicleGoldenTest {
                 .ifEmpty { "-" }
         return "${scenario.name} class=${scenario.kbClass} km/mo=${prediction.kmPerMonth} " +
             "due=${next.dueIsoDate}/${next.basis}@${next.dueOdometerKm ?: "-"} days=${next.daysAway} " +
-            "cost=${prediction.predictedCost.low.minor}..${prediction.predictedCost.high.minor} " +
+            "cost=${prediction.predictedCost!!.low.minor}..${prediction.predictedCost!!.high.minor} " +
             "index=${prediction.personalIndexBps ?: "-"} alerts=$alerts"
     }
 

@@ -16,6 +16,7 @@ import com.aicfo.core.database.entity.CategoryEntity
 import com.aicfo.core.database.entity.ProfileEntity
 import com.aicfo.core.database.entity.RecurringRuleEntity
 import com.aicfo.core.database.entity.TransactionEntity
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.appliance.ApplianceEngineFactory
 import com.aicfo.domain.engines.forecast.CashFlowForecast
@@ -73,6 +74,7 @@ class ForecastRepositoryTest {
     private val dispatchers = TestDispatchers(dispatcher)
     private val clock = FakeClock(initialMillis = Instant.parse("2026-09-19T06:00:00Z").toEpochMilli())
     private val activeProfileId = MutableStateFlow(PROFILE)
+    private val activeCurrency = MutableStateFlow(AppCurrency.INR)
 
     /** Input: none. Output: an in-memory database and the real repository stack over it. */
     @Before
@@ -83,13 +85,7 @@ class ForecastRepositoryTest {
                 .build()
         val accounts = RepositoryFactory.accounts(database, clock, UuidIdGenerator(), dispatchers, activeProfileId)
         val streams =
-            RepositoryFactory.streams(
-                database,
-                StreamEngineFactory.create(),
-                clock,
-                dispatchers,
-                activeProfileId,
-            )
+            RepositoryFactory.streams(database, StreamEngineFactory.create(), clock, dispatchers, activeProfileId)
         vehicles =
             RepositoryFactory.vehicles(
                 database = database,
@@ -97,6 +93,7 @@ class ForecastRepositoryTest {
                 clock = clock,
                 dispatchers = dispatchers,
                 activeProfileId = activeProfileId,
+                activeCurrency = activeCurrency,
                 idGenerator = UuidIdGenerator(),
             )
         owned = ownedThings()
@@ -110,6 +107,7 @@ class ForecastRepositoryTest {
                 clock = clock,
                 dispatchers = dispatchers,
                 activeProfileId = activeProfileId,
+                activeCurrency = activeCurrency,
                 vehicles = vehicles,
                 owned = owned,
             )
@@ -124,6 +122,7 @@ class ForecastRepositoryTest {
             clock = clock,
             dispatchers = dispatchers,
             activeProfileId = activeProfileId,
+            activeCurrency = activeCurrency,
             idGenerator = UuidIdGenerator(),
         )
 
@@ -142,6 +141,19 @@ class ForecastRepositoryTest {
 
             // Bank opens at 50 000 and spends 100 a day for 30 days; cash holds 2 000; the card is out.
             assertEquals(Money(50_000_00L - 30 * 100_00L + 2_000_00L), latest().openingBalance)
+        }
+
+    /** The ₹5,000 buffer is a rupee figure (ADR-0093). */
+    @Test
+    fun `a dollar forecast has no buffer`() =
+        runTest(dispatcher) {
+            seed()
+            steadySpend(days = 30)
+            assertEquals(Money(5_000_00L), latest().buffer)
+
+            activeCurrency.value = AppCurrency.USD
+
+            assertEquals(Money.ZERO, latest().buffer)
         }
 
     @Test

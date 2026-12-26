@@ -1,6 +1,7 @@
 package com.aicfo.widget
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -72,5 +73,15 @@ class WidgetSnapshotTest {
         val snapshot = mutablePreferencesOf(WidgetKeys.SafeToSpendMinor to -2_500_00L).toWidgetSnapshot()
 
         assertEquals(Money(-2_500_00L), snapshot.safeToSpend)
+    }
+
+    /** A widget written by an older build holds no currency, and held rupees (ADR-0093). */
+    @Test
+    fun `the currency is read back, and a missing one is rupees`() {
+        assertEquals(AppCurrency.INR, mutablePreferencesOf().toWidgetSnapshot().currency)
+        assertEquals(
+            AppCurrency.USD,
+            mutablePreferencesOf(WidgetKeys.CurrencyCode to "USD").toWidgetSnapshot().currency,
+        )
     }
 }

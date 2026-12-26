@@ -1,5 +1,6 @@
 package com.aicfo.core.datastore
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 
 /*
@@ -148,6 +149,16 @@ data class SettingsSnapshot(
      * Input:  none. Output: `Boolean`.
      */
     val isOnboarded: Boolean get() = onboardingCompletedAtUtcMillis != null
+
+    /**
+     * The currency amounts are shown in right now (ADR-0093).
+     * Why:    the demo's figures are rupee figures, so a dollar profile looking at the demo must see
+     *         ₹: relabelling ₹95,000 as $95,000 would be a wrong number, not a translated one.
+     * Result: rupees in the demo, else the profile's currency, else rupees.
+     * Input:  none. Output: [AppCurrency]. Changelog: 2026-12-26 — Created.
+     */
+    val displayCurrency: AppCurrency
+        get() = if (demoModeActive) AppCurrency.INR else AppCurrency.fromCode(currencyCode)
 }
 
 /**

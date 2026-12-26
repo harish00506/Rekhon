@@ -43,9 +43,9 @@ class LocaleFormattingTest {
         SHIPPED.forEach { tag ->
             Locale.setDefault(Locale.forLanguageTag(tag))
 
-            assertEquals("in $tag", "₹1,23,456.78", MoneyFormatter.format(Money(1_23_456_78L)))
-            assertEquals("in $tag", "₹1,00,000.00", MoneyFormatter.format(Money(1_00_000_00L)))
-            assertEquals("in $tag", "-₹5,000.50", MoneyFormatter.format(Money(-5_000_50L)))
+            assertEquals("in $tag", "₹1,23,456.78", MoneyFormatter.format(Money(1_23_456_78L), AppCurrency.INR))
+            assertEquals("in $tag", "₹1,00,000.00", MoneyFormatter.format(Money(1_00_000_00L), AppCurrency.INR))
+            assertEquals("in $tag", "-₹5,000.50", MoneyFormatter.format(Money(-5_000_50L), AppCurrency.INR))
         }
     }
 
@@ -53,7 +53,7 @@ class LocaleFormattingTest {
     fun `an amount is written in digits this app can read back`() {
         SHIPPED.forEach { tag ->
             Locale.setDefault(Locale.forLanguageTag(tag))
-            val formatted = MoneyFormatter.format(Money(1_23_456_78L))
+            val formatted = MoneyFormatter.format(Money(1_23_456_78L), AppCurrency.INR)
 
             assertTrue("in $tag: $formatted", formatted.filter { it.isDigit() }.all { it in '0'..'9' })
             assertEquals("in $tag round-trip", Money(1_23_456_78L), MoneyFormatter.parse(formatted))
@@ -66,7 +66,11 @@ class LocaleFormattingTest {
         SHIPPED.forEach { tag ->
             Locale.setDefault(Locale.forLanguageTag(tag))
 
-            assertEquals("in $tag", MoneyFormatter.mask(Money(450_00L)), MoneyFormatter.mask(Money(4_50_000_00L)))
+            assertEquals(
+                "in $tag",
+                MoneyFormatter.mask(Money(450_00L), AppCurrency.INR),
+                MoneyFormatter.mask(Money(4_50_000_00L), AppCurrency.INR),
+            )
         }
     }
 

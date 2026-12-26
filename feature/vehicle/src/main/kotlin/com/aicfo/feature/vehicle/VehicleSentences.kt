@@ -3,8 +3,8 @@ package com.aicfo.feature.vehicle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.model.DateFormatter
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.VehicleEntry
 import com.aicfo.data.repository.VehicleRecord
 import com.aicfo.domain.engines.vehicle.DueBasis
@@ -38,12 +38,12 @@ internal fun dueSentence(entry: VehicleEntry): String {
     }
 }
 
-/** Result: the cost sentence, saying when it is the household's own figures. Input: [entry]. */
+/** Result: the cost sentence, or `null` when no price is known in this currency (ADR-0093). Input: [entry]. */
 @Composable
-internal fun costSentence(entry: VehicleEntry): String {
-    val cost = entry.prediction.predictedCost
-    val low = MoneyFormatter.format(cost.low)
-    val high = MoneyFormatter.format(cost.high)
+internal fun costSentence(entry: VehicleEntry): String? {
+    val cost = entry.prediction.predictedCost ?: return null
+    val low = maskedAmount(cost.low)
+    val high = maskedAmount(cost.high)
     return if (entry.prediction.personalIndexBps == null) {
         stringResource(R.string.vehicles_expect, low, high)
     } else {
@@ -96,7 +96,7 @@ internal fun recordSentence(record: VehicleRecord): String =
         is VehicleRecord.Service ->
             stringResource(
                 R.string.vehicles_record_service,
-                MoneyFormatter.format(record.cost),
+                maskedAmount(record.cost),
                 record.odometerKm.toString(),
             )
     }

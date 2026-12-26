@@ -1,5 +1,6 @@
 package com.aicfo.widget
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,10 +28,21 @@ private const val PENDING = "Not yet worked out"
  * Changelog: 2026-08-17 — Created for issue 5.5.
  */
 class WidgetTextTest {
+    /** Input: dollars, shown and masked. Output: the profile's sign either way (ADR-0093). */
+    @Test
+    fun `a dollar figure is written and masked in dollars`() {
+        val amount = Money(123_456_78)
+        assertEquals("$123,456.78", amountText(amount, blurred = false, pending = PENDING, currency = AppCurrency.USD))
+        assertEquals("$•••••••", amountText(amount, blurred = true, pending = PENDING, currency = AppCurrency.USD))
+    }
+
     /** Input: a computed figure, blur off. Output: asserts the normal Indian-grouped rendering. */
     @Test
     fun `renders the formatted amount when nothing is hiding it`() {
-        assertEquals("₹1,23,456.78", amountText(Money(1_23_456_78), blurred = false, pending = PENDING))
+        assertEquals(
+            "₹1,23,456.78",
+            amountText(Money(1_23_456_78), blurred = false, pending = PENDING, currency = AppCurrency.INR),
+        )
     }
 
     /**
@@ -39,8 +51,14 @@ class WidgetTextTest {
      */
     @Test
     fun `masks the amount when the blur is on`() {
-        assertEquals("₹•••••••", amountText(Money(450_00), blurred = true, pending = PENDING))
-        assertEquals("₹•••••••", amountText(Money(45_00_000_00), blurred = true, pending = PENDING))
+        assertEquals(
+            "₹•••••••",
+            amountText(Money(450_00), blurred = true, pending = PENDING, currency = AppCurrency.INR),
+        )
+        assertEquals(
+            "₹•••••••",
+            amountText(Money(45_00_000_00), blurred = true, pending = PENDING, currency = AppCurrency.INR),
+        )
     }
 
     /**
@@ -62,7 +80,7 @@ class WidgetTextTest {
                 Money(Long.MIN_VALUE),
             )
         amounts.forEach { amount ->
-            val text = amountText(amount, blurred = true, pending = PENDING)
+            val text = amountText(amount, blurred = true, pending = PENDING, currency = AppCurrency.INR)
             assertFalse("leaked a digit for $amount: $text", text.any { it in '0'..'9' })
         }
     }
@@ -73,8 +91,8 @@ class WidgetTextTest {
      */
     @Test
     fun `says pending rather than zero when there is no figure`() {
-        assertEquals(PENDING, amountText(null, blurred = false, pending = PENDING))
-        assertEquals(PENDING, amountText(null, blurred = true, pending = PENDING))
+        assertEquals(PENDING, amountText(null, blurred = false, pending = PENDING, currency = AppCurrency.INR))
+        assertEquals(PENDING, amountText(null, blurred = true, pending = PENDING, currency = AppCurrency.INR))
     }
 
     /**
@@ -86,7 +104,10 @@ class WidgetTextTest {
      */
     @Test
     fun `a computed zero and a negative are real answers`() {
-        assertEquals("₹0.00", amountText(Money.ZERO, blurred = false, pending = PENDING))
-        assertEquals("-₹2,500.00", amountText(Money(-2_500_00), blurred = false, pending = PENDING))
+        assertEquals("₹0.00", amountText(Money.ZERO, blurred = false, pending = PENDING, currency = AppCurrency.INR))
+        assertEquals(
+            "-₹2,500.00",
+            amountText(Money(-2_500_00), blurred = false, pending = PENDING, currency = AppCurrency.INR),
+        )
     }
 }

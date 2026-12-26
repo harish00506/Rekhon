@@ -1,5 +1,6 @@
 package com.aicfo.domain.engines.chat
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.domain.engines.guardrail.GuardrailEvidence
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -25,15 +26,19 @@ object ChatEvidence {
      *         that kind**; collapsing them would let a model state a count as an amount.
      * Result: the evidence. A figure with no value for its kind contributes nothing — it is not a
      *         zero, and a zero here would be a figure the reply was allowed to state.
-     * Input:  [figures] — what the tools returned.
+     * Input:  [figures] — what the tools returned; [currency] — how they are written.
      * Output: [GuardrailEvidence].
      */
-    fun of(figures: List<ToolFigure>): GuardrailEvidence =
+    fun of(
+        figures: List<ToolFigure>,
+        currency: AppCurrency = AppCurrency.DEFAULT,
+    ): GuardrailEvidence =
         GuardrailEvidence(
             amounts = figures.mapNotNull { if (it.kind == FigureKind.AMOUNT) it.amount else null },
             percents = figures.mapNotNull { if (it.kind == FigureKind.PERCENT) it.number else null },
             counts = figures.mapNotNull { if (it.kind == FigureKind.COUNT) it.number else null },
             dates = figures.mapNotNull { if (it.kind == FigureKind.DATE) it.isoDate?.let(::parseDate) else null },
+            currency = currency,
         )
 
     /** Result: an ISO date, or `null` when it is not one. Input: [isoDate]. Output: `LocalDate?`. */

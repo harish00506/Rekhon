@@ -33,7 +33,9 @@ class AccountEditorSaveTest {
     private val cards = FakeCreditCardRepository()
     private val loans = FakeLoanRepository()
     private val clock = FakeClock()
-    private val viewModel by lazy { AccountEditorViewModel(repository, cards, loans, clock, SavedStateHandle()) }
+    private val viewModel by lazy {
+        AccountEditorViewModel(repository, cards, loans, clock, SavedStateHandle(), FakeDemoModeRepository())
+    }
 
     /** Input: none. Output: pins `viewModelScope` to a test dispatcher so writes run inline. */
     @Before

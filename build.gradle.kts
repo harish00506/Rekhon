@@ -474,6 +474,8 @@ sonar {
                 "kotlin:S107" to "**/data/repository/src/main/kotlin/com/aicfo/data/repository/RepositoryFactory.kt",
                 // ADR-0089: one method split out of RepositoryFactory (it is at detekt's size limit).
                 "kotlin:S107" to "**/data/repository/src/main/kotlin/com/aicfo/data/repository/ChatToolsFactory.kt",
+                // ADR-0090, ADR-0093: the same, and the profile's currency made its seven arguments eight.
+                "kotlin:S107" to "**/data/repository/src/main/kotlin/com/aicfo/data/repository/OwnershipFactory.kt",
                 "kotlin:S107" to "**/core/database/src/main/kotlin/com/aicfo/core/database/dao/Daos.kt",
                 "kotlin:S107" to "**/domain/engines/insight/src/main/kotlin/com/aicfo/domain/engines/insight/RankedInsightEngine.kt",
 

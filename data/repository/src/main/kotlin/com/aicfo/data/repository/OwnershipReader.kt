@@ -8,6 +8,7 @@ import com.aicfo.core.common.map
 import com.aicfo.core.database.entity.ApplianceEntity
 import com.aicfo.core.database.entity.ApplianceServiceEntity
 import com.aicfo.core.database.entity.YearlyRenewalEntity
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.appliance.Appliance
 import com.aicfo.domain.engines.appliance.ApplianceAlertKind
@@ -44,12 +45,14 @@ internal class OwnershipReader(
 ) {
     /**
      * Result: the register, or AI-OWN's refusal.
-     * Input:  [items]; [care]; [renewals] — one profile's live rows. Output: `Result<OwnedRegister, AppError>`.
+     * Input:  [items]; [care]; [renewals] — one profile's live rows; [currency] — the profile's.
+     * Output: `Result<OwnedRegister, AppError>`.
      */
     fun register(
         items: List<ApplianceEntity>,
         care: List<ApplianceServiceEntity>,
         renewals: List<YearlyRenewalEntity>,
+        currency: AppCurrency = AppCurrency.DEFAULT,
     ): Result<OwnedRegister, AppError> {
         val careByItem = care.groupBy { it.applianceId }
         val owned = items.map { itemOf(it, careByItem[it.id].orEmpty()) }
@@ -57,7 +60,11 @@ internal class OwnershipReader(
             OwnedRegister(
                 items =
                     overview.items.map { answer ->
-                        OwnedEntry(answer, careByItem[answer.item.id].orEmpty().map(::entryOf), service(answer.item))
+                        OwnedEntry(
+                            answer,
+                            careByItem[answer.item.id].orEmpty().map(::entryOf),
+                            service(answer.item, currency),
+                        )
                     },
                 renewals = overview.renewals,
                 yearlyRenewalCost = overview.yearlyRenewalCost,
@@ -111,8 +118,11 @@ internal class OwnershipReader(
             note = row.note,
         )
 
-    /** Result: AI-APP's next service, or `null` for a kind it does not know. Input: [item]. */
-    private fun service(item: OwnedItem): ServiceForecast? {
+    /** Result: AI-APP's next service, or `null` for a kind it does not know. Input: [item]; [currency]. */
+    private fun service(
+        item: OwnedItem,
+        currency: AppCurrency,
+    ): ServiceForecast? {
         val applianceClass = ApplianceClass.entries.firstOrNull { it.name == item.kind.name } ?: return null
         val input =
             ApplianceInput(
@@ -124,19 +134,31 @@ internal class OwnershipReader(
                         .filter { it.type == CareType.SERVICE }
                         .map { ApplianceServiceRecord(it.onIsoDate, it.cost) },
             )
-        return (appliances.predict(input) as? Ok)?.value?.let(::forecastOf)
+        return (appliances.predict(input) as? Ok)?.value?.let { forecastOf(it, currency) }
     }
 
-    /** Result: the part of AI-APP's answer the register shows. Input: [prediction]. */
-    private fun forecastOf(prediction: AppliancePrediction) =
-        ServiceForecast(
+    /**
+     * The part of AI-APP's answer the register shows.
+     * Why:    its price list is in rupees, so another currency keeps the date and drops the price
+     *         (ADR-0093): "about $600" for a ₹600 filter would be an invented figure (P-03).
+     * Result: the forecast. Input: [prediction]; [currency]. Output: [ServiceForecast].
+     * Changelog: 2026-12-26 — Takes the currency.
+     */
+    private fun forecastOf(
+        prediction: AppliancePrediction,
+        currency: AppCurrency,
+    ): ServiceForecast {
+        val cost = prediction.predictedCost.takeIf { currency == AppCurrency.INR }
+        return ServiceForecast(
             dueIsoDate = prediction.nextService.dueIsoDate,
             needsAttention = prediction.alerts.any { it.kind in SERVICE_ALERTS },
-            low = prediction.predictedCost.low,
-            high = prediction.predictedCost.high,
-            expected = prediction.scheduled.firstOrNull { it.label == ApplianceOutflowLabel.SERVICE }?.amount,
+            low = cost?.low,
+            high = cost?.high,
+            expected =
+                cost?.let { prediction.scheduled.firstOrNull { it.label == ApplianceOutflowLabel.SERVICE }?.amount },
             provenance = prediction.provenance,
         )
+    }
 
     private companion object {
         val SERVICE_ALERTS = setOf(ApplianceAlertKind.SERVICE_DUE, ApplianceAlertKind.SERVICE_OVERDUE)

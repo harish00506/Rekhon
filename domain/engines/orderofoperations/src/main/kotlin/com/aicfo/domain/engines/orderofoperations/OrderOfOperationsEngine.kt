@@ -330,6 +330,9 @@ enum class StageReason {
     /** Stage 0: essentials are unknown, so the buffer was sized by its cap alone. */
     BUFFER_SHORT_ESSENTIALS_UNKNOWN,
 
+    /** Stage 0: no essentials yet and no cap in this currency, so it cannot be sized (ADR-0093). */
+    BUFFER_SIZE_UNKNOWN,
+
     /** Stage 0: liquid funds already cover the starter buffer. */
     BUFFER_HELD,
 

@@ -142,7 +142,7 @@ private fun VehicleEditForm(
 private fun VehiclePrediction(entry: VehicleEntry) {
     val prediction = entry.prediction
     Text(dueSentence(entry), style = MaterialTheme.typography.bodyLarge)
-    Text(costSentence(entry), style = MaterialTheme.typography.bodyMedium)
+    costSentence(entry)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     if (prediction.alerts.isNotEmpty()) {
         // A pill, not another line of grey text: an overdue service has to stand out (Von Restorff).
         FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {

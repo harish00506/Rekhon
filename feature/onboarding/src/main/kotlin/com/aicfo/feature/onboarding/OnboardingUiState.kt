@@ -2,6 +2,7 @@ package com.aicfo.feature.onboarding
 
 import androidx.compose.runtime.Immutable
 import com.aicfo.core.model.AccountType
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.domain.engines.quicksetup.QuickSetupPlan
 
 /**
@@ -183,8 +184,8 @@ const val MIN_PIN_LENGTH: Int = 4
 /** `TinkPinVerifier`'s ceiling, matching `CfoPinField`'s own cap. */
 const val MAX_PIN_LENGTH: Int = 6
 
-/** ISO-4217 for the Indian rupee. v1 is India-only (P-06); `MoneyFormatter` renders ₹. */
-const val DEFAULT_CURRENCY_CODE: String = "INR"
+/** ISO-4217 of the currency selected before the user chooses. */
+val DEFAULT_CURRENCY_CODE: String = AppCurrency.DEFAULT.code
 
 /**
  * Everything the user can do during onboarding (ARC-004).

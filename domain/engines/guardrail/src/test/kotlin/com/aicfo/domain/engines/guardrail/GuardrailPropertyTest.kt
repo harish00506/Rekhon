@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import org.junit.Assert.assertEquals
@@ -32,11 +33,12 @@ class GuardrailPropertyTest {
         repeat(CASES) { case ->
             val random = Random(case)
             val money = Money(random.nextLong(-9_99_99_999_99L, 9_99_99_999_99L))
-            val text = "The figure is ${MoneyFormatter.format(money)} today."
+            val text = "The figure is ${MoneyFormatter.format(money, AppCurrency.INR)} today."
 
             val verdict = verify(GuardrailInput(text, GuardrailEvidence(amounts = listOf(money))))
 
-            assertTrue("case $case: ${MoneyFormatter.format(money)} was refused", verdict is GuardrailVerdict.Pass)
+            val shown = MoneyFormatter.format(money, AppCurrency.INR)
+            assertTrue("case $case: $shown was refused", verdict is GuardrailVerdict.Pass)
         }
     }
 
@@ -48,7 +50,7 @@ class GuardrailPropertyTest {
             // Far enough away that no rounding, lakh/crore wording or paise spelling of the real
             // figure could render as this one.
             val invented = Money(produced.minor + random.nextLong(1_00_00_00_000L, 5_00_00_00_000L))
-            val text = "You have ${MoneyFormatter.format(invented)} left."
+            val text = "You have ${MoneyFormatter.format(invented, AppCurrency.INR)} left."
 
             val verdict = verify(GuardrailInput(text, GuardrailEvidence(amounts = listOf(produced))))
 
@@ -76,11 +78,9 @@ class GuardrailPropertyTest {
             val money = Money(random.nextLong(1L, 10_00_000_00L))
             val text =
                 if (truthful) {
-                    MoneyFormatter.format(
-                        money,
-                    )
+                    MoneyFormatter.format(money, AppCurrency.INR)
                 } else {
-                    MoneyFormatter.format(Money(money.minor + 7_77_777L))
+                    MoneyFormatter.format(Money(money.minor + 7_77_777L), AppCurrency.INR)
                 }
 
             val verdict =
@@ -102,9 +102,9 @@ class GuardrailPropertyTest {
             val random = Random(case)
             val first = Money(random.nextLong(1L, 10_00_000_00L))
             val second = Money(random.nextLong(1L, 10_00_000_00L))
-            val text = "spent ${MoneyFormatter.format(
-                first,
-            )} of ${MoneyFormatter.format(second)} on ${random.nextInt(1, 999)} days"
+            val spent = MoneyFormatter.format(first, AppCurrency.INR)
+            val total = MoneyFormatter.format(second, AppCurrency.INR)
+            val text = "spent $spent of $total on ${random.nextInt(1, 999)} days"
 
             val verdict = verify(GuardrailInput(text, GuardrailEvidence(amounts = listOf(first))))
 
@@ -121,7 +121,7 @@ class GuardrailPropertyTest {
             val money = Money(random.nextLong(1L, 10_00_000_00L))
             val input =
                 GuardrailInput(
-                    "about ${MoneyFormatter.format(money)} and ${random.nextInt(1, 99)} things",
+                    "about ${MoneyFormatter.format(money, AppCurrency.INR)} and ${random.nextInt(1, 99)} things",
                     GuardrailEvidence(amounts = listOf(money)),
                 )
 

@@ -22,6 +22,7 @@ import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.datastore.DEFAULT_AUTO_LOCK_SECONDS
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Account
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.Reconciliation
 import com.aicfo.data.repository.AccountDraft
@@ -273,6 +274,8 @@ private class NoOpDemoModeRepository : DemoModeRepository {
     override val isActive: Flow<Boolean> = flowOf(false)
 
     override val activeProfileId: Flow<String> = flowOf(QuickSetupRepository.DEFAULT_PROFILE_ID)
+
+    override val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT)
 
     override suspend fun enter(): Result<Unit, AppError> = Ok(Unit)
 

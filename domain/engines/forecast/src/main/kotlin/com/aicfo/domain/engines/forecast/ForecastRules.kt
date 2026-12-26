@@ -1,5 +1,6 @@
 package com.aicfo.domain.engines.forecast
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.RuleCitation
 
@@ -39,6 +40,17 @@ data class ForecastRules(
         }
         require(monthStartSpikeLastDay < monthEndTroughFirstDay) { "the pay-cycle buckets must not overlap" }
     }
+
+    /**
+     * These rules for a profile in [currency] (ADR-0093).
+     * Why:    the ₹5,000 buffer is a rupee figure, and $5,000 would call most balances a crunch. No
+     *         dollar buffer has been chosen, so a dollar crunch is a balance below zero: true
+     *         without inventing a number.
+     * Result: unchanged for rupees, else no buffer. Input: [currency]. Output: [ForecastRules].
+     * Changelog: 2026-12-26 — Created.
+     */
+    fun forCurrency(currency: AppCurrency): ForecastRules =
+        if (currency == AppCurrency.INR) this else copy(buffer = Money.ZERO)
 
     companion object {
         private const val HALF_BPS = 5_000

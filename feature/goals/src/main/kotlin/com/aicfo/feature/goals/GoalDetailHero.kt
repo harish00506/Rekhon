@@ -20,7 +20,6 @@ import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.goals.GoalProjection
 
 /**
@@ -53,8 +52,8 @@ internal fun GoalHero(goal: GoalProjection) {
                 text =
                     stringResource(
                         R.string.goals_saved_of_target,
-                        MoneyFormatter.format(goal.saved),
-                        MoneyFormatter.format(goal.target),
+                        maskedAmount(goal.saved),
+                        maskedAmount(goal.target),
                     ),
                 style = MaterialTheme.typography.labelMedium,
             )

@@ -209,6 +209,7 @@ object PlanningRepositoryModule {
             clock = clock,
             dispatchers = dispatchers,
             activeProfileId = demoMode.activeProfileId,
+            activeCurrency = demoMode.activeCurrency,
         )
 
     /**

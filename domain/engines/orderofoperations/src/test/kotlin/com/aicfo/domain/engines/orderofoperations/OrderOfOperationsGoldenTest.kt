@@ -42,7 +42,9 @@ class OrderOfOperationsGoldenTest {
         val expected = records.flatMap { it.stages }
 
         assertEquals(StageStatus.entries.map { it.name }.toSet(), expected.map { it.status }.toSet())
-        assertEquals(StageReason.entries.map { it.name }.toSet(), expected.map { it.reason }.toSet())
+        // The file is in rupees, and rupees always have a cap to size Stage 0 by (ADR-0093).
+        val rupeeReasons = StageReason.entries - StageReason.BUFFER_SIZE_UNKNOWN
+        assertEquals(rupeeReasons.map { it.name }.toSet(), expected.map { it.reason }.toSet())
         assertEquals(SurplusBasis.entries.map { it.name }.toSet(), records.map { it.basis }.toSet())
         assertTrue("no record has an unknown surplus", records.any { it.surplus == null })
         assertTrue("no record has a negative surplus", records.any { (it.surplus ?: 0L) < 0L })

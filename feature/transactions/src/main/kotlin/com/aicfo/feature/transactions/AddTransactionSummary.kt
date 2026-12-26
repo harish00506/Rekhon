@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.model.MoneyFormatter
 import java.time.LocalDate
 
@@ -48,7 +49,7 @@ private fun summaryText(uiState: AddTransactionUiState): String? {
         amount == null -> stringResource(R.string.add_txn_hint_amount)
         uiState.isTransfer && uiState.toAccountId == null -> stringResource(R.string.add_txn_hint_destination)
         !uiState.canSave -> null
-        else -> entrySentence(uiState, MoneyFormatter.format(amount))
+        else -> entrySentence(uiState, MoneyFormatter.format(amount, LocalCurrency.current))
     }
 }
 

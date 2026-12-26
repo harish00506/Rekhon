@@ -28,12 +28,15 @@ internal object OwnershipSignals {
                 register.items.mapNotNull { entry ->
                     entry.service?.takeIf { it.needsAttention }?.let { service ->
                         val item = entry.assessment.item
+                        // The feed's card states a price, so without one the item's own pill says it.
+                        val low = service.low ?: return@mapNotNull null
+                        val high = service.high ?: return@mapNotNull null
                         ServiceSignal(
                             itemId = item.id,
                             label = item.label,
                             dueIsoDate = service.dueIsoDate,
-                            low = service.low,
-                            high = service.high,
+                            low = low,
+                            high = high,
                             provenance = service.provenance,
                         )
                     }

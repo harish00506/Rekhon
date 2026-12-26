@@ -11,6 +11,7 @@ import com.aicfo.core.crypto.ReceiptImageStore
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.datastore.ConsentStore
 import com.aicfo.core.datastore.SettingsStore
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.Money
 import com.aicfo.core.network.MarketDataApi
@@ -49,6 +50,7 @@ import com.aicfo.domain.engines.vehicle.VehicleEngine
 import com.aicfo.ml.ocr.ReceiptTextRecognizer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * Assembles the repositories for the DI graph (issue 2.2; ARC-003, ARC-005).
@@ -70,7 +72,7 @@ import kotlinx.coroutines.flow.combine
  * which goes where. [CfoDatabase] carries the same suppression for the same reason: one accessor
  * per table, one factory function per repository.
  */
-@Suppress("TooManyFunctions") // One factory function per repository (ARC-003) — see the note above.
+@Suppress("TooManyFunctions", "LargeClass") // One factory function per repository (ARC-003) — see above.
 object RepositoryFactory {
     /**
      * Builds the security event log (§21.6).
@@ -247,14 +249,15 @@ object RepositoryFactory {
      *         minting two (see `categoryBudgetId`).
      * Output: [BudgetRepository].
      */
-
+    @Suppress("LongParameterList") // the database, the engine and four seams
     fun budgets(
         database: CfoDatabase,
         engine: BudgetEngine,
         clock: Clock,
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
-    ): BudgetRepository = RoomBudgetRepository(database, engine, clock, dispatchers, activeProfileId)
+        activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
+    ): BudgetRepository = RoomBudgetRepository(database, engine, clock, dispatchers, activeProfileId, activeCurrency)
 
     /**
      * Builds the credit-card store (issue 6.1, FR-ACC-002).
@@ -464,6 +467,7 @@ object RepositoryFactory {
         clock: Clock,
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
+        activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
     ): OrderOfOperationsRepository =
         RoomOrderOfOperationsRepository(
             database = database,
@@ -474,6 +478,7 @@ object RepositoryFactory {
             clock = clock,
             dispatchers = dispatchers,
             activeProfileId = activeProfileId,
+            activeCurrency = activeCurrency,
         )
 
     /**
@@ -670,16 +675,19 @@ object RepositoryFactory {
      * Result: an [ArchiveRepository] over the encrypted database.
      * Input:  [database]; [clock] — stamps the archive (TIM-001); [dispatchers];
      *         [activeProfileId] — which profile is exported and replaced, so the demo can be
-     *         exported without ever touching the real one (ADR-0006).
+     *         exported without ever touching the real one (ADR-0006); [consents]; [settings] — where
+     *         a restored profile's currency goes (ADR-0093).
      * Output: [ArchiveRepository].
      */
+    @Suppress("LongParameterList") // the database, two stores and three seams
     fun archive(
         database: CfoDatabase,
         clock: Clock,
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
         consents: ConsentStore,
-    ): ArchiveRepository = RoomArchiveRepository(database, clock, dispatchers, activeProfileId, consents)
+        settings: SettingsStore? = null,
+    ): ArchiveRepository = RoomArchiveRepository(database, clock, dispatchers, activeProfileId, consents, settings)
 
     /**
      * Builds the encrypted-backup store (issue 8.1; SEC-005, §23.3, P-01).
@@ -832,6 +840,7 @@ object RepositoryFactory {
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
         idGenerator: IdGenerator,
+        activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
     ): VehicleRepository =
         StoredVehicleRepository(
             database = database,
@@ -840,6 +849,7 @@ object RepositoryFactory {
             dispatchers = dispatchers,
             activeProfileId = activeProfileId,
             idGenerator = idGenerator,
+            activeCurrency = activeCurrency,
         )
 
     /**
@@ -863,6 +873,7 @@ object RepositoryFactory {
         activeProfileId: Flow<String>,
         idGenerator: IdGenerator,
         cloudCalls: CloudCallLog = CloudCallLog.NONE,
+        activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
     ): ChatRepository =
         PipelineChatRepository(
             database = database,
@@ -874,6 +885,7 @@ object RepositoryFactory {
             activeProfileId = activeProfileId,
             idGenerator = idGenerator,
             cloudCalls = cloudCalls,
+            activeCurrency = activeCurrency,
         )
 
     /**
@@ -1118,6 +1130,7 @@ object RepositoryFactory {
         activeProfileId: Flow<String>,
         vehicles: VehicleRepository,
         owned: OwnershipRepository,
+        activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
     ): ForecastRepository =
         RoomForecastRepository(
             database = database,
@@ -1132,6 +1145,7 @@ object RepositoryFactory {
             // everyone knows is coming shows up as the crunch day it may cause (§12 into 9.2).
             vehicleOutflows = vehicles.observePredictedOutflows(),
             ownedOutflows = owned.observePredictedOutflows(),
+            activeCurrency = activeCurrency,
         )
 
     /**

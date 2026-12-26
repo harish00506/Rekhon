@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -166,8 +167,8 @@ class VehicleEngineTest {
             )
 
         assertEquals(20_000, prediction.personalIndexBps)
-        assertEquals(Money(8_00_000L), prediction.predictedCost.low)
-        assertEquals(Money(14_00_000L), prediction.predictedCost.high)
+        assertEquals(Money(8_00_000L), prediction.predictedCost!!.low)
+        assertEquals(Money(14_00_000L), prediction.predictedCost!!.high)
     }
 
     @Test
@@ -177,8 +178,8 @@ class VehicleEngineTest {
         val prediction = predict(services = listOf(ServiceRecord("2026-06-01", 40_000, Money(20_00_000L))))
 
         assertNull(prediction.personalIndexBps)
-        assertEquals(Money(4_00_000L), prediction.predictedCost.low)
-        assertEquals(Money(7_00_000L), prediction.predictedCost.high)
+        assertEquals(Money(4_00_000L), prediction.predictedCost!!.low)
+        assertEquals(Money(7_00_000L), prediction.predictedCost!!.high)
     }
 
     @Test
@@ -379,6 +380,22 @@ class VehicleEngineTest {
     }
 
     // --- fixtures ----------------------------------------------------------------------------------
+
+    /** The book's prices are rupees; the household's own bills are in its own money (ADR-0093). */
+    @Test
+    fun `a dollar household sees no price until it has its own`() {
+        val book = predict(services = emptyList())
+        val dollars = book.inCurrency(AppCurrency.USD)
+
+        assertEquals(book, book.inCurrency(AppCurrency.INR))
+        assertNull(dollars.predictedCost)
+        assertTrue(dollars.scheduled.none { it.label == PredictedOutflowLabel.SERVICE })
+        assertEquals("the date still stands", book.nextService, dollars.nextService)
+        assertEquals(book.alerts.map { it.kind }, dollars.alerts.map { it.kind })
+        assertTrue(dollars.alerts.none { it.kind == VehicleAlertKind.SERVICE_OVERDUE && it.amount != null })
+        val own = predict().copy(personalIndexBps = 9_000)
+        assertEquals(own, own.inCurrency(AppCurrency.USD))
+    }
 
     private fun input(
         readings: List<OdometerReading> = READINGS,

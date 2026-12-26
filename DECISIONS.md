@@ -153,6 +153,7 @@ Newest last. "Why" is one line; the ADR holds the argument.
 | — | 2026-12-25 | **An edit can correct one transaction's amount and day**; a moved row leaves a deleted copy on its old day so net-worth repair starts there; transfers, splits and balance corrections are refused; [session](docs/sessions/2026-12-25-screen-scan-fixes.md) |
 | — | 2026-12-25 | **Red is kept for problems, and a ledger row shows its category**, over red on every expense and one shop icon on every row; budget actions move into a ⋮ menu, account balances sit under the name; [session](docs/sessions/2026-12-25-calmer-lists.md) |
 | — | 2026-12-25 | **Settings is a list that shows each value and opens a page**, over one page holding every form (four screens long); permissions are given and withdrawn in one place, except the backup one, which sits on the backup page; [session](docs/sessions/2026-12-25-settings-list.md) |
+| P-06 | 2026-12-26 | **A profile is in rupees or in dollars**, chosen at setup and never converted, over a Settings switch (it would relabel stored amounts); rupee reference amounts are not reused in dollars; [ADR-0093](docs/adr/0093-a-profile-is-in-rupees-or-dollars.md), [session](docs/sessions/2026-12-26-dollars-in-the-app.md) |
 ---
 
 ## Library decisions

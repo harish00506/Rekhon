@@ -1,5 +1,6 @@
 package com.aicfo.feature.onboarding
 
+import com.aicfo.core.model.AppCurrency
 import java.time.ZoneId
 
 /**
@@ -19,8 +20,8 @@ import java.time.ZoneId
  * can offer the full list later; this is only the first-run shortcut.
  */
 internal object OnboardingOptions {
-    /** v1 is India-only (P-06) — `MoneyFormatter` renders ₹ and nothing else yet. */
-    val currencies: List<String> = listOf(DEFAULT_CURRENCY_CODE)
+    /** Every currency the app can show, rupees first (ADR-0093). */
+    val currencies: List<AppCurrency> = AppCurrency.entries
 
     /** India first, then the zones an NRI user is most likely to be in. */
     private val COMMON_ZONE_IDS =

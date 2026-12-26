@@ -30,7 +30,9 @@
     <string name="onboarding_profile_body">இந்தச் சாதனத்தில் மட்டுமே வைக்கப்படுகிறது.</string>
     <string name="onboarding_profile_name_label">உங்களை எப்படி அழைக்கலாம்?</string>
     <string name="onboarding_profile_currency_label">நாணயம்</string>
-    <string name="onboarding_profile_currency_only">தொகைகள் %1$s இல் உள்ளன.</string>
+    <string name="onboarding_currency_inr">இந்திய ரூபாய் (₹)</string>
+    <string name="onboarding_currency_usd">அமெரிக்க டாலர் ($)</string>
+    <string name="onboarding_profile_currency_note">தொகைகள் மாற்றப்படுவதில்லை, அதனால் அமைத்த பிறகு நாணயத்தை மாற்ற முடியாது.</string>
     <string name="onboarding_profile_time_zone_label">நேர மண்டலம்</string>
     <string name="onboarding_profile_time_zone_help">உங்கள் நாளும் மாதமும் எப்போது மாறுகின்றன என்பதை இது தீர்மானிக்கிறது; அதனால் பட்ஜெட்டுகளும் கெடு தேதிகளும் உங்கள் ஃபோனுக்கல்ல, உங்கள் வாழ்க்கைக்கே பொருந்தும்.</string>
     <string name="onboarding_profile_selected">தேர்ந்தெடுக்கப்பட்டது</string>

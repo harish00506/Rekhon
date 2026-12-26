@@ -12,11 +12,13 @@ import com.aicfo.core.model.Account
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.AccountRepository
 import com.aicfo.data.repository.CreditCardRepository
+import com.aicfo.data.repository.DemoModeRepository
 import com.aicfo.data.repository.LoanRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -48,6 +50,7 @@ class AccountEditorViewModel
         private val loans: LoanRepository,
         private val clock: Clock,
         private val savedState: SavedStateHandle,
+        private val demoMode: DemoModeRepository,
     ) : ViewModel() {
         /**
          * The account this form writes to, `null` until it exists.
@@ -158,9 +161,9 @@ class AccountEditorViewModel
                 return
             }
 
-            val draft = state.toDraft(balance)
             _uiState.update { it.copy(isSaving = true, errorCode = null, problems = emptyMap()) }
             viewModelScope.launch {
+                val draft = state.toDraft(balance, demoMode.activeCurrency.first())
                 val outcome = accountId?.let { repository.update(it, draft) } ?: repository.create(draft)
                 if (outcome is Err) {
                     _uiState.update { it.copy(isSaving = false, errorCode = outcome.error.code) }
@@ -264,16 +267,6 @@ class AccountEditorViewModel
         companion object {
             /** The route argument this ViewModel reads. Must match `CfoRoute.AccountEditor`'s property. */
             const val ACCOUNT_ID_KEY = "accountId"
-
-            /**
-             * The currency every account is created in for now.
-             *
-             * P-06 makes this app India-native and the profile carries a currency, but nothing yet
-             * lets a user hold a second one — a multi-currency account needs FX rates (§20.1's
-             * `fx_rates`) that no issue has built. Hardcoding one here rather than pretending to
-             * support many is the honest version; issue 13.x is where it becomes a real choice.
-             */
-            const val DEFAULT_CURRENCY_CODE = "INR"
 
             /** The `AppError.Validation` code, so the screen can look up wording in `strings.xml`. */
             const val VALIDATION_ERROR_CODE = "validation"

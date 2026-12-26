@@ -16,9 +16,9 @@ import com.aicfo.core.designsystem.component.CfoHeroCard
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoToneBadge
 import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.DateFormatter
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.purchase.GateFigure
 import com.aicfo.domain.engines.purchase.GateOutcome
 import com.aicfo.domain.engines.purchase.GateResult
@@ -96,7 +96,7 @@ private fun VerdictHero(card: PurchaseVerdictCard) {
             stringResource(
                 R.string.advisor_verdict_for,
                 card.request.item,
-                MoneyFormatter.format(card.request.price),
+                maskedAmount(card.request.price),
             ),
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -132,8 +132,8 @@ private fun ImpactStrip(card: PurchaseVerdictCard) {
     Text(
         stringResource(
             R.string.advisor_impact_money,
-            MoneyFormatter.format(card.impact.liquidBefore),
-            MoneyFormatter.format(card.impact.liquidAfter),
+            maskedAmount(card.impact.liquidBefore),
+            maskedAmount(card.impact.liquidAfter),
         ),
         style = MaterialTheme.typography.bodyMedium,
     )
@@ -178,7 +178,7 @@ private fun FigureLine(figure: GateFigure) {
 @Composable
 private fun value(figure: GateFigure): String =
     when {
-        figure.amount != null -> MoneyFormatter.format(figure.amount!!)
+        figure.amount != null -> maskedAmount(figure.amount!!)
         figure.bps != null -> stringResource(R.string.advisor_figure_percent, figure.bps!! / BPS_PER_PERCENT)
         figure.count != null -> figure.count.toString()
         else -> figure.text.orEmpty()
@@ -193,7 +193,7 @@ private fun Alternatives(card: PurchaseVerdictCard) {
     }
     alternatives.comfortablePrice?.let {
         Text(
-            stringResource(R.string.advisor_alternative_price, MoneyFormatter.format(it)),
+            stringResource(R.string.advisor_alternative_price, maskedAmount(it)),
             style = MaterialTheme.typography.bodyMedium,
         )
     }

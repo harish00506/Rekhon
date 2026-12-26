@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.crypto.SessionLock
+import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.data.repository.NetWorthRepository
 import com.aicfo.data.repository.SafeToSpendRepository
@@ -88,12 +89,13 @@ class WidgetRefreshWorker
 
             // Read failure reads as "not blurred" everywhere else in this feature (see MainViewModel);
             // it must read the same way here, or a transient DataStore hiccup would mask the widget.
-            val blurred = settingsStore.observe().first().getOrNull()?.privacyBlurEnabled == true
-            CfoWidget.writeBlurred(context, blurred)
+            val settings = settingsStore.observe().first().getOrNull() ?: SettingsSnapshot()
+            CfoWidget.writeBlurred(context, settings.privacyBlurEnabled)
             CfoWidget.writeFigures(
                 context = context,
                 safeToSpend = safeToSpend.get().observeSafeToSpend().first()?.amount,
                 netWorth = netWorth.get().observeCurrent().first().netWorth,
+                currency = settings.displayCurrency,
             )
             return Result.success()
         }

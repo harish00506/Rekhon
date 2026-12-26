@@ -9,6 +9,7 @@ import com.aicfo.core.common.flatMap
 import com.aicfo.core.datastore.QuickSetupSeeds
 import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.ProfileSeed
 import com.aicfo.data.repository.QuickSetupRepository
@@ -136,7 +137,7 @@ class DefaultMoneyPlanWriter
             ProfileSeed(
                 displayName = snapshot?.profileDisplayName.orEmpty().ifBlank { DEFAULT_DISPLAY_NAME },
                 timeZoneId = snapshot?.profileTimeZoneId ?: clock.zone().id,
-                currencyCode = snapshot?.currencyCode ?: DEFAULT_CURRENCY,
+                currencyCode = snapshot?.currencyCode ?: AppCurrency.DEFAULT.code,
             )
 
         private companion object {
@@ -145,6 +146,5 @@ class DefaultMoneyPlanWriter
 
             /** Only ever used when the stored profile has no name, which onboarding does not allow. */
             const val DEFAULT_DISPLAY_NAME = "You"
-            const val DEFAULT_CURRENCY = "INR"
         }
     }

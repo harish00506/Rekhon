@@ -12,6 +12,7 @@ import com.aicfo.core.common.Clock
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.crypto.SessionLock
+import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.data.repository.BudgetRepository
 import com.aicfo.data.repository.CategoryBudgetAlert
@@ -106,13 +107,19 @@ class BudgetAlertWorker
             // back to `false`, matching `MainViewModel.isPrivacyBlurred`: the blur is a display
             // preference, and suppressing every figure because a settings read hiccuped would make
             // the alerts useless for a reason the user could never diagnose.
-            val blurAmounts = settingsStore.observe().first().getOrNull()?.privacyBlurEnabled == true
+            val settings = settingsStore.observe().first().getOrNull() ?: SettingsSnapshot()
 
             // Amounts and category names are deliberately not logged (§21.6, CfoPiiInLogs);
             // `budget_alert` is the record of what was sent.
             allowed.forEach { alert ->
                 val claimed = repository.get().markNotified(alert)
-                if (claimed is Ok && claimed.value) notifier.notify(alert, blurAmounts)
+                if (claimed is Ok && claimed.value) {
+                    notifier.notify(
+                        alert,
+                        settings.privacyBlurEnabled,
+                        settings.displayCurrency,
+                    )
+                }
             }
             return Result.success()
         }

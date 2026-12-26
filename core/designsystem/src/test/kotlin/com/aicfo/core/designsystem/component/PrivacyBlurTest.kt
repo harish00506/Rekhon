@@ -1,5 +1,6 @@
 package com.aicfo.core.designsystem.component
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import org.junit.Assert.assertEquals
@@ -30,7 +31,7 @@ class PrivacyBlurTest {
     fun `every amount masks to the same width, whatever its magnitude`() {
         val masks =
             listOf(1L, 100L, 45_000L, 4_50_000L, 1_23_456_78L, 10_00_00_000_00L)
-                .map { maskOf(Money(it)) }
+                .map { maskOf(Money(it), AppCurrency.INR) }
                 .toSet()
 
         assertEquals("the mask leaks the order of magnitude: $masks", 1, masks.size)
@@ -47,8 +48,8 @@ class PrivacyBlurTest {
      */
     @Test
     fun `the sign survives the mask`() {
-        assertTrue("an outflow must still read as an outflow", maskOf(Money(-45_000L)).startsWith("-"))
-        assertFalse("an inflow must not gain a minus", maskOf(Money(45_000L)).startsWith("-"))
+        assertTrue("an outflow must still read as an outflow", maskOf(Money(-45_000L), AppCurrency.INR).startsWith("-"))
+        assertFalse("an inflow must not gain a minus", maskOf(Money(45_000L), AppCurrency.INR).startsWith("-"))
     }
 
     /**
@@ -57,7 +58,10 @@ class PrivacyBlurTest {
      */
     @Test
     fun `the sign is the only thing that varies`() {
-        assertEquals(maskOf(Money(45_000L)), maskOf(Money(-45_000L)).removePrefix("-"))
+        assertEquals(
+            maskOf(Money(45_000L), AppCurrency.INR),
+            maskOf(Money(-45_000L), AppCurrency.INR).removePrefix("-"),
+        )
     }
 
     /**
@@ -70,7 +74,10 @@ class PrivacyBlurTest {
      */
     @Test
     fun `the mask contains no digits`() {
-        assertTrue("a masked amount must carry no digit", maskOf(Money(1_23_456_78L)).none(Char::isDigit))
+        assertTrue(
+            "a masked amount must carry no digit",
+            maskOf(Money(1_23_456_78L), AppCurrency.INR).none(Char::isDigit),
+        )
     }
 
     /**
@@ -80,7 +87,7 @@ class PrivacyBlurTest {
      */
     @Test
     fun `the mask still reads as money`() {
-        assertTrue(maskOf(Money(45_000L)).contains("₹"))
+        assertTrue(maskOf(Money(45_000L), AppCurrency.INR).contains("₹"))
     }
 
     /**
@@ -93,7 +100,7 @@ class PrivacyBlurTest {
     fun `the mask is not the amount`() {
         val amount = Money(1_23_456_78L)
 
-        assertFalse(maskOf(amount) == MoneyFormatter.format(amount))
+        assertFalse(maskOf(amount, AppCurrency.INR) == MoneyFormatter.format(amount, AppCurrency.INR))
     }
 
     /**
@@ -102,11 +109,11 @@ class PrivacyBlurTest {
      */
     @Test
     fun `whole amounts round half-even when the blur is off`() {
-        assertEquals("₹1,20,000", wholeOrMask(Money(1_20_000_00L), blurred = false))
-        assertEquals("₹2", wholeOrMask(Money(2_50L), blurred = false))
-        assertEquals("₹4", wholeOrMask(Money(3_50L), blurred = false))
-        assertEquals("-₹1,250", wholeOrMask(Money(-1_250_00L), blurred = false))
-        assertEquals("₹0", wholeOrMask(Money.ZERO, blurred = false))
+        assertEquals("₹1,20,000", wholeOrMask(Money(1_20_000_00L), blurred = false, currency = AppCurrency.INR))
+        assertEquals("₹2", wholeOrMask(Money(2_50L), blurred = false, currency = AppCurrency.INR))
+        assertEquals("₹4", wholeOrMask(Money(3_50L), blurred = false, currency = AppCurrency.INR))
+        assertEquals("-₹1,250", wholeOrMask(Money(-1_250_00L), blurred = false, currency = AppCurrency.INR))
+        assertEquals("₹0", wholeOrMask(Money.ZERO, blurred = false, currency = AppCurrency.INR))
     }
 
     /**
@@ -117,7 +124,10 @@ class PrivacyBlurTest {
     @Test
     fun `whole amounts mask to the same string as paise amounts`() {
         listOf(1L, 2_50L, 1_20_000_00L, -1_250_00L).forEach {
-            assertEquals(maskOf(Money(it)), wholeOrMask(Money(it), blurred = true))
+            assertEquals(
+                maskOf(Money(it), AppCurrency.INR),
+                wholeOrMask(Money(it), blurred = true, currency = AppCurrency.INR),
+            )
         }
     }
 }

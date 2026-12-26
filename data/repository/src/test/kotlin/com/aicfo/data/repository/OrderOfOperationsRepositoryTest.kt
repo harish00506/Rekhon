@@ -11,6 +11,7 @@ import com.aicfo.core.common.TestDispatchers
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.AccountType
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.CreditCard
 import com.aicfo.core.model.Loan
 import com.aicfo.core.model.Money
@@ -90,6 +91,7 @@ class OrderOfOperationsRepositoryTest {
     // One dispatcher and one scheduler for setUp and every test: `combine` yields between sources.
     private val dispatcher = UnconfinedTestDispatcher()
     private val activeProfileId = MutableStateFlow(REAL_PROFILE)
+    private val activeCurrency = MutableStateFlow(AppCurrency.INR)
 
     /** Input: none. Output: a fresh in-memory database, every repository, and a seeded taxonomy. */
     @Before
@@ -148,6 +150,7 @@ class OrderOfOperationsRepositoryTest {
                 clock = clock,
                 dispatchers = dispatchers,
                 activeProfileId = activeProfileId,
+                activeCurrency = activeCurrency,
             )
         waterfall =
             RepositoryFactory.goalWaterfall(
@@ -184,6 +187,18 @@ class OrderOfOperationsRepositoryTest {
             assertEquals(StageReason.EMERGENCY_UNSIZED, fund.reason)
             assertNull("an unsized fund has no known shortfall", fund.need)
             assertEquals(FooStage.STARTER_BUFFER, result.topAction?.stage)
+        }
+
+    /** The ₹50,000 cap is a rupee figure (ADR-0093). */
+    @Test
+    fun `a dollar profile with no history is not told a starter amount`() =
+        runTest(dispatcher) {
+            activeCurrency.value = AppCurrency.USD
+
+            val starter = stage(rank(), FooStage.STARTER_BUFFER)
+
+            assertEquals(StageReason.BUFFER_SIZE_UNKNOWN, starter.reason)
+            assertNull(starter.need)
         }
 
     // --- the debt join ------------------------------------------------------------------------

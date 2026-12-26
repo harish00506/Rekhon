@@ -125,7 +125,7 @@ class AppearanceSectionTest {
         showHideAmounts(hidden = true)
 
         compose.onNodeWithText(text(R.string.settings_hide_amounts_title)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.settings_hide_amounts_body)).assertIsDisplayed()
+        compose.onNodeWithText("Show ₹•••• instead of every figure").assertIsDisplayed()
         compose.onNodeWithTag(TAG_HIDE_AMOUNTS).assertIsOn()
     }
 

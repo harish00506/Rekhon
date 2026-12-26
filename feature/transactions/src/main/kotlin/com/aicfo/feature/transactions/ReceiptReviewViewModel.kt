@@ -225,13 +225,12 @@ internal fun ReceiptReviewUiState.withScan(scan: ReceiptScan): ReceiptReviewUiSt
     val fields = scan.fields
     return copy(
         stage = ReceiptStage.REVIEW,
-        amountText = fields.total?.value?.let { MoneyFormatter.format(it).stripCurrencySymbol() }.orEmpty(),
+        amountText = fields.total?.value?.let { MoneyFormatter.plain(it).stripCurrencySymbol() }.orEmpty(),
         amountFlagged = fields.total?.let { it.confidenceBps < floor } ?: false,
         dateText = fields.date?.value.orEmpty(),
         dateFlagged = fields.date?.let { it.confidenceBps < floor } ?: false,
         merchantText = fields.merchant?.value.orEmpty(),
         merchantFlagged = fields.merchant?.let { it.confidenceBps < floor } ?: false,
-        taxText = fields.tax?.value?.let { MoneyFormatter.format(it) }.orEmpty(),
         // ADR-0077: the value as well as its rendering, so the draft can carry it.
         tax = fields.tax?.value,
         duplicates = scan.duplicates,

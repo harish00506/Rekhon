@@ -123,3 +123,4 @@ blocked reply, and collapsing the figure kinds. Three registry drifts were watch
 |---------|-------|--------------|
 | 1.0 | 10.5 | Created. Registry-driven routing, refusal-first ordering, the two-tool cap, the `LlmEngine` port, and AI-GRD between every draft and the user. |
 | 1.1 | ADR-0089 | `purchase_check` carries item and price; `NEEDS_PRICE`; exclusive intents; `ToolVerdict` and `ReplyAuthor`. |
+| 1.1 | ADR-0093 | A draft carries its currency; a price may be asked in `$`, `usd` or dollars. |

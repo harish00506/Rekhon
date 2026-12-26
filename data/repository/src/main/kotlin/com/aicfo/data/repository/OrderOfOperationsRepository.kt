@@ -6,6 +6,7 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.dao.AccountWithBalance
 import com.aicfo.core.model.AccountType
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
 import com.aicfo.domain.engines.goals.GoalProjection
@@ -15,11 +16,14 @@ import com.aicfo.domain.engines.orderofoperations.DebtPosition
 import com.aicfo.domain.engines.orderofoperations.OrderOfOperations
 import com.aicfo.domain.engines.orderofoperations.OrderOfOperationsEngine
 import com.aicfo.domain.engines.orderofoperations.OrderOfOperationsInput
+import com.aicfo.domain.engines.orderofoperations.OrderOfOperationsRules
 import com.aicfo.domain.engines.quicksetup.QuickSetupRules
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 
 /**
@@ -77,6 +81,8 @@ internal class RoomOrderOfOperationsRepository(
     private val clock: Clock,
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
+    /** The active profile's currency: rupee reference amounts apply to rupee profiles only (ADR-0093). */
+    private val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
 ) : OrderOfOperationsRepository {
     override fun observe(): Flow<OrderOfOperations> =
         combine(
@@ -105,6 +111,7 @@ internal class RoomOrderOfOperationsRepository(
                     // Read once per emission (TIM-001). The engine reads no clock of its own.
                     today = clock.today(),
                     nowUtcMillis = clock.nowUtcMillis(),
+                    rules = OrderOfOperationsRules().forCurrency(activeCurrency.first()),
                 )
             (engine.rank(input) as? Ok)?.value ?: rankWithoutSums(input)
         }.flowOn(dispatchers.io)

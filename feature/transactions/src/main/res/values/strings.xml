@@ -380,7 +380,6 @@
     <string name="transactions_tab_all">All types</string>
     <string name="transactions_tab_expenses">Expenses</string>
     <string name="transactions_tab_income">Income</string>
-    <string name="add_txn_rupee">₹</string>
     <string name="sms_queue_label">Confirmation queue</string>
     <plurals name="sms_queue_count">
         <item quantity="one">%1$d message to check</item>

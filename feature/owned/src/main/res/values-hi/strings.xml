@@ -45,6 +45,7 @@
     <string name="owned_pill_overdue">समय निकल गया</string>
     <string name="owned_warranty_until">%1$s तक वारंटी में है।</string>
     <string name="owned_warranty_ended">वारंटी %1$s को खत्म हुई।</string>
+    <string name="owned_service_due">सर्विस की तारीख लगभग %1$s।</string>
     <string name="owned_service_next">सर्विस की तारीख लगभग %1$s, आम तौर पर %2$s से %3$s।</string>
     <string name="owned_record_care">सर्विस या मरम्मत दर्ज करें</string>
     <string name="owned_ask_repair">क्या मरम्मत ठीक रहेगी?</string>

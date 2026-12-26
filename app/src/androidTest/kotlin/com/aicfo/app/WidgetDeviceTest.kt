@@ -13,6 +13,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.compose
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.widget.CfoWidget
 import kotlinx.coroutines.runBlocking
@@ -85,7 +86,12 @@ class WidgetDeviceTest {
     @Test
     fun rendersTheCachedFigures() =
         runBlocking {
-            CfoWidget.writeFigures(context, safeToSpend = Money(12_345_67), netWorth = Money(5_00_000_00))
+            CfoWidget.writeFigures(
+                context,
+                safeToSpend = Money(12_345_67),
+                netWorth = Money(5_00_000_00),
+                currency = AppCurrency.INR,
+            )
 
             val text = renderedText()
 
@@ -107,7 +113,12 @@ class WidgetDeviceTest {
     @Test
     fun hidesEveryDigitWhenBlurred() =
         runBlocking {
-            CfoWidget.writeFigures(context, safeToSpend = Money(12_345_67), netWorth = Money(5_00_000_00))
+            CfoWidget.writeFigures(
+                context,
+                safeToSpend = Money(12_345_67),
+                netWorth = Money(5_00_000_00),
+                currency = AppCurrency.INR,
+            )
 
             // No database is touched by this call, which is why it also works on a locked device.
             CfoWidget.writeBlurred(context, blurred = true)

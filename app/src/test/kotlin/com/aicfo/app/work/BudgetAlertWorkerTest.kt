@@ -12,6 +12,7 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.crypto.SessionLock
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EngineProvenance
@@ -172,15 +173,17 @@ class BudgetAlertWorkerTest {
      *         leave the biggest hole open, so the flag has to reach this path too.
      */
     @Test
-    fun `the privacy blur reaches the notification`() =
+    fun `the privacy blur and the currency reach the notification`() =
         runTest {
             sessionLock.unlock()
             settings.setPrivacyBlurEnabled(true)
+            settings.setCurrencyCode("USD")
             repository.pending = listOf(alert())
 
             worker().doWork()
 
             assertEquals(true, notifier.lastBlurAmounts)
+            assertEquals(AppCurrency.USD, notifier.lastCurrency)
         }
 
     /**
@@ -384,13 +387,18 @@ private class CountingNotifier : BudgetAlertNotifier {
     /** Whether the last accepted post was asked to hide its figures (issue 5.3). */
     var lastBlurAmounts: Boolean? = null
 
+    /** The currency that post was written in (ADR-0093). */
+    var lastCurrency: AppCurrency? = null
+
     override fun notify(
         alert: CategoryBudgetAlert,
         blurAmounts: Boolean,
+        currency: AppCurrency,
     ): Boolean {
         if (!accepts) return false
         posted += alert.category.name
         lastBlurAmounts = blurAmounts
+        lastCurrency = currency
         return true
     }
 }

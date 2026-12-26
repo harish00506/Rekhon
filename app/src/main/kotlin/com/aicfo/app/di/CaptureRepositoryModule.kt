@@ -61,13 +61,16 @@ object CaptureRepositoryModule {
      */
     @Provides
     @Singleton
+    @Suppress("LongParameterList") // Hilt reads the signature; each argument is one binding.
     fun provideArchiveRepository(
         database: CfoDatabase,
         clock: Clock,
         dispatchers: DispatcherProvider,
         demoMode: DemoModeRepository,
         consents: ConsentStore,
-    ): ArchiveRepository = RepositoryFactory.archive(database, clock, dispatchers, demoMode.activeProfileId, consents)
+        settings: SettingsStore,
+    ): ArchiveRepository =
+        RepositoryFactory.archive(database, clock, dispatchers, demoMode.activeProfileId, consents, settings)
 
     /**
      * The "Saved · Undo" hand-off (ADR-0085).

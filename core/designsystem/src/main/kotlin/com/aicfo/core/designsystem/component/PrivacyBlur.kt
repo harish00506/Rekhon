@@ -3,6 +3,7 @@ package com.aicfo.core.designsystem.component
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 
@@ -51,11 +52,16 @@ val LocalPrivacyBlur = staticCompositionLocalOf { false }
  * Input:  [amount] — the value, `Long` paise (MNY-001).
  * Output: the formatted amount, or its mask.
  * Changelog: 2026-08-16 — Created for issue 5.3.
+ *            2026-12-26 — Reads [LocalCurrency] too (ADR-0093).
  */
 @Composable
 @ReadOnlyComposable
 fun maskedAmount(amount: Money): String =
-    if (LocalPrivacyBlur.current) maskOf(amount) else MoneyFormatter.format(amount)
+    if (LocalPrivacyBlur.current) {
+        maskOf(amount, LocalCurrency.current)
+    } else {
+        MoneyFormatter.format(amount, LocalCurrency.current)
+    }
 
 /**
  * [maskedAmount] to the nearest rupee — the form an amount takes inside a sentence on Home.
@@ -71,19 +77,20 @@ fun maskedAmount(amount: Money): String =
  */
 @Composable
 @ReadOnlyComposable
-fun maskedWholeAmount(amount: Money): String = wholeOrMask(amount, LocalPrivacyBlur.current)
+fun maskedWholeAmount(amount: Money): String = wholeOrMask(amount, LocalPrivacyBlur.current, LocalCurrency.current)
 
 /**
  * The decision behind [maskedWholeAmount], with the blur passed in.
  * Why:    a plain function so a JVM test can pin both branches without a composition.
  * Result: the mask when [blurred], else [MoneyFormatter.formatWhole] (half-even, CLAUDE.md §3).
- * Input:  [amount]; [blurred] — whether amounts are hidden. Output: [String].
+ * Input:  [amount]; [blurred] — whether amounts are hidden; [currency]. Output: [String].
  * Changelog: 2026-12-19 — Created with [maskedWholeAmount].
  */
 internal fun wholeOrMask(
     amount: Money,
     blurred: Boolean,
-): String = if (blurred) maskOf(amount) else MoneyFormatter.formatWhole(amount)
+    currency: AppCurrency,
+): String = if (blurred) maskOf(amount, currency) else MoneyFormatter.formatWhole(amount, currency)
 
 /**
  * The masked form of an amount (issue 5.3; §23).
@@ -98,9 +105,12 @@ internal fun wholeOrMask(
  *       definitions of how much the blur leaks — and the fixed width is the entire point (ADR-0022).
  * Result: `₹•••••••` or `-₹•••••••` — identical for every magnitude, and now identical to what the
  *       widget renders, by construction rather than by inspection.
- * Input:  [amount] — read only for its sign, never its digits.
+ * Input:  [amount] — read only for its sign, never its digits; [currency] — whose sign to keep.
  * Output: the mask.
  * Changelog: 2026-08-16 — Created for issue 5.3.
  *            2026-08-17 — Issue 5.5: delegates to [MoneyFormatter.mask]; behaviour unchanged.
  */
-internal fun maskOf(amount: Money): String = MoneyFormatter.mask(amount)
+internal fun maskOf(
+    amount: Money,
+    currency: AppCurrency,
+): String = MoneyFormatter.mask(amount, currency)

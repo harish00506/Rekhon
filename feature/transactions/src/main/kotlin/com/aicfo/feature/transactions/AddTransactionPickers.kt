@@ -34,13 +34,15 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import com.aicfo.core.designsystem.component.AmountGrouping
 import com.aicfo.core.designsystem.component.CfoIconTile
 import com.aicfo.core.designsystem.component.CfoIcons
-import com.aicfo.core.designsystem.component.IndianGrouping
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Account
+import com.aicfo.core.model.AppCurrency
 
 /*
  * The add screen's input pieces, in the shape familiar finance apps use (FR-TXN-002; 2026-12-11).
@@ -74,7 +76,8 @@ internal fun AmountHero(
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     val tint = amountTint(uiState.direction)
-    val rupee = stringResource(R.string.add_txn_rupee)
+    val currency = LocalCurrency.current
+    val sign = currency.symbol.toString()
     BasicTextField(
         value = uiState.amountText,
         onValueChange = { onEvent(AddTransactionEvent.AmountChanged(it)) },
@@ -84,21 +87,21 @@ internal fun AmountHero(
         cursorBrush = SolidColor(tint),
         // The sign is drawn, not typed: it centres with the digits as one figure and can never be
         // deleted or parsed as part of the amount.
-        visualTransformation = RupeePrefix(rupee),
+        visualTransformation = AmountPrefix(currency),
         modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
-        decorationBox = { inner -> AmountDecoration(uiState.amountText.isEmpty(), rupee, inner) },
+        decorationBox = { inner -> AmountDecoration(uiState.amountText.isEmpty(), sign, inner) },
     )
 }
 
 /**
  * The caption above, and the placeholder behind the field while it is empty.
- * Result: the decoration. Input: [empty] — show the placeholder; [rupee] — the sign; [inner] — the
+ * Result: the decoration. Input: [empty] — show the placeholder; [sign] — the currency sign; [inner] — the
  * field. Output: none. Changelog: 2026-12-11 — Created.
  */
 @Composable
 private fun AmountDecoration(
     empty: Boolean,
-    rupee: String,
+    sign: String,
     inner: @Composable () -> Unit,
 ) {
     Column(
@@ -113,7 +116,7 @@ private fun AmountDecoration(
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
             if (empty) {
                 Text(
-                    text = rupee + stringResource(R.string.add_txn_amount_hint),
+                    text = sign + stringResource(R.string.add_txn_amount_hint),
                     style = CfoHeroAmountTextStyle,
                     color = MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier.clearAndSetSemantics {},
@@ -125,17 +128,18 @@ private fun AmountDecoration(
 }
 
 /**
- * Draws the rupee sign and Indian commas into a typed amount, and nothing while the field is empty (the
+ * Draws the currency sign and its commas into a typed amount, and nothing while the field is empty (the
  * placeholder carries the sign then).
  * Why:    a `prefix` slot pins the sign to the field's edge while the digits centre; drawing it as
  *         part of the text keeps "₹1,250" one centred figure, the way payment apps show it.
  * Result: the displayed text with cursor offsets shifted by the sign's length.
- * Input:  [sign] — the localised rupee sign. Output: a [VisualTransformation].
+ * Input:  [currency] — the profile's. Output: a [VisualTransformation].
  * Changelog: 2026-12-11 — Created.
  *            2026-12-25 — Commas, like every other amount box (screen scan).
+ *            2026-12-26 — Was `RupeePrefix`; takes the currency (ADR-0093).
  */
-internal class RupeePrefix(
-    private val sign: String,
+internal class AmountPrefix(
+    private val currency: AppCurrency,
 ) : VisualTransformation {
     /**
      * Result: the grouped text with the sign in front, or unchanged when empty.
@@ -143,7 +147,8 @@ internal class RupeePrefix(
      */
     override fun filter(text: AnnotatedString): TransformedText {
         if (text.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
-        val grouped = IndianGrouping.filter(text)
+        val grouped = AmountGrouping(currency).filter(text)
+        val sign = currency.symbol.toString()
         val shift = sign.length
         val mapping =
             object : OffsetMapping {

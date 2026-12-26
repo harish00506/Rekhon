@@ -286,6 +286,7 @@ object InsightRepositoryModule {
             clock = clock,
             dispatchers = dispatchers,
             activeProfileId = demoMode.activeProfileId,
+            activeCurrency = demoMode.activeCurrency,
             vehicles = vehicles,
             owned = owned,
         )

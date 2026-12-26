@@ -32,9 +32,9 @@ import com.aicfo.core.designsystem.component.CfoMenuItem
 import com.aicfo.core.designsystem.component.CfoOverflowMenu
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.goals.GoalAllocation
 import com.aicfo.domain.engines.goals.GoalProjection
 import kotlin.math.roundToInt
@@ -257,7 +257,7 @@ private fun GoalCard(
         // Rekhon redesign (ADR-0083): the design's progress track, drawn from the engine's figures.
         GoalProgressBar(goal)
         Text(
-            text = stringResource(R.string.goals_required_monthly, MoneyFormatter.format(goal.requiredMonthly)),
+            text = stringResource(R.string.goals_required_monthly, maskedAmount(goal.requiredMonthly)),
             style = MaterialTheme.typography.headlineSmall,
         )
         goalReason(goal, allocation)?.let { Text(text = it) }
@@ -265,8 +265,8 @@ private fun GoalCard(
             text =
                 stringResource(
                     R.string.goals_saved_of_target,
-                    MoneyFormatter.format(goal.saved),
-                    MoneyFormatter.format(goal.target),
+                    maskedAmount(goal.saved),
+                    maskedAmount(goal.target),
                 ),
             style = MaterialTheme.typography.bodySmall,
         )

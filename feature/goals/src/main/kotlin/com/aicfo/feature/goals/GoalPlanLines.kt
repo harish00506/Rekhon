@@ -7,11 +7,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.goals.GoalAllocation
 import com.aicfo.domain.engines.goals.GoalProjection
 
@@ -40,11 +40,11 @@ internal fun goalReason(
         allocation?.fullyFunded == false && allocation.allocatedMonthly == Money.ZERO ->
             stringResource(R.string.goals_reason_nothing_spare)
         allocation?.fullyFunded == false ->
-            stringResource(R.string.goals_reason_partly, MoneyFormatter.format(allocation.allocatedMonthly))
+            stringResource(R.string.goals_reason_partly, maskedAmount(allocation.allocatedMonthly))
         goal.onTrack || goal.plannedMonthly == Money.ZERO -> goalArrival(goal)
         allocation != null ->
-            stringResource(R.string.goals_reason_raise, MoneyFormatter.format(goal.plannedMonthly))
-        else -> stringResource(R.string.goals_shortfall, MoneyFormatter.format(goal.shortfallMonthly))
+            stringResource(R.string.goals_reason_raise, maskedAmount(goal.plannedMonthly))
+        else -> stringResource(R.string.goals_shortfall, maskedAmount(goal.shortfallMonthly))
     }
 
 /**
@@ -68,7 +68,7 @@ internal fun goalArrival(goal: GoalProjection): String {
         goal.remaining == Money.ZERO -> stringResource(R.string.goals_eta_reached)
         eta == null -> stringResource(R.string.goals_eta_never)
         else ->
-            stringResource(R.string.goals_eta, MoneyFormatter.format(goal.plannedMonthly), DateFormatter.day(eta))
+            stringResource(R.string.goals_eta, maskedAmount(goal.plannedMonthly), DateFormatter.day(eta))
     }
 }
 
@@ -88,14 +88,14 @@ internal fun GoalPlanCard(
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
             Text(
-                text = stringResource(R.string.goals_required_monthly, MoneyFormatter.format(goal.requiredMonthly)),
+                text = stringResource(R.string.goals_required_monthly, maskedAmount(goal.requiredMonthly)),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(text = stringResource(R.string.goals_target_date, DateFormatter.day(goal.targetDateIso)))
             // "More than your own plan" needs a plan; without one, the line below says so.
             if (!goal.onTrack && goal.plannedMonthly > Money.ZERO) {
                 Text(
-                    text = stringResource(R.string.goals_shortfall, MoneyFormatter.format(goal.shortfallMonthly)),
+                    text = stringResource(R.string.goals_shortfall, maskedAmount(goal.shortfallMonthly)),
                     color = CfoTheme.extendedColors.negative,
                 )
             }

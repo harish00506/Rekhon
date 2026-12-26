@@ -11,6 +11,7 @@ import com.aicfo.core.common.map
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.ApplianceEntity
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.ownership.RepairVerdict
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -29,9 +31,10 @@ import kotlinx.coroutines.flow.map
  * Result: a write is checked by AI-OWN before it is stored, so a row that would break the register
  *         never gets in. Reads follow the active profile (ADR-0006).
  * Changelog: 2026-12-23 — Created for ADR-0090.
- * Input:  [database]; [reader]; [clock]; [dispatchers]; [activeProfileId]; [rows].
+ * Input:  [database]; [reader]; [clock]; [dispatchers]; [activeProfileId]; [rows];
+ *         [activeCurrency].
  */
-@Suppress("TooManyFunctions") // ten of them are the interface; three are what those ten share
+@Suppress("TooManyFunctions", "LongParameterList") // ten are the interface, three they share; one per seam
 internal class StoredOwnershipRepository(
     private val database: CfoDatabase,
     private val reader: OwnershipReader,
@@ -39,6 +42,7 @@ internal class StoredOwnershipRepository(
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
     private val rows: OwnershipRows,
+    private val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
 ) : OwnershipRepository {
     private val dao get() = database.ownershipDao()
 
@@ -49,8 +53,7 @@ internal class StoredOwnershipRepository(
                 database.applianceDao().observeAll(profileId),
                 dao.observeCare(profileId),
                 dao.observeRenewals(profileId),
-                reader::register,
-            )
+            ) { items, care, renewals -> reader.register(items, care, renewals, activeCurrency.first()) }
         }.flowOn(dispatchers.io)
 
     override fun observePredictedOutflows(): Flow<List<OwnedOutflow>> =

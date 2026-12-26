@@ -10,6 +10,7 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.TestDispatchers
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.model.AccountType
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.budget.BudgetAlertBand
 import com.aicfo.domain.engines.budget.BudgetEngineFactory
@@ -80,6 +81,7 @@ class BudgetRepositoryTest {
     // crosses, so they get away with constructing the dispatcher inline.
     private val dispatcher = UnconfinedTestDispatcher()
     private val activeProfileId = MutableStateFlow(REAL_PROFILE)
+    private val activeCurrency = MutableStateFlow(AppCurrency.INR)
 
     /** Input: none. Output: a fresh in-memory database, the repositories, a taxonomy and an account. */
     @Before
@@ -101,6 +103,7 @@ class BudgetRepositoryTest {
             budgets =
                 RepositoryFactory.budgets(
                     database, BudgetEngineFactory.create(), clock, dispatchers, activeProfileId,
+                    activeCurrency,
                 )
             categories.ensureSeeded()
             account =
@@ -787,6 +790,18 @@ class BudgetRepositoryTest {
             assertEquals(Money(8_500_00L), suggestion.suggestion.medianAmount)
             assertEquals(Money(8_500_00L), suggestion.suggestion.amount)
             assertEquals(listOf("RULE-BUD-SUGGEST"), suggestion.suggestion.provenance.evidence.map { it.ruleId })
+        }
+
+    /** Input: $61.40 a month. Output: rounded to $1, not to ₹100's hundred (ADR-0093). */
+    @Test
+    fun `a dollar suggestion is rounded to a dollar`() =
+        runTest(dispatcher) {
+            activeCurrency.value = AppCurrency.USD
+            listOf("2026-05-10", "2026-06-10", "2026-07-10").forEach { day ->
+                expense(Money(-61_40L), categoryId = idOf("Groceries"), isoDate = day)
+            }
+
+            assertEquals(Money(61_00L), suggestionFor("Groceries").suggestion.amount)
         }
 
     /**

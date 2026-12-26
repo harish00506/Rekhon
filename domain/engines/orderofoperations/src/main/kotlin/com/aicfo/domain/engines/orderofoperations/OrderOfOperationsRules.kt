@@ -1,5 +1,6 @@
 package com.aicfo.domain.engines.orderofoperations
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.RuleCitation
 
@@ -39,8 +40,8 @@ import com.aicfo.core.model.RuleCitation
  * Output: an immutable value.
  */
 data class OrderOfOperationsRules(
-    /** Stage 0 `cap_inr` — ₹50,000, the most a *starter* buffer asks for. */
-    val starterCap: Money = Money(STARTER_CAP_MINOR),
+    /** Stage 0 `cap_inr` — ₹50,000, the most a *starter* buffer asks for; `null` for no cap. */
+    val starterCap: Money? = Money(STARTER_CAP_MINOR),
     /** Stage 0 `or_months_essentials` — or one month of essentials, whichever is smaller. */
     val starterEssentialsMonths: Int = 1,
     /** Stage 2 `apr_threshold_pct` — 13.5% as basis points. At or above this, a debt is fire debt. */
@@ -53,7 +54,7 @@ data class OrderOfOperationsRules(
     init {
         // An inverted or empty band silently swallows a stage: with the grey floor above the fire
         // threshold, no debt could ever reach Stage 6, and every test on an *amount* would still pass.
-        require(starterCap >= Money.ZERO) { "Stage 0's cap is a magnitude, was $starterCap" }
+        require(starterCap == null || starterCap >= Money.ZERO) { "Stage 0's cap is a magnitude, was $starterCap" }
         require(starterEssentialsMonths >= 0) {
             "Stage 0's month count must not be negative, was $starterEssentialsMonths"
         }
@@ -63,6 +64,16 @@ data class OrderOfOperationsRules(
         }
         require(equityNominalBps >= 0) { "An expected return must not be negative, was $equityNominalBps" }
     }
+
+    /**
+     * These rules for a profile in [currency] (ADR-0093).
+     * Why:    ₹50,000 is a rupee ceiling; as $50,000 it would cap nothing and, with essentials
+     *         unknown, ask for fifty thousand dollars.
+     * Result: unchanged for rupees, else one month of essentials with no cap. Input: [currency].
+     * Output: [OrderOfOperationsRules]. Changelog: 2026-12-26 — Created.
+     */
+    fun forCurrency(currency: AppCurrency): OrderOfOperationsRules =
+        if (currency == AppCurrency.INR) this else copy(starterCap = null)
 
     companion object {
         /** Stage 0 `cap_inr` in paise: ₹50,000 × 100. */

@@ -12,6 +12,7 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.crypto.SessionLock
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.FeedInsight
 import com.aicfo.data.repository.InsightRepository
@@ -144,17 +145,19 @@ class InsightRefreshWorkerTest {
         }
 
     @Test
-    fun `the privacy blur reaches the notification, and its absence too`() =
+    fun `the privacy blur and the currency reach the notification, and the defaults too`() =
         runTest {
             sessionLock.unlock()
             repository.feed = listOf(card(InsightType.CRUNCH_DAY))
             worker().doWork()
 
             settings.setPrivacyBlurEnabled(true)
+            settings.setCurrencyCode("USD")
             gate.held = emptySet()
             worker().doWork()
 
             assertEquals(listOf(false, true), notifier.blurFlags)
+            assertEquals(listOf(AppCurrency.INR, AppCurrency.USD), notifier.currencies)
         }
 
     private fun card(
@@ -225,14 +228,17 @@ class InsightRefreshWorkerTest {
     private class RecordingInsightNotifier : InsightNotifier {
         val posted: MutableList<InsightType> = mutableListOf()
         val blurFlags: MutableList<Boolean> = mutableListOf()
+        val currencies = mutableListOf<AppCurrency>()
 
         override fun notify(
             insight: Insight,
             kind: NotificationKind,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Boolean {
             posted += insight.type
             blurFlags += blurAmounts
+            currencies += currency
             return true
         }
     }

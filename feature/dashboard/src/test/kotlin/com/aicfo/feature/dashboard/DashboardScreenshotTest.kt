@@ -5,8 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.designsystem.component.LocalPrivacyBlur
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.AppCurrency
 import org.junit.Rule
 import org.junit.Test
 
@@ -81,6 +83,15 @@ class DashboardScreenshotTest {
     }
 
     /**
+     * Input:  the same state for a profile in dollars (ADR-0093).
+     * Output: every figure has a $ and commas in threes, so one ₹ left behind shows up here.
+     */
+    @Test
+    fun loaded_dollars() {
+        paparazzi.snapshot { Screen(populatedDashboardState(), darkTheme = false, currency = AppCurrency.USD) }
+    }
+
+    /**
      * Input:  the same populated dashboard with the privacy blur on (issue 5.3; §23, FR-PRIV-*).
      * Output: the masked screen, as a reviewable artefact.
      *
@@ -100,12 +111,13 @@ class DashboardScreenshotTest {
         uiState: DashboardUiState,
         darkTheme: Boolean,
         blurred: Boolean = false,
+        currency: AppCurrency = AppCurrency.INR,
     ) {
         // No wrapping Column, and no padding of its own: `DashboardContent` already applies
         // `fillMaxWidth().padding(CfoDimens.spaceMd)` and its own vertical arrangement, so the
         // harness that used to wrap it here rendered every baseline at double the real padding —
         // a picture of a screen the app never draws. Found by review, 2026-08-16.
-        CompositionLocalProvider(LocalPrivacyBlur provides blurred) {
+        CompositionLocalProvider(LocalPrivacyBlur provides blurred, LocalCurrency provides currency) {
             CfoTheme(darkTheme = darkTheme) {
                 Surface {
                     DashboardContent(

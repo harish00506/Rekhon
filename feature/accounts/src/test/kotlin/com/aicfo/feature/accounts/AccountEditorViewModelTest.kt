@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.FakeClock
 import com.aicfo.core.model.AccountType
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.CreditCard
 import com.aicfo.core.model.Loan
 import com.aicfo.core.model.Money
@@ -58,16 +59,19 @@ class AccountEditorViewModelTest {
      * Result: an editor for [accountId], or a blank one when it is null.
      * Input: [accountId]. Output: [AccountEditorViewModel].
      */
-    private fun editor(accountId: String? = null) =
-        AccountEditorViewModel(
-            repository,
-            cards,
-            loans,
-            FakeClock(),
-            SavedStateHandle(
-                accountId?.let { mapOf(AccountEditorViewModel.ACCOUNT_ID_KEY to it) } ?: emptyMap(),
-            ),
-        )
+    private fun editor(
+        accountId: String? = null,
+        currency: AppCurrency = AppCurrency.INR,
+    ) = AccountEditorViewModel(
+        repository,
+        cards,
+        loans,
+        FakeClock(),
+        SavedStateHandle(
+            accountId?.let { mapOf(AccountEditorViewModel.ACCOUNT_ID_KEY to it) } ?: emptyMap(),
+        ),
+        FakeDemoModeRepository(currency),
+    )
 
     // --- create ------------------------------------------------------------------------------------
 
@@ -106,6 +110,18 @@ class AccountEditorViewModelTest {
             assertEquals(listOf("HDFC Savings"), created.map { it.name })
             assertEquals(Money(1_25_000_00L), created.single().openingBalance)
         }
+
+    @Test
+    fun `a new account is in the profile's currency`() {
+        AppCurrency.entries.forEach { currency ->
+            val viewModel = editor(currency = currency)
+            viewModel.onEvent(AccountEditorEvent.NameChanged("Checking"))
+            viewModel.onEvent(AccountEditorEvent.OpeningBalanceChanged("1250"))
+            viewModel.onEvent(AccountEditorEvent.Save)
+
+            assertEquals(currency.code, repository.createdDrafts.last().currencyCode)
+        }
+    }
 
     @Test
     fun `a blank name is refused by the form rather than by the store`() {

@@ -46,15 +46,17 @@ data class CareEntry(
  * The next service AI-APP predicts, in this layer's own type (ADR-0070, ADR-0090).
  * Why:    the screen needs a date and a price range, not the whole appliance engine.
  * Input:  [dueIsoDate]; [needsAttention] — AI-APP raised a due or overdue alert; [low] and [high] —
- *         the usual price; [expected] — the forecast's single figure, `null` once the date has
+ *         the usual price, `null` when none is known in the profile's currency;
+ *         [expected] — the forecast's single figure, `null` once the date has
  *         passed; [provenance] — AI-APP's.
  * Output: an immutable value. Changelog: 2026-12-23 — Created for ADR-0090.
+ *         2026-12-26 — [low] and [high] may be absent (ADR-0093).
  */
 data class ServiceForecast(
     val dueIsoDate: String,
     val needsAttention: Boolean,
-    val low: Money,
-    val high: Money,
+    val low: Money?,
+    val high: Money?,
     val expected: Money?,
     val provenance: EngineProvenance,
 )

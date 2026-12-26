@@ -23,7 +23,7 @@ import java.time.LocalDate
  * holding — and the parse happens once, at the bottom of this file, through `MoneyFormatter` (MNY-001).
  *
  * Input:  [stage] — which of the screen's three faces to show; [accounts] — what the money can be
- *         spent from; [selectedAccountId]; [amountText] / [dateText] / [merchantText] / [taxText] —
+ *         spent from; [selectedAccountId]; [amountText] / [dateText] / [merchantText] / [tax] —
  *         the editable fields, pre-filled from the parser; the three `…Flagged` flags —
  *         FR-OCR-004's markers, set when the parser's confidence fell below the rulebook floor;
  *         [duplicates] — FR-OCR-006's candidates, empty in the ordinary case; [isSaving];
@@ -40,15 +40,10 @@ data class ReceiptReviewUiState(
     val dateFlagged: Boolean = false,
     val merchantText: String = "",
     val merchantFlagged: Boolean = false,
-    val taxText: String = "",
     /**
-     * The parsed tax, beside the formatted [taxText] the screen renders (ADR-0077; §33).
-     *
-     * **This field is the fix.** The screen has shown a GST figure since issue 3.8, but only ever
-     * as text — the parsed `Money` stopped here, so `toDraftOrNull` had nothing to pass on and every
-     * figure the OCR read was discarded when the screen closed. Holding the value as well as its
-     * rendering is what lets it reach the row. `null` means no figure was read; it is never zero
-     * for "unknown" (P-03).
+     * The parsed tax (ADR-0077; §33). Held as [Money], not text, so the draft can carry it and the
+     * screen can write it in the profile's currency (ADR-0093). `null` means no figure was read; it
+     * is never zero for "unknown" (P-03).
      */
     val tax: Money? = null,
     val duplicates: List<Transaction> = emptyList(),

@@ -172,7 +172,6 @@
     <string name="transactions_tab_all">सभी प्रकार</string>
     <string name="transactions_tab_expenses">ख़र्च</string>
     <string name="transactions_tab_income">आय</string>
-    <string name="add_txn_rupee">₹</string>
     <string name="sms_queue_label">पुष्टि की कतार</string>
     <plurals name="sms_queue_count">
         <item quantity="one">जाँचने के लिए %1$d संदेश</item>

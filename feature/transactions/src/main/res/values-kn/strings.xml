@@ -172,7 +172,6 @@
     <string name="transactions_tab_all">ಎಲ್ಲಾ ಬಗೆ</string>
     <string name="transactions_tab_expenses">ಖರ್ಚುಗಳು</string>
     <string name="transactions_tab_income">ಆದಾಯ</string>
-    <string name="add_txn_rupee">₹</string>
     <string name="sms_queue_label">ದೃಢೀಕರಣ ಸಾಲು</string>
     <plurals name="sms_queue_count">
         <item quantity="one">ಪರಿಶೀಲಿಸಲು %1$d ಸಂದೇಶ</item>

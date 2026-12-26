@@ -1,5 +1,6 @@
 package com.aicfo.feature.onboarding
 
+import com.aicfo.core.model.AppCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -69,10 +70,10 @@ class OnboardingOptionsTest {
         assertEquals("Asia/Kolkata", zones.first())
     }
 
-    /** Input: the currency list. Output: asserts v1 offers the rupee (P-06). */
+    /** Input: the currency list. Output: asserts rupees come first, then dollars (ADR-0093). */
     @Test
-    fun `offers the rupee`() {
-        assertEquals(listOf("INR"), OnboardingOptions.currencies)
+    fun `offers rupees first, then dollars`() {
+        assertEquals(listOf(AppCurrency.INR, AppCurrency.USD), OnboardingOptions.currencies)
     }
 
     @Test

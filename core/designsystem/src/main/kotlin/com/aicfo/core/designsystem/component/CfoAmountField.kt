@@ -9,7 +9,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -20,8 +19,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import com.aicfo.core.designsystem.R
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.MoneyFormatter
 
 /**
@@ -91,14 +90,15 @@ private fun AmountBox(
     help: String?,
     wholeRupees: Boolean,
 ) {
+    val currency = LocalCurrency.current
     OutlinedTextField(
         value = value,
         onValueChange = { typed -> onValueChange(plainAmountText(typed, wholeRupees)) },
         label = label?.let { { Text(it) } },
-        prefix = { Text(stringResource(R.string.cfo_rupee_sign)) },
+        prefix = { Text(currency.symbol.toString()) },
         isError = error != null,
         supportingText = fieldError(error) ?: help?.let { { Text(it) } },
-        visualTransformation = IndianGrouping,
+        visualTransformation = AmountGrouping(currency),
         keyboardOptions =
             KeyboardOptions(
                 keyboardType = if (wholeRupees) KeyboardType.Number else KeyboardType.Decimal,
@@ -118,36 +118,43 @@ private fun AmountBox(
 fun fieldError(error: String?): (@Composable () -> Unit)? =
     error?.let { { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) } }
 
+/** Every sign a pasted amount may carry. */
+private val CURRENCY_SIGNS = AppCurrency.entries.map { it.symbol }.toSet()
+
 /**
- * Result: [typed] without ₹, commas or spaces, and without paise when [wholeRupees].
+ * Result: [typed] without a currency sign, commas or spaces, and without paise when [wholeRupees].
  * Input: [typed]; [wholeRupees]. Output: [String].
  */
 internal fun plainAmountText(
     typed: String,
     wholeRupees: Boolean = false,
 ): String {
-    val plain = typed.filterNot { it == ',' || it == '₹' || it.isWhitespace() }
+    val plain = typed.filterNot { it == ',' || it in CURRENCY_SIGNS || it.isWhitespace() }
     return if (wholeRupees) plain.substringBefore('.') else plain
 }
 
 /**
- * Draws Indian commas into a typed amount: `4500000.5` shows as `45,00,000.5`.
+ * Draws a currency's commas into a typed amount: `4500000.5` shows as `45,00,000.5` in rupees and
+ * `4,500,000.5` in dollars.
  * Why:    a visual change only, so the cursor and the stored text stay the user's own.
  * Result: the grouped text; anything that is not a plain number is shown as typed.
+ * Input:  [currency] — whose grouping to draw. Output: a [VisualTransformation].
  * Changelog: 2026-12-24 — Created.
- *            2026-12-25 — Public, for the add screen's large amount. A lambda (Sonar S6516).
+ *            2026-12-25 — Public, for the add screen's large amount.
+ *            2026-12-26 — Was `IndianGrouping`; takes the currency (ADR-0093).
  */
-val IndianGrouping =
-    VisualTransformation { text ->
+data class AmountGrouping(
+    private val currency: AppCurrency,
+) : VisualTransformation {
+    /** Result: the text with commas, and the cursor map. Input: [text] — as typed. */
+    override fun filter(text: AnnotatedString): TransformedText {
         val sign = if (text.text.startsWith('-')) "-" else ""
-        val rupees = text.text.removePrefix("-").substringBefore('.')
-        if (rupees.any { it !in '0'..'9' }) {
-            TransformedText(text, OffsetMapping.Identity)
-        } else {
-            val shown = sign + MoneyFormatter.groupIndian(rupees) + text.text.drop(sign.length + rupees.length)
-            TransformedText(AnnotatedString(shown), CommaOffsets(shown))
-        }
+        val whole = text.text.removePrefix("-").substringBefore('.')
+        if (whole.any { it !in '0'..'9' }) return TransformedText(text, OffsetMapping.Identity)
+        val shown = sign + MoneyFormatter.group(whole, currency) + text.text.drop(sign.length + whole.length)
+        return TransformedText(AnnotatedString(shown), CommaOffsets(shown))
     }
+}
 
 /**
  * Maps the cursor between the typed text and the text with commas.

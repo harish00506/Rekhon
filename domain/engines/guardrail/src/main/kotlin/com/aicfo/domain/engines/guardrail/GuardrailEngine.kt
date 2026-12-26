@@ -2,6 +2,7 @@ package com.aicfo.domain.engines.guardrail
 
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
 import java.math.BigDecimal
@@ -61,7 +62,8 @@ object GuardrailEngineFactory {
  *         other; [quantities] — non-integer, non-money figures such as months of runway;
  *         [dates] — every date an engine produced (GRD-004); [names] — verbatim strings the caller
  *         interpolated that are **names, not claims** ("Zone 3 parking"), struck out before any
- *         number is read.
+ *         number is read; [currency] — the only one an amount may be written in, so "$500" for ₹500
+ *         is refused (ADR-0093).
  * Output: an immutable value.
  */
 data class GuardrailEvidence(
@@ -72,6 +74,7 @@ data class GuardrailEvidence(
     val quantities: List<BigDecimal> = emptyList(),
     val dates: List<LocalDate> = emptyList(),
     val names: List<String> = emptyList(),
+    val currency: AppCurrency = AppCurrency.DEFAULT,
 )
 
 /**
@@ -96,7 +99,7 @@ data class GuardrailInput(
  * Changelog: 2026-09-23 — Created for issue 9.7.
  */
 enum class ClaimKind {
-    /** A rupee figure, or an amount spelled in paise. */
+    /** A figure with a currency sign, or an amount spelled in paise or cents. */
     AMOUNT,
 
     /** A percentage. */

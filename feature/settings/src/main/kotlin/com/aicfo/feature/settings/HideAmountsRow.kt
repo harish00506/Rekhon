@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoListRow
+import com.aicfo.core.designsystem.component.LocalCurrency
 
 /**
  * The "Hide amounts" switch (issue 5.3; §23, FR-PRIV-*, P-01).
@@ -29,7 +30,7 @@ internal fun HideAmountsRow(
 ) {
     CfoListRow(
         title = stringResource(R.string.settings_hide_amounts_title),
-        supporting = stringResource(R.string.settings_hide_amounts_body),
+        supporting = stringResource(R.string.settings_hide_amounts_body, LocalCurrency.current.symbol.toString()),
         leadingIcon = if (hidden) CfoIcons.AmountsHidden else CfoIcons.AmountsVisible,
         // `menu`, not `trailing`: it stays at the right edge at a large font instead of dropping below.
         menu = { Switch(checked = hidden, onCheckedChange = null) },

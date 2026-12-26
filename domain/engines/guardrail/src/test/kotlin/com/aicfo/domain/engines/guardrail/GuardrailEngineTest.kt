@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -333,6 +334,27 @@ class GuardrailEngineTest {
                 ),
             ),
         )
+    }
+
+    // --- dollars (ADR-0093) -----------------------------------------------------------------------
+
+    @Test
+    fun `a dollar figure passes only when an engine produced it in dollars`() {
+        val dollars = GuardrailEvidence(amounts = listOf(Money(1_234_567_89)), currency = AppCurrency.USD)
+
+        listOf("$1,234,567.89", "-$1,234,567.89".drop(1), "$1,234,568", "123456789 cents").forEach { figure ->
+            assertTrue(figure, verdict("You have $figure left.", dollars) is GuardrailVerdict.Pass)
+        }
+        listOf("$1,234,567.88", "$12,34,567.89", "₹1,234,567.89", "$1.23 million", "$1235k", "123456789 paise")
+            .forEach { figure -> assertEquals(listOf(figure), unverifiable(verdict("About $figure.", dollars))) }
+    }
+
+    @Test
+    fun `a rupee profile is never told a dollar figure`() {
+        assertEquals(listOf("$500"), unverifiable(verdict("You have $500.", rupees(500_00))))
+        // The number alone is a count the engines did produce; the sign makes it a different claim.
+        assertEquals(listOf("$12"), unverifiable(verdict("That is $12.", counts(12))))
+        assertEquals(listOf("€12"), unverifiable(verdict("That is €12.", counts(12))))
     }
 
     // --- fixtures ---------------------------------------------------------------------------------

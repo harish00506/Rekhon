@@ -14,6 +14,7 @@ import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.BudgetAlertEntity
 import com.aicfo.core.database.entity.BudgetEntity
 import com.aicfo.core.database.entity.BudgetReviewEntity
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.budget.BudgetAlert
@@ -21,6 +22,7 @@ import com.aicfo.domain.engines.budget.BudgetAlertInput
 import com.aicfo.domain.engines.budget.BudgetEngine
 import com.aicfo.domain.engines.budget.BudgetReview
 import com.aicfo.domain.engines.budget.BudgetReviewInput
+import com.aicfo.domain.engines.budget.BudgetRules
 import com.aicfo.domain.engines.budget.BudgetStatus
 import com.aicfo.domain.engines.budget.BudgetStatusInput
 import com.aicfo.domain.engines.budget.BudgetSuggestion
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -339,6 +342,8 @@ internal class RoomBudgetRepository(
     private val clock: Clock,
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
+    /** The active profile's currency: rupee reference amounts apply to rupee profiles only (ADR-0093). */
+    private val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
 ) : BudgetRepository {
     override fun observeBudgets(): Flow<List<CategoryBudget>> =
         // flatMapLatest, not map: entering or leaving the demo must *switch* which queries are
@@ -379,10 +384,11 @@ internal class RoomBudgetRepository(
                 val alreadyBudgeted = budgets.mapNotNull { it.categoryId }.toSet()
                 val byCategory = monthlySpend.groupBy { it.categoryId }
                 val monthsObserved = byCategory.values.flatten().map { it.monthKey }.distinct().size
+                val rules = BudgetRules().forCurrency(activeCurrency.first())
                 categories.mapNotNull { it.toCategory() }
                     .filterNot { it.id in alreadyBudgeted }
                     .mapNotNull { category ->
-                        suggestionFor(category, byCategory[category.id].orEmpty(), monthsObserved)
+                        suggestionFor(category, byCategory[category.id].orEmpty(), monthsObserved, rules)
                     }
             }.flowOn(dispatchers.io)
         }
@@ -767,7 +773,7 @@ internal class RoomBudgetRepository(
      *         up to and **including** the reviewed one), so the proposal is the number a plain
      *         suggestion would show; [reviewed] — the closed month's window. Output: [BudgetReview]?.
      */
-    private fun reviewFor(
+    private suspend fun reviewFor(
         categories: List<Category>,
         budgets: List<BudgetEntity>,
         actuals: List<com.aicfo.core.database.dao.CategorySpendRow>,
@@ -799,6 +805,7 @@ internal class RoomBudgetRepository(
                     targetMonth = clock.today().monthValue,
                     monthsObserved = monthsObserved,
                     nowUtcMillis = clock.nowUtcMillis(),
+                    rules = BudgetRules().forCurrency(activeCurrency.first()),
                 ),
             )
         return review.getOrNull()
@@ -853,7 +860,7 @@ internal class RoomBudgetRepository(
      * Result: the suggestion, or `null` when the engine declines for want of history **or fails
      *         outright** (issue 4.7).
      * Input:  [category]; [rows] — this category's months, oldest first; [monthsObserved] — how many
-     *         distinct months the *profile* has, which shrinks the seasonal prior.
+     *         distinct months the *profile* has, which shrinks the seasonal prior; [rules].
      * Output: [CategoryBudgetSuggestion]?.
      * Changelog: 2026-08-11 — Created for issue 4.4.
      *            2026-08-16 — Issue 4.7: the unchecked `as Ok` became `getOrNull`.
@@ -871,6 +878,7 @@ internal class RoomBudgetRepository(
         category: Category,
         rows: List<com.aicfo.core.database.dao.MonthlyCategorySpendRow>,
         monthsObserved: Int,
+        rules: BudgetRules,
     ): CategoryBudgetSuggestion? {
         if (rows.isEmpty()) return null
         val suggestion =
@@ -882,6 +890,7 @@ internal class RoomBudgetRepository(
                     targetMonth = clock.today().monthValue,
                     monthsObserved = monthsObserved,
                     nowUtcMillis = clock.nowUtcMillis(),
+                    rules = rules,
                 ),
             )
         return suggestion.getOrNull()?.let { CategoryBudgetSuggestion(category, it) }

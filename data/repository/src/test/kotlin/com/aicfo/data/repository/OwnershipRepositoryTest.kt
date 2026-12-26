@@ -10,6 +10,7 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.common.UuidIdGenerator
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.appliance.ApplianceEngineFactory
 import com.aicfo.domain.engines.ownership.OwnershipEngineFactory
@@ -55,6 +56,7 @@ class OwnershipRepositoryTest {
     /** 20:00 UTC on the 22nd is already the 23rd in Kolkata (TIM-001). */
     private val clock = FakeClock(Instant.parse("2026-12-22T20:00:00Z").toEpochMilli(), ZoneId.of("Asia/Kolkata"))
     private val activeProfileId = MutableStateFlow("local")
+    private val activeCurrency = MutableStateFlow(AppCurrency.INR)
 
     @Before
     fun setUp() {
@@ -70,6 +72,7 @@ class OwnershipRepositoryTest {
                 clock = clock,
                 dispatchers = TestDispatchers(dispatcher),
                 activeProfileId = activeProfileId,
+                activeCurrency = activeCurrency,
                 idGenerator = UuidIdGenerator(),
             )
     }
@@ -158,6 +161,22 @@ class OwnershipRepositoryTest {
             repository.removeCare(care.id).expectOk()
             assertEquals(RepairAdvice.REPAIR, repository.checkRepair(id, Money(500_00L)).expectOk().advice)
             assertTrue("asking stores nothing", register().items.single().care.isEmpty())
+        }
+
+    /** The appliance price list is in rupees (ADR-0093). */
+    @Test
+    fun `a dollar household gets the service date without a rupee price`() =
+        runTest(dispatcher) {
+            val fridge = HEADSET.copy(label = "Fridge", kind = ItemKind.REFRIGERATOR, purchasedOnIsoDate = "2024-01-10")
+            repository.saveItem(fridge).expectOk()
+            val rupees = register().items.single().service!!
+
+            activeCurrency.value = AppCurrency.USD
+            val dollars = register().items.single().service!!
+
+            assertTrue(rupees.low != null)
+            assertEquals(rupees.copy(low = null, high = null, expected = null), dollars)
+            assertTrue("a card with no price is not sent", OwnershipSignals.household(register()).services.isEmpty())
         }
 
     @Test

@@ -2,6 +2,7 @@ package com.aicfo.domain.engines.chat
 
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.guardrail.GuardrailClaim
@@ -199,7 +200,7 @@ enum class FigureKind {
  *         history. When the cloud binding eventually exists, **this is the whole payload**, which
  *         is why it is a type rather than a string built at the call site.
  * Input:  [intent]; [results] — what the tools returned; [attempt] — 0 on the first try, higher
- *         when the guardrail asked for another.
+ *         when the guardrail asked for another; [currency] — how amounts are written (ADR-0093).
  * Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
  */
@@ -207,12 +208,13 @@ data class VerbalisationDraft(
     val intent: ChatIntent?,
     val results: List<ToolResult>,
     val attempt: Int = 0,
+    val currency: AppCurrency = AppCurrency.DEFAULT,
 )
 
 /**
  * Everything [ChatEngine.compose] needs.
  * Input:  [request]; [plan]; [results]; [draft] — the model's words, or `null` when no model
- *         answered; [modelId] — which model produced them; [attemptsMade].
+ *         answered; [modelId] — which model produced them; [attemptsMade]; [currency] — the one the draft may use.
  * Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
  */
@@ -223,6 +225,7 @@ data class ChatComposition(
     val draft: String?,
     val modelId: String,
     val attemptsMade: Int = 0,
+    val currency: AppCurrency = AppCurrency.DEFAULT,
 )
 
 /**

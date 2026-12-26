@@ -11,6 +11,7 @@ import com.aicfo.app.notification.CardAlertNotifier
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.crypto.SessionLock
+import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.data.repository.CardAlertForAccount
 import com.aicfo.data.repository.CreditCardRepository
@@ -96,11 +97,17 @@ class CardAlertWorker
             // Read once per batch, not per alert: the flag cannot change mid-run in any way that
             // matters, and a DataStore read per notification would be work for nothing. A read
             // failure reads as "not blurred" here exactly as it does in MainViewModel (ADR-0022).
-            val blurAmounts = settingsStore.observe().first().getOrNull()?.privacyBlurEnabled == true
+            val settings = settingsStore.observe().first().getOrNull() ?: SettingsSnapshot()
 
             allowed.forEach { alert ->
                 val claimed = repository.get().markNotified(alert.alert)
-                if (claimed is Ok && claimed.value) notifier.notify(alert, blurAmounts)
+                if (claimed is Ok && claimed.value) {
+                    notifier.notify(
+                        alert,
+                        settings.privacyBlurEnabled,
+                        settings.displayCurrency,
+                    )
+                }
             }
             return Result.success()
         }

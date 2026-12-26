@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -23,8 +24,10 @@ import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.AppCurrency
 
 /**
  * First-run onboarding (issue 2.1; FR-ONB-001/002/003, ARC-004).
@@ -62,7 +65,10 @@ fun OnboardingScreen(
     LaunchedEffect(uiState.isDemoStarted) {
         if (uiState.isDemoStarted) onDemoStarted()
     }
-    OnboardingContent(uiState = uiState, onEvent = viewModel::onEvent, modifier = modifier)
+    // The choice made on step 3, so later steps show it before anything is saved (ADR-0093).
+    CompositionLocalProvider(LocalCurrency provides AppCurrency.fromCode(uiState.currencyCode)) {
+        OnboardingContent(uiState = uiState, onEvent = viewModel::onEvent, modifier = modifier)
+    }
 }
 
 /**

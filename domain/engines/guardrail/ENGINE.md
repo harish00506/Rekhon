@@ -111,3 +111,4 @@ warning label.
 |---------|------|--------|
 | 1.0 | 2026-09-23 | Initial implementation of `ai/chat/guardrail.md`, superseding `core:model`'s minimal `NumericGuardrail` (issue 9.7, ADR-0048). |
 | 1.0 | 2026-10-10 | No behaviour change. `FigureRenderings` publishes the allowlist so `:ml:llm`'s draft sanitiser can be exactly as strict as this engine and no stricter (ADR-0080). |
+| 1.0 | 2026-12-26 | Evidence carries a currency; an amount in any other sign is refused, and `million`, `k` and `cents` are read as part of a claim (ADR-0093). Rupee renderings are unchanged. |

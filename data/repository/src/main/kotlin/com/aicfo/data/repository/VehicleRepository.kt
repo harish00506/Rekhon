@@ -13,6 +13,7 @@ import com.aicfo.core.database.entity.VehicleEntity
 import com.aicfo.core.database.entity.VehicleOdometerEntity
 import com.aicfo.core.database.entity.VehicleRenewalEntity
 import com.aicfo.core.database.entity.VehicleServiceEntity
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.vehicle.OdometerReading
 import com.aicfo.domain.engines.vehicle.PredictedOutflow
@@ -22,10 +23,12 @@ import com.aicfo.domain.engines.vehicle.Vehicle
 import com.aicfo.domain.engines.vehicle.VehicleClass
 import com.aicfo.domain.engines.vehicle.VehicleEngine
 import com.aicfo.domain.engines.vehicle.VehicleInput
+import com.aicfo.domain.engines.vehicle.inCurrency
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -177,6 +180,7 @@ data class VehicleOutflow(
  * Output: the repository.
  * Changelog: 2026-09-26 — Created for issue 10.4.
  */
+@Suppress("LongParameterList") // the database, the engine and five seams
 internal class StoredVehicleRepository(
     private val database: CfoDatabase,
     private val engine: VehicleEngine,
@@ -184,6 +188,8 @@ internal class StoredVehicleRepository(
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
     private val idGenerator: IdGenerator,
+    /** The active profile's currency: rupee reference amounts apply to rupee profiles only (ADR-0093). */
+    private val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
 ) : VehicleRepository {
     override fun observeVehicles(): Flow<List<VehicleEntry>> =
         activeProfileId.flatMapLatest { profileId ->
@@ -194,8 +200,10 @@ internal class StoredVehicleRepository(
                 dao.observeServices(profileId),
                 dao.observeRenewals(profileId),
             ) { vehicles, readings, services, renewals ->
+                val currency = activeCurrency.first()
                 vehicles.mapNotNull { row ->
                     entryFor(
+                        currency = currency,
                         row = row,
                         readings = readings.filter { it.vehicleId == row.id },
                         services = services.filter { it.vehicleId == row.id },
@@ -373,10 +381,11 @@ internal class StoredVehicleRepository(
      * Why:    a class string that no longer maps to a KB row cannot be predicted from, and guessing
      *         one would put a fabricated interval into someone's calendar (P-03). Dropping it is
      *         visible — the vehicle disappears from the list — where a guess would not be.
-     * Result: the entry, or `null`. Input: [row]; [readings]; [services]; [renewals].
+     * Result: the entry, or `null`. Input: [currency]; [row]; [readings]; [services]; [renewals].
      * Output: `VehicleEntry?`.
      */
     private fun entryFor(
+        currency: AppCurrency,
         row: VehicleEntity,
         readings: List<VehicleOdometerEntity>,
         services: List<VehicleServiceEntity>,
@@ -403,7 +412,7 @@ internal class StoredVehicleRepository(
             is Ok ->
                 VehicleEntry(
                     vehicle = vehicle,
-                    prediction = prediction.value,
+                    prediction = prediction.value.inCurrency(currency),
                     readings = readingValues,
                     services = serviceValues,
                     records = VehicleRows.records(readings, services),

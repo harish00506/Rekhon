@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.sms.SmsDirection
@@ -73,8 +74,8 @@ private fun AddAllDialog(
             Text(
                 stringResource(
                     R.string.sms_add_all_confirm_body,
-                    MoneyFormatter.format(out),
-                    MoneyFormatter.format(into),
+                    MoneyFormatter.format(out, LocalCurrency.current),
+                    MoneyFormatter.format(into, LocalCurrency.current),
                     account,
                 ),
             )

@@ -73,6 +73,7 @@ internal object OrderOfOperationsLabels {
         when (reason) {
             StageReason.BUFFER_SHORT -> R.string.foo_reason_buffer_short
             StageReason.BUFFER_SHORT_ESSENTIALS_UNKNOWN -> R.string.foo_reason_buffer_short_unknown
+            StageReason.BUFFER_SIZE_UNKNOWN -> R.string.foo_reason_buffer_size_unknown
             StageReason.BUFFER_HELD -> R.string.foo_reason_buffer_held
             StageReason.NO_EPF_DATA -> R.string.foo_reason_no_epf_data
             StageReason.FIRE_DEBT_OUTSTANDING -> R.string.foo_reason_fire_debt

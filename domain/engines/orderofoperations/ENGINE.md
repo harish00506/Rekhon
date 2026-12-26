@@ -149,3 +149,4 @@ The drift test asserts both still say what this document says.
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-09-17 | Created for issue 7.5 from SRS §36 and `financial-order-of-operations.json` v1.0. Eight stages, strict order; Stages 1 and 4 skipped with reasons; Stage 7 deferred to the unbuilt simulator; the surplus is 7.3's observed-P50 stand-in (ADR-0035, ADR-0037). |
+| 1.0 | 2026-12-26 | The starter cap may be absent, and `BUFFER_SIZE_UNKNOWN` says when Stage 0 cannot be sized (ADR-0093). **Version unchanged**: no rupee figure moved. |

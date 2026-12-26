@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
 import com.aicfo.app.navigation.OpenTarget
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
@@ -93,7 +94,9 @@ class InsightNotifierTest {
 
     @Test
     fun `the posted goal notification carries the goals target`() {
-        assertTrue(notifier.notify(goal(), NotificationKind.GOAL_EVENT, blurAmounts = false))
+        assertTrue(
+            notifier.notify(goal(), NotificationKind.GOAL_EVENT, blurAmounts = false, currency = AppCurrency.INR),
+        )
 
         val posted = shadowOf(manager).allNotifications.single()
         assertEquals(OpenTarget.GOALS.action, shadowOf(posted.contentIntent).savedIntent.action)
@@ -131,7 +134,9 @@ class InsightNotifierTest {
 
     @Test
     fun `a crunch is posted on the critical channel with the engine's figures, and private on the lock screen`() {
-        assertTrue(notifier.notify(crunch(), NotificationKind.CRITICAL_MONEY, blurAmounts = false))
+        assertTrue(
+            notifier.notify(crunch(), NotificationKind.CRITICAL_MONEY, blurAmounts = false, currency = AppCurrency.INR),
+        )
 
         val posted = shadowOf(manager).allNotifications.single()
         assertEquals(CfoNotifications.CRITICAL_MONEY_CHANNEL_ID, posted.channelId)
@@ -139,8 +144,8 @@ class InsightNotifierTest {
         val title = posted.extras.getString(NotificationCompat.EXTRA_TITLE)
         val body = posted.extras.getString(NotificationCompat.EXTRA_TEXT)
         assertTrue(title!!.contains(DateFormatter.day("2026-09-28")))
-        assertTrue(body!!.contains(MoneyFormatter.format(Money(1_200_00L))))
-        assertTrue(body.contains(MoneyFormatter.format(Money(5_000_00L))))
+        assertTrue(body!!.contains(MoneyFormatter.format(Money(1_200_00L), AppCurrency.INR)))
+        assertTrue(body.contains(MoneyFormatter.format(Money(5_000_00L), AppCurrency.INR)))
         assertTrue("three days, pluralised", body.startsWith("3 days"))
     }
 
@@ -154,13 +159,17 @@ class InsightNotifierTest {
                 amount = null,
             )
 
-        assertTrue(notifier.notify(domain, NotificationKind.MAINTENANCE, blurAmounts = false))
+        assertTrue(
+            notifier.notify(domain, NotificationKind.MAINTENANCE, blurAmounts = false, currency = AppCurrency.INR),
+        )
         val posted = shadowOf(manager).allNotifications.single()
         assertEquals(CfoNotifications.MAINTENANCE_CHANNEL_ID, posted.channelId)
         assertTrue(posted.extras.getString(NotificationCompat.EXTRA_TITLE)!!.contains("example.in"))
         assertTrue(posted.extras.getString(NotificationCompat.EXTRA_TEXT)!!.contains(DateFormatter.day("2027-01-13")))
 
-        assertTrue(notifier.notify(domain, NotificationKind.MAINTENANCE, blurAmounts = true))
+        assertTrue(
+            notifier.notify(domain, NotificationKind.MAINTENANCE, blurAmounts = true, currency = AppCurrency.INR),
+        )
         val blurred = shadowOf(manager).allNotifications.single()
         assertFalse(blurred.extras.getString(NotificationCompat.EXTRA_TEXT)!!.any(Char::isDigit))
     }
@@ -179,26 +188,42 @@ class InsightNotifierTest {
     fun `an item past its life and a due service are worded too`() {
         listOf(InsightType.ITEM_PAST_LIFE, InsightType.ITEM_SERVICE_DUE).forEach { type ->
             val insight = goal().copy(type = type)
-            assertTrue("$type", notifier.notify(insight, NotificationKind.MAINTENANCE, blurAmounts = false))
+            assertTrue(
+                "$type",
+                notifier.notify(insight, NotificationKind.MAINTENANCE, blurAmounts = false, currency = AppCurrency.INR),
+            )
         }
     }
 
     @Test
     fun `a goal falling behind is posted on the goals channel`() {
-        assertTrue(notifier.notify(goal(), NotificationKind.GOAL_EVENT, blurAmounts = false))
+        assertTrue(
+            notifier.notify(goal(), NotificationKind.GOAL_EVENT, blurAmounts = false, currency = AppCurrency.INR),
+        )
 
         val posted = shadowOf(manager).allNotifications.single()
         assertEquals(CfoNotifications.GOAL_EVENTS_CHANNEL_ID, posted.channelId)
         assertEquals("Car 2 is falling behind", posted.extras.getString(NotificationCompat.EXTRA_TITLE))
         assertTrue(
-            posted.extras.getString(NotificationCompat.EXTRA_TEXT)!!.contains(MoneyFormatter.format(Money(2_500_00L))),
+            posted.extras.getString(
+                NotificationCompat.EXTRA_TEXT,
+            )!!.contains(MoneyFormatter.format(Money(2_500_00L), AppCurrency.INR)),
         )
     }
 
     @Test
     fun `with the blur on, no digit reaches the phone, dates included`() {
-        assertTrue(notifier.notify(crunch(), NotificationKind.CRITICAL_MONEY, blurAmounts = true))
-        assertTrue(notifier.notify(goal(label = "Car"), NotificationKind.GOAL_EVENT, blurAmounts = true))
+        assertTrue(
+            notifier.notify(crunch(), NotificationKind.CRITICAL_MONEY, blurAmounts = true, currency = AppCurrency.INR),
+        )
+        assertTrue(
+            notifier.notify(
+                goal(label = "Car"),
+                NotificationKind.GOAL_EVENT,
+                blurAmounts = true,
+                currency = AppCurrency.INR,
+            ),
+        )
 
         shadowOf(manager).allNotifications.forEach { posted ->
             val text = "${posted.extras.getString(
@@ -212,7 +237,9 @@ class InsightNotifierTest {
     fun `an insight this notifier does not word is not posted`() {
         val seasonal = crunch().copy(type = InsightType.SEASONAL_MONTH)
 
-        assertFalse(notifier.notify(seasonal, NotificationKind.AI_INSIGHT, blurAmounts = false))
+        assertFalse(
+            notifier.notify(seasonal, NotificationKind.AI_INSIGHT, blurAmounts = false, currency = AppCurrency.INR),
+        )
         assertTrue(shadowOf(manager).allNotifications.isEmpty())
     }
 
@@ -223,7 +250,9 @@ class InsightNotifierTest {
         // (AI-ARC-004, P-03). The amount here is real; the *evidence* no longer contains it.
         val lying = crunch().copy(amount = null, secondary = null)
 
-        assertFalse(notifier.notify(lying, NotificationKind.CRITICAL_MONEY, blurAmounts = false))
+        assertFalse(
+            notifier.notify(lying, NotificationKind.CRITICAL_MONEY, blurAmounts = false, currency = AppCurrency.INR),
+        )
         assertTrue(shadowOf(manager).allNotifications.isEmpty())
     }
 
@@ -231,7 +260,9 @@ class InsightNotifierTest {
     fun `without the permission nothing is posted`() {
         shadowOf(application).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
-        assertFalse(notifier.notify(crunch(), NotificationKind.CRITICAL_MONEY, blurAmounts = false))
+        assertFalse(
+            notifier.notify(crunch(), NotificationKind.CRITICAL_MONEY, blurAmounts = false, currency = AppCurrency.INR),
+        )
         assertNull(shadowOf(manager).allNotifications.firstOrNull())
     }
 

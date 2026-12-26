@@ -19,11 +19,11 @@ import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.GoalContribution
 import com.aicfo.data.repository.GoalFundingAccount
 import com.aicfo.domain.engines.goals.GoalProjection
@@ -109,14 +109,14 @@ private fun ProgressCard(
     // contrast guarantee (P-02).
     GoalHero(goal)
     Text(
-        text = stringResource(R.string.goal_detail_evidenced, MoneyFormatter.format(goal.savedEvidenced)),
+        text = stringResource(R.string.goal_detail_evidenced, maskedAmount(goal.savedEvidenced)),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (uiState.hasGhostProgress) {
         CfoCard {
             Text(
-                text = stringResource(R.string.goal_detail_ghost, MoneyFormatter.format(goal.savedDeclared)),
+                text = stringResource(R.string.goal_detail_ghost, maskedAmount(goal.savedDeclared)),
                 color = CfoTheme.extendedColors.negative,
             )
             CfoSecondaryButton(
@@ -140,7 +140,7 @@ private fun ClearedFigure(
     onEvent: (GoalDetailEvent) -> Unit,
 ) {
     CfoCard {
-        Text(text = stringResource(R.string.goal_detail_ghost_cleared, MoneyFormatter.format(cleared)))
+        Text(text = stringResource(R.string.goal_detail_ghost_cleared, maskedAmount(cleared)))
         CfoSecondaryButton(
             text = stringResource(R.string.goal_detail_restore_ghost),
             onClick = { onEvent(GoalDetailEvent.RestoreGhostProgress) },
@@ -193,7 +193,7 @@ private fun ContributionsSection(
                     stringResource(
                         R.string.goal_detail_picker_row,
                         transaction.merchant ?: transaction.note ?: transaction.bookedOn,
-                        MoneyFormatter.format(transaction.amount),
+                        maskedAmount(transaction.amount),
                         DateFormatter.day(transaction.bookedOn),
                     ),
                 onClick = { onEvent(GoalDetailEvent.Link(transaction.id)) },
@@ -227,7 +227,7 @@ private fun ContributionRow(
                 stringResource(
                     R.string.goal_detail_contribution_row,
                     transaction.merchant ?: transaction.note ?: transaction.bookedOn,
-                    MoneyFormatter.format(contribution.amount),
+                    maskedAmount(contribution.amount),
                     DateFormatter.day(transaction.bookedOn),
                 ),
         )

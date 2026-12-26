@@ -13,6 +13,7 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.crypto.SessionLock
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.CreditCard
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
@@ -134,16 +135,18 @@ class CardAlertWorkerTest {
         }
 
     @Test
-    fun `the privacy blur reaches the notification`() =
+    fun `the privacy blur and the currency reach the notification`() =
         runTest {
             // NTF-004: a lock-screen notification must respect the hide-amounts setting, and this
             // worker is the only thing that can tell the notifier about it.
             sessionLock.unlock()
             settings.setPrivacyBlurEnabled(true)
+            settings.setCurrencyCode("USD")
 
             worker().doWork()
 
             assertEquals(listOf(true), notifier.blurFlags)
+            assertEquals(listOf(AppCurrency.USD), notifier.currencies)
         }
 
     @Test
@@ -254,6 +257,7 @@ private class RecordingCardNotifier(
 ) : CardAlertNotifier {
     /** The blur flag each call received, so NTF-004's path is assertable. */
     val blurFlags: MutableList<Boolean> = mutableListOf()
+    val currencies = mutableListOf<AppCurrency>()
 
     /** Whether the post succeeds; `false` models a denied permission. */
     var posts: Boolean = true
@@ -261,8 +265,10 @@ private class RecordingCardNotifier(
     override fun notify(
         alert: CardAlertForAccount,
         blurAmounts: Boolean,
+        currency: AppCurrency,
     ): Boolean {
         blurFlags += blurAmounts
+        currencies += currency
         if (posts) trace += "notify:${alert.alert.kind.name}"
         return posts
     }

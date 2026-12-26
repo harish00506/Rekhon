@@ -1,5 +1,6 @@
 package com.aicfo.ml.llm
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.chat.ChatEvidence
 import com.aicfo.domain.engines.chat.FigureKind
@@ -40,12 +41,12 @@ internal object VerbalisationPrompt {
         draft: VerbalisationDraft,
     ): Verbalisation? {
         val figures = draft.results.flatMap { it.figures }
-        val rendered = figures.mapNotNull(::rendered)
+        val rendered = figures.mapNotNull { rendered(it, draft.currency) }
         if (rendered.isEmpty()) return null
         val lines = rendered.joinToString("\n") { (key, value) -> "- $key: $value" }
         val prompt =
             buildString {
-                append(instruction.trim())
+                append(instructionIn(draft.currency, instruction))
                 append("\n\nIntent: ")
                 append(draft.intent?.name ?: UNKNOWN_INTENT)
                 append("\nFigures:\n")
@@ -55,7 +56,7 @@ internal object VerbalisationPrompt {
         return Verbalisation(
             prompt = prompt,
             canonical = rendered.map { (_, value) -> value },
-            accepted = FigureRenderings.of(ChatEvidence.of(figures)),
+            accepted = FigureRenderings.of(ChatEvidence.of(figures, draft.currency)),
             keys = rendered.map { (key, _) -> key },
         )
     }
@@ -71,17 +72,35 @@ internal object VerbalisationPrompt {
      *         write any other form the app itself would use for the same figure, which is
      *         [FigureRenderings]' business and not this function's.
      * Result: `key to value`, or `null` when the figure has no value of its kind.
-     * Input:  [figure] — one tool figure. Output: `Pair<String, String>?`.
+     * Input:  [figure] — one tool figure; [currency]. Output: `Pair<String, String>?`.
      */
-    private fun rendered(figure: ToolFigure): Pair<String, String>? {
+    private fun rendered(
+        figure: ToolFigure,
+        currency: AppCurrency,
+    ): Pair<String, String>? {
         val value =
             when (figure.kind) {
-                FigureKind.AMOUNT -> figure.amount?.let(MoneyFormatter::format)
+                FigureKind.AMOUNT -> figure.amount?.let { MoneyFormatter.format(it, currency) }
                 FigureKind.COUNT, FigureKind.PERCENT -> figure.number?.toString()
                 FigureKind.DATE -> figure.isoDate
             }
         return value?.let { figure.key to it }
     }
+
+    /**
+     * The instruction, with its examples in the profile's currency.
+     * Why:    the examples all copy a ₹, and a model shown "$12.00" beside them may "correct" the
+     *         sign. The guardrail would refuse that reply; this keeps it from being written.
+     * Result: unchanged for rupees. Input: [currency]; [instruction]. Output: [String].
+     * Changelog: 2026-12-26 — Created for ADR-0093.
+     */
+    private fun instructionIn(
+        currency: AppCurrency,
+        instruction: String,
+    ): String =
+        instruction.trim()
+            .replace(AppCurrency.INR.symbol, currency.symbol)
+            .replace("rupee sign", if (currency == AppCurrency.INR) "rupee sign" else "currency sign")
 
     /** What the prompt calls an intent the router could not name. */
     private const val UNKNOWN_INTENT = "GENERAL"

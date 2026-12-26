@@ -31,6 +31,7 @@ import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -68,6 +69,7 @@ import java.time.Instant
 class ArchiveRepositoryTest {
     private lateinit var database: CfoDatabase
     private lateinit var archive: ArchiveRepository
+    private val settings = FakeSettingsStore()
 
     private val clock = FakeClock(initialMillis = Instant.parse("2026-08-16T06:00:00Z").toEpochMilli())
     private val dispatcher = UnconfinedTestDispatcher()
@@ -90,6 +92,7 @@ class ArchiveRepositoryTest {
                 // Issue 11.5: this suite is about the rows, so the ledger is empty — the state a
                 // fresh install has. `ArchiveConsentRecordTest` is where the record is asserted.
                 EmptyConsentLedger,
+                settings,
             )
     }
 
@@ -202,6 +205,23 @@ class ArchiveRepositoryTest {
 
             assertEquals(0, summary.rowsImported)
             assertEquals(0, database.demoDao().countRowsFor(REAL_PROFILE))
+        }
+
+    /**
+     * Input:  a dollar profile's archive, imported on a phone set up in rupees.
+     * Output: the settings follow the archive, so $5,000 is not shown as ₹5,000 (ADR-0093).
+     */
+    @Test
+    fun `a restored profile is shown in its own currency`() =
+        runTest {
+            database.archiveDao().insertProfiles(listOf(profile(REAL_PROFILE).copy(currencyCode = "USD")))
+            val json = archive.export().expectOk()
+            wipeEverything()
+            settings.setCurrencyCode("INR")
+
+            archive.import(json).expectOk()
+
+            assertEquals("USD", settings.observe().first().expectOk().currencyCode)
         }
 
     /**

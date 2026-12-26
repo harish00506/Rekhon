@@ -1,5 +1,6 @@
 package com.aicfo.ml.llm
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.FigureKind
@@ -144,6 +145,20 @@ class VerbalisationPromptTest {
 
         assertTrue("the stored form", "2026-11-03" in accepted)
         assertTrue("the written form", "3nov2026" in accepted)
+    }
+
+    @Test
+    fun `a dollar draft shows the model dollars and nothing in rupees`() {
+        val spent = ToolFigure("total", FigureKind.AMOUNT, amount = Money(1_234_567_89))
+        val rupees = draft(ChatIntent.SPEND, spent)
+        val asked = "Copy the ₹ sign. Example: ₹61,427.00"
+
+        val dollars = VerbalisationPrompt.of(asked, rupees.copy(currency = AppCurrency.USD))!!
+
+        assertEquals(listOf("$1,234,567.89"), dollars.canonical)
+        assertFalse(dollars.prompt.contains('₹'))
+        assertTrue(dollars.prompt.contains("$61,427.00"))
+        assertTrue(VerbalisationPrompt.of(asked, rupees)!!.prompt.startsWith(asked))
     }
 
     private fun draft(

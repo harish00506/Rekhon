@@ -17,6 +17,7 @@ import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.datastore.ThemeSetting
 import com.aicfo.core.model.Account
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.Reconciliation
 import com.aicfo.data.repository.AccountDraft
@@ -359,6 +360,8 @@ internal class FakeDemoModeRepository(
         active.map { on ->
             if (on) DemoModeRepository.DEMO_PROFILE_ID else QuickSetupRepository.DEFAULT_PROFILE_ID
         }
+
+    override val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT)
 
     override suspend fun enter(): Result<Unit, AppError> {
         enterCallCount++

@@ -10,6 +10,7 @@ import com.aicfo.core.common.getOrNull
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.datastore.SettingsStore
+import com.aicfo.core.model.AppCurrency
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
@@ -58,6 +59,14 @@ interface DemoModeRepository {
      * Input:  none. Output: `Flow<String>`.
      */
     val activeProfileId: Flow<String>
+
+    /**
+     * The currency of [activeProfileId] (ADR-0093).
+     * Why:    it switches with the demo, as the profile does, so it is expressed in the same place.
+     * Result: emits rupees while the demo is on, the user's own currency otherwise.
+     * Input:  none. Output: `Flow<AppCurrency>`. Changelog: 2026-12-26 — Created.
+     */
+    val activeCurrency: Flow<AppCurrency>
 
     /**
      * Loads the sample dataset and turns the demo on.
@@ -129,6 +138,12 @@ internal class RoomDemoModeRepository(
         isActive.map { active ->
             if (active) DemoModeRepository.DEMO_PROFILE_ID else QuickSetupRepository.DEFAULT_PROFILE_ID
         }
+
+    override val activeCurrency: Flow<AppCurrency> =
+        settingsStore.observe()
+            .map { result -> result.getOrNull()?.displayCurrency ?: AppCurrency.DEFAULT }
+            .distinctUntilChanged()
+            .flowOn(dispatchers.io)
 
     override suspend fun enter(): Result<Unit, AppError> =
         runCatchingToResult {

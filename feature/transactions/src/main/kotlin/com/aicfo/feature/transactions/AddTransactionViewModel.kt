@@ -393,7 +393,7 @@ internal fun AddTransactionUiState.splitEvenly(): AddTransactionUiState {
     return copy(
         splitLines =
             splitLines.mapIndexed { index, line ->
-                line.copy(amountText = MoneyFormatter.format(shares[index]).stripCurrency())
+                line.copy(amountText = MoneyFormatter.plain(shares[index]).stripCurrency())
             },
     )
 }

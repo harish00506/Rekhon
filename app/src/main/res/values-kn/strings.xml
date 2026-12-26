@@ -91,7 +91,7 @@
     <string name="quick_set_goal">ಗುರಿ ನಿಗದಿಪಡಿಸಿ</string>
     <string name="quick_ask_assistant">Rekhon ಸಹಾಯಕನನ್ನು ಕೇಳಿ</string>
     <string name="lock_all_local">ಎಲ್ಲವೂ ಈ ಫೋನಿನಲ್ಲೇ ಇರುತ್ತದೆ.</string>
-    <string name="undo_saved">₹%1$s ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="undo_saved">%1$s ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="undo_action">ರದ್ದುಮಾಡಿ</string>
     <string name="undo_done">ತೆಗೆದುಹಾಕಲಾಗಿದೆ. ಬೇರೇನೂ ಬದಲಾಗಿಲ್ಲ.</string>
     <string name="undo_failed">ರದ್ದುಮಾಡಲಾಗಲಿಲ್ಲ — ಈಗಾಗಲೇ ತೆಗೆದಿರಬಹುದು. ವಹಿವಾಟುಗಳನ್ನು ನೋಡಿ.</string>

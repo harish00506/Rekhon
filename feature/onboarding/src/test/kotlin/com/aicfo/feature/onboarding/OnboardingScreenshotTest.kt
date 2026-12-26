@@ -2,9 +2,12 @@ package com.aicfo.feature.onboarding
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.AppCurrency
 import org.junit.Rule
 import org.junit.Test
 
@@ -86,6 +89,22 @@ class OnboardingScreenshotTest {
                 accountProblems = setOf(AccountStepProblem.NAME_MISSING),
             )
         paparazzi.snapshot { Screen(state, darkTheme = false) }
+    }
+
+    /** Input: the profile step with dollars chosen. Output: both currencies and the note (ADR-0093). */
+    @Test
+    fun profile_light() {
+        val state = OnboardingUiState(step = OnboardingStep.PROFILE, currencyCode = "USD")
+        paparazzi.snapshot { Screen(state, darkTheme = false) }
+    }
+
+    /** Input: the account step in dollars. Output: a $ and commas in threes (ADR-0093). */
+    @Test
+    fun account_dollars() {
+        val state = OnboardingUiState(step = OnboardingStep.ACCOUNT, accountOpeningBalanceText = "4500000")
+        paparazzi.snapshot {
+            CompositionLocalProvider(LocalCurrency provides AppCurrency.USD) { Screen(state, darkTheme = false) }
+        }
     }
 
     /**

@@ -134,3 +134,4 @@ All amounts are masked by the privacy blur.
 |---------|------|--------|
 | 1.0 | 2026-09-19 | Initial implementation from SRS §9.2 (issue 9.2). Replaces issue 1.1's placeholder. |
 | 1.1 | 2026-09-19 | §9.2's `seasonalAdjustment(d)` from AI-SEAS (issue 9.3, ADR-0044): `ForecastDay.seasonal`, `seasonalAdjustment`, `seasonalMonths`, and AI-SEAS's evidence. With no seasonal input every figure is 1.0's; the golden file and the backtest are unchanged. |
+| 1.1 | 2026-12-26 | `ForecastRules.forCurrency`: the ₹5,000 buffer applies to rupee profiles only (ADR-0093). **Version unchanged**: no rupee figure moved. |

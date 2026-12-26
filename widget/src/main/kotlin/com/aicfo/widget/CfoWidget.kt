@@ -18,6 +18,7 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
 import androidx.glance.currentState
 import androidx.glance.layout.fillMaxSize
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 
 /**
@@ -99,7 +100,8 @@ class CfoWidget : GlanceAppWidget() {
          * Result: every widget on the home screen shows the new figures. A `null` figure **removes**
          *         its key rather than writing a zero, so "uncomputed" survives a refresh that could
          *         not compute it (P-03).
-         * Input:  [context]; [safeToSpend] — paise or `null`; [netWorth] — paise or `null`.
+         * Input:  [context]; [safeToSpend] — paise or `null`; [netWorth] — paise or `null`;
+         *         [currency] — written with the figures so the two cannot disagree (ADR-0093).
          * Output: none.
          * Changelog: 2026-08-17 — Created for issue 5.5.
          */
@@ -107,9 +109,11 @@ class CfoWidget : GlanceAppWidget() {
             context: Context,
             safeToSpend: Money?,
             netWorth: Money?,
+            currency: AppCurrency,
         ) = update(context) { preferences ->
             preferences.putOrRemove(WidgetKeys.SafeToSpendMinor, safeToSpend?.minor)
             preferences.putOrRemove(WidgetKeys.NetWorthMinor, netWorth?.minor)
+            preferences[WidgetKeys.CurrencyCode] = currency.code
         }
 
         /**

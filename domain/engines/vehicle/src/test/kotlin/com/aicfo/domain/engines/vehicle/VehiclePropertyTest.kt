@@ -105,8 +105,8 @@ class VehiclePropertyTest {
 
             assertTrue(
                 "case $case",
-                engine.predict(dearer).expectOk().predictedCost.high >=
-                    engine.predict(cheaper).expectOk().predictedCost.high,
+                engine.predict(dearer).expectOk().predictedCost!!.high >=
+                    engine.predict(cheaper).expectOk().predictedCost!!.high,
             )
         }
     }

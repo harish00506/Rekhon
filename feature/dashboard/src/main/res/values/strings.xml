@@ -314,6 +314,7 @@
     <string name="foo_reason_buffer_short">A small buffer you can reach instantly stops the first surprise
         bill from landing on a credit card.</string>
     <string name="foo_reason_buffer_short_unknown">The app doesn\'t know your monthly essentials yet, so this uses the largest starter buffer. A few months of spending will size it for you.</string>
+    <string name="foo_reason_buffer_size_unknown">The app doesn\'t know your monthly essentials yet, so it can\'t size this step. A few months of spending will.</string>
     <string name="foo_reason_buffer_held">You already have a starter buffer you can reach instantly.</string>
     <string name="foo_reason_no_epf_data">The app can\'t see your EPF contributions yet, so this step is
         skipped. Your payslip shows whether your employer\'s share is going in.</string>

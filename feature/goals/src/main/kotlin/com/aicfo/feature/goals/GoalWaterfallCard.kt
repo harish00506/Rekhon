@@ -8,9 +8,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.goals.Feasibility
 import com.aicfo.domain.engines.goals.GoalAllocation
 import com.aicfo.domain.engines.goals.GoalLevers
@@ -45,13 +45,13 @@ internal fun GoalWaterfallCard(waterfall: GoalWaterfall) {
                 text =
                     stringResource(
                         R.string.goals_plan_emergency_first,
-                        MoneyFormatter.format(waterfall.emergencyAllocated),
+                        maskedAmount(waterfall.emergencyAllocated),
                     ),
             )
         }
         if (waterfall.unallocated > Money.ZERO) {
             Text(
-                text = stringResource(R.string.goals_plan_leftover, MoneyFormatter.format(waterfall.unallocated)),
+                text = stringResource(R.string.goals_plan_leftover, maskedAmount(waterfall.unallocated)),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -80,7 +80,7 @@ private fun Verdict(waterfall: GoalWaterfall) {
         Feasibility.INFEASIBLE ->
             Text(
                 text =
-                    stringResource(R.string.goals_plan_infeasible, MoneyFormatter.format(waterfall.gapMonthly)),
+                    stringResource(R.string.goals_plan_infeasible, maskedAmount(waterfall.gapMonthly)),
                 style = MaterialTheme.typography.bodyLarge,
                 color = CfoTheme.extendedColors.negative,
             )
@@ -113,9 +113,9 @@ private fun SurplusLine(waterfall: GoalWaterfall) {
     val text =
         when (waterfall.surplusBasis) {
             SurplusBasis.OBSERVED_MEDIAN ->
-                stringResource(R.string.goals_plan_basis_observed, MoneyFormatter.format(surplus))
+                stringResource(R.string.goals_plan_basis_observed, maskedAmount(surplus))
             SurplusBasis.DECLARED_ENVELOPE ->
-                stringResource(R.string.goals_plan_basis_declared, MoneyFormatter.format(surplus))
+                stringResource(R.string.goals_plan_basis_declared, maskedAmount(surplus))
             SurplusBasis.NONE -> return
         }
     Text(text = text)
@@ -124,8 +124,8 @@ private fun SurplusLine(waterfall: GoalWaterfall) {
             text =
                 stringResource(
                     R.string.goals_plan_claimed_first,
-                    MoneyFormatter.format(waterfall.claimedBeforeGoals),
-                    MoneyFormatter.format(forGoals),
+                    maskedAmount(waterfall.claimedBeforeGoals),
+                    maskedAmount(forGoals),
                 ),
             style = MaterialTheme.typography.bodySmall,
         )
@@ -159,7 +159,7 @@ internal fun GoalAllocationLines(line: GoalAllocation) {
                     text =
                         stringResource(
                             R.string.goals_allocated,
-                            MoneyFormatter.format(line.allocatedMonthly),
+                            maskedAmount(line.allocatedMonthly),
                         ),
                 )
         }
@@ -188,13 +188,13 @@ private fun Levers(levers: GoalLevers) {
     }
     // With nothing spare the engine's reachable target is ₹0, which is "drop the goal", not a way out.
     levers.reduceTargetTo?.takeIf { it > Money.ZERO }?.let { target ->
-        Text(text = stringResource(R.string.goals_lever_reduce, MoneyFormatter.format(target)), style = style)
+        Text(text = stringResource(R.string.goals_lever_reduce, maskedAmount(target)), style = style)
     }
     Text(
         text =
             stringResource(
                 R.string.goals_lever_increase,
-                MoneyFormatter.format(levers.increaseContributionBy),
+                maskedAmount(levers.increaseContributionBy),
             ),
         style = style,
     )

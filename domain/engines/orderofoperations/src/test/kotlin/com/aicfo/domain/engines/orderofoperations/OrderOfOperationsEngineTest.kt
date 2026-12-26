@@ -2,6 +2,7 @@ package com.aicfo.domain.engines.orderofoperations
 
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.goals.SurplusBasis
 import org.junit.Assert.assertEquals
@@ -67,6 +68,19 @@ class OrderOfOperationsEngineTest {
         assertTrue(result.stages.all { it.amountMonthly == Money.ZERO })
         assertEquals(Money.ZERO, result.unallocated)
         assertEquals(Money(-1_500_000), result.monthlySurplus)
+    }
+
+    /** The ₹50,000 cap is a rupee figure (ADR-0093). Input: dollars. Output: essentials, or no size. */
+    @Test
+    fun `a dollar profile's starter buffer is a month of essentials, or unsized`() {
+        val dollars = OrderOfOperationsRules().forCurrency(AppCurrency.USD)
+        val known = rank(input(surplus = null, essentials = Money(9_000_000)).copy(rules = dollars))
+        val unknown = rank(input(surplus = null).copy(rules = dollars))
+
+        assertEquals(Money(9_000_000), stage(known, FooStage.STARTER_BUFFER).need)
+        assertStage(unknown, FooStage.STARTER_BUFFER, StageStatus.SKIPPED, StageReason.BUFFER_SIZE_UNKNOWN)
+        assertNull(stage(unknown, FooStage.STARTER_BUFFER).need)
+        assertEquals(OrderOfOperationsRules(), OrderOfOperationsRules().forCurrency(AppCurrency.INR))
     }
 
     // --- Stage 0: starter buffer --------------------------------------------------------------

@@ -46,6 +46,7 @@
     <string name="owned_pill_overdue">Overdue</string>
     <string name="owned_warranty_until">Under warranty until %1$s.</string>
     <string name="owned_warranty_ended">Warranty ended on %1$s.</string>
+    <string name="owned_service_due">Service due around %1$s.</string>
     <string name="owned_service_next">Service due around %1$s, usually %2$s to %3$s.</string>
     <string name="owned_record_care">Record service or repair</string>
     <string name="owned_ask_repair">Is a repair worth it?</string>

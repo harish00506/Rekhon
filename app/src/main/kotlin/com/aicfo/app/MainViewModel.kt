@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.aicfo.app.navigation.CfoRoute
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.datastore.SettingsStore
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.data.repository.CategoryRepository
 import com.aicfo.data.repository.DemoModeRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -111,6 +112,18 @@ class MainViewModel
             settingsStore.observe()
                 .map { it.getOrNull()?.privacyBlurEnabled == true }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), false)
+
+        /**
+         * The currency every amount on screen is shown in (ADR-0093).
+         * Why:    beside the blur, because both are properties of the app and not of a screen. Read
+         *         eagerly, so it is in place before the first screen draws an amount.
+         * Result: the profile's currency; rupees in the demo, or when settings cannot be read.
+         * Changelog: 2026-12-26 — Created.
+         */
+        val currency: StateFlow<AppCurrency> =
+            settingsStore.observe()
+                .map { it.getOrNull()?.displayCurrency ?: AppCurrency.DEFAULT }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, AppCurrency.DEFAULT)
 
         init {
             viewModelScope.launch {

@@ -114,3 +114,4 @@ and ignoring the minimum service count.
 | Version | Issue | What changed |
 |---------|-------|--------------|
 | 1.0 | 10.4 | Created. Theil–Sen rate, dual-limit due date with its basis, personal cost index, alerts, and the outflows the forecast carries. |
+| 1.0 | ADR-0093 | `VehiclePrediction.inCurrency` drops the knowledge base's rupee prices for other currencies. No rupee figure moved. |

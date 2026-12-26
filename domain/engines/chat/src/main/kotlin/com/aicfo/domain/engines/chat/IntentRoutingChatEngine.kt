@@ -166,7 +166,7 @@ internal class IntentRoutingChatEngine(
                 GuardrailInput(
                     candidateText = composition.draft.orEmpty(),
                     // One mapping, shared with :ml:llm, so neither layer is stricter (ADR-0080).
-                    evidence = ChatEvidence.of(figures),
+                    evidence = ChatEvidence.of(figures, composition.currency),
                     attemptsMade = composition.attemptsMade,
                     nowUtcMillis = composition.request.nowUtcMillis,
                 ),

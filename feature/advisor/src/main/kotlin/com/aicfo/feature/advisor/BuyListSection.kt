@@ -16,8 +16,8 @@ import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
-import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.BuyListEntry
 import com.aicfo.data.repository.BuyListStatus
 import com.aicfo.domain.engines.purchase.InterviewAnswer
@@ -89,7 +89,7 @@ private fun WishRow(
 ) {
     Column(modifier = Modifier.padding(vertical = CfoDimens.spaceXs)) {
         Text(
-            stringResource(R.string.buylist_row, wish.name, MoneyFormatter.format(wish.price)),
+            stringResource(R.string.buylist_row, wish.name, maskedAmount(wish.price)),
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(

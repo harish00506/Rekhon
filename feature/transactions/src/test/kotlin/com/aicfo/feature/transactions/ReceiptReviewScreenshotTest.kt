@@ -77,10 +77,7 @@ class ReceiptReviewScreenshotTest {
             dateText = "2026-08-04",
             dateFlagged = true,
             merchantText = "Big Bazaar",
-            // The GST line the scan read (FR-OCR-003). Both halves, because ADR-0077's fix was that
-            // the screen had shown this figure as text since 3.8 while the parsed `Money` stopped
-            // there — rendering one without the other would be a picture of the bug.
-            taxText = "₹16.50",
+            // The GST line the scan read (FR-OCR-003).
             tax = Money(16_50L),
         )
 

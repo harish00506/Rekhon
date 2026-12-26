@@ -5,6 +5,7 @@ import android.app.Application
 import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
 import com.aicfo.app.navigation.OpenTarget
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EngineProvenance
@@ -65,7 +66,11 @@ class MoneyAlertTargetTest {
 
         val posted =
             AndroidBudgetAlertNotifier(application, guardrail)
-                .notify(CategoryBudgetAlert("budget:food", category, alert), blurAmounts = false)
+                .notify(
+                    CategoryBudgetAlert("budget:food", category, alert),
+                    blurAmounts = false,
+                    currency = AppCurrency.INR,
+                )
 
         assertTrue(posted)
         assertEquals(OpenTarget.BUDGETS.action, postedAction())
@@ -88,7 +93,7 @@ class MoneyAlertTargetTest {
 
         val posted =
             AndroidCardAlertNotifier(application, guardrail)
-                .notify(CardAlertForAccount("HDFC Card", alert), blurAmounts = false)
+                .notify(CardAlertForAccount("HDFC Card", alert), blurAmounts = false, currency = AppCurrency.INR)
 
         assertTrue(posted)
         assertEquals(OpenTarget.ACCOUNTS.action, postedAction())

@@ -4,9 +4,11 @@ import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.IdGenerator
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.domain.engines.appliance.ApplianceEngine
 import com.aicfo.domain.engines.ownership.OwnershipEngine
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * Builds the owned-things repository (ADR-0090).
@@ -28,6 +30,7 @@ object OwnershipFactory {
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
         idGenerator: IdGenerator,
+        activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
     ): OwnershipRepository =
         StoredOwnershipRepository(
             database = database,
@@ -36,5 +39,6 @@ object OwnershipFactory {
             dispatchers = dispatchers,
             activeProfileId = activeProfileId,
             rows = OwnershipRows(clock, idGenerator),
+            activeCurrency = activeCurrency,
         )
 }

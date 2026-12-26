@@ -12,6 +12,7 @@ import com.aicfo.app.notification.InsightNotifier
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.crypto.SessionLock
+import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.data.repository.InsightRepository
 import com.aicfo.data.repository.InsightStatus
@@ -87,9 +88,9 @@ class InsightRefreshWorker
             val offered = offered()
             val delivered = if (offered.isEmpty()) emptySet() else deliveredKeys(offered) ?: return false
             // Read once, and a failed read reads as "not blurred", as in every sibling (ADR-0022).
-            val blurAmounts = settingsStore.observe().first().getOrNull()?.privacyBlurEnabled == true
+            val settings = settingsStore.observe().first().getOrNull() ?: SettingsSnapshot()
             offered.filter { it.first.key in delivered }.forEach { (candidate, insight) ->
-                notifier.notify(insight, candidate.kind, blurAmounts)
+                notifier.notify(insight, candidate.kind, settings.privacyBlurEnabled, settings.displayCurrency)
             }
             return true
         }

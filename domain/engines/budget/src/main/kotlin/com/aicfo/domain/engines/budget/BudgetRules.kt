@@ -1,5 +1,6 @@
 package com.aicfo.domain.engines.budget
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.RuleCitation
 
 /**
@@ -92,7 +93,20 @@ data class BudgetRules(
         }
     }
 
+    /**
+     * These rules for a profile in [currency] (ADR-0093).
+     * Why:    rounding to ₹100 makes a budget easy to remember; rounding to $100 would move a $60
+     *         budget to $100. Other currencies round to one whole unit.
+     * Result: unchanged for rupees. Input: [currency]. Output: [BudgetRules].
+     * Changelog: 2026-12-26 — Created.
+     */
+    fun forCurrency(currency: AppCurrency): BudgetRules =
+        if (currency == AppCurrency.INR) this else copy(roundToMinor = MINOR_PER_UNIT)
+
     companion object {
+        /** One whole unit of a currency, in its hundredths. */
+        private const val MINOR_PER_UNIT = 100L
+
         /** FR-BUD-002 — the median-plus-seasonality suggestion. */
         val SUGGESTION = RuleCitation("RULE-BUD-SUGGEST", "1.0")
 

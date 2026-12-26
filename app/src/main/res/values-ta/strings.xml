@@ -91,7 +91,7 @@
     <string name="quick_set_goal">இலக்கை அமை</string>
     <string name="quick_ask_assistant">Rekhon உதவியாளரிடம் கேள்</string>
     <string name="lock_all_local">அனைத்தும் இந்த ஃபோனிலேயே இருக்கும்.</string>
-    <string name="undo_saved">₹%1$s சேமிக்கப்பட்டது</string>
+    <string name="undo_saved">%1$s சேமிக்கப்பட்டது</string>
     <string name="undo_action">செயல்தவிர்</string>
     <string name="undo_done">நீக்கப்பட்டது. வேறு எதுவும் மாறவில்லை.</string>
     <string name="undo_failed">செயல்தவிர்க்க முடியவில்லை — ஏற்கனவே நீக்கப்பட்டிருக்கலாம். பரிவர்த்தனைகளைப் பாருங்கள்.</string>

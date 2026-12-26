@@ -205,7 +205,15 @@ object RepositoryModule {
         clock: Clock,
         dispatchers: DispatcherProvider,
         demoMode: DemoModeRepository,
-    ): BudgetRepository = RepositoryFactory.budgets(database, engine, clock, dispatchers, demoMode.activeProfileId)
+    ): BudgetRepository =
+        RepositoryFactory.budgets(
+            database,
+            engine,
+            clock,
+            dispatchers,
+            demoMode.activeProfileId,
+            demoMode.activeCurrency,
+        )
 
     /**
      * The credit-card store (issue 6.1; §5.7, FR-ACC-002).

@@ -45,6 +45,7 @@
     <string name="owned_pill_overdue">ದಿನ ಮೀರಿದೆ</string>
     <string name="owned_warranty_until">%1$s ವರೆಗೆ ವಾರಂಟಿ ಇದೆ.</string>
     <string name="owned_warranty_ended">ವಾರಂಟಿ %1$s ರಂದು ಮುಗಿಯಿತು.</string>
+    <string name="owned_service_due">ಸರ್ವಿಸ್ ದಿನ ಸುಮಾರು %1$s.</string>
     <string name="owned_service_next">ಸರ್ವಿಸ್ ದಿನ ಸುಮಾರು %1$s, ಸಾಮಾನ್ಯವಾಗಿ %2$s ರಿಂದ %3$s.</string>
     <string name="owned_record_care">ಸರ್ವಿಸ್ ಅಥವಾ ರಿಪೇರಿ ದಾಖಲಿಸಿ</string>
     <string name="owned_ask_repair">ರಿಪೇರಿ ಮಾಡುವುದು ಸರಿಯೇ?</string>

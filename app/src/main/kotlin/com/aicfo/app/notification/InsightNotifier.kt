@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import com.aicfo.app.R
 import com.aicfo.app.navigation.OpenTarget
 import com.aicfo.core.common.getOrNull
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
@@ -115,13 +116,15 @@ fun interface InsightNotifier {
      * Result: `true` when posted; `false` when there is no permission, the channel is off, the
      *         guardrail refused the text, or the insight is not one this app words as a notification.
      * Input:  [insight]; [kind] — its §17.1 row, which picks the channel; [blurAmounts] — NTF-004 /
-     *         issue 5.3: when `true` the message carries **no digits at all**, dates included.
+     *         issue 5.3: when `true` the message carries **no digits at all**, dates included;
+     *         [currency] — the profile's (ADR-0093).
      * Output: [Boolean].
      */
     fun notify(
         insight: Insight,
         kind: NotificationKind,
         blurAmounts: Boolean,
+        currency: AppCurrency,
     ): Boolean
 }
 
@@ -158,6 +161,7 @@ internal class AndroidInsightNotifier
             insight: Insight,
             kind: NotificationKind,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Boolean {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
                 PackageManager.PERMISSION_GRANTED
@@ -166,7 +170,7 @@ internal class AndroidInsightNotifier
             }
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
 
-            val (title, body) = compose(insight, blurAmounts) ?: return false
+            val (title, body) = compose(insight, blurAmounts, currency) ?: return false
             if (!verified(
                     "$title $body",
                     GuardrailEvidence(
@@ -174,6 +178,7 @@ internal class AndroidInsightNotifier
                         counts = listOfNotNull(insight.quantity),
                         dates = dates(insight),
                         names = listOfNotNull(insight.subjectLabel),
+                        currency = currency,
                     ),
                 )
             ) {
@@ -218,20 +223,22 @@ internal class AndroidInsightNotifier
         private fun compose(
             insight: Insight,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Pair<String, String>? =
             when (insight.type) {
-                InsightType.CRUNCH_DAY -> crunch(insight, blurAmounts)
-                InsightType.GOAL_BEHIND -> goal(insight, blurAmounts)
+                InsightType.CRUNCH_DAY -> crunch(insight, blurAmounts, currency)
+                InsightType.GOAL_BEHIND -> goal(insight, blurAmounts, currency)
                 InsightType.RENEWAL_DUE -> owned(insight, blurAmounts, R.string.insight_renewal_title)
                 InsightType.ITEM_SERVICE_DUE -> owned(insight, blurAmounts, R.string.insight_service_title)
                 InsightType.ITEM_PAST_LIFE -> owned(insight, blurAmounts, R.string.insight_past_life_title)
                 else -> null
             }
 
-        /** Result: the crunch-day words (the dashboard card's, shortened). Input: [insight]; [blurAmounts]. */
+        /** Result: the crunch-day words, shortened. Input: [insight]; [blurAmounts]; [currency]. */
         private fun crunch(
             insight: Insight,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Pair<String, String> {
             if (blurAmounts) {
                 return context.getString(R.string.insight_crunch_title_blurred) to
@@ -248,8 +255,8 @@ internal class AndroidInsightNotifier
                     R.plurals.insight_crunch_body,
                     days,
                     days,
-                    MoneyFormatter.format(insight.amount ?: Money.ZERO),
-                    MoneyFormatter.format(insight.secondary ?: Money.ZERO),
+                    MoneyFormatter.format(insight.amount ?: Money.ZERO, currency),
+                    MoneyFormatter.format(insight.secondary ?: Money.ZERO, currency),
                 )
             return title to body
         }
@@ -274,17 +281,18 @@ internal class AndroidInsightNotifier
             return context.getString(title, insight.subjectLabel.orEmpty()) to body
         }
 
-        /** Result: the goal-behind words. Input: [insight]; [blurAmounts]. */
+        /** Result: the goal-behind words. Input: [insight]; [blurAmounts]; [currency]. */
         private fun goal(
             insight: Insight,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Pair<String, String> {
             val title = context.getString(R.string.insight_goal_title, insight.subjectLabel.orEmpty())
             if (blurAmounts) return title to context.getString(R.string.insight_goal_body_blurred)
             return title to
                 context.getString(
                     R.string.insight_goal_body,
-                    MoneyFormatter.format(insight.amount ?: Money.ZERO),
+                    MoneyFormatter.format(insight.amount ?: Money.ZERO, currency),
                     day(insight.period),
                 )
         }

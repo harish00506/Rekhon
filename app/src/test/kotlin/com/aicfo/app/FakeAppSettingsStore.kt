@@ -54,7 +54,10 @@ internal class FakeAppSettingsStore(
 
     override suspend fun setProfileTimeZone(zoneId: String): Result<Unit, AppError> = Ok(Unit)
 
-    override suspend fun setCurrencyCode(currencyCode: String): Result<Unit, AppError> = Ok(Unit)
+    override suspend fun setCurrencyCode(currencyCode: String): Result<Unit, AppError> {
+        state.update { it.copy(currencyCode = currencyCode) }
+        return Ok(Unit)
+    }
 
     override suspend fun setTheme(theme: ThemeSetting): Result<Unit, AppError> = Ok(Unit)
 

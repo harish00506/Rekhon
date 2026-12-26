@@ -26,8 +26,8 @@ class MoneyMaskTest {
     /** Input: the documented examples. Output: asserts the exact masked strings. */
     @Test
     fun `masks to the documented form`() {
-        assertEquals("₹•••••••", MoneyFormatter.mask(Money(1_23_456_78)))
-        assertEquals("-₹•••••••", MoneyFormatter.mask(Money(-1_23_456_78)))
+        assertEquals("₹•••••••", MoneyFormatter.mask(Money(1_23_456_78), AppCurrency.INR))
+        assertEquals("-₹•••••••", MoneyFormatter.mask(Money(-1_23_456_78), AppCurrency.INR))
     }
 
     /**
@@ -37,7 +37,7 @@ class MoneyMaskTest {
     @Test
     fun `is the same width for every magnitude`() {
         val amounts = listOf(1L, 450_00L, 99_999_00L, 1_00_000_00L, 1_00_00_000_00L, Long.MAX_VALUE)
-        val masked = amounts.map { MoneyFormatter.mask(Money(it)) }.distinct()
+        val masked = amounts.map { MoneyFormatter.mask(Money(it), AppCurrency.INR) }.distinct()
         assertEquals(listOf("₹•••••••"), masked)
     }
 
@@ -47,9 +47,9 @@ class MoneyMaskTest {
      */
     @Test
     fun `keeps the sign at the boundaries`() {
-        assertEquals("₹•••••••", MoneyFormatter.mask(Money.ZERO))
-        assertEquals("₹•••••••", MoneyFormatter.mask(Money(Long.MAX_VALUE)))
-        assertEquals("-₹•••••••", MoneyFormatter.mask(Money(Long.MIN_VALUE)))
+        assertEquals("₹•••••••", MoneyFormatter.mask(Money.ZERO, AppCurrency.INR))
+        assertEquals("₹•••••••", MoneyFormatter.mask(Money(Long.MAX_VALUE), AppCurrency.INR))
+        assertEquals("-₹•••••••", MoneyFormatter.mask(Money(Long.MIN_VALUE), AppCurrency.INR))
     }
 
     /**
@@ -59,7 +59,7 @@ class MoneyMaskTest {
      */
     @Test
     fun `contains no digit`() {
-        val masked = MoneyFormatter.mask(Money(9_87_654_32))
+        val masked = MoneyFormatter.mask(Money(9_87_654_32), AppCurrency.INR)
         assertFalse(masked.any { it in '0'..'9' })
         // And it still reads as an amount rather than as an error, which is why ₹ stays.
         assertTrue(masked.contains("₹"))

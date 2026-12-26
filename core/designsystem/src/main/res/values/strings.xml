@@ -32,6 +32,5 @@
     <!-- CfoDateField's calendar (ADR-0090). -->
     <string name="cfo_date_confirm">OK</string>
     <string name="cfo_date_clear">Clear</string>
-    <string name="cfo_rupee_sign">₹</string>
     <string name="cfo_cancel">Cancel</string>
 </resources>

@@ -10,6 +10,7 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.common.TestDispatchers
 import com.aicfo.core.common.UuidIdGenerator
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.vehicle.DueBasis
 import com.aicfo.domain.engines.vehicle.PredictedOutflowLabel
@@ -58,6 +59,7 @@ class VehicleRepositoryTest {
     /** 15 August 2026, 04:30 UTC — which is already the 15th in Kolkata, and the 14th in London. */
     private val clock = FakeClock(Instant.parse("2026-08-15T04:30:00Z").toEpochMilli(), ZoneId.of("Asia/Kolkata"))
     private val activeProfileId = MutableStateFlow(PROFILE)
+    private val activeCurrency = MutableStateFlow(AppCurrency.INR)
 
     /** Input: none. Output: an in-memory database and the vehicle repository over it. */
     @Before
@@ -73,6 +75,7 @@ class VehicleRepositoryTest {
                 clock = clock,
                 dispatchers = TestDispatchers(dispatcher),
                 activeProfileId = activeProfileId,
+                activeCurrency = activeCurrency,
                 idGenerator = UuidIdGenerator(),
             )
     }
@@ -94,6 +97,21 @@ class VehicleRepositoryTest {
             assertEquals(0L, entry.prediction.kmPerMonth)
             assertEquals(DueBasis.TIME, entry.prediction.nextService.basis)
             assertEquals("2027-08-15", entry.prediction.nextService.dueIsoDate)
+        }
+
+    /** The knowledge base's prices are rupees (ADR-0093). */
+    @Test
+    fun `a dollar household gets the date without a rupee price`() =
+        runTest(dispatcher) {
+            repository.addVehicle("Swift", VehicleClass.HATCHBACK).expectOk()
+            val rupees = repository.observeVehicles().first().single().prediction
+
+            activeCurrency.value = AppCurrency.USD
+            val dollars = repository.observeVehicles().first().single().prediction
+
+            assertTrue(rupees.predictedCost != null)
+            assertNull(dollars.predictedCost)
+            assertEquals(rupees.nextService, dollars.nextService)
         }
 
     @Test
@@ -137,7 +155,7 @@ class VehicleRepositoryTest {
             val prediction = repository.observeVehicles().first().single().prediction
 
             assertEquals(20_000, prediction.personalIndexBps)
-            assertEquals(Money(8_00_000L), prediction.predictedCost.low)
+            assertEquals(Money(8_00_000L), prediction.predictedCost!!.low)
         }
 
     @Test

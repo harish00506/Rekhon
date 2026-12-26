@@ -1,5 +1,6 @@
 package com.aicfo.domain.engines.guardrail
 
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
@@ -90,14 +91,14 @@ internal class AllowedRenderings(
      */
     private fun amountRenderings(money: Money): List<String> =
         buildList {
-            val exact = MoneyFormatter.format(money)
+            val exact = MoneyFormatter.format(money, evidence.currency)
             add(exact)
             if (exact.endsWith(WHOLE_RUPEES)) add(exact.dropLast(WHOLE_RUPEES.length))
             if (rules.allowRoundedDisplay) {
                 for (decimals in 0..rules.maxDisplayDecimals) add(roundedToRupees(money, decimals))
             }
-            if (rules.allowLakhCroreWords) addAll(magnitudeWords(money))
-            if (rules.allowMinorUnits) add("${money.minor} $PAISE")
+            if (rules.allowLakhCroreWords && evidence.currency == AppCurrency.INR) addAll(magnitudeWords(money))
+            if (rules.allowMinorUnits) add("${money.minor} ${evidence.currency.minorUnitName}")
         }.map(::normalise)
 
     /**
@@ -119,7 +120,11 @@ internal class AllowedRenderings(
             BigDecimal(
                 money.minor,
             ).movePointLeft(MONEY_DECIMALS).setScale(decimals, RoundingMode.HALF_EVEN)
-        val formatted = MoneyFormatter.format(Money(shownDigits.movePointRight(MONEY_DECIMALS).toLong()))
+        val formatted =
+            MoneyFormatter.format(
+                Money(shownDigits.movePointRight(MONEY_DECIMALS).toLong()),
+                evidence.currency,
+            )
         val dot = formatted.lastIndexOf('.')
         return if (decimals == 0) formatted.take(dot) else formatted.take(dot + 1 + decimals)
     }
@@ -137,7 +142,13 @@ internal class AllowedRenderings(
                 emptyList()
             } else {
                 (maxOf(stripped.scale(), 0)..rules.maxDisplayDecimals)
-                    .map { scale -> "$RUPEE${value.setScale(scale, RoundingMode.UNNECESSARY).toPlainString()} $word" }
+                    .map {
+                            scale ->
+                        "${evidence.currency.symbol}${value.setScale(
+                            scale,
+                            RoundingMode.UNNECESSARY,
+                        ).toPlainString()} $word"
+                    }
             }
         }
 
@@ -206,8 +217,6 @@ internal class AllowedRenderings(
          */
         fun normalise(written: String): String = written.filterNot { it.isWhitespace() }.lowercase(Locale.ROOT)
 
-        const val RUPEE = "₹"
-        const val PAISE = "paise"
         const val WHOLE_RUPEES = ".00"
         const val MONEY_DECIMALS = 2
         const val BPS_DECIMALS = 2

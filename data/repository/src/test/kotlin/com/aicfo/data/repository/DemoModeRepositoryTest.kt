@@ -7,6 +7,7 @@ import com.aicfo.core.common.FakeClock
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.TestDispatchers
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.quicksetup.QuickSetupEngineFactory
 import com.aicfo.domain.engines.quicksetup.QuickSetupInput
@@ -79,6 +80,20 @@ class DemoModeRepositoryTest {
     fun tearDown() {
         database.close()
     }
+
+    /** Input: a dollar profile, before and during the demo. Output: dollars, then rupees (ADR-0093). */
+    @Test
+    fun `the demo is in rupees whatever the profile's currency`() =
+        runTest {
+            settings.setCurrencyCode("USD")
+            assertEquals(AppCurrency.USD, repository.activeCurrency.first())
+
+            repository.enter()
+            assertEquals(AppCurrency.INR, repository.activeCurrency.first())
+
+            repository.exit()
+            assertEquals(AppCurrency.USD, repository.activeCurrency.first())
+        }
 
     // --- entering ---------------------------------------------------------------------------------
 

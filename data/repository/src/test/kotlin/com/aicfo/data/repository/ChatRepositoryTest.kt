@@ -10,6 +10,7 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.common.TestDispatchers
 import com.aicfo.core.common.UuidIdGenerator
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.chat.ChatEngineFactory
 import com.aicfo.domain.engines.chat.FigureKind
@@ -58,6 +59,7 @@ class ChatRepositoryTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val clock = FakeClock(Instant.parse("2026-09-26T04:30:00Z").toEpochMilli(), ZoneId.of("Asia/Kolkata"))
     private val activeProfileId = MutableStateFlow(PROFILE)
+    private val activeCurrency = MutableStateFlow(AppCurrency.INR)
     private val tools = RecordingExecutor()
     private val llm = RecordingLlm()
 
@@ -77,6 +79,7 @@ class ChatRepositoryTest {
                 clock = clock,
                 dispatchers = TestDispatchers(dispatcher),
                 activeProfileId = activeProfileId,
+                activeCurrency = activeCurrency,
                 idGenerator = UuidIdGenerator(),
             )
     }
@@ -140,6 +143,19 @@ class ChatRepositoryTest {
             assertEquals(listOf(ToolName.GET_BALANCE), tools.calls.map { it.tool })
             assertTrue(turn.reply.answered)
             assertEquals("You have ₹9,823.00 available.", turn.reply.text)
+        }
+
+    /** Input: one answer in each currency. Output: only the profile's own passes (ADR-0093). */
+    @Test
+    fun `a dollar profile is answered in dollars, and never in rupees`() =
+        runTest(dispatcher) {
+            activeCurrency.value = AppCurrency.USD
+            llm.reply = "You have $9,823.00 available."
+            assertEquals(llm.reply, repository.ask("what is my balance?").expectOk().reply.text)
+            assertEquals(AppCurrency.USD, llm.drafts.last().currency)
+
+            llm.reply = "You have ₹9,823.00 available."
+            assertFalse(repository.ask("what is my balance?").expectOk().reply.text.contains('₹'))
         }
 
     @Test

@@ -338,6 +338,22 @@ formatted string dropped into a `stringResource` placeholder, because a sentence
 composable. `DashboardPrivacyBlurTest` sweeps every rendered string for `₹`-plus-digit, so a future
 screen that reaches for `MoneyFormatter.format` in a composable fails the build on the dashboard.
 
+**The currency travels the same way (ADR-0093).** One value per profile, chosen at setup:
+
+```
+OnboardingEvent.CurrencyChanged → completeOnboarding → SettingsStore (currency_code)
+SettingsSnapshot.displayCurrency            INR while the demo is on, else the profile's
+├─ MainViewModel.currency → MainActivity: LocalCurrency provides …     around the graph AND the Undo message
+│     └─ maskedAmount / CfoAmountText / CfoAmountField → MoneyFormatter.format(amount, currency)
+├─ DemoModeRepository.activeCurrency → budgets, forecast, order of operations, vehicles, owned, chat
+│     └─ rules.forCurrency(…)               rupee reference amounts apply to rupees only
+├─ alert and insight workers → notifier.notify(…, currency) → GuardrailEvidence(currency = …)
+└─ WidgetRefreshWorker → CfoWidget.writeFigures(…, currency)           stored beside the figures
+ArchiveRepository.import → SettingsStore.setCurrencyCode(restored profile's)
+```
+
+During onboarding nothing is stored yet, so `OnboardingScreen` provides the currency being chosen.
+
 **The worker reads the same flag, separately**, because it has no composition:
 
 ```

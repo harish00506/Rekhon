@@ -81,10 +81,11 @@ internal class DefaultOrderOfOperationsEngine : OrderOfOperationsEngine {
         pour: Pour,
     ): StageOutcome {
         val rules = input.rules
+        val essentials = input.monthlyEssentials?.let { it * rules.starterEssentialsMonths }
+        // Neither a cap nor essentials: there is nothing to size it by, and the reason says so.
         val target =
-            input.monthlyEssentials
-                ?.let { minOf(rules.starterCap, it * rules.starterEssentialsMonths) }
-                ?: rules.starterCap
+            listOfNotNull(essentials, rules.starterCap).minOrNull()
+                ?: return skipped(FooStage.STARTER_BUFFER, StageReason.BUFFER_SIZE_UNKNOWN)
         val need = maxOf(Money.ZERO, target - input.liquidFunds)
         val reason =
             when {

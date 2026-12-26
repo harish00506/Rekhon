@@ -35,7 +35,9 @@ import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.Transaction
 
 /**
@@ -257,9 +259,9 @@ private fun EditableExtractedFields(
             flagged = uiState.merchantFlagged,
             onValueChange = { onEvent(ReceiptReviewEvent.MerchantChanged(it)) },
         )
-        if (uiState.taxText.isNotEmpty()) {
+        uiState.tax?.let { tax ->
             Text(
-                text = stringResource(R.string.receipt_tax) + " " + uiState.taxText,
+                text = stringResource(R.string.receipt_tax) + " " + MoneyFormatter.format(tax, LocalCurrency.current),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

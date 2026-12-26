@@ -1,6 +1,7 @@
 package com.aicfo.core.designsystem.component
 
 import androidx.compose.ui.text.AnnotatedString
+import com.aicfo.core.model.AppCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -10,8 +11,11 @@ import org.junit.Test
  * Changelog: 2026-12-24 — Created.
  */
 class CfoAmountFieldTest {
-    /** Result: how [typed] is drawn. Input: [typed]. Output: [String]. */
-    private fun shown(typed: String): String = IndianGrouping.filter(AnnotatedString(typed)).text.text
+    /** Result: how [typed] is drawn. Input: [typed]; [currency]. Output: [String]. */
+    private fun shown(
+        typed: String,
+        currency: AppCurrency = AppCurrency.INR,
+    ): String = AmountGrouping(currency).filter(AnnotatedString(typed)).text.text
 
     @Test
     fun `amounts are grouped the Indian way as they are typed`() {
@@ -28,6 +32,12 @@ class CfoAmountFieldTest {
     }
 
     @Test
+    fun `dollars are grouped in threes, and a pasted dollar sign is dropped`() {
+        assertEquals("-4,500,000.5", shown("-4500000.5", AppCurrency.USD))
+        assertEquals("4500000.50", plainAmountText("$4,500,000.50"))
+    }
+
+    @Test
     fun `text that is not a number is shown as typed`() {
         assertEquals("12ab34", shown("12ab34"))
     }
@@ -35,7 +45,7 @@ class CfoAmountFieldTest {
     @Test
     fun `the cursor maps both ways at every position`() {
         listOf("", "-", "4500000", "-18240.25").forEach { typed ->
-            val drawn = IndianGrouping.filter(AnnotatedString(typed))
+            val drawn = AmountGrouping(AppCurrency.INR).filter(AnnotatedString(typed))
             (0..typed.length).forEach { offset ->
                 val there = drawn.offsetMapping.originalToTransformed(offset)
                 assertEquals("$typed at $offset", offset, drawn.offsetMapping.transformedToOriginal(there))

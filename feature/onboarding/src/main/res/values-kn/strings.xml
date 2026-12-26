@@ -30,7 +30,9 @@
     <string name="onboarding_profile_body">ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಇಡಲಾಗುತ್ತದೆ.</string>
     <string name="onboarding_profile_name_label">ನಿಮ್ಮನ್ನು ಏನೆಂದು ಕರೆಯೋಣ?</string>
     <string name="onboarding_profile_currency_label">ಕರೆನ್ಸಿ</string>
-    <string name="onboarding_profile_currency_only">ಮೊತ್ತಗಳು %1$s ನಲ್ಲಿವೆ.</string>
+    <string name="onboarding_currency_inr">ಭಾರತೀಯ ರೂಪಾಯಿ (₹)</string>
+    <string name="onboarding_currency_usd">ಅಮೆರಿಕನ್ ಡಾಲರ್ ($)</string>
+    <string name="onboarding_profile_currency_note">ಮೊತ್ತಗಳನ್ನು ಪರಿವರ್ತಿಸುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಸೆಟಪ್ ನಂತರ ಕರೆನ್ಸಿ ಬದಲಿಸಲಾಗದು.</string>
     <string name="onboarding_profile_time_zone_label">ಸಮಯ ವಲಯ</string>
     <string name="onboarding_profile_time_zone_help">ನಿಮ್ಮ ದಿನ ಮತ್ತು ತಿಂಗಳು ಯಾವಾಗ ಬದಲಾಗುತ್ತದೆ ಎಂಬುದನ್ನು ಇದು ನಿರ್ಧರಿಸುತ್ತದೆ, ಆಗ ಬಜೆಟ್ ಮತ್ತು ಗಡುವುಗಳು ನಿಮ್ಮ ಫೋನಿಗಲ್ಲ, ನಿಮ್ಮ ಜೀವನಕ್ಕೆ ಹೊಂದುತ್ತವೆ.</string>
     <string name="onboarding_profile_selected">ಆಯ್ಕೆಯಾಗಿದೆ</string>

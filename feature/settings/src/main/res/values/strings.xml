@@ -174,7 +174,7 @@
     <string name="settings_categories">Categories</string>
     <string name="settings_accent_custom">Custom colour…</string>
     <string name="settings_hide_amounts_title">Hide amounts</string>
-    <string name="settings_hide_amounts_body">Show ₹•••• instead of every figure</string>
+    <string name="settings_hide_amounts_body">Show %1$s•••• instead of every figure</string>
 
     <!-- ADR-0088: the Sarvam key on the cloud-assistant consent card, and CHT-005's call count. -->
     <string name="cloud_key_label">Sarvam API key</string>

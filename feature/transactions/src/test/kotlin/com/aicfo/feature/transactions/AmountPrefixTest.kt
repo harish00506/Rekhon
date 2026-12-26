@@ -1,21 +1,23 @@
 package com.aicfo.feature.transactions
 
 import androidx.compose.ui.text.AnnotatedString
+import com.aicfo.core.model.AppCurrency
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The amount hero's drawn rupee sign (2026-12-11).
+ * The amount hero's drawn currency sign (2026-12-11).
  *
  * Why:  the sign is display-only. If the offset mapping is off by one, the caret lands inside the
  *       sign or past the last digit, and a tap can put the cursor somewhere the user cannot type.
  * What: the transformed text, and both offset directions, including the clamps at each end.
  * Result: a broken mapping fails here, not on someone's phone.
  * Changelog: 2026-12-11 — Created.
+ *            2026-12-26 — Dollars; every sign is one character now (ADR-0093).
  */
-class RupeePrefixTest {
-    private val prefix = RupeePrefix("₹")
+class AmountPrefixTest {
+    private val prefix = AmountPrefix(AppCurrency.INR)
 
     @Test
     fun `an empty field shows nothing, so the placeholder carries the sign`() {
@@ -51,12 +53,11 @@ class RupeePrefixTest {
     }
 
     @Test
-    fun `a longer sign shifts by its full length`() {
-        val mapping = RupeePrefix("Rs ").filter(AnnotatedString("9")).offsetMapping
+    fun `dollars get their own sign and commas`() {
+        val drawn = AmountPrefix(AppCurrency.USD).filter(AnnotatedString("1250000.5"))
 
-        assertEquals("Rs 9", RupeePrefix("Rs ").filter(AnnotatedString("9")).text.text)
-        assertEquals(3, mapping.originalToTransformed(0))
-        assertEquals(1, mapping.transformedToOriginal(4))
+        assertEquals("$1,250,000.5", drawn.text.text)
+        assertEquals("1250000.5".length, drawn.offsetMapping.transformedToOriginal(drawn.text.length))
     }
 
     /** Commas are drawn after the sign, and every cursor position still maps back to itself. */

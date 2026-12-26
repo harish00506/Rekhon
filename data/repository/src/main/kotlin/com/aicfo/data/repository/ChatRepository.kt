@@ -12,6 +12,7 @@ import com.aicfo.core.common.flatMap
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.ChatMessageEntity
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.domain.engines.chat.ChatComposition
 import com.aicfo.domain.engines.chat.ChatEngine
 import com.aicfo.domain.engines.chat.ChatPlan
@@ -26,6 +27,7 @@ import com.aicfo.domain.engines.chat.VerbalisationDraft
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
@@ -120,6 +122,8 @@ internal class PipelineChatRepository(
     private val activeProfileId: Flow<String>,
     private val idGenerator: IdGenerator,
     private val cloudCalls: CloudCallLog = CloudCallLog.NONE,
+    /** The active profile's currency: rupee reference amounts apply to rupee profiles only (ADR-0093). */
+    private val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
 ) : ChatRepository {
     override fun observeConversation(): Flow<List<ChatTurn>> =
         activeProfileId.flatMapLatest { profileId ->
@@ -171,11 +175,12 @@ internal class PipelineChatRepository(
         plan: ChatPlan,
     ): ChatTurn {
         val results = if (plan.refusal == null) plan.calls.map { execute(it) } else emptyList()
+        val currency = activeCurrency.first()
         val draft =
             if (plan.refusal != null || results.any { it.failed }) {
                 null
             } else {
-                val spoken = llm.verbalise(VerbalisationDraft(plan.intent, results))
+                val spoken = llm.verbalise(VerbalisationDraft(plan.intent, results, currency = currency))
                 // CHT-005: any prompt that went to the cloud model during that call is logged now,
                 // whether or not its reply was used. A failed write is retried next turn.
                 cloudCalls.flush()
@@ -192,6 +197,7 @@ internal class PipelineChatRepository(
                     results = results,
                     draft = draft,
                     modelId = llm.id,
+                    currency = currency,
                 ),
             )
         val value =

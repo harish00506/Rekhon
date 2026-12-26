@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.aicfo.app.R
 import com.aicfo.app.navigation.OpenTarget
 import com.aicfo.core.common.getOrNull
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.CategoryBudgetAlert
@@ -42,7 +43,7 @@ fun interface BudgetAlertNotifier {
      *         rather than a failure (the in-app banner still shows the band).
      * Input:  [alert] — the band and every figure that may appear in the message;
      *         [blurAmounts] — issue 5.3's privacy blur. When `true` the message keeps the category
-     *         and the band and carries **no figures at all**.
+     *         and the band and carries **no figures at all**; [currency] — the profile's (ADR-0093).
      * Output: [Boolean].
      *
      * **Why the flag is a parameter rather than a `SettingsStore` read in here.** A notification is
@@ -54,6 +55,7 @@ fun interface BudgetAlertNotifier {
     fun notify(
         alert: CategoryBudgetAlert,
         blurAmounts: Boolean,
+        currency: AppCurrency,
     ): Boolean
 }
 
@@ -101,6 +103,7 @@ internal class AndroidBudgetAlertNotifier
         override fun notify(
             alert: CategoryBudgetAlert,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Boolean {
             // Two separate refusals, and both are the user's: the runtime permission on API 33+, and
             // the per-app or per-channel switch in settings. Checking only the first would post into
@@ -117,7 +120,7 @@ internal class AndroidBudgetAlertNotifier
             }
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
 
-            val (title, body) = compose(alert, blurAmounts)
+            val (title, body) = compose(alert, blurAmounts, currency)
 
             // Checked on the composed text, both halves, against exactly the values the engine
             // returned. A figure that is not in this list may not appear on the user's phone.
@@ -133,6 +136,7 @@ internal class AndroidBudgetAlertNotifier
                         amounts = listOfNotNull(alert.alert.budgeted, alert.alert.spent, alert.alert.overspentBy),
                         percents = listOf(alert.alert.usedPercent),
                         names = listOf(alert.category.name),
+                        currency = currency,
                     ),
                 )
             ) {
@@ -187,6 +191,7 @@ internal class AndroidBudgetAlertNotifier
         private fun compose(
             alert: CategoryBudgetAlert,
             blurAmounts: Boolean,
+            currency: AppCurrency,
         ): Pair<String, String> {
             val exceeded = alert.alert.band == BudgetAlertBand.EXCEEDED
             if (blurAmounts) {
@@ -199,10 +204,10 @@ internal class AndroidBudgetAlertNotifier
                 return title to context.getString(R.string.budget_alert_body_blurred)
             }
 
-            val budgeted = MoneyFormatter.format(alert.alert.budgeted)
-            val spent = MoneyFormatter.format(alert.alert.spent)
+            val budgeted = MoneyFormatter.format(alert.alert.budgeted, currency)
+            val spent = MoneyFormatter.format(alert.alert.spent, currency)
             return if (exceeded) {
-                val overspent = MoneyFormatter.format(alert.alert.overspentBy ?: Money.ZERO)
+                val overspent = MoneyFormatter.format(alert.alert.overspentBy ?: Money.ZERO, currency)
                 context.getString(R.string.budget_alert_exceeded_title, alert.category.name) to
                     context.getString(R.string.budget_alert_exceeded_body, spent, budgeted, overspent)
             } else {

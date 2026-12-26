@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoTone
-import com.aicfo.core.model.MoneyFormatter
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.domain.engines.goals.GoalProjection
 
 /**
@@ -21,8 +21,8 @@ internal fun GoalProgressBar(goal: GoalProjection) {
         contentDescription =
             stringResource(
                 R.string.goals_saved_of_target,
-                MoneyFormatter.format(goal.saved),
-                MoneyFormatter.format(goal.target),
+                maskedAmount(goal.saved),
+                maskedAmount(goal.target),
             ),
         tone = goal.tone(),
     )

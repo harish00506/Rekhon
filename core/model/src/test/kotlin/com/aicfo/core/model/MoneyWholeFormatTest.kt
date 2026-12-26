@@ -18,44 +18,44 @@ import org.junit.Test
 class MoneyWholeFormatTest {
     @Test
     fun `a whole amount loses only its zero paise`() {
-        assertEquals("₹34,600", MoneyFormatter.formatWhole(Money(34_600_00L)))
+        assertEquals("₹34,600", MoneyFormatter.formatWhole(Money(34_600_00L), AppCurrency.INR))
     }
 
     @Test
     fun `under half rounds down and over half rounds up`() {
-        assertEquals("₹10", MoneyFormatter.formatWhole(Money(10_49L)))
-        assertEquals("₹11", MoneyFormatter.formatWhole(Money(10_51L)))
+        assertEquals("₹10", MoneyFormatter.formatWhole(Money(10_49L), AppCurrency.INR))
+        assertEquals("₹11", MoneyFormatter.formatWhole(Money(10_51L), AppCurrency.INR))
     }
 
     @Test
     fun `an exact half goes to the even rupee`() {
-        assertEquals("₹10", MoneyFormatter.formatWhole(Money(10_50L)))
-        assertEquals("₹12", MoneyFormatter.formatWhole(Money(11_50L)))
-        assertEquals("₹0", MoneyFormatter.formatWhole(Money(50L)))
+        assertEquals("₹10", MoneyFormatter.formatWhole(Money(10_50L), AppCurrency.INR))
+        assertEquals("₹12", MoneyFormatter.formatWhole(Money(11_50L), AppCurrency.INR))
+        assertEquals("₹0", MoneyFormatter.formatWhole(Money(50L), AppCurrency.INR))
     }
 
     @Test
     fun `a negative keeps its minus before the rupee sign`() {
-        assertEquals("-₹1,23,457", MoneyFormatter.formatWhole(Money(-1_23_456_78L)))
-        assertEquals("-₹12", MoneyFormatter.formatWhole(Money(-11_50L)))
+        assertEquals("-₹1,23,457", MoneyFormatter.formatWhole(Money(-1_23_456_78L), AppCurrency.INR))
+        assertEquals("-₹12", MoneyFormatter.formatWhole(Money(-11_50L), AppCurrency.INR))
     }
 
     @Test
     fun `a negative that rounds to nothing shows no sign`() {
-        assertEquals("₹0", MoneyFormatter.formatWhole(Money(-40L)))
-        assertEquals("₹0", MoneyFormatter.formatWhole(Money.ZERO))
+        assertEquals("₹0", MoneyFormatter.formatWhole(Money(-40L), AppCurrency.INR))
+        assertEquals("₹0", MoneyFormatter.formatWhole(Money.ZERO, AppCurrency.INR))
     }
 
     @Test
     fun `lakhs and crores group two, two, three`() {
-        assertEquals("₹1,00,000", MoneyFormatter.formatWhole(Money(1_00_000_00L)))
-        assertEquals("₹12,34,56,789", MoneyFormatter.formatWhole(Money(12_34_56_789_00L)))
-        assertEquals("₹999", MoneyFormatter.formatWhole(Money(999_00L)))
+        assertEquals("₹1,00,000", MoneyFormatter.formatWhole(Money(1_00_000_00L), AppCurrency.INR))
+        assertEquals("₹12,34,56,789", MoneyFormatter.formatWhole(Money(12_34_56_789_00L), AppCurrency.INR))
+        assertEquals("₹999", MoneyFormatter.formatWhole(Money(999_00L), AppCurrency.INR))
     }
 
     @Test
     fun `the Long extremes do not overflow`() {
-        assertEquals("₹92,23,37,20,36,85,47,758", MoneyFormatter.formatWhole(Money(Long.MAX_VALUE)))
-        assertEquals("-₹92,23,37,20,36,85,47,758", MoneyFormatter.formatWhole(Money(Long.MIN_VALUE)))
+        assertEquals("₹92,23,37,20,36,85,47,758", MoneyFormatter.formatWhole(Money(Long.MAX_VALUE), AppCurrency.INR))
+        assertEquals("-₹92,23,37,20,36,85,47,758", MoneyFormatter.formatWhole(Money(Long.MIN_VALUE), AppCurrency.INR))
     }
 }

@@ -55,6 +55,7 @@ import com.aicfo.app.navigation.TopLevelTab
 import com.aicfo.app.undo.UndoSnackbar
 import com.aicfo.app.work.MarketPriceWorker
 import com.aicfo.core.designsystem.component.CfoDemoBanner
+import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.designsystem.component.LocalHeaderAction
 import com.aicfo.core.designsystem.component.LocalPrivacyBlur
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -154,8 +155,7 @@ class MainActivity : FragmentActivity() {
                                 // disk read of one small file, so it is a frame or two, not a splash.
                                 val viewModel: MainViewModel = hiltViewModel()
                                 RereadStartWhenLocked(viewModel)
-                                val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
-                                startDestination?.let { AppContent(it, viewModel, openTarget) }
+                                StartedApp(viewModel, openTarget)
                             }
                         }
                     }
@@ -172,6 +172,24 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openTarget.request(intent.action)
+    }
+}
+
+/**
+ * The app from its first screen on, with amounts in the profile's currency (ADR-0093).
+ * Why:    the currency goes around the undo message as well as the graph, because both show amounts.
+ * Result: nothing until the stored onboarding flag has been read. Input: [viewModel]; [openTarget].
+ * Output: none. Changelog: 2026-12-26 — Created.
+ */
+@Composable
+private fun StartedApp(
+    viewModel: MainViewModel,
+    openTarget: OpenTargetViewModel,
+) {
+    val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
+    val currency by viewModel.currency.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalCurrency provides currency) {
+        startDestination?.let { AppContent(it, viewModel, openTarget) }
     }
 }
 

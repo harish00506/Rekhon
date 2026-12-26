@@ -129,7 +129,7 @@
     <string name="settings_categories">श्रेणियाँ</string>
     <string name="settings_accent_custom">अपना रंग…</string>
     <string name="settings_hide_amounts_title">राशि छिपाएँ</string>
-    <string name="settings_hide_amounts_body">हर आँकड़े की जगह ₹•••• दिखाएँ</string>
+    <string name="settings_hide_amounts_body">हर आँकड़े की जगह %1$s•••• दिखाएँ</string>
 
     <!-- ADR-0088: the Sarvam key on the cloud-assistant consent card, and CHT-005's call count. -->
     <string name="cloud_key_label">Sarvam API कुंजी</string>

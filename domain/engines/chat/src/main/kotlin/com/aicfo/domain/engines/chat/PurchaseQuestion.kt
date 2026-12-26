@@ -93,7 +93,7 @@ internal object PurchaseQuestion {
 
     /** The words that may follow a price, and how many digits separate each from paise. */
     private val UNIT_ZEROS =
-        listOf("rs", "inr", "rupee", "rupees").associateWith { RUPEE_ZEROS } +
+        listOf("rs", "inr", "rupee", "rupees", "usd", "dollar", "dollars").associateWith { RUPEE_ZEROS } +
             listOf("k", "thousand").associateWith { THOUSAND_ZEROS } +
             listOf("lakh", "lakhs", "lac", "lacs").associateWith { LAKH_ZEROS } +
             listOf("cr", "crore", "crores").associateWith { CRORE_ZEROS }
@@ -107,9 +107,9 @@ internal object PurchaseQuestion {
     private val MIN_BARE_RUPEES = Money(MIN_BARE_PAISE)
     private const val MAX_PAISE_DIGITS = 15
 
-    /** A number, any rupee sign before it, and the word after it (looked at, not consumed). */
+    /** A number, any currency sign before it, and the word after it (looked at, not consumed). */
     private val AMOUNT =
-        Regex("(₹|\\brs\\.?|\\binr)?\\s*(\\d[\\d,.]*)(?=\\s*([a-z]*))", RegexOption.IGNORE_CASE)
+        Regex("([₹$]|\\brs\\.?|\\binr|\\busd)?\\s*(\\d[\\d,.]*)(?=\\s*([a-z]*))", RegexOption.IGNORE_CASE)
 
     /** Everything after "afford", "afford to buy" or "buy". */
     private val WANTED = Regex("\\b(?:afford(?:\\s+to\\s+buy)?|buy)\\s+(.*)", RegexOption.IGNORE_CASE)

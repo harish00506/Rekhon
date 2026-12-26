@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
@@ -51,8 +52,8 @@ class ForecastSectionTest {
             text(
                 R.string.dashboard_forecast_lowest,
                 DateFormatter.day(lowest.date.toString()),
-                MoneyFormatter.format(lowest.p10),
-                MoneyFormatter.format(lowest.p90),
+                MoneyFormatter.format(lowest.p10, AppCurrency.INR),
+                MoneyFormatter.format(lowest.p90, AppCurrency.INR),
             ),
         ).assertIsDisplayed()
     }
@@ -90,9 +91,9 @@ class ForecastSectionTest {
         compose.onNodeWithText(
             text(
                 R.string.dashboard_forecast_components,
-                MoneyFormatter.format(forecast.scheduledIncome),
-                MoneyFormatter.format(forecast.scheduledOutflow),
-                MoneyFormatter.format(forecast.predictedSpend),
+                MoneyFormatter.format(forecast.scheduledIncome, AppCurrency.INR),
+                MoneyFormatter.format(forecast.scheduledOutflow, AppCurrency.INR),
+                MoneyFormatter.format(forecast.predictedSpend, AppCurrency.INR),
             ),
         ).assertIsDisplayed()
         val salary = forecast.scheduled.first()
@@ -101,7 +102,7 @@ class ForecastSectionTest {
                 R.string.dashboard_forecast_item,
                 DateFormatter.day(salary.date.toString()),
                 "Employer",
-                MoneyFormatter.format(salary.amount),
+                MoneyFormatter.format(salary.amount, AppCurrency.INR),
                 text(R.string.dashboard_forecast_source_rule),
             ),
         ).assertIsDisplayed()
@@ -130,9 +131,9 @@ class ForecastSectionTest {
         compose.onNodeWithText(
             text(
                 R.string.dashboard_forecast_components_extra,
-                MoneyFormatter.format(forecast.scheduledIncome),
-                MoneyFormatter.format(forecast.scheduledOutflow),
-                MoneyFormatter.format(forecast.predictedSpend),
+                MoneyFormatter.format(forecast.scheduledIncome, AppCurrency.INR),
+                MoneyFormatter.format(forecast.scheduledOutflow, AppCurrency.INR),
+                MoneyFormatter.format(forecast.predictedSpend, AppCurrency.INR),
                 "₹640.00",
             ),
         ).assertIsDisplayed()
