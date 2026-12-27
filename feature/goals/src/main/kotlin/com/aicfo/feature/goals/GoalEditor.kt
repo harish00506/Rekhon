@@ -3,16 +3,23 @@ package com.aicfo.feature.goals
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 
@@ -25,6 +32,8 @@ import com.aicfo.core.designsystem.theme.CfoTheme
  * What:   five fields — a name, a target, a date, what is saved, and the monthly plan.
  * Result: the composition. Input: [state]; [onEvent]. Output: none.
  * Changelog: 2026-08-30 — Created for issue 7.1.
+ *            2026-12-27 — Opens at its first field however far down the list was; a refused save scrolls
+ *            to its message and announces it.
  *
  * Two of the five may be left blank, and the help text says so. "Saved so far" defaults to zero
  * because a goal just created has nothing in it; the monthly plan defaults to zero because deciding
@@ -42,10 +51,14 @@ internal fun GoalEditor(
             verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
         ) {
             state.fieldError?.let {
-                Text(
-                    text = stringResource(R.string.goals_editor_error),
-                    color = CfoTheme.extendedColors.negative,
-                )
+                // Save is a screen below this line, so a refused save looked like nothing happened.
+                ScrollHereWhen(trigger = it) {
+                    Text(
+                        text = stringResource(R.string.goals_editor_error),
+                        color = CfoTheme.extendedColors.negative,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
             }
             EditorFields(state = state, onEvent = onEvent)
             CfoButton(
@@ -70,13 +83,17 @@ private fun EditorFields(
     state: GoalEditorState,
     onEvent: (GoalsEvent) -> Unit,
 ) {
-    OutlinedTextField(
-        value = state.name,
-        onValueChange = { onEvent(GoalsEvent.NameChanged(it)) },
-        label = { Text(stringResource(R.string.goals_editor_name)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    ScrollHereWhen(trigger = state.goalId) {
+        OutlinedTextField(
+            value = state.name,
+            onValueChange = { onEvent(GoalsEvent.NameChanged(it)) },
+            label = { Text(stringResource(R.string.goals_editor_name)) },
+            singleLine = true,
+            keyboardOptions =
+                KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     MoneyField(
         value = state.target,
         label = stringResource(R.string.goals_editor_target),

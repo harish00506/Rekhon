@@ -20,21 +20,23 @@ import com.aicfo.core.model.Money
  *         Split from `AccountEditorScreen.kt` on 2026-12-24.
  * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-12-24 — Created from `EditorFields` for the UX review.
+ *            2026-12-27 — The sentence sits directly under the field.
  */
 @Composable
 internal fun BalanceField(
     uiState: AccountEditorUiState,
     onEvent: (AccountEditorEvent) -> Unit,
 ) {
-    EditorFieldFrame(uiState, BalanceField) { error ->
-        CfoAmountField(
-            value = uiState.openingBalanceText,
-            label = stringResource(balanceLabel(uiState.type)),
-            onValueChange = { onEvent(AccountEditorEvent.OpeningBalanceChanged(it)) },
-            error = error,
-        )
-    }
+    // One block, so the sentence sits nearer its own field than the next one.
     Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
+        EditorFieldFrame(uiState, BalanceField) { error ->
+            CfoAmountField(
+                value = uiState.openingBalanceText,
+                label = stringResource(balanceLabel(uiState.type)),
+                onValueChange = { onEvent(AccountEditorEvent.OpeningBalanceChanged(it)) },
+                error = error,
+            )
+        }
         Text(
             text = stringResource(balanceHelp(uiState.type, uiState.isEditing)),
             style = MaterialTheme.typography.bodySmall,

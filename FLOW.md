@@ -2341,6 +2341,7 @@ READ — in the launcher's process, and it may not fail
 CfoWidgetReceiver (plain, no Hilt)  →  CfoWidget.provideGlance()
 └─ currentState<Preferences>().toWidgetSnapshot()      no DI, no DAO, no suspend that can throw
     └─ GlanceTheme { CfoWidgetContent(snapshot) }      light/dark from the system, not CfoTheme
+        ├─ WidgetLayout, from LocalSize (Exact)        one row: safe-to-spend alone; taller: both figures
         ├─ amountText(amount, blurred, pending)        THE only place a digit can reach a launcher
         │   ├─ amount == null → "Not yet worked out"   absence is not zero
         │   ├─ blurred        → MoneyFormatter.mask()  "₹•••••••", fixed width (ADR-0022)

@@ -112,9 +112,6 @@ private fun optional(
     isValid: (String) -> Boolean,
 ): FieldProblem? = problem.takeUnless { text.isBlank() || isValid(text) }
 
-/** Result: whether [text] is an amount above zero. Input: [text]. Output: [Boolean]. */
-private fun isPositiveAmount(text: String): Boolean = MoneyFormatter.parse(text)?.let { it > Money.ZERO } ?: false
-
 /** Result: whether [text] is a day from 1 to 31. Input: [text]. Output: [Boolean]. */
 private fun isDayOfMonth(text: String): Boolean =
     text.trim().toIntOrNull()?.let { it in FIRST_DAY_OF_MONTH..LAST_DAY_OF_MONTH } ?: false

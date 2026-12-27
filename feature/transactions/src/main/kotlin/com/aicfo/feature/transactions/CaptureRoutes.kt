@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Icon
@@ -25,6 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoIconTile
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -82,7 +86,7 @@ internal fun CaptureAlternatives(routes: CaptureRoutes) {
     ) {
         AssistChip(
             onClick = routes.onScanReceipt,
-            label = { Text(stringResource(R.string.add_txn_scan)) },
+            label = { CfoChipLabel(stringResource(R.string.add_txn_scan)) },
             leadingIcon = {
                 Icon(
                     CfoIcons.Camera,
@@ -93,7 +97,7 @@ internal fun CaptureAlternatives(routes: CaptureRoutes) {
         )
         AssistChip(
             onClick = routes.onReviewSms,
-            label = { Text(stringResource(R.string.add_txn_review_sms)) },
+            label = { CfoChipLabel(stringResource(R.string.add_txn_review_sms)) },
             leadingIcon = { Icon(CfoIcons.Sms, contentDescription = null, Modifier.size(AssistChipDefaults.IconSize)) },
         )
     }
@@ -111,6 +115,7 @@ internal fun CaptureAlternatives(routes: CaptureRoutes) {
  *            2026-11-29 — Folded behind "Add merchant or note"; the buttons moved out (ADR-0085).
  *            2026-12-08 — The split switch and editor moved in; the link names split when offered.
  *            2026-12-11 — The link became a row of the details card.
+ *            2026-12-27 — The keyboard's action key goes merchant → note → closed.
  */
 @Composable
 internal fun OptionalDetails(
@@ -133,6 +138,8 @@ internal fun OptionalDetails(
             onValueChange = { onEvent(AddTransactionEvent.MerchantChanged(it)) },
             label = { Text(stringResource(R.string.add_txn_merchant)) },
             singleLine = true,
+            keyboardOptions =
+                KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -141,6 +148,8 @@ internal fun OptionalDetails(
         onValueChange = { onEvent(AddTransactionEvent.NoteChanged(it)) },
         label = { Text(stringResource(R.string.add_txn_note)) },
         singleLine = true,
+        keyboardOptions =
+            KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
         modifier = Modifier.fillMaxWidth(),
     )
     SplitToggle(uiState = uiState, onEvent = onEvent)

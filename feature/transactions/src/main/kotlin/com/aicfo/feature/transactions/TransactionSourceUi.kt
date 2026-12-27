@@ -6,10 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Transaction
@@ -81,7 +83,7 @@ internal fun SourceFilterRow(
         FilterChip(
             selected = uiState.filter.source == null,
             onClick = { onEvent(TransactionsEvent.SourceFilterSelected(null)) },
-            label = { Text(stringResource(R.string.transactions_source_all)) },
+            label = { CfoChipLabel(stringResource(R.string.transactions_source_all)) },
         )
         uiState.availableSources.forEach { source ->
             FilterChip(
@@ -92,7 +94,7 @@ internal fun SourceFilterRow(
                     val next = source.takeIf { it != uiState.filter.source }
                     onEvent(TransactionsEvent.SourceFilterSelected(next))
                 },
-                label = { Text(stringResource(TransactionLabels.sourceName(source))) },
+                label = { CfoChipLabel(stringResource(TransactionLabels.sourceName(source))) },
             )
         }
     }
@@ -159,6 +161,7 @@ internal fun TransactionDetailSheet(
  *            2026-08-06 — Issue 3.8: the receipt, and the action that deletes it (FR-OCR-005).
  *            2026-12-20 — FR-TXN-005: the Edit button, the sheet's one filled action; the receipt
  *            and nature callbacks folded into [onEvent] to stay within seven parameters (Sonar S107).
+ *            2026-12-27 — Scrolls, so Edit and Close are reachable under a receipt photo.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -177,13 +180,12 @@ internal fun TransactionDetailContent(
                 .fillMaxWidth()
                 // The sheet draws over the gesture bar; without this the close button sits under it.
                 .navigationBarsPadding()
+                // A receipt photo or a large font is taller than the sheet, and Edit is at the end.
+                .verticalScroll(rememberScrollState())
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
     ) {
-        Text(
-            text = stringResource(R.string.transactions_detail_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        SheetTitle(R.string.transactions_detail_title)
 
         DetailRow(labelId = R.string.transactions_detail_amount) {
             CfoAmountText(amount = transaction.amount)
@@ -326,21 +328,25 @@ private fun DetailField(
  *         come from one place (MNY-001, P-06) — it cannot be passed as a `String`.
  * Result: the composition. Input: [labelId]; [value] — the value slot. Output: none.
  * Changelog: 2026-08-03 — Created for issue 3.5.
+ *            2026-12-27 — Wraps the value under its label when the two do not fit, with a gap between
+ *            them; read as one item by TalkBack.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DetailRow(
     labelId: Int,
     value: @Composable () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(labelId),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(end = CfoDimens.spaceMd),
         )
         value()
     }

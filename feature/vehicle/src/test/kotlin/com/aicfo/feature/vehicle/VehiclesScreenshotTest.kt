@@ -21,6 +21,7 @@ import org.junit.Test
  *         booked" promise move unintentionally, and `docs/screens/SCREENS.md` has a current picture.
  * Changelog: 2026-10-17 — Created for ADR-0082 (every screen gets a render).
  *            2026-12-08 — logOpen_light added for the edit and history rows.
+ *            2026-12-27 — correcting_narrowLargeFont: the two form buttons on a narrow phone.
  *
  * The entry is `FakeVehicleRepository.entry()`, the fixture `VehiclesScreenTest` renders, so both
  * tests look at the same screen.
@@ -79,6 +80,30 @@ class VehiclesScreenshotTest {
         }
     }
 
+    /**
+     * Input:  a reading being corrected on a 320dp phone at a 2x font scale.
+     * Output: "Update reading" and "Cancel" are both whole words. The page is tall, to reach them.
+     */
+    @Test
+    fun correcting_narrowLargeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig =
+                DeviceConfig.PIXEL_5.copy(
+                    screenWidth = NARROW_WIDTH_PX,
+                    screenHeight = TALL_HEIGHT_PX,
+                    fontScale = LARGE_FONT_SCALE,
+                ),
+        )
+        val state =
+            loaded().copy(
+                openVehicleId = FakeVehicleRepository.VEHICLE_ID,
+                editingRecordId = FakeVehicleRepository.READING.id,
+                odometerKm = "44000",
+                odometerDate = "2026-08-02",
+            )
+        paparazzi.snapshot { Screen(state, darkTheme = false) }
+    }
+
     /** Result: one vehicle with the engine's own predictions. Output: [VehiclesUiState]. */
     private fun loaded(): VehiclesUiState =
         VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true)
@@ -104,5 +129,9 @@ class VehiclesScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** 320dp at the Pixel 5's 440dpi: the narrowest phone the layout has to hold on. */
+        const val NARROW_WIDTH_PX = 880
+        const val TALL_HEIGHT_PX = 6_000
     }
 }

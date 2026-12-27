@@ -9,6 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -92,11 +95,13 @@ private fun KeyField(
  * The line above the field: how to get a key, or what is wrong with this one.
  * Result: the composition. Input: [state]. Output: none.
  * Changelog: 2026-12-22 — Extracted from [KeyField] when ADR-0089 added the refused case.
+ *            2026-12-27 — A problem is announced.
  */
 @Composable
 private fun KeyHint(state: CloudKeyUiState) {
     val rejected = state.check == CloudKeyCheck.REJECTED
     Text(
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         text =
             stringResource(
                 when {

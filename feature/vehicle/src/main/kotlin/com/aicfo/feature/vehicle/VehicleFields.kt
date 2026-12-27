@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.aicfo.core.designsystem.component.CfoAmountField
+import com.aicfo.core.designsystem.component.CfoChipLabel
+import com.aicfo.core.designsystem.component.CfoLabelledField
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.vehicle.VehicleClass
 
@@ -33,14 +35,16 @@ internal fun NumberField(
     labelRes: Int,
     onChange: (String) -> Unit,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(stringResource(labelRes)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth(),
-    )
+    CfoLabelledField(stringResource(labelRes)) { labelSlot, boxModifier ->
+        OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            label = labelSlot,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = boxModifier.fillMaxWidth(),
+        )
+    }
 }
 
 /**
@@ -60,6 +64,7 @@ internal fun RupeeField(
  * The name and the class of a vehicle — what the add form and the edit both ask.
  * Input: [label]; [vehicleClass]; [onLabel]; [onClass]. Output: none.
  * Changelog: 2026-12-08 — Created from the add form, so the edit asks the same way.
+ *            2026-12-27 — The kind keeps clear of its chip's edge at a large font.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -84,7 +89,7 @@ internal fun VehicleDetailsFields(
             FilterChip(
                 selected = vehicleClass == option,
                 onClick = { onClass(option) },
-                label = { Text(stringResource(labelFor(option))) },
+                label = { CfoChipLabel(stringResource(labelFor(option))) },
             )
         }
     }

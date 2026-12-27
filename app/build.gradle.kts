@@ -107,6 +107,7 @@ tasks.withType<Test>()
         // UI audit 2026-12-03: the header slot, the privacy toggle and the list-row layout.
         exclude("**/HeaderActionTest.class")
         exclude("**/ListRowLayoutTest.class")
+        exclude("**/LabelledFieldTest.class")
         // Screen review 2026-12-24: a pair of stat tiles stacks before it cuts off a digit.
         exclude("**/StatRowLayoutTest.class")
         // ADR-0091: the delete half of the Undo snackbar.

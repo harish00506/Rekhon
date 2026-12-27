@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import com.aicfo.core.designsystem.theme.CfoDimens
 
@@ -28,10 +27,12 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  *
  * Why:  the order of operations is a sequence — each step is filled before the next — and the
  *       design draws it as one: a marker per step joined by a line, done steps checked, the
- *       current one in ink, later ones muted with a lock. A stack of identical cards hid that.
+ *       current one in ink, later ones with a lock. A stack of identical cards hid that.
  * What: a marker column (tile + connector) beside the step's content.
  * Result: `CfoTimelineStep(CfoStepStatus.ACTIVE, isLast = false) { Text(...) }`.
  * Changelog: 2026-11-25 — Created.
+ *            2026-12-27 — A waiting step is no longer faded: its muted text fell under 4.5:1. The lock
+ *            and the status word already say it is waiting.
  *
  * Input:  [status]; [isLast] — drops the connector under the final step; [modifier]; [content].
  * Output: the step. The marker is decorative; the caller's words carry the status (P-02).
@@ -63,8 +64,7 @@ fun CfoTimelineStep(
             modifier =
                 Modifier
                     .weight(1f)
-                    .padding(bottom = CfoDimens.spaceLg)
-                    .alpha(if (status == CfoStepStatus.WAITING) WAITING_ALPHA else 1f),
+                    .padding(bottom = CfoDimens.spaceLg),
             verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
             content = content,
         )
@@ -108,9 +108,3 @@ private fun Marker(status: CfoStepStatus) {
 
 /** The design's 40px step marker. */
 private val MARKER = 40.dp
-
-/**
- * How faded a waiting step is. 0.6 keeps its text above 4.5:1 for `onSurface` on the page, so a
- * locked step is quieter without becoming unreadable.
- */
-private const val WAITING_ALPHA = 0.6f

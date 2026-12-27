@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoHeadlineAmountText
 import com.aicfo.core.designsystem.component.LocalPrivacyBlur
+import com.aicfo.core.designsystem.component.asAmount
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
@@ -120,6 +121,7 @@ internal fun ActualSpendSection(uiState: DashboardUiState) {
  *            2026-12-03 — UI audit: renders as one tightly spaced group.
  *            2026-12-03 — UI audit: received and spent drawn as bars.
  *            2026-12-21 — A card that leads with the month's net.
+ *            2026-12-27 — The net is in the amount typeface and always fits the card.
  */
 @Composable
 internal fun CashFlowSection(uiState: DashboardUiState) {
@@ -129,7 +131,7 @@ internal fun CashFlowSection(uiState: DashboardUiState) {
         // figure, not a subtraction done here (P-03).
         CfoHeadlineAmountText(
             amount = flow.net,
-            style = MaterialTheme.typography.displaySmall,
+            style = MaterialTheme.typography.displaySmall.asAmount(),
             // Spending more than came in is a real problem, so it keeps the red that rows lost.
             color = if (flow.net < Money.ZERO) CfoTheme.extendedColors.negative else null,
         )

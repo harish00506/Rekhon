@@ -91,6 +91,7 @@ fun AddTransactionScreen(
  *            the Cancel button removed (the close control cancels), details folded.
  *            2026-12-08 — A summary or hint above Save; direction as pills; date chips; split folded.
  *            2026-12-11 — Familiar-app layout; the capture routes moved into [FormFields].
+ *            2026-12-27 — A failed save scrolls its message into view.
  */
 @Composable
 fun AddTransactionContent(
@@ -102,6 +103,10 @@ fun AddTransactionContent(
 ) {
     // Laws-of-UX review (ADR-0085, Fitts's law): the form scrolls and Save stays pinned at the foot,
     // full width, where the thumb is — above the keypad thanks to imePadding on the outer column.
+    val scroll = rememberScrollState()
+    // The banner heads the form, and Save is pinned: a save that failed while the form was scrolled
+    // down looked like a button that did nothing.
+    LaunchedEffect(uiState.errorCode) { if (uiState.errorCode != null) scroll.animateScrollTo(0) }
     Column(modifier = modifier.fillMaxSize().imePadding()) {
         Column(
             modifier =
@@ -112,7 +117,7 @@ fun AddTransactionContent(
                     // keypad takes half of what is left (§21.6's accessibility line). imePadding sits
                     // on the outer column: the app draws edge-to-edge, so without it Save would sit
                     // behind the keypad (found on the emulator, issue 3.1).
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll)
                     .padding(CfoDimens.spaceMd),
             verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
         ) {

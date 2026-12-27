@@ -3,6 +3,7 @@ package com.aicfo.feature.tax
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoAmountField
@@ -20,6 +25,7 @@ import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -48,6 +54,7 @@ fun TaxScreen(
 /**
  * The screen as a function of its state (ARC-004).
  * Result: the rendered screen. Input: [uiState]; [onEvent]; [onDone]; [modifier]. Output: none.
+ * Changelog: 2026-12-27 — Padded for the keyboard; an answer or a refusal is scrolled to.
  */
 @Composable
 internal fun TaxContent(
@@ -57,7 +64,13 @@ internal fun TaxContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // Before verticalScroll: six fields are taller than what the keyboard leaves.
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         CfoTopBar(title = stringResource(R.string.tax_title), onBack = onDone)
@@ -66,7 +79,9 @@ internal fun TaxContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        uiState.errorCode?.let { ErrorBanner(onDismiss = { onEvent(TaxEvent.DismissError) }) }
+        uiState.errorCode?.let {
+            ScrollHereWhen(trigger = it) { ErrorBanner(onDismiss = { onEvent(TaxEvent.DismissError) }) }
+        }
         TaxForm(uiState, onEvent)
         uiState.estimate?.let { TaxResult(it) }
         CfoFootnote(stringResource(R.string.tax_nothing_filed))
@@ -81,8 +96,16 @@ private fun TaxForm(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(R.string.tax_form_label), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.tax_form_hint), style = MaterialTheme.typography.bodySmall)
+            Text(
+                stringResource(R.string.tax_form_label),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(R.string.tax_form_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             TaxField.entries.forEach { field ->
                 CfoAmountField(
                     value = uiState.valueOf(field),
@@ -105,7 +128,11 @@ private fun TaxForm(
 private fun ErrorBanner(onDismiss: () -> Unit) {
     CfoCard {
         Column {
-            Text(stringResource(R.string.tax_error), color = MaterialTheme.colorScheme.error)
+            Text(
+                stringResource(R.string.tax_error),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.tax_error_dismiss)) }
         }
     }

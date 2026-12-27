@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,10 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
@@ -44,6 +43,7 @@ import com.aicfo.core.designsystem.theme.CfoTheme
  * Result: a user can make a backup that no one but they can open, knowing what losing the
  *       passphrase means.
  * Changelog: 2026-09-18 — Created for issue 8.1.
+ *            2026-12-27 — The title is a heading; the last field's action key closes the keyboard.
  *
  * Stateless, like the rest of `SettingsContent`: the file picker lives in [BackupFileHost], called
  * from the stateful screen — the split `ArchiveHost` records, and for the same reason (a launcher
@@ -61,7 +61,7 @@ internal fun BackupSection(
     val backup = uiState.backup
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(text = stringResource(R.string.settings_backup_title), style = MaterialTheme.typography.titleMedium)
+            CardTitle(stringResource(R.string.settings_backup_title))
             Text(
                 text = stringResource(R.string.settings_backup_body),
                 style = MaterialTheme.typography.bodyMedium,
@@ -76,11 +76,13 @@ internal fun BackupSection(
             PassphraseField(
                 value = backup.passphraseText,
                 label = stringResource(R.string.settings_backup_passphrase),
+                imeAction = ImeAction.Next,
                 onValueChange = { onEvent(SettingsEvent.BackupPassphraseChanged(it)) },
             )
             PassphraseField(
                 value = backup.confirmationText,
                 label = stringResource(R.string.settings_backup_confirmation),
+                imeAction = ImeAction.Done,
                 onValueChange = { onEvent(SettingsEvent.BackupConfirmationChanged(it)) },
             )
             IrrecoverableAcknowledgement(checked = backup.acknowledged, onEvent = onEvent)
@@ -150,36 +152,6 @@ internal fun BackupFileHost(
 }
 
 /**
- * One passphrase field.
- * Why:    masked, because a passphrase on screen defeats the shoulder-surfing threat the same way a
- *         visible PIN would (`CfoPinField` records the argument); a password keyboard, so the IME
- *         neither suggests nor learns it.
- * Result: the composition. Input: [value]; [label]; [onValueChange]. Output: none.
- * Changelog: 2026-09-18 — Created for issue 8.1.
- */
-@Composable
-private fun PassphraseField(
-    value: String,
-    label: String,
-    onValueChange: (String) -> Unit,
-) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(text = label) },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions =
-            KeyboardOptions(
-                autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Next,
-            ),
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-/**
  * SEC-005's acknowledgement: a lost passphrase is a lost backup.
  * Why:    the whole row is the toggle and is announced as one checkbox with its sentence, so a
  *         screen-reader user hears what they are agreeing to rather than an unlabelled box.
@@ -215,6 +187,7 @@ private fun IrrecoverableAcknowledgement(
  * Result: at most one line, plus a dismiss button after a result. Input: [uiState]; [onEvent].
  * Output: the composition.
  * Changelog: 2026-09-18 — Created for issue 8.1.
+ *            2026-12-27 — A result is announced; a hint is not, since it changes with every key.
  */
 @Composable
 private fun BackupMessage(
@@ -240,6 +213,10 @@ private fun BackupMessage(
                 CfoTheme.extendedColors.negative
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        modifier =
+            Modifier.semantics {
+                if (status != BackupStatus.Idle) liveRegion = LiveRegionMode.Polite
             },
     )
     if (status == BackupStatus.Written || status is BackupStatus.Failed) {

@@ -37,6 +37,7 @@ private const val SUPPORTING_SEPARATOR = ", "
  *            a categorised row can name itself without this function taking a seventh parameter.
  *            2026-12-25 — The category's own icon, and its name under the merchant's. Moved here
  *            from `TransactionsScreen.kt`, which was past 500 lines.
+ *            2026-12-27 — A selected row shows a tick for its picture, so the tint is not the only sign.
  */
 @Composable
 internal fun ListRow(
@@ -72,7 +73,7 @@ internal fun ListRow(
                         ?: names.categoryOf(row.transaction)
                         ?: stringResource(R.string.transactions_uncategorised),
                 supporting = supportingLine(row, names),
-                leadingIcon = names.iconOf(row.transaction),
+                leadingIcon = selection.iconOr(names.iconOf(row.transaction)),
                 trailing = { CfoAmountText(amount = row.transaction.amount) },
                 menu = { RowMenu(selection, onDelete) },
                 modifier = rowModifier,
@@ -84,7 +85,7 @@ internal fun ListRow(
                 // sign to colour. An id that no longer resolves to a name falls back to the id
                 // rather than rendering an empty arrow.
                 title = transferTitle(row = row, accountNames = names.accounts),
-                leadingIcon = CfoIcons.Bank,
+                leadingIcon = selection.iconOr(CfoIcons.Bank),
                 // `showSign = false`: the amount is the size of the movement, and a leading "+" would
                 // claim the user gained money they only moved.
                 trailing = { CfoAmountText(amount = row.amount, showSign = false) },

@@ -157,6 +157,9 @@ data class OnboardingUiState(
      */
     val isPinWellFormed: Boolean get() = pinText.length in MIN_PIN_LENGTH..MAX_PIN_LENGTH
 
+    /** Whether [errorCode] is about the typed PIN, and so belongs beside the PIN fields. */
+    val hasPinProblem: Boolean get() = errorCode == ERROR_PIN_TOO_SHORT || errorCode == ERROR_PIN_MISMATCH
+
     /** Whether the confirmation matches — checked only once something has been typed into it. */
     val pinsMatch: Boolean get() = pinText == pinConfirmText
 

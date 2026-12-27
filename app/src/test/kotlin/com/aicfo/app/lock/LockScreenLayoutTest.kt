@@ -4,6 +4,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -80,6 +84,16 @@ class LockScreenLayoutTest {
 
         compose.onNodeWithText("Everything stays on this phone.").assertIsDisplayed()
         assertEquals(before, compose.onNodeWithText("5").getUnclippedBoundsInRoot())
+    }
+
+    @Test
+    fun `a lockout is announced, not only drawn`() {
+        val state = locked(error = null, attempts = 0).copy(lockoutRemainingMillis = 30_000L)
+        compose.setContent { CfoTheme { LockScreen(uiState = state, onEvent = {}, onBiometricRequested = {}) } }
+
+        compose
+            .onNodeWithText("Too many attempts. Try again in 30 seconds.")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
     /**

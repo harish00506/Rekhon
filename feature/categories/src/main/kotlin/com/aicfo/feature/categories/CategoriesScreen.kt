@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,7 @@ import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Category
 
@@ -73,6 +75,8 @@ fun CategoriesScreen(
  * Result: the rendered content.
  * Input:  [uiState]; [onEvent] — events up (ARC-004); [modifier]. Output: the composition.
  * Changelog: 2026-08-08 — Created for issue 4.1.
+ *            2026-12-27 — One main action at a time; `imePadding` keeps Save above the keyboard; an
+ *            error scrolls into view.
  */
 @Composable
 fun CategoriesContent(
@@ -91,6 +95,7 @@ fun CategoriesContent(
         modifier =
             modifier
                 .fillMaxWidth()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
@@ -103,23 +108,12 @@ fun CategoriesContent(
         }
 
         uiState.errorCode?.let { code ->
-            ErrorBanner(code = code, onDismiss = { onEvent(CategoriesEvent.DismissError) })
+            ScrollHereWhen(trigger = code) {
+                ErrorBanner(code = code, onDismiss = { onEvent(CategoriesEvent.DismissError) })
+            }
         }
 
-        CfoButton(
-            text = stringResource(R.string.categories_add),
-            onClick = { onEvent(CategoriesEvent.AddClicked) },
-        )
-
-        // Above the list rather than over it, for the reason `ReconcilePanel` states: the rows the
-        // parent picker refers to stay visible and stay live underneath.
-        uiState.editing?.let { editing ->
-            CategoryEditorSheet(state = editing, uiState = uiState, onEvent = onEvent)
-        }
-
-        uiState.confirmingDelete?.let { confirming ->
-            DeleteConfirmationCard(confirmation = confirming, onEvent = onEvent)
-        }
+        AddOrOpenSheet(uiState = uiState, onEvent = onEvent)
 
         if (uiState.isEmpty) {
             EmptyState()
@@ -134,6 +128,33 @@ fun CategoriesContent(
                 }
             }
         }
+    }
+}
+
+/**
+ * "Add category", or the sheet it (or a row) opened.
+ * Why:    one or the other, never both: "Add category" above "Save" was two main actions at once.
+ * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
+ * Changelog: 2026-12-27 — Split out of [CategoriesContent] for the 40-line limit.
+ */
+@Composable
+private fun AddOrOpenSheet(
+    uiState: CategoriesUiState,
+    onEvent: (CategoriesEvent) -> Unit,
+) {
+    if (uiState.editing == null && uiState.confirmingDelete == null) {
+        CfoButton(
+            text = stringResource(R.string.categories_add),
+            onClick = { onEvent(CategoriesEvent.AddClicked) },
+        )
+    }
+    // Above the list rather than over it, for the reason `ReconcilePanel` states: the rows the
+    // parent picker refers to stay visible and stay live underneath.
+    uiState.editing?.let { editing ->
+        CategoryEditorSheet(state = editing, uiState = uiState, onEvent = onEvent)
+    }
+    uiState.confirmingDelete?.let { confirming ->
+        DeleteConfirmationCard(confirmation = confirming, onEvent = onEvent)
     }
 }
 
@@ -232,20 +253,20 @@ private fun Category.rowSupporting(): String {
  *         reports a problem. See [CategoriesUiState.isEmpty] for why that distinction keeps growing.
  * Result: the composition. Input: none.
  * Changelog: 2026-08-08 — Created for issue 4.1.
+ *            2026-12-27 — Out of its card, the same as the budgets screen.
  */
 @Composable
 private fun EmptyState() {
-    CfoCard {
-        Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(
-                text = stringResource(R.string.categories_empty_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(R.string.categories_empty_body),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+    // On the page, not in a card, as the budgets empty state is: a card is for an item.
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        Text(
+            text = stringResource(R.string.categories_empty_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = stringResource(R.string.categories_empty_body),
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 

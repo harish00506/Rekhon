@@ -3,6 +3,7 @@ package com.aicfo.feature.accounts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,8 +14,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
@@ -25,6 +24,7 @@ import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoMenuItem
 import com.aicfo.core.designsystem.component.CfoOverflowMenu
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.DateFormatter
@@ -73,6 +73,7 @@ fun HoldingsScreen(
  *         this way (ARC-004).
  * Result: the composition. Input: [uiState]; [onEvent]; [onDone]. Output: none.
  * Changelog: 2026-08-24 — Created for issue 6.3.
+ *            2026-12-27 — A failed save scrolls to its message.
  */
 @Composable
 internal fun HoldingsContent(
@@ -88,6 +89,8 @@ internal fun HoldingsContent(
         modifier =
             Modifier
                 .fillMaxWidth()
+                // Before verticalScroll: the app is edge-to-edge, so the keyboard covers a field otherwise.
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
@@ -96,7 +99,10 @@ internal fun HoldingsContent(
         CfoTopBar(title = stringResource(R.string.holdings_title), onBack = onDone)
 
         uiState.errorCode?.let { code ->
-            ErrorBanner(code = code, onDismiss = { onEvent(HoldingsEvent.DismissError) })
+            // Scrolled to: Save is at the foot of a long editor, and this is at its top.
+            ScrollHereWhen(trigger = code) {
+                ErrorBanner(code = code, onDismiss = { onEvent(HoldingsEvent.DismissError) })
+            }
         }
 
         val editor = uiState.editor
@@ -290,6 +296,7 @@ private fun HoldingCost(holding: HoldingPerformance) {
  *         P-02 forbids.
  * Result: the return line. Input: [holding]. Output: none.
  * Changelog: 2026-08-24 — Created for issue 6.3.
+ *            2026-12-27 — TalkBack reads the line itself: its own wording was English in every language.
  */
 @Composable
 private fun HoldingReturn(holding: HoldingPerformance) {
@@ -305,10 +312,6 @@ private fun HoldingReturn(holding: HoldingPerformance) {
     Text(
         text = stringResource(R.string.holdings_return, returnPercent(bps)),
         style = MaterialTheme.typography.bodyMedium,
-        modifier =
-            Modifier.semantics {
-                contentDescription = "${returnPercentPlain(bps)} a year"
-            },
     )
 }
 
@@ -331,13 +334,6 @@ private fun returnPercent(bps: Int): String {
         magnitude / BPS_PER_PERCENT,
         (magnitude % BPS_PER_PERCENT) / TENTHS_PER_PERCENT,
     )
-}
-
-/** Result: the same figure for a screen reader, without a resource lookup. Output: [String]. */
-private fun returnPercentPlain(bps: Int): String {
-    val magnitude = if (bps < 0) -bps else bps
-    val sign = if (bps < 0) "-" else ""
-    return "$sign${magnitude / BPS_PER_PERCENT}.${(magnitude % BPS_PER_PERCENT) / TENTHS_PER_PERCENT}%"
 }
 
 /** 100 bps = 1% (MNY-002). */

@@ -17,5 +17,8 @@
     <string name="widget_safe_to_spend_label">Safe to spend</string>
     <string name="widget_net_worth_label">Net worth</string>
     <string name="widget_pending">Not yet worked out</string>
+    <!-- 2026-12-27: what TalkBack reads for a masked figure; the words are the app's own
+         `cfo_amount_hidden`, in every language. -->
+    <string name="widget_amount_hidden">Amount hidden</string>
 
 </resources>

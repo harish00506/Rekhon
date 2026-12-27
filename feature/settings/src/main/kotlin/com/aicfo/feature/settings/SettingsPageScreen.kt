@@ -8,16 +8,21 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -75,6 +80,7 @@ internal fun SettingsPageContent(
  * Result: the composition. Input: [title]; [errorCode] — `null` when nothing failed; [onEvent];
  * [onDone]; [content]. Output: none.
  * Changelog: 2026-12-25 — Split out of `SettingsContent`, so the pages share it.
+ *            2026-12-27 — A failed save is scrolled to and announced.
  */
 @Composable
 internal fun SettingsScaffold(
@@ -95,12 +101,18 @@ internal fun SettingsScaffold(
     ) {
         CfoTopBar(title = title, onBack = onDone)
         if (errorCode != null) {
-            CfoCard {
-                Text(text = stringResource(R.string.settings_error))
-                CfoSecondaryButton(
-                    text = stringResource(R.string.settings_dismiss),
-                    onClick = { onEvent(SettingsEvent.DismissError) },
-                )
+            ScrollHereWhen(trigger = errorCode) {
+                CfoCard {
+                    Text(
+                        text = stringResource(R.string.settings_error),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    CfoSecondaryButton(
+                        text = stringResource(R.string.settings_dismiss),
+                        onClick = { onEvent(SettingsEvent.DismissError) },
+                    )
+                }
             }
         }
         content()

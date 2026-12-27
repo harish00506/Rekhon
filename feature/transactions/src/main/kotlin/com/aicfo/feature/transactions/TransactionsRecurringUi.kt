@@ -2,8 +2,9 @@ package com.aicfo.feature.transactions
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
@@ -124,9 +125,11 @@ private fun RecurringProposals(
  * Input:  [series] — the proposal; [onConfirm] and [onDismiss] — the user's two answers.
  * Output: none.
  * Changelog: 2026-08-05 — Created for issue 3.7.
+ *            2026-12-27 — A long payee and the two answers wrap at a large font.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SuggestionCard(
+internal fun SuggestionCard(
     series: RecurringSeries,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
@@ -136,19 +139,24 @@ private fun SuggestionCard(
             modifier = Modifier.padding(CfoDimens.spaceMd),
             verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
         ) {
-            Row(
+            // Wraps: beside a long payee the amount goes under it, never off the card.
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 // The label: the payee, plus the plan the user tagged ("Jio · Unlimited 28d").
-                Text(text = series.label, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = series.label,
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(end = CfoDimens.spaceMd),
+                )
                 // Through CfoAmountText, never interpolated into a string: Indian digit grouping
                 // (₹1,23,456.78) lives in MoneyFormatter and nowhere else (P-06).
                 CfoAmountText(amount = series.medianAmount)
             }
             EvidenceLine(series = series)
-            Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
                 TextButton(onClick = onConfirm) {
                     Text(stringResource(R.string.transactions_recurring_confirm))
                 }

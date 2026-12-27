@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
+import com.aicfo.core.designsystem.component.CfoChipLabel
+import com.aicfo.core.designsystem.component.CfoLabelledField
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 
@@ -44,14 +46,16 @@ internal fun NumberField(
     onChange: (String) -> Unit,
     maxDigits: Int,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { typed -> onChange(typed.filter(Char::isDigit).take(maxDigits)) },
-        label = { Text(stringResource(label)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth(),
-    )
+    CfoLabelledField(stringResource(label)) { labelSlot, boxModifier ->
+        OutlinedTextField(
+            value = value,
+            onValueChange = { typed -> onChange(typed.filter(Char::isDigit).take(maxDigits)) },
+            label = labelSlot,
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = boxModifier.fillMaxWidth(),
+        )
+    }
 }
 
 /**
@@ -73,7 +77,10 @@ internal fun RupeeField(
     )
 }
 
-/** One chip per option. Input: [options]; [selected]; [label] — an option's word; [onSelect]. */
+/**
+ * One chip per option. Input: [options]; [selected]; [label] — an option's word; [onSelect].
+ * Changelog: 2026-12-27 — The word keeps clear of the chip's edge at a large font.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun <T> ChoiceChips(
@@ -87,7 +94,7 @@ internal fun <T> ChoiceChips(
             FilterChip(
                 selected = option == selected,
                 onClick = { onSelect(option) },
-                label = { Text(stringResource(label(option))) },
+                label = { CfoChipLabel(stringResource(label(option))) },
             )
         }
     }

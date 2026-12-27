@@ -31,6 +31,7 @@ import javax.inject.Inject
  * Result: a `StateFlow<ChatUiState>` the screen renders.
  * Changelog: 2026-09-26 — Created for issue 10.5.
  *            2026-12-24 — A cleared conversation can be put back until the next question.
+ *            2026-12-27 — Says which turn is the new answer, and when an ask failed.
  *
  * Input:  [repository]. Output: the view model.
  */
@@ -76,7 +77,9 @@ class ChatViewModel
         private fun ask(question: String) {
             if (question.isBlank() || _uiState.value.isAsking) return
             forgotten = null
-            _uiState.update { it.copy(typed = "", isAsking = true, errorCode = null, canUndoClear = false) }
+            _uiState.update {
+                it.copy(typed = "", isAsking = true, errorCode = null, canUndoClear = false, hasAskFailed = false)
+            }
             viewModelScope.launch {
                 val result = repository.ask(question)
                 _uiState.update { state ->
@@ -84,6 +87,8 @@ class ChatViewModel
                         isAsking = false,
                         errorCode = (result as? Err)?.error?.code,
                         chips = chipsAfter(result),
+                        answeredId = (result as? Ok)?.value?.id,
+                        hasAskFailed = result is Err,
                     )
                 }
             }
@@ -107,7 +112,11 @@ class ChatViewModel
                 val result = repository.clear()
                 forgotten = (result as? Ok)?.value
                 _uiState.update {
-                    it.copy(errorCode = (result as? Err)?.error?.code, canUndoClear = forgotten != null)
+                    it.copy(
+                        errorCode = (result as? Err)?.error?.code,
+                        canUndoClear = forgotten != null,
+                        hasAskFailed = false,
+                    )
                 }
             }
         }

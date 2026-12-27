@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -119,6 +120,7 @@ internal fun ArchiveHost(
  *         against the file they picked and the dashboard a second later.
  * Result: one line, or nothing. Input: [state]; [onEvent]. Output: the composition.
  * Changelog: 2026-08-16 — Created for issue 5.4.
+ *            2026-12-27 — Announced: the file picker had just closed and TalkBack said nothing.
  */
 @Composable
 private fun ArchiveMessage(
@@ -146,6 +148,7 @@ private fun ArchiveMessage(
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
+        modifier = Modifier.announced(),
     )
     if (state !is ArchiveUiState.Working) {
         CfoSecondaryButton(

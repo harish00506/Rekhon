@@ -45,10 +45,7 @@ internal fun BudgetCard(
                 supporting = spentText(budget),
                 leadingIcon = budget.category.icon(),
                 trailing = {
-                    BudgetAmountText(
-                        amount = budget.status.spent,
-                        contentDescription = stringResource(R.string.budgets_spent_description),
-                    )
+                    BudgetAmountText(amount = budget.status.spent)
                 },
                 menu = { BudgetMenu(budget = budget, onEvent = onEvent) },
             )

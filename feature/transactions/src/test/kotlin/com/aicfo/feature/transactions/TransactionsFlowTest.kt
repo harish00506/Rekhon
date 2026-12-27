@@ -247,7 +247,8 @@ class TransactionsFlowTest {
         // reconcile with no balance on any other screen.
         setContent(state = TransactionsUiState(isLoading = false, upcoming = listOf(scheduledDay())))
 
-        compose.onNodeWithContentDescription(text(R.string.transactions_day_total)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(text(R.string.transactions_day_total), substring = true)
+            .assertDoesNotExist()
         // The row's own amount is still shown — it is the aggregate that is withheld, not the figure.
         compose.onNodeWithText("-₹25,000.00", substring = true).assertIsDisplayed()
     }

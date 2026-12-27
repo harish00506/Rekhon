@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.component.maskedAmount
@@ -55,6 +56,7 @@ fun EmergencyFundScreen(
  *         this way (ARC-004).
  * Result: the composition. Input: [uiState]; [onEvent]; [onDone]. Output: none.
  * Changelog: 2026-09-02 — Created for issue 7.2.
+ *            2026-12-27 — The disclaimer is the shared muted footnote.
  */
 @Composable
 internal fun EmergencyFundContent(
@@ -88,10 +90,7 @@ internal fun EmergencyFundContent(
             EvidenceSection(plan = plan, isOpen = uiState.isEvidenceOpen, onEvent = onEvent)
         }
 
-        Text(
-            text = stringResource(R.string.emf_disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-        )
+        CfoFootnote(stringResource(R.string.emf_disclaimer))
     }
 }
 

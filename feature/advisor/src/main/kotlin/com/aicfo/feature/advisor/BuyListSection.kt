@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -12,8 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import com.aicfo.core.designsystem.component.CfoAmountField
-import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.maskedAmount
@@ -36,6 +40,8 @@ import com.aicfo.domain.engines.purchase.PurchaseWeight
  *       user can do with a wish.
  * Result: a list that argues its case and then does as it is told.
  * Changelog: 2026-09-26 — Created for issue 10.2.
+ *            2026-12-27 — "Add" is outlined, because asking the advisor is the screen's one filled
+ *            action; a rule between wishes, and space between a question's answers and the actions.
  */
 @Composable
 internal fun BuyListSection(
@@ -44,13 +50,16 @@ internal fun BuyListSection(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(R.string.buylist_label), style = MaterialTheme.typography.titleSmall)
+            CardTitle(R.string.buylist_label)
             Text(stringResource(R.string.buylist_intro), style = MaterialTheme.typography.bodyMedium)
             AddWishRow(uiState, onEvent)
             if (uiState.buyList.isEmpty()) {
                 Text(stringResource(R.string.buylist_empty), style = MaterialTheme.typography.bodyMedium)
             }
-            uiState.buyList.forEach { wish -> WishRow(wish, onEvent) }
+            uiState.buyList.forEach { wish ->
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                WishRow(wish, onEvent)
+            }
         }
     }
 }
@@ -66,6 +75,7 @@ private fun AddWishRow(
         onValueChange = { onEvent(AdvisorEvent.WishNameChanged(it)) },
         label = { Text(stringResource(R.string.buylist_name_label)) },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth(),
     )
     CfoAmountField(
@@ -74,46 +84,68 @@ private fun AddWishRow(
         onValueChange = { onEvent(AdvisorEvent.WishPriceChanged(it)) },
         wholeRupees = true,
     )
-    CfoButton(
+    CfoSecondaryButton(
         text = stringResource(R.string.buylist_add),
         onClick = { onEvent(AdvisorEvent.AddWish) },
         enabled = uiState.canAddWish,
     )
 }
 
-/** One wish: what it is, where the interview has got to, and what can be done about it. */
+/**
+ * One wish: what it is, where the interview has got to, and what can be done about it.
+ * Result: the wish's own block, its name a heading, so "Remove it" is heard under the thing it removes.
+ * Input:  [wish]; [onEvent]. Output: none.
+ * Changelog: 2026-12-27 — Its parts are spaced apart; the buttons touched the text above them.
+ */
 @Composable
 private fun WishRow(
     wish: BuyListEntry,
     onEvent: (AdvisorEvent) -> Unit,
 ) {
-    Column(modifier = Modifier.padding(vertical = CfoDimens.spaceXs)) {
+    Column(
+        modifier = Modifier.padding(vertical = CfoDimens.spaceXs),
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
+    ) {
+        WishStanding(wish)
+        wish.assessment.questionsToAsk.firstOrNull()?.let { question -> NextQuestion(wish.id, question, onEvent) }
+        if (wish.assessment.outcome == InterviewOutcome.SUGGEST_REMOVE) Evidence(wish)
+        WishActions(wish, onEvent)
+    }
+}
+
+/**
+ * The wish, its score, how big it is, and the wait a big one needs.
+ * Result: the lines of text. Input: [wish]. Output: none.
+ * Changelog: 2026-12-27 — Split out of [WishRow].
+ */
+@Composable
+private fun WishStanding(wish: BuyListEntry) {
+    val assessment = wish.assessment
+    Column {
         Text(
             stringResource(R.string.buylist_row, wish.name, maskedAmount(wish.price)),
             style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.semantics { heading() },
         )
         Text(
             stringResource(
                 R.string.buylist_score,
-                wish.assessment.wantScore,
-                stringResource(BuyListLabels.outcome(wish.assessment.outcome)),
+                assessment.wantScore,
+                stringResource(BuyListLabels.outcome(assessment.outcome)),
             ),
             style = MaterialTheme.typography.bodySmall,
         )
-        Text(stringResource(BuyListLabels.weight(wish.assessment.weight)), style = MaterialTheme.typography.labelSmall)
-        if (wish.assessment.coolingOffRequired) {
+        Text(stringResource(BuyListLabels.weight(assessment.weight)), style = MaterialTheme.typography.labelSmall)
+        if (assessment.coolingOffRequired) {
             Text(
                 pluralStringResource(
                     R.plurals.buylist_cooloff,
-                    wish.assessment.coolingOffHours,
-                    wish.assessment.coolingOffHours,
+                    assessment.coolingOffHours,
+                    assessment.coolingOffHours,
                 ),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        wish.assessment.questionsToAsk.firstOrNull()?.let { question -> NextQuestion(wish.id, question, onEvent) }
-        if (wish.assessment.outcome == InterviewOutcome.SUGGEST_REMOVE) Evidence(wish)
-        WishActions(wish, onEvent)
     }
 }
 
@@ -128,11 +160,11 @@ private fun NextQuestion(
     question: InterviewQuestion,
     onEvent: (AdvisorEvent) -> Unit,
 ) {
-    Text(stringResource(BuyListLabels.question(question)), style = MaterialTheme.typography.bodyMedium)
     // A column, not a row: three answers ("Most days · A few times a month · Rarely") do not fit
     // across a phone, and the emulator run found the third one clipped off the edge — invisible and
     // unanswerable. Stacking also gives each answer a full-width target (§25's 48dp minimum).
     Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
+        Text(stringResource(BuyListLabels.question(question)), style = MaterialTheme.typography.bodyMedium)
         BuyListLabels.answers(question).forEach { (labelRes, answer) ->
             CfoSecondaryButton(
                 text = stringResource(labelRes),
@@ -145,13 +177,15 @@ private fun NextQuestion(
 /** §13.3.2's "with the user's own answers as evidence" — the reason a wish is questioned. */
 @Composable
 private fun Evidence(wish: BuyListEntry) {
-    Text(stringResource(R.string.buylist_because), style = MaterialTheme.typography.labelSmall)
-    wish.assessment.deltas.forEach { delta ->
-        BuyListLabels.reason(delta.reason)?.let { reasonRes ->
-            Text(
-                stringResource(R.string.buylist_reason_points, stringResource(reasonRes), delta.points),
-                style = MaterialTheme.typography.bodySmall,
-            )
+    Column {
+        Text(stringResource(R.string.buylist_because), style = MaterialTheme.typography.labelSmall)
+        wish.assessment.deltas.forEach { delta ->
+            BuyListLabels.reason(delta.reason)?.let { reasonRes ->
+                Text(
+                    stringResource(R.string.buylist_reason_points, stringResource(reasonRes), delta.points),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }

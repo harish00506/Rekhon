@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
@@ -32,8 +33,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -235,6 +240,7 @@ private fun AppContent(
     val currentEntry by navController.currentBackStackEntryAsState()
     // Rekhon redesign (ADR-0083): the bottom bar shows on the five tab roots only.
     val tab = TopLevelTab.of(currentEntry?.destination)
+    var tabBarHeight by remember { mutableIntStateOf(0) }
 
     // The capture guard is not here any more. Issue 5.3 tied FLAG_SECURE to this toggle, which
     // meant the window was capturable whenever the blur was off — the default. Issue 11.2 made the
@@ -246,7 +252,9 @@ private fun AppContent(
         if (isDemoActive) DemoBanner(viewModel, navController)
         // A Box rather than a second Scaffold: MainActivity's already owns the window insets, and
         // nesting one inside it would apply them twice and push the FAB above the gesture bar.
-        Box(modifier = Modifier.weight(1f)) {
+        // The bar already keeps the graph clear of the bottom edge, so a screen that pads for the
+        // keyboard must not add the bar's height again: it left a gap above the keys (2026-12-27).
+        Box(modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets(bottom = tabBarHeight))) {
             // Issue 5.3: provided around the graph rather than inside a screen — the argument the
             // demo banner above makes, for the same reason. No destination, existing or added
             // later, can render an amount outside this provider.
@@ -277,7 +285,9 @@ private fun AppContent(
             // ADR-0085: "Saved · Undo" after Add transaction closes, above the bottom bar.
             UndoSnackbar(modifier = Modifier.align(Alignment.BottomCenter).padding(CfoDimens.spaceMd))
         }
-        CfoTabChrome(tab = tab, navController = navController)
+        Box(modifier = Modifier.onSizeChanged { tabBarHeight = it.height }) {
+            CfoTabChrome(tab = tab, navController = navController)
+        }
     }
 }
 

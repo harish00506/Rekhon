@@ -17,6 +17,7 @@ import com.aicfo.core.designsystem.component.CfoHeroCard
 import com.aicfo.core.designsystem.component.CfoHeroPrimaryButton
 import com.aicfo.core.designsystem.component.CfoHeroTone
 import com.aicfo.core.designsystem.component.maskedAmount
+import com.aicfo.core.designsystem.component.maskedWholeAmount
 import com.aicfo.core.designsystem.theme.CfoHeroAmountTextStyle
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.Money
@@ -81,13 +82,17 @@ internal fun MoneySummary(
  * Changelog: 2026-08-16 — Created for issue 5.2.
  *            2026-12-19 — The meaning line (rule A; screen-design move 2). No pending text: the
  *            hero is no longer drawn without a figure.
+ *            2026-12-27 — TalkBack says the figure: its description was only "Safe to spend this
+ *            month", which replaced the amount. A long figure shrinks to fit rather than being cut.
  */
 @Composable
 private fun SafeToSpendSection(safeToSpend: SafeToSpend) {
     val onHero = LocalContentColor.current
+    val name = stringResource(R.string.dashboard_safe_to_spend_description)
     CfoHeadlineAmountText(
         amount = safeToSpend.amount,
-        contentDescription = stringResource(R.string.dashboard_safe_to_spend_description),
+        // Name and figure: a description replaces the text it sits on. Dropped while blurred.
+        contentDescription = "$name, ${maskedWholeAmount(safeToSpend.amount)}",
         style = CfoHeroAmountTextStyle,
         // On the hero the figure takes the on-accent colour: green or red on an arbitrary accent
         // has no contrast guarantee, and a shortfall's minus already says which way it goes (P-02).
@@ -95,15 +100,14 @@ private fun SafeToSpendSection(safeToSpend: SafeToSpend) {
     )
     Meaning(safeToSpend)
     var open by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { open = !open }) {
-        Text(
-            text =
-                stringResource(
-                    if (open) R.string.dashboard_sts_hide_working else R.string.dashboard_sts_show_working,
-                ),
-            color = onHero,
-        )
-    }
+    InlineTextButton(
+        text =
+            stringResource(
+                if (open) R.string.dashboard_sts_hide_working else R.string.dashboard_sts_show_working,
+            ),
+        onClick = { open = !open },
+        color = onHero,
+    )
     if (open) Working(safeToSpend)
 }
 

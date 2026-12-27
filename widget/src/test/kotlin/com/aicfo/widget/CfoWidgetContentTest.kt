@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.testing.unit.runGlanceAppWidgetUnitTest
+import androidx.glance.testing.unit.hasContentDescription
 import androidx.glance.testing.unit.hasText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -30,6 +31,7 @@ import kotlin.time.Duration.Companion.seconds
  * Result: both figures and both labels are on the widget, and the blurred render carries neither
  *       formatted amount.
  * Changelog: 2026-08-17 — Created for issue 5.5.
+ *            2026-12-27 — The two-figure cases run at a size that holds two figures.
  */
 @RunWith(AndroidJUnit4::class)
 class CfoWidgetContentTest {
@@ -43,7 +45,7 @@ class CfoWidgetContentTest {
     @Test
     fun `shows both figures with their labels`() =
         runGlanceAppWidgetUnitTest(COMPOSE_TIMEOUT) {
-            setAppWidgetSize(WIDGET_SIZE)
+            setAppWidgetSize(TWO_ROWS)
             provideComposable {
                 CfoWidgetContent(
                     snapshot = WidgetSnapshot(safeToSpend = Money(12_345_67), netWorth = Money(5_00_000_00)),
@@ -67,7 +69,7 @@ class CfoWidgetContentTest {
     @Test
     fun `shows no amount when the blur is on`() =
         runGlanceAppWidgetUnitTest(COMPOSE_TIMEOUT) {
-            setAppWidgetSize(WIDGET_SIZE)
+            setAppWidgetSize(TWO_ROWS)
             provideComposable {
                 CfoWidgetContent(
                     snapshot =
@@ -82,6 +84,7 @@ class CfoWidgetContentTest {
 
             onNode(hasText("₹12,345.67")).assertDoesNotExist()
             onNode(hasText("₹5,00,000.00")).assertDoesNotExist()
+            onAllNodes(hasContentDescription(context.getString(R.string.widget_amount_hidden))).assertCountEquals(2)
             onNode(hasText(context.getString(R.string.widget_safe_to_spend_label))).assertExists()
         }
 
@@ -95,16 +98,41 @@ class CfoWidgetContentTest {
     @Test
     fun `shows the pending label before anything has been computed`() =
         runGlanceAppWidgetUnitTest(COMPOSE_TIMEOUT) {
-            setAppWidgetSize(WIDGET_SIZE)
+            setAppWidgetSize(TWO_ROWS)
             provideComposable { CfoWidgetContent(snapshot = WidgetSnapshot(), context = context) }
 
             onAllNodes(hasText(context.getString(R.string.widget_pending))).assertCountEquals(2)
             onNode(hasText("₹0.00")).assertDoesNotExist()
         }
 
+    /**
+     * Input:  the smallest declared size, 180×70dp.
+     * Output: safe-to-spend with its label and no net worth, which has no room there: drawn anyway,
+     *         both were cut. Changelog: 2026-12-27 — Created.
+     */
+    @Test
+    fun `the smallest size shows safe-to-spend alone`() =
+        runGlanceAppWidgetUnitTest(COMPOSE_TIMEOUT) {
+            setAppWidgetSize(WIDGET_SIZE)
+            provideComposable {
+                CfoWidgetContent(
+                    snapshot = WidgetSnapshot(safeToSpend = Money(12_345_67), netWorth = Money(5_00_000_00)),
+                    context = context,
+                )
+            }
+
+            onNode(hasText(context.getString(R.string.widget_safe_to_spend_label))).assertExists()
+            onNode(hasText("₹12,345.67")).assertExists()
+            onNode(hasText(context.getString(R.string.widget_net_worth_label))).assertDoesNotExist()
+            onNode(hasText("₹5,00,000.00")).assertDoesNotExist()
+        }
+
     private companion object {
         /** A 3×1 cell, the size declared in `cfo_widget_info.xml`. */
         val WIDGET_SIZE = DpSize(180.dp, 70.dp)
+
+        /** Tall enough for both figures (2026-12-27: they are drawn only where they fit). */
+        val TWO_ROWS = DpSize(180.dp, 130.dp)
 
         /**
          * How long a positive assertion may wait for the composition.

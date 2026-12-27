@@ -154,17 +154,50 @@ class SettingsScreenshotTest {
     }
 
     /**
+     * Input:  the backup card with both passphrases typed, on a 320dp phone at 200%.
+     * Output: every label clear of its box and of the consent switch above it.
+     * Changelog: 2026-12-27 — Created.
+     */
+    @Test
+    fun backup_filled_largeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig =
+                DeviceConfig.PIXEL_5.copy(
+                    screenWidth = NARROW_SCREEN,
+                    screenHeight = TALL_PAGE,
+                    fontScale = LARGE_FONT_SCALE,
+                ),
+        )
+        paparazzi.snapshot { CfoTheme { Surface { BackupSection(uiState = backupFilled(), onEvent = {}) } } }
+    }
+
+    /** Input: the page mid-restore. Output: "Replace everything" in the danger colour, not the save one. */
+    @Test
+    fun backup_filled_light() {
+        paparazzi.snapshot { Page(SettingsPage.BACKUP, darkTheme = false, uiState = backupFilled()) }
+    }
+
+    /** Result: [configured] with every passphrase typed and a file picked. Output: the state. */
+    private fun backupFilled(): SettingsUiState =
+        configured().copy(
+            backup = BackupUiState(passphraseText = PASSPHRASE, confirmationText = PASSPHRASE, acknowledged = true),
+            restore =
+                RestoreUiState(passphraseText = PASSPHRASE, status = RestoreStatus.Picked(byteArrayOf(1))),
+        )
+
+    /**
      * One setting's own page.
-     * Result: the page, configured. Input: [page]; [darkTheme]. Output: none.
+     * Result: the page, configured. Input: [page]; [darkTheme]; [uiState]. Output: none.
      * Changelog: 2026-12-25 — Replaced the pictures of the old single page.
      */
     @Composable
     private fun Page(
         page: SettingsPage,
         darkTheme: Boolean,
+        uiState: SettingsUiState = configured(),
     ) {
         CfoTheme(darkTheme = darkTheme) {
-            Surface { SettingsPageContent(page = page, uiState = configured(), onEvent = {}, onDone = {}) }
+            Surface { SettingsPageContent(page = page, uiState = uiState, onEvent = {}, onDone = {}) }
         }
     }
 
@@ -209,6 +242,15 @@ class SettingsScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** 320dp at the Pixel 5's 440dpi, in pixels: the narrowest phone the app supports. */
+        const val NARROW_SCREEN = 880
+
+        /** Tall enough for the whole card, in pixels. */
+        const val TALL_PAGE = 3_800
+
+        /** Sample text only; it seals nothing. */
+        const val PASSPHRASE = "correct horse battery staple"
 
         /** Tall enough for the whole list, in pixels. */
         const val TALL_SCREEN = 3_300

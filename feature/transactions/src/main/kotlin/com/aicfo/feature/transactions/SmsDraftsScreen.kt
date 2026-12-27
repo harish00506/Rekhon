@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -22,14 +22,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoAccentButton
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoHeroCard
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoScreenIntro
@@ -99,6 +99,7 @@ fun SmsDraftsScreen(
  *            2026-12-03 — The permission ask and the consents route grouped as [access] (ADR-0085).
  *            2026-12-09 — The last "Add all" outcome, under whichever stage is showing.
  *            2026-12-09 — A LazyColumn: a ~1,750-draft queue crashed the eager Column (OOM).
+ *            2026-12-27 — Keyboard padding.
  */
 @Composable
 fun SmsDraftsContent(
@@ -112,7 +113,8 @@ fun SmsDraftsContent(
     // drafts, and composing every card at once ran the phone out of memory the moment "From SMS"
     // opened. Lazy composes only the cards on screen, so the queue's length no longer matters.
     LazyColumn(
-        modifier = modifier.fillMaxWidth(),
+        // Each draft has two fields: without this the keyboard covers the one being typed in.
+        modifier = modifier.fillMaxWidth().imePadding(),
         contentPadding = PaddingValues(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
@@ -272,7 +274,7 @@ private fun AccountPicker(
                 FilterChip(
                     selected = account.id == uiState.selectedAccountId,
                     onClick = { onEvent(SmsDraftsEvent.AccountSelected(account.id)) },
-                    label = { Text(account.name) },
+                    label = { CfoChipLabel(account.name) },
                 )
             }
         }
@@ -283,12 +285,14 @@ private fun AccountPicker(
  * One alert, as an offer (issue 3.9; P-02, P-07).
  * Why:    it shows the sender and the payee beside the amount, which together are how a person
  *         recognises their own transaction — P-02's "show the work" for a reading rather than a
- *         calculation. A draft the parser was unsure of carries the flag **as a word and a content
- *         description**, not as a colour: §21.6's accessibility line, and the same choice the
- *         receipt review screen makes.
+ *         calculation. A draft the parser was unsure of carries the flag **as words**, not as a
+ *         colour: §21.6's accessibility line, and the same choice the receipt review screen makes.
  * Result: the composition. Input: [draft], [canAccept], [onEvent]. Output: the rendered card.
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-27 — The buttons wrap at a large font. "Add it" is accent, the weight for an
+ *            in-context confirmation; ink stays for the one commit, "Add all" (rekhon-principles 6).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DraftCard(
     draft: SmsDraft,
@@ -299,8 +303,11 @@ private fun DraftCard(
     CfoCard {
         DraftDetails(draft)
         DraftFields(draft = draft, edit = edit, onEvent = onEvent)
-        Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
-            CfoButton(
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+        ) {
+            CfoAccentButton(
                 text = stringResource(R.string.sms_accept),
                 onClick = { onEvent(SmsDraftsEvent.Accept(draft.id)) },
                 enabled = canAccept,
@@ -354,6 +361,7 @@ private fun DraftFields(
  *         a real one: everything here is the reading being shown, and nothing here can change it.
  * Result: the composition. Input: [draft]. Output: the rendered detail lines.
  * Changelog: 2026-08-07 — Created for issue 3.9.
+ *            2026-12-27 — The flag's words reach TalkBack: a test handle had replaced them.
  */
 @Composable
 private fun DraftDetails(draft: SmsDraft) {
@@ -379,18 +387,9 @@ private fun DraftDetails(draft: SmsDraft) {
         Text(
             text = stringResource(R.string.sms_low_confidence),
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.semantics { contentDescription = LOW_CONFIDENCE_DESCRIPTION },
         )
     }
 }
 
-/**
- * The content description a test finds the flag by.
- *
- * A constant rather than a string resource, for the reason the receipt screen's equivalent gives:
- * it is a test handle, not user-visible copy, so `CfoHardcodedUiString` is not the rule it breaks.
- */
-private const val LOW_CONFIDENCE_DESCRIPTION = "sms-draft-low-confidence"
-
-/** The content description a test finds the scan spinner by. See [LOW_CONFIDENCE_DESCRIPTION]. */
-internal const val SCANNING_DESCRIPTION = "sms-scanning"
+/** The tag a test finds the scan spinner by; never a description, which TalkBack would read out. */
+internal const val SCANNING_TAG = "sms-scanning"

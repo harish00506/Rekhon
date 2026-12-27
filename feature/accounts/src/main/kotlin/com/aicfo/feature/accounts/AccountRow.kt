@@ -2,8 +2,6 @@ package com.aicfo.feature.accounts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,7 +14,9 @@ import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoMenuItem
 import com.aicfo.core.designsystem.component.CfoOverflowMenu
+import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.isLargeFont
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -61,19 +61,40 @@ internal fun AccountRow(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            CfoListRow(
-                title = account.rowTitle(),
-                supporting = account.rowSupporting(),
-                // Rekhon redesign (ADR-0083): the account kind's icon tile.
-                leadingIcon = account.type.icon(),
-                trailing = { AccountBalance(account) },
-                // Beside the name, the balance and the ⋮ left it a third of the row, and
-                // "ICICI Amazon Pay" took three lines.
-                trailingBelow = true,
-                menu = { AccountMenu(account = account, actions = actions, onEvent = onEvent) },
-            )
+            AccountSummary(account = account, actions = actions, onEvent = onEvent)
             AccountDetails(account = account, figures = figures, actions = actions)
         }
+    }
+}
+
+/**
+ * An account's name, kind, balance and ⋮ menu.
+ * Why:    at 200% font the icon and the ⋮ leave the text about half the card, and a balance never wraps,
+ *         so ₹12,34,56,789.00 was cut after its seventh digit. There it takes the card's full width,
+ *         under the row. The parts are one stop for TalkBack; the ⋮ stays its own.
+ * Result: the row. Input: [account]; [actions]; [onEvent]. Output: the composition.
+ * Changelog: 2026-12-27 — Split out of [AccountRow]; the balance goes full width at a large font.
+ */
+@Composable
+private fun AccountSummary(
+    account: Account,
+    actions: AccountsActions,
+    onEvent: (AccountsEvent) -> Unit,
+) {
+    val isWide = isLargeFont()
+    Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
+        CfoListRow(
+            title = account.rowTitle(),
+            supporting = account.rowSupporting(),
+            // Rekhon redesign (ADR-0083): the account kind's icon tile.
+            leadingIcon = account.type.icon(),
+            trailing = if (isWide) null else ({ AccountBalance(account) }),
+            // Beside the name, the balance and the ⋮ left it a third of the row, and
+            // "ICICI Amazon Pay" took three lines.
+            trailingBelow = true,
+            menu = { AccountMenu(account = account, actions = actions, onEvent = onEvent) },
+        )
+        if (isWide) AccountBalance(account)
     }
 }
 
@@ -207,6 +228,7 @@ private fun Account.rowSupporting(): String =
  *         [onAddTerms] — opens the form the prompt describes.
  * Output: the composition.
  * Changelog: 2026-08-17 — Created for issue 6.1.
+ *            2026-12-27 — The app's own progress bar, as on budgets and goals.
  */
 @Composable
 private fun CardUtilisation(
@@ -233,12 +255,8 @@ private fun CardUtilisation(
                 contentDescription = spoken
             },
     ) {
-        LinearProgressIndicator(
-            // Coerced for the *bar* only. An over-limit card is a real state and the figure below
-            // still says 110%; a progress bar simply has nowhere past its end to draw.
-            progress = { (ratioBps.toFloat() / BPS_FULL).coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        // The bar draws an over-limit card full; the figure below still says 110%.
+        CfoProgressBar(fraction = ratioBps.toFloat() / BPS_FULL, contentDescription = spoken)
         Text(
             text =
                 stringResource(R.string.accounts_card_utilisation_percent, percent) + ", " +

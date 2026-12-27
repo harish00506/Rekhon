@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +18,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,6 +30,7 @@ import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.LocalCurrency
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.AppCurrency
@@ -79,6 +85,7 @@ fun OnboardingScreen(
  * Input:  [uiState]; [onEvent] — events up (ARC-004); [modifier]. Output: the composition.
  * Changelog: 2026-07-25 — Created for issue 2.1.
  *            2026-12-04 — Each step opens scrolled to its top.
+ *            2026-12-27 — Padded for the keyboard, which covered the lower fields and Next.
  */
 @Composable
 fun OnboardingContent(
@@ -96,15 +103,17 @@ fun OnboardingContent(
         modifier =
             modifier
                 .fillMaxSize()
+                // Before verticalScroll: the app is edge-to-edge, so nothing else moves for the keyboard.
+                .imePadding()
                 .verticalScroll(scroll)
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        // Laws-of-UX review (ADR-0085, goal-gradient): progress is drawn, not only written.
-        val stepText = stringResource(R.string.onboarding_step_of, uiState.stepNumber, uiState.stepCount)
-        Text(text = stepText, style = MaterialTheme.typography.labelLarge)
-        CfoProgressBar(fraction = uiState.stepNumber.toFloat() / uiState.stepCount, contentDescription = stepText)
-        uiState.errorCode?.let { code -> ErrorBanner(code = code, onEvent = onEvent) }
+        StepProgress(uiState)
+        // A PIN problem is shown beside the PIN fields instead (see `PinFields`).
+        if (uiState.errorCode != null && !uiState.hasPinProblem) {
+            ScrollHereWhen(trigger = uiState.errorCode) { ErrorBanner(onEvent = onEvent) }
+        }
         when (uiState.step) {
             OnboardingStep.WELCOME -> WelcomeStep(uiState = uiState, onEvent = onEvent)
             OnboardingStep.CONSENT -> ConsentStep(uiState = uiState, onEvent = onEvent)
@@ -118,32 +127,45 @@ fun OnboardingContent(
 }
 
 /**
+ * How far through the flow the user is, written and drawn.
+ * Why:    goal-gradient (ADR-0085). Next swaps the whole step while TalkBack stays on the button, so
+ *         the counter is a live region. The bar says the same words, so only one of them speaks.
+ * Result: the counter over its bar. Input: [uiState]. Output: the composition.
+ * Changelog: 2026-12-27 — Split from [OnboardingContent]; announced once, when the step changes.
+ */
+@Composable
+private fun StepProgress(uiState: OnboardingUiState) {
+    val stepText = stringResource(R.string.onboarding_step_of, uiState.stepNumber, uiState.stepCount)
+    Text(
+        text = stepText,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+    CfoProgressBar(
+        fraction = uiState.stepNumber.toFloat() / uiState.stepCount,
+        contentDescription = stepText,
+        modifier = Modifier.clearAndSetSemantics {},
+    )
+}
+
+/**
  * The something-went-wrong banner.
  * Why:    a failed write must be visible and dismissible rather than silently swallowed — the flow
  *         deliberately does not advance on failure, so without this the Finish button would look
- *         broken. Issue 2.2 added two more reasons it can appear, and they need their own wording:
- *         "that PIN is too short" and "generic save failure" are not the same instruction.
- * Result: the banner. Input: [code] — an error code from the ViewModel; [onEvent].
+ *         broken.
+ * Result: the banner. Input: [onEvent].
  * Output: the composition.
  * Changelog: 2026-07-25 — Created for issue 2.1.
  *            2026-07-26 — Issue 2.2: takes a code so the PIN problems read differently.
+ *            2026-12-27 — Announced and scrolled to; the PIN problems moved beside their fields.
  */
 @Composable
-private fun ErrorBanner(
-    code: String,
-    onEvent: (OnboardingEvent) -> Unit,
-) {
+private fun ErrorBanner(onEvent: (OnboardingEvent) -> Unit) {
     CfoCard {
         Text(
-            text =
-                stringResource(
-                    when (code) {
-                        ERROR_PIN_TOO_SHORT -> R.string.onboarding_security_error_pin_short
-                        ERROR_PIN_MISMATCH -> R.string.onboarding_security_error_pin_mismatch
-                        else -> R.string.onboarding_error
-                    },
-                ),
+            text = stringResource(R.string.onboarding_error),
             color = CfoTheme.extendedColors.negative,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         CfoSecondaryButton(
             text = stringResource(R.string.onboarding_error_dismiss),

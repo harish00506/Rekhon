@@ -13,11 +13,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoProgressBar
+import com.aicfo.core.designsystem.component.CfoTone
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.OpportunityView
@@ -37,6 +43,7 @@ import com.aicfo.domain.engines.marketsignal.OpportunityBand
  * What: one card per held instrument.
  * Result: evidence, in the order it was produced.
  * Changelog: 2026-09-27 — Created for issue 10.7.
+ *            2026-12-27 — Each holding is a heading; a failure is announced; the score is read once.
  *
  * Input:  [onDone]; [modifier]; [viewModel] — injected. Output: the screen.
  */
@@ -72,6 +79,7 @@ internal fun OpportunityContent(
                 stringResource(R.string.market_error),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         if (uiState.isLoaded && uiState.views.isEmpty()) {
@@ -99,6 +107,7 @@ private fun OpportunityCard(view: OpportunityView) {
                 view.holdingLabel,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { heading() },
             )
             HoldLine(view)
             Text(
@@ -111,7 +120,7 @@ private fun OpportunityCard(view: OpportunityView) {
                     },
             )
             if (assessment.outcome == AssessmentOutcome.SCORED) {
-                ScoreBar(assessment)
+                ScoreBar(assessment, isHeld = view.closedGates().isNotEmpty())
                 HitRateLine(view)
                 TrancheLine(view)
             }
@@ -125,14 +134,25 @@ private fun OpportunityCard(view: OpportunityView) {
     }
 }
 
-/** The score as a length and in words; the sentence is what TalkBack reads. Input: [assessment]. */
+/**
+ * The score as a length and in words; the sentence is what TalkBack reads.
+ * Why:    under "Investing is not suggested for you" a nearly full bar in the accent read as a yes,
+ *         so a held card draws it in ink: the length still says how the price scored.
+ * Result: the bar and its sentence. Input: [assessment]; [isHeld] — a gate is closed. Output: none.
+ * Changelog: 2026-12-27 — [isHeld]; the bar is silent, because it repeated the sentence below it.
+ */
 @Composable
-private fun ScoreBar(assessment: OpportunityAssessment) {
+private fun ScoreBar(
+    assessment: OpportunityAssessment,
+    isHeld: Boolean,
+) {
     val words =
         pluralStringResource(R.plurals.market_score, assessment.score, assessment.score, assessment.possibleScore)
     CfoProgressBar(
         fraction = assessment.score.toFloat() / assessment.possibleScore.coerceAtLeast(1),
         contentDescription = words,
+        modifier = Modifier.clearAndSetSemantics { },
+        tone = if (isHeld) CfoTone.NEUTRAL else CfoTone.ACCENT,
     )
     Text(words, style = MaterialTheme.typography.bodyMedium)
 }

@@ -9,8 +9,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoMenuItem
 import com.aicfo.core.designsystem.component.CfoOverflowMenu
@@ -29,7 +32,7 @@ import com.aicfo.data.repository.VehicleRecord
  *         person wants is almost always the one just typed.
  * Result: a titled list of rows, newest first, or a line saying there is nothing yet.
  * Input:  [entry]; [uiState]; [onEvent]; [confirm]. Output: none.
- * Changelog: 2026-12-08 — Created.
+ * Changelog: 2026-12-08 — Created. 2026-12-27 — The title is a heading for TalkBack.
  */
 @Composable
 internal fun VehicleHistory(
@@ -42,7 +45,11 @@ internal fun VehicleHistory(
     val records = entry.records
     val shown = if (showAll) records else records.take(FOLDED_COUNT)
     Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        Text(stringResource(R.string.vehicles_history_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.vehicles_history_title),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
+        )
         if (records.isEmpty()) {
             Text(stringResource(R.string.vehicles_history_empty), style = MaterialTheme.typography.bodySmall)
         }

@@ -2,20 +2,19 @@ package com.aicfo.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoDangerButton
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -32,6 +31,7 @@ import com.aicfo.core.designsystem.theme.CfoTheme
  *       the confirm and cancel buttons, and the last attempt's failure; then the row count.
  * Result: a wiped or new phone rebuilt from a backup, with a number the user can check.
  * Changelog: 2026-09-18 — Created for issue 8.2.
+ *            2026-12-27 — The title is a heading, for TalkBack.
  *
  * Input:  [state] — the restore flow; [onEvent] — events up; [onPickBackup] — opens the system
  *         picker, supplied by the stateful screen (`BackupFileHost` owns the launcher).
@@ -45,7 +45,7 @@ internal fun RestoreSection(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(text = stringResource(R.string.settings_restore_title), style = MaterialTheme.typography.titleMedium)
+            CardTitle(stringResource(R.string.settings_restore_title))
             Text(
                 text = stringResource(R.string.settings_restore_body),
                 style = MaterialTheme.typography.bodyMedium,
@@ -73,11 +73,22 @@ internal fun RestoreSection(
 }
 
 /**
+ * The title of one of the two cards on the backup page.
+ * Result: the text, a heading for TalkBack. Input: [text]. Output: none.
+ * Changelog: 2026-12-27 — Shared by the backup and the restore card.
+ */
+@Composable
+internal fun CardTitle(text: String) {
+    Text(text = text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+}
+
+/**
  * The staged file: what will happen, its passphrase, and the two ways out.
  * Why:    the warning is the P-07 confirmation, so it is on screen for as long as the button is.
  * Result: the composition. Input: [state]; [failure] — the last attempt's code; [onEvent].
  * Output: none.
  * Changelog: 2026-09-18 — Created for issue 8.2.
+ *            2026-12-27 — The confirm button is the danger one: it overwrites everything here.
  */
 @Composable
 private fun PickedBackup(
@@ -90,22 +101,14 @@ private fun PickedBackup(
         style = MaterialTheme.typography.bodyMedium,
         color = CfoTheme.extendedColors.negative,
     )
-    OutlinedTextField(
+    PassphraseField(
         value = state.passphraseText,
+        label = stringResource(R.string.settings_restore_passphrase),
+        imeAction = ImeAction.Done,
         onValueChange = { onEvent(SettingsEvent.RestorePassphraseChanged(it)) },
-        label = { Text(text = stringResource(R.string.settings_restore_passphrase)) },
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions =
-            KeyboardOptions(
-                autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done,
-            ),
-        modifier = Modifier.fillMaxWidth(),
     )
     failure?.let { StatusLine(stringResource(it.toRestoreMessage()), isFailure = true) }
-    CfoButton(
+    CfoDangerButton(
         text = stringResource(R.string.settings_restore_confirm),
         onClick = { onEvent(SettingsEvent.ConfirmRestore) },
         enabled = state.canConfirm,
@@ -135,9 +138,10 @@ private fun Finished(
 }
 
 /**
- * One line of status.
+ * One line of status, announced as it changes.
  * Result: the composition. Input: [text]; [isFailure] — coloured as a failure. Output: none.
  * Changelog: 2026-09-18 — Created for issue 8.2.
+ *            2026-12-27 — A live region: a restore ended in silence for TalkBack.
  */
 @Composable
 private fun StatusLine(
@@ -153,6 +157,7 @@ private fun StatusLine(
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 

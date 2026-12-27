@@ -10,4 +10,5 @@
     <string name="widget_safe_to_spend_label">செலவழிக்கப் பாதுகாப்பானது</string>
     <string name="widget_net_worth_label">நிகர சொத்து மதிப்பு</string>
     <string name="widget_pending">இன்னும் கணக்கிடப்படவில்லை</string>
+    <string name="widget_amount_hidden">தொகை மறைக்கப்பட்டுள்ளது</string>
 </resources>

@@ -3,12 +3,16 @@ package com.aicfo.feature.accounts
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -28,6 +32,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
@@ -86,7 +92,9 @@ fun AccountEditorScreen(
  * Changelog: 2026-07-28 — Created for issue 2.5.
  *            2026-12-03 — UI audit: the type picker comes before the fields.
  *            2026-12-24 — UX review: errors sit on their field, or beside Save.
+ *            2026-12-27 — Save and Cancel wrap.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccountEditorContent(
     uiState: AccountEditorUiState,
@@ -94,14 +102,11 @@ fun AccountEditorContent(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Scrolls: eleven types, and at 200% font the form is taller than any phone (§21.6). The keyboard
+    // padding comes first: the app is edge-to-edge, so the keyboard covers a field otherwise.
+    val form = modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState())
     Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                // Scrollable because the type picker is eleven rows, and at 200% font the form is
-                // taller than any phone (§21.6's accessibility line).
-                .verticalScroll(rememberScrollState())
-                .padding(CfoDimens.spaceMd),
+        modifier = form.padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         CfoScreenHeader(
@@ -129,7 +134,11 @@ fun AccountEditorContent(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        // Wraps, so Cancel is never pushed off the edge by a long label or a large font.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
+        ) {
             CfoButton(
                 text = stringResource(R.string.account_editor_save),
                 onClick = { onEvent(AccountEditorEvent.Save) },
@@ -146,6 +155,7 @@ fun AccountEditorContent(
  *         seam is the form itself against its chrome — the title, the error and the actions.
  * Result: the composition. Input: [uiState], [onEvent]. Output: none.
  * Changelog: 2026-07-28 — Created for issue 2.5.
+ *            2026-12-27 — The two names capitalise words, and their keyboard goes on to the next field.
  */
 @Composable
 private fun EditorFields(
@@ -160,6 +170,7 @@ private fun EditorFields(
             placeholder = { Text(stringResource(R.string.account_editor_name_hint)) },
             isError = error != null,
             supportingText = fieldError(error),
+            keyboardOptions = NameKeyboard,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -168,6 +179,7 @@ private fun EditorFields(
         value = uiState.institution,
         onValueChange = { onEvent(AccountEditorEvent.InstitutionChanged(it)) },
         label = { Text(stringResource(R.string.account_editor_institution)) },
+        keyboardOptions = NameKeyboard,
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -200,34 +212,38 @@ private fun EditorFields(
  * Result: the composition. Input: [checked], [onCheckedChange]. Output: none.
  * Changelog: 2026-08-01 — Created for issue 2.6.
  *            2026-12-03 — UI audit: switch moved after its label, as in Settings.
+ *            2026-12-27 — The explanation sits directly under the switch.
  */
 @Composable
 private fun NetWorthToggle(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-                .defaultMinSize(minHeight = CfoDimens.minTouchTarget),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-    ) {
-        // Label first, switch trailing: the order Settings uses, so every switch in the app sits in
-        // the same place (UI audit 2026-12-03).
+    // One block, so the explanation reads as the switch's own.
+    Column {
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+                    .defaultMinSize(minHeight = CfoDimens.minTouchTarget),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+        ) {
+            // Label first, switch trailing: the order Settings uses, so every switch in the app sits in
+            // the same place (UI audit 2026-12-03).
+            Text(
+                text = stringResource(R.string.account_editor_include_in_networth),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Switch(checked = checked, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics {})
+        }
         Text(
-            text = stringResource(R.string.account_editor_include_in_networth),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
+            text = stringResource(R.string.account_editor_include_in_networth_help),
+            style = MaterialTheme.typography.bodySmall,
         )
-        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.clearAndSetSemantics {})
     }
-    Text(
-        text = stringResource(R.string.account_editor_include_in_networth_help),
-        style = MaterialTheme.typography.bodySmall,
-    )
 }
 
 /**
@@ -255,3 +271,7 @@ private fun EditorErrorBanner(
         }
     }
 }
+
+/** A person's own name for something, or a bank's: capitalised words, then on to the next field. */
+internal val NameKeyboard =
+    KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next)

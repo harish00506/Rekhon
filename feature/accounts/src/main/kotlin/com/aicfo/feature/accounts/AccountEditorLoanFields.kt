@@ -1,9 +1,6 @@
 package com.aicfo.feature.accounts
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -12,11 +9,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.fieldError
-import com.aicfo.core.designsystem.theme.CfoDimens
 
 // The account editor's loan section (issue 6.2; FR-ACC-003).
 //
@@ -41,6 +40,7 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  *         becomes basis points in `toLoan` (MNY-002), once, at save.
  * Result: the composition. Input: [uiState], [onEvent]. Output: none.
  * Changelog: 2026-08-20 — Created for issue 6.2.
+ *            2026-12-27 — The rate and tenure stack at a large font; the section title is a heading.
  */
 @Composable
 internal fun LoanFields(
@@ -50,6 +50,7 @@ internal fun LoanFields(
     Text(
         text = stringResource(R.string.account_editor_loan_section),
         style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.semantics { heading() },
     )
     LoanAmountField(
         R.string.account_editor_loan_principal,
@@ -58,14 +59,10 @@ internal fun LoanFields(
         LoanField.PRINCIPAL,
         onEvent,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-        Box(Modifier.weight(1f)) {
-            LoanTermField(R.string.account_editor_loan_rate, uiState, LoanField.ANNUAL_RATE, onEvent)
-        }
-        Box(Modifier.weight(1f)) {
-            LoanTermField(R.string.account_editor_loan_tenure, uiState, LoanField.TENURE_MONTHS, onEvent)
-        }
-    }
+    FieldPair(
+        first = { LoanTermField(R.string.account_editor_loan_rate, uiState, LoanField.ANNUAL_RATE, onEvent) },
+        second = { LoanTermField(R.string.account_editor_loan_tenure, uiState, LoanField.TENURE_MONTHS, onEvent) },
+    )
     LoanDateAndOverride(uiState = uiState, onEvent = onEvent)
 }
 
@@ -131,6 +128,7 @@ private fun LoanAmountField(
  *         which gets a plain number pad; [onEvent]. Output: none.
  * Changelog: 2026-08-20 — Created for issue 6.2.
  *            2026-12-24 — Shows its own problem; amounts moved to [LoanAmountField].
+ *            2026-12-27 — The rate's keyboard goes on to the tenure; the tenure's closes.
  */
 @Composable
 private fun LoanTermField(
@@ -147,10 +145,15 @@ private fun LoanTermField(
             label = { Text(stringResource(label)) },
             isError = error != null,
             supportingText = fieldError(error),
-            keyboardOptions =
-                KeyboardOptions(keyboardType = if (isRate) KeyboardType.Decimal else KeyboardType.Number),
+            keyboardOptions = if (isRate) RateKeyboard else TenureKeyboard,
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
     }
 }
+
+/** The rate: digits and a point, then on to the tenure. */
+private val RateKeyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
+
+/** The tenure: the keyboard closes, because the date after it is picked, not typed. */
+private val TenureKeyboard = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)

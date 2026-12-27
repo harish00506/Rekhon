@@ -15,6 +15,8 @@
     <string name="chat_undo_failed">மீட்க முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
     <string name="chat_empty">இதுவரை எதுவும் கேட்கப்படவில்லை. இவற்றில் ஒன்றை முயற்சியுங்கள்.</string>
     <string name="chat_you">நீங்கள் கேட்டது</string>
+    <!-- Read aloud beside the spinner; the advisor's own words for the same wait (2026-12-27). -->
+    <string name="chat_thinking">கணக்கிடப்படுகிறது…</string>
     <string name="chat_refusal_out_of_scope">அதில் என்னால் உதவ முடியாது — பங்கு ஆலோசனை, வரி தாக்கல் அல்லது சட்ட ஆலோசனை இல்லை. என்னால் செய்யக்கூடியவை இவை.</string>
     <string name="chat_refusal_not_understood">எனக்குப் புரியவில்லை. இவற்றில் ஒன்றை முயற்சியுங்கள்.</string>
     <string name="chat_refusal_needs_price">விலையையும் சொல்லுங்கள், உதாரணமாக: Can I afford a phone for 45000?</string>

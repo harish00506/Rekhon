@@ -6,10 +6,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.CfoTonalButton
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -52,6 +52,8 @@ internal fun SuggestionsSection(
  * Result: a card with the amount, the reasoning and an Accept button.
  * Input:  [suggestion]; [onEvent]. Output: the composition.
  * Changelog: 2026-08-11 — Created for issue 4.4.
+ *            2026-12-27 — A tonal Accept: one ink button per suggestion gave the screen as many main
+ *            actions as it had suggestions. The category's picture, as on the other budget rows.
  */
 @Composable
 private fun SuggestionCard(
@@ -62,16 +64,17 @@ private fun SuggestionCard(
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
             CfoListRow(
                 title = suggestion.category.name,
+                leadingIcon = suggestion.category.icon(),
                 trailing = {
                     BudgetAmountText(
                         amount = suggestion.suggestion.amount,
-                        contentDescription = stringResource(R.string.budgets_suggested_description),
+                        spokenLabel = stringResource(R.string.budgets_suggested_description),
                     )
                 },
             )
             Text(text = suggestion.reason(), style = MaterialTheme.typography.bodyMedium)
             CfoWorking { Text(text = suggestion.citation(), style = MaterialTheme.typography.bodySmall) }
-            CfoButton(
+            CfoTonalButton(
                 text = stringResource(R.string.budgets_suggestion_accept),
                 onClick = { onEvent(BudgetsEvent.AcceptSuggestion(suggestion.category.id)) },
             )

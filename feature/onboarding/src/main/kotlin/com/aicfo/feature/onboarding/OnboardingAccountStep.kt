@@ -2,12 +2,15 @@ package com.aicfo.feature.onboarding
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoScreenHeader
@@ -31,6 +34,7 @@ import com.aicfo.core.model.AccountType
  * Changelog: 2026-07-28 — Created for issue 2.5.
  *            2026-12-24 — A card is asked what is owed, not for a negative balance.
  *            2026-12-25 — Moved to its own file; problems sit on their field; the balance has a day.
+ *            2026-12-27 — The name's keyboard capitalises, and its action key goes to the balance.
  */
 @Composable
 internal fun AccountStep(
@@ -47,14 +51,18 @@ internal fun AccountStep(
             isError = error != null,
             supportingText = fieldError(error),
             singleLine = true,
+            keyboardOptions =
+                KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    ONBOARDING_ACCOUNT_TYPES.forEach { type ->
-        ChoiceRow(
-            label = stringResource(onboardingAccountTypeLabel(type)),
-            selected = uiState.accountType == type,
-        ) { onEvent(OnboardingEvent.AccountTypeChanged(type)) }
+    ChoiceGroup {
+        ONBOARDING_ACCOUNT_TYPES.forEach { type ->
+            ChoiceRow(
+                label = stringResource(onboardingAccountTypeLabel(type)),
+                selected = uiState.accountType == type,
+            ) { onEvent(OnboardingEvent.AccountTypeChanged(type)) }
+        }
     }
     AccountBalance(uiState = uiState, onEvent = onEvent)
 }
@@ -65,6 +73,7 @@ internal fun AccountStep(
  *         (ADR-0092). It is asked only once there is a balance, to keep the step short.
  * Result: the fields. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-12-25 — Split from [AccountStep]; the date added.
+ *            2026-12-27 — The help text is muted, as on the other steps.
  */
 @Composable
 private fun AccountBalance(
@@ -89,6 +98,7 @@ private fun AccountBalance(
                 if (isOwed) R.string.onboarding_account_owed_help else R.string.onboarding_account_balance_help,
             ),
         style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     if (uiState.accountOpeningBalanceText.isNotBlank()) {
         CfoDateField(

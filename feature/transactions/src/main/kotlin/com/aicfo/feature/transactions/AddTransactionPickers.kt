@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import com.aicfo.core.designsystem.component.AmountGrouping
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoIconTile
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.LocalCurrency
@@ -236,7 +237,7 @@ private fun AccountChips(
             FilterChip(
                 selected = selected,
                 onClick = { onSelect(account.id) },
-                label = { Text(account.name) },
+                label = { CfoChipLabel(account.name) },
                 leadingIcon =
                     if (selected) {
                         { Icon(CfoIcons.Check, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize)) }

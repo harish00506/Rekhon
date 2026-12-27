@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoHeroCard
 import com.aicfo.core.designsystem.component.CfoHeroTone
@@ -29,6 +31,7 @@ import com.aicfo.domain.engines.goals.GoalProjection
  *         ring's fill is a drawing proportion only (P-03).
  * Result: the hero. Input: [goal]. Output: the composition.
  * Changelog: 2026-11-25 — Created.
+ *            2026-12-27 — The two lines stay centred under the figure when they wrap at 200% font.
  */
 @Composable
 internal fun GoalHero(goal: GoalProjection) {
@@ -48,27 +51,41 @@ internal fun GoalHero(goal: GoalProjection) {
                 modifier = Modifier.padding(top = CfoDimens.spaceMd),
             )
             // The engine's own sentence, kept on screen: it is what TalkBack and the tests read.
-            Text(
+            HeroLine(
                 text =
                     stringResource(
                         R.string.goals_saved_of_target,
                         maskedAmount(goal.saved),
                         maskedAmount(goal.target),
                     ),
-                style = MaterialTheme.typography.labelMedium,
+                color = onInk,
             )
-            Text(
+            HeroLine(
                 text =
                     stringResource(
                         R.string.goal_detail_to_go,
                         maskedAmount(goal.remaining),
                         DateFormatter.day(goal.targetDateIso),
                     ),
-                style = MaterialTheme.typography.labelMedium,
                 color = CfoTheme.extendedColors.accentOnInk,
             )
         }
     }
+}
+
+/**
+ * One small line under the hero's figure, centred with it.
+ * Why:    the column centres the line's box, not its words: wrapped at 200% font they fell back to
+ *         the left edge under a centred amount.
+ * Result: the line. Input: [text]; [color]. Output: the composition.
+ * Changelog: 2026-12-27 — Split out of [GoalHero].
+ */
+@Composable
+private fun HeroLine(
+    text: String,
+    color: Color,
+) {
+    Text(text = text, style = MaterialTheme.typography.labelMedium, color = color, textAlign = TextAlign.Center)
 }
 
 /**

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
@@ -22,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
  * What: a masked, numeric, length-capped text field.
  * Result: one PIN control, with the security-relevant details decided once.
  * Changelog: 2026-07-26 — Created for issue 2.2.
+ *            2026-12-27 — The label goes above the box at a large font ([CfoLabelledField]).
  *
  * **Three details here are security decisions, not styling.**
  * - `PasswordVisualTransformation` — a PIN visible on screen defeats the shoulder-surfing threat
@@ -52,27 +52,29 @@ fun CfoPinField(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { typed ->
-            // Filter rather than reject: a user pasting "1234 " should end up with "1234", not with
-            // nothing and no explanation. `'0'..'9'` rather than Char.isDigit, which also accepts
-            // Arabic-Indic and Devanagari digits — those would pass validation here and then be
-            // impossible to type again on this keypad.
-            onValueChange(typed.filter { it in '0'..'9' }.take(MAX_PIN_LENGTH))
-        },
-        label = { Text(text = label) },
-        enabled = enabled,
-        singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions =
-            KeyboardOptions(
-                keyboardType = KeyboardType.NumberPassword,
-                imeAction = ImeAction.Done,
-            ),
-        textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
-        modifier = modifier.fillMaxWidth(),
-    )
+    CfoLabelledField(label = label, modifier = modifier) { labelSlot, boxModifier ->
+        OutlinedTextField(
+            value = value,
+            onValueChange = { typed ->
+                // Filter rather than reject: a user pasting "1234 " should end up with "1234", not with
+                // nothing and no explanation. `'0'..'9'` rather than Char.isDigit, which also accepts
+                // Arabic-Indic and Devanagari digits — those would pass validation here and then be
+                // impossible to type again on this keypad.
+                onValueChange(typed.filter { it in '0'..'9' }.take(MAX_PIN_LENGTH))
+            },
+            label = labelSlot,
+            enabled = enabled,
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = KeyboardType.NumberPassword,
+                    imeAction = ImeAction.Done,
+                ),
+            textStyle = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
+            modifier = boxModifier.fillMaxWidth(),
+        )
+    }
 }
 
 /** Six digits — `TinkPinVerifier`'s ceiling, so the field cannot accept a PIN the verifier rejects. */

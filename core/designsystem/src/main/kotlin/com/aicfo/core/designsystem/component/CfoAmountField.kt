@@ -1,17 +1,12 @@
 package com.aicfo.core.designsystem.component
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -19,7 +14,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
-import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.MoneyFormatter
 
@@ -37,6 +31,7 @@ import com.aicfo.core.model.MoneyFormatter
  * Output: none.
  * Changelog: 2026-12-24 — Created.
  *            2026-12-25 — [help] and [wholeRupees]; every rupee field in the app uses this one.
+ *            2026-12-27 — The label above the box moved to [CfoLabelledField].
  */
 @Suppress("LongParameterList") // Every one past the first three is an optional, independent rule.
 @Composable
@@ -49,24 +44,12 @@ fun CfoAmountField(
     help: String? = null,
     wholeRupees: Boolean = false,
 ) {
-    if (!isLargeFont()) {
-        AmountBox(value, onValueChange, modifier, label = label, error = error, help = help, wholeRupees = wholeRupees)
-        return
-    }
-    // A long label wraps onto the box's border at a large font, so it goes above the box. TalkBack
-    // still reads it from the field, so the text itself is silent.
-    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs), modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clearAndSetSemantics {},
-        )
+    CfoLabelledField(label = label, modifier = modifier) { labelSlot, boxModifier ->
         AmountBox(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.semantics { contentDescription = label },
-            label = null,
+            modifier = boxModifier,
+            label = labelSlot,
             error = error,
             help = help,
             wholeRupees = wholeRupees,
@@ -85,7 +68,7 @@ private fun AmountBox(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier,
-    label: String?,
+    label: (@Composable () -> Unit)?,
     error: String?,
     help: String?,
     wholeRupees: Boolean,
@@ -94,7 +77,7 @@ private fun AmountBox(
     OutlinedTextField(
         value = value,
         onValueChange = { typed -> onValueChange(plainAmountText(typed, wholeRupees)) },
-        label = label?.let { { Text(it) } },
+        label = label,
         prefix = { Text(currency.symbol.toString()) },
         isError = error != null,
         supportingText = fieldError(error) ?: help?.let { { Text(it) } },

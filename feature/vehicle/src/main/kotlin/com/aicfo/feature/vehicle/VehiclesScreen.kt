@@ -2,8 +2,10 @@ package com.aicfo.feature.vehicle
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +22,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
@@ -27,6 +33,7 @@ import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -43,6 +50,8 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  *         screen full of upcoming costs could otherwise read as one that arranges them (P-07).
  * Changelog: 2026-09-26 — Created for issue 10.4.
  *            2026-12-08 — Edit and delete, confirmation, add moved above the list.
+ *            2026-12-27 — Fields stay above the keyboard; an error is scrolled to and announced; one
+ *            filled button at a time.
  *
  * Input:  [onDone]; [modifier]; [viewModel] — injected. Output: the screen.
  */
@@ -69,7 +78,13 @@ internal fun VehiclesContent(
 ) {
     var question by remember { mutableStateOf<RemovalQuestion?>(null) }
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        // Edge-to-edge, so the keyboard covers a field unless its inset is taken before the scroll.
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
@@ -80,11 +95,7 @@ internal fun VehiclesContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (uiState.errorCode != null) {
-            Text(
-                stringResource(R.string.vehicles_error),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
+            ScrollHereWhen(trigger = Unit) { ErrorLine() }
         }
         if (uiState.isLoaded && uiState.vehicles.isEmpty()) {
             Text(stringResource(R.string.vehicles_empty), style = MaterialTheme.typography.bodyMedium)
@@ -103,6 +114,21 @@ internal fun VehiclesContent(
 }
 
 /**
+ * What did not save, announced: the form that caused it can be several cards below.
+ * Result: one line in the error colour. Input: none. Output: none.
+ * Changelog: 2026-12-27 — Split out of [VehiclesContent] and announced.
+ */
+@Composable
+private fun ErrorLine() {
+    Text(
+        stringResource(R.string.vehicles_error),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+/**
  * The add form, or a button that opens it once a vehicle exists.
  * Why:    the form sat open under every list of vehicles, so a household with a car always had a
  *         second, empty card asking for another (screen review 2026-12-04; Hick, Selective
@@ -112,6 +138,7 @@ internal fun VehiclesContent(
  * Input:  [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-12-04 — Created.
  *            2026-12-08 — Cancel closes it; it sits above the list.
+ *            2026-12-27 — Outlined while a card has a form open.
  */
 @Composable
 private fun AddVehicleSection(
@@ -135,6 +162,9 @@ private fun AddVehicleSection(
                     null
                 },
         )
+    } else if (uiState.openVehicleId != null || uiState.editingVehicleId != null) {
+        // A form open in a card has its own filled button, and that one is the task in hand.
+        CfoSecondaryButton(text = stringResource(R.string.vehicles_add_another), onClick = { adding = true })
     } else {
         CfoButton(text = stringResource(R.string.vehicles_add_another), onClick = { adding = true })
     }
@@ -144,7 +174,9 @@ private fun AddVehicleSection(
  * The form that records a vehicle: a name and a class, which selects every interval it uses.
  * Input: [uiState]; [onEvent]; [onCancel] — closes the form, or `null` when there is nothing to
  * go back to. Output: none. Changelog: 2026-12-08 — Fields shared with the edit; Cancel added.
+ *            2026-12-27 — The buttons wrap, and the title is a heading.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AddVehicleCard(
     uiState: VehiclesUiState,
@@ -153,14 +185,19 @@ private fun AddVehicleCard(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(R.string.vehicles_add_action), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.vehicles_add_action),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() },
+            )
             VehicleDetailsFields(
                 label = uiState.newLabel,
                 vehicleClass = uiState.newClass,
                 onLabel = { onEvent(VehiclesEvent.LabelChanged(it)) },
                 onClass = { onEvent(VehiclesEvent.ClassChanged(it)) },
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+            // Wraps: at a large font on a narrow phone a row squeezed Cancel out of sight.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
                 CfoButton(
                     text = stringResource(R.string.vehicles_add_action),
                     onClick = { onEvent(VehiclesEvent.AddVehicle) },

@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 
@@ -24,6 +25,7 @@ import com.aicfo.core.designsystem.theme.CfoTheme
  * Result: the user's accent appears on the confirmations, with contrast guaranteed by the theme.
  * Changelog: 2026-11-25 — Created for the Rekhon redesign.
  *            2026-12-24 — The danger and hero buttons; one private shape behind all four.
+ *            2026-12-27 — A label that wraps is centred.
  */
 
 /**
@@ -127,7 +129,7 @@ private fun CfoFilledButton(
         contentPadding = AccentButtonPadding,
         modifier = modifier.defaultMinSize(minHeight = CfoDimens.minTouchTarget),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 

@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -51,6 +49,7 @@ fun ReportsScreen(
  * Changelog: 2026-11-29 — Created (ADR-0085).
  *            2026-12-03 — UI audit: a wider gap between sections, which now group by spacing.
  *            2026-12-21 — Redesign: each section is a card, so the gap between them tightens.
+ *            2026-12-27 — The wait shows a moving bar, as Home's does.
  */
 @Composable
 internal fun ReportsContent(
@@ -64,7 +63,7 @@ internal fun ReportsContent(
     ) {
         CfoScreenHeader(title = stringResource(R.string.reports_title))
         if (uiState.isLoading) {
-            Text(text = stringResource(R.string.dashboard_loading), style = MaterialTheme.typography.bodyMedium)
+            LoadingLines(stringResource(R.string.dashboard_loading))
             return@Column
         }
         CashFlowSection(uiState)

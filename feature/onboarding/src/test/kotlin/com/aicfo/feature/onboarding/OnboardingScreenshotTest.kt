@@ -119,6 +119,32 @@ class OnboardingScreenshotTest {
     }
 
     /**
+     * Input:  two different PINs at Next, on a 320dp phone at 200%.
+     * Output: the problem beside the fields it is about, not at the top of the step.
+     * Changelog: 2026-12-27 — Created.
+     */
+    @Test
+    fun security_mismatch_largeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig =
+                DeviceConfig.PIXEL_5.copy(
+                    screenWidth = NARROW_SCREEN,
+                    screenHeight = TALL_PAGE,
+                    fontScale = LARGE_FONT_SCALE,
+                ),
+        )
+        val state =
+            OnboardingUiState(
+                step = OnboardingStep.SECURITY,
+                appLockEnabled = true,
+                pinText = "1234",
+                pinConfirmText = "1243",
+                errorCode = ERROR_PIN_MISMATCH,
+            )
+        paparazzi.snapshot { Screen(state, darkTheme = false) }
+    }
+
+    /**
      * The screen under one theme.
      * Why:    no wrapping Column and no padding — `OnboardingContent` already applies
      *         `fillMaxSize().verticalScroll(...).padding(CfoDimens.spaceMd)`. Wrapping it would render
@@ -141,5 +167,11 @@ class OnboardingScreenshotTest {
     private companion object {
         /** 200%, which is what §21.5 and the Definition of Done mean by the large-font case. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** 320dp at the Pixel 5's 440dpi, in pixels: the narrowest phone the app supports. */
+        const val NARROW_SCREEN = 880
+
+        /** Tall enough for the whole page, in pixels. */
+        const val TALL_PAGE = 3_900
     }
 }

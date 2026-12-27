@@ -1,9 +1,14 @@
 package com.aicfo.feature.tax
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +57,49 @@ class TaxScreenshotTest {
         paparazzi.snapshot { Screen(result(), darkTheme = false) }
     }
 
+    /**
+     * Input:  one regime's working, on a 320dp phone.
+     * Output: the slab table, which the other pictures end above.
+     * Changelog: 2026-12-27 — Created.
+     */
+    @Test
+    fun working_narrow() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig =
+                DeviceConfig.PIXEL_5.copy(
+                    screenWidth = NARROW_SCREEN,
+                ),
+        )
+        paparazzi.snapshot { Working() }
+    }
+
+    /** Input: the same at 200%. Output: every label and amount whole, the amount under its label. */
+    @Test
+    fun working_narrow_largeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig =
+                DeviceConfig.PIXEL_5.copy(
+                    screenWidth = NARROW_SCREEN,
+                    screenHeight = TALL_PAGE,
+                    fontScale = LARGE_FONT_SCALE,
+                ),
+        )
+        paparazzi.snapshot { Working() }
+    }
+
+    /** Result: the old regime's working alone. Changelog: 2026-12-27 — Created. */
+    @Composable
+    private fun Working() {
+        CfoTheme {
+            Surface {
+                Column(
+                    modifier = Modifier.padding(CfoDimens.spaceMd),
+                    verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
+                ) { RegimeWorking(FakeTaxRepository.TYPICAL.old) }
+            }
+        }
+    }
+
     /** Result: the typical estimate with its inputs typed. Output: [TaxUiState]. */
     private fun result(): TaxUiState =
         TaxUiState(
@@ -82,5 +130,11 @@ class TaxScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** 320dp at the Pixel 5's 440dpi, in pixels: the narrowest phone the app supports. */
+        const val NARROW_SCREEN = 880
+
+        /** Tall enough for the whole table, in pixels. */
+        const val TALL_PAGE = 3_800
     }
 }

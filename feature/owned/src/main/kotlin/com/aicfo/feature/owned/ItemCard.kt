@@ -101,12 +101,18 @@ private fun ItemHeader(
     )
 }
 
-/** Its age, what to do about it, its warranty and its next service. Input: [entry]. */
+/**
+ * Its age, what to do about it, its warranty and its next service. Input: [entry].
+ * Changelog: 2026-12-27 — Two pills that wrap no longer touch.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ItemAnswer(entry: OwnedEntry) {
     val answer = entry.assessment
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
+    ) {
         when (answer.stage) {
             LifeStage.PAST_LIFE -> CfoStatusPill(stringResource(R.string.owned_pill_past), CfoTone.WARNING)
             LifeStage.PLAN_AHEAD -> CfoStatusPill(stringResource(R.string.owned_pill_plan), CfoTone.ACCENT)

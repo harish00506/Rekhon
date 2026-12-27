@@ -1,9 +1,14 @@
 package com.aicfo.feature.categories
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -120,6 +125,30 @@ class CategoriesFlowTest {
 
         assertTrue(CategoriesEvent.NatureChanged(CategoryNature.WANT) in events)
         assertTrue(CategoriesEvent.Save in events)
+    }
+
+    @Test
+    fun `an open sheet is the only main action, and says which nature is chosen`() {
+        setContent(
+            CategoriesUiState(isLoading = false, editing = CategoryEditorState(nature = CategoryNature.WANT)),
+        )
+
+        compose.onNodeWithText(text(R.string.categories_add)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.category_nature_want)).assertIsSelected()
+        compose.onNodeWithText(text(R.string.category_nature_need)).assertIsNotSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `the sheet comes into view when a row far down the list opens it`() {
+        val rows = List(12) { Category("category:$it", "Row $it", CategoryNature.NEED) }
+        var state by mutableStateOf(CategoriesUiState(isLoading = false, categories = rows))
+        compose.setContent { CfoTheme { CategoriesContent(uiState = state, onEvent = {}) } }
+        compose.onNodeWithText("Row 11").performScrollTo()
+
+        state = state.copy(editing = CategoryEditorState(id = "category:11", name = "Row 11"))
+
+        compose.onNodeWithText(text(R.string.category_editor_title_edit)).assertIsDisplayed()
     }
 
     @Test

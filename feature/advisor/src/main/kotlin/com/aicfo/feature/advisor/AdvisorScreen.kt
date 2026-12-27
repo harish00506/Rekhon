@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -15,15 +17,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.domain.engines.purchase.PaymentMethod
@@ -38,6 +46,8 @@ import com.aicfo.domain.engines.purchase.Urgency
  * What: the question at the top, the card beneath it, and the history of past verdicts below that.
  * Result: an answer the user can argue with.
  * Changelog: 2026-09-25 — Created for issue 10.1.
+ *            2026-12-27 — Fields stay above the keyboard; a verdict or an error is scrolled to and
+ *            announced; section titles are headings.
  *
  * Input:  [onDone] — leaves the screen; [viewModel] — injected. Output: the screen.
  */
@@ -63,14 +73,20 @@ internal fun AdvisorContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        // Edge-to-edge, so the keyboard covers a field unless its inset is taken before the scroll.
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
         CfoTopBar(title = stringResource(R.string.advisor_title), onBack = onDone)
 
         QuestionCard(uiState, onEvent)
-        uiState.errorCode?.let { ErrorCard(onEvent) }
+        uiState.errorCode?.let { code -> ScrollHereWhen(trigger = code) { ErrorCard(onEvent) } }
         uiState.card?.let { VerdictCard(it) }
         BuyListSection(uiState, onEvent)
         HistoryCard(uiState, onEvent)
@@ -90,6 +106,7 @@ private fun QuestionCard(
                 onValueChange = { onEvent(AdvisorEvent.ItemChanged(it)) },
                 label = { Text(stringResource(R.string.advisor_item_label)) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
             RupeeField(uiState.priceRupees, R.string.advisor_price_label) { onEvent(AdvisorEvent.PriceChanged(it)) }
@@ -140,7 +157,7 @@ private fun MethodChips(
             FilterChip(
                 selected = uiState.method == method,
                 onClick = { onEvent(AdvisorEvent.MethodChanged(method)) },
-                label = { Text(stringResource(AdvisorLabels.method(method))) },
+                label = { CfoChipLabel(stringResource(AdvisorLabels.method(method))) },
             )
         }
     }
@@ -163,7 +180,7 @@ private fun UrgencyChips(
             FilterChip(
                 selected = uiState.urgency == urgency,
                 onClick = { onEvent(AdvisorEvent.UrgencyChanged(urgency)) },
-                label = { Text(stringResource(AdvisorLabels.urgency(urgency))) },
+                label = { CfoChipLabel(stringResource(AdvisorLabels.urgency(urgency))) },
             )
         }
     }
@@ -177,7 +194,7 @@ private fun HistoryCard(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-            Text(stringResource(R.string.advisor_history_label), style = MaterialTheme.typography.titleSmall)
+            CardTitle(R.string.advisor_history_label)
             if (uiState.history.isEmpty()) {
                 Text(stringResource(R.string.advisor_history_empty), style = MaterialTheme.typography.bodyMedium)
             }
@@ -201,7 +218,11 @@ private fun HistoryCard(
 private fun ErrorCard(onEvent: (AdvisorEvent) -> Unit) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(R.string.advisor_error), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.advisor_error),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
             CfoSecondaryButton(
                 text = stringResource(R.string.advisor_error_dismiss),
                 onClick = { onEvent(AdvisorEvent.DismissError) },

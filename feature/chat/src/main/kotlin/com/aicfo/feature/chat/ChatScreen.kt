@@ -6,8 +6,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -19,18 +23,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoBubbleSide
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoChatBubble
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTileButton
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.ChatTurn
 import com.aicfo.domain.engines.chat.ChatIntent
@@ -48,6 +59,8 @@ import com.aicfo.domain.engines.chat.ReplyAuthor
  * What: the conversation, the chips, the input, and the clear.
  * Result: an assistant a user can check.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-27 — Shows that it is working, says when an ask failed, and announces both and
+ *            the answer; the question box stays above the keyboard.
  *
  * Input:  [onDone]; [modifier]; [viewModel] — injected. Output: the screen.
  */
@@ -65,7 +78,6 @@ fun ChatScreen(
  * The screen as a function of its state (ARC-004).
  * Result: the rendered screen. Input: [uiState]; [onEvent]; [onDone]; [modifier]. Output: none.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChatContent(
     uiState: ChatUiState,
@@ -74,7 +86,13 @@ internal fun ChatContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        // Edge-to-edge, so the keyboard covers a field unless its inset is taken before the scroll.
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         // Rekhon redesign (ADR-0083): the design's top bar — back on the left, "forget this
@@ -95,21 +113,43 @@ internal fun ChatContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (uiState.canUndoClear) ForgottenCard(hasFailed = uiState.errorCode != null, onEvent = onEvent)
-        if (uiState.turns.isEmpty()) {
+        if (uiState.turns.isEmpty() && !uiState.isAsking && !uiState.hasAskFailed) {
             Text(stringResource(R.string.chat_empty), style = MaterialTheme.typography.bodyMedium)
         }
-        uiState.turns.forEach { turn -> TurnCard(turn) }
-        // A flow row, not a Row: three questions do not fit across a phone, and a chip off the edge
-        // of the screen is untappable however well it tests (issue 10.2's lesson).
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            uiState.chips.forEach { intent ->
-                SuggestionChip(
-                    onClick = { onEvent(ChatEvent.AskChip(intent)) },
-                    label = { Text(stringResource(chipLabel(intent))) },
-                )
-            }
+        uiState.turns.forEach { turn ->
+            val isNew = turn.id == uiState.answeredId
+            ScrollHereWhen(trigger = isNew, active = isNew) { TurnCard(turn, isNew) }
         }
+        if (uiState.isAsking) ScrollHereWhen(trigger = Unit) { ThinkingBubble() }
+        if (uiState.hasAskFailed) ScrollHereWhen(trigger = Unit) { AskFailedBubble() }
+        SuggestedQuestions(uiState, onEvent)
         AskBox(uiState, onEvent)
+    }
+}
+
+/**
+ * The suggested questions (CHT-003).
+ * Result: one chip each, off while an answer is on its way, because the view model ignores a second
+ *         question then. Input: [uiState]; [onEvent]. Output: none.
+ * Changelog: 2026-12-27 — Split out of [ChatContent]; off while asking; the label keeps clear of the
+ *            chip's edge at a large font.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SuggestedQuestions(
+    uiState: ChatUiState,
+    onEvent: (ChatEvent) -> Unit,
+) {
+    // A flow row, not a Row: three questions do not fit across a phone, and a chip off the edge
+    // of the screen is untappable however well it tests (issue 10.2's lesson).
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        uiState.chips.forEach { intent ->
+            SuggestionChip(
+                onClick = { onEvent(ChatEvent.AskChip(intent)) },
+                enabled = !uiState.isAsking,
+                label = { CfoChipLabel(stringResource(chipLabel(intent))) },
+            )
+        }
     }
 }
 
@@ -156,6 +196,8 @@ private fun AskBox(
             onValueChange = { onEvent(ChatEvent.Typed(it)) },
             label = { Text(stringResource(R.string.chat_input_label)) },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { if (uiState.canAsk) onEvent(ChatEvent.Ask) }),
             modifier = Modifier.weight(1f),
         )
         CfoButton(
@@ -169,23 +211,36 @@ private fun AskBox(
 
 /**
  * One exchange: what was asked, what was said, and where it came from.
- * Result: the card. Input: [turn]. Output: none.
+ * Result: the two bubbles. Input: [turn]; [isNew] — it answers the question just asked, so it is
+ *         announced; turns read back from the store are not. Output: none.
+ * Changelog: 2026-12-27 — [isNew]; the question says whose it is, which only its side showed.
  */
 @Composable
-private fun TurnCard(turn: ChatTurn) {
+private fun TurnCard(
+    turn: ChatTurn,
+    isNew: Boolean,
+) {
+    val asked = "${stringResource(R.string.chat_you)}: ${turn.question}"
     // Rekhon redesign (ADR-0083): a conversation, as the design draws it — the question on the
     // right in ink, the answer on the left. The answer's words are exactly what the guardrail
     // passed (AI-ARC-004); only the frame changed.
-    CfoChatBubble(side = CfoBubbleSide.USER) {
-        Text(turn.question, style = MaterialTheme.typography.bodyMedium)
-    }
-    CfoChatBubble(side = CfoBubbleSide.ASSISTANT) {
-        val refusal = turn.reply.refusal
-        Text(
-            if (refusal == null) turn.reply.text else stringResource(refusalLabel(refusal)),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        ReplyEvidence(turn)
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
+        CfoChatBubble(side = CfoBubbleSide.USER) {
+            Text(
+                turn.question,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.semantics { contentDescription = asked },
+            )
+        }
+        CfoChatBubble(side = CfoBubbleSide.ASSISTANT) {
+            val refusal = turn.reply.refusal
+            Text(
+                if (refusal == null) turn.reply.text else stringResource(refusalLabel(refusal)),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = if (isNew) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
+            )
+            ReplyEvidence(turn)
+        }
     }
 }
 

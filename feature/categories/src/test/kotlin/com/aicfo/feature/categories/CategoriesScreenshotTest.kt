@@ -62,21 +62,27 @@ class CategoriesScreenshotTest {
      */
     @Test
     fun editing_light() {
-        paparazzi.snapshot {
-            Screen(
-                loaded().copy(
-                    editing =
-                        CategoryEditorState(
-                            id = "category:groceries",
-                            name = "Groceries",
-                            nature = CategoryNature.NEED,
-                            parentId = "category:food",
-                        ),
-                ),
-                darkTheme = false,
-            )
-        }
+        paparazzi.snapshot { Screen(editing(), darkTheme = false) }
     }
+
+    /** The same at 200% font: the ticked chips must wrap, not clip (2026-12-27). */
+    @Test
+    fun editing_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Screen(editing(), darkTheme = false) }
+    }
+
+    /** Result: the sheet open on Groceries, over the tree. Input: none. Output: [CategoriesUiState]. */
+    private fun editing(): CategoriesUiState =
+        loaded().copy(
+            editing =
+                CategoryEditorState(
+                    id = "category:groceries",
+                    name = "Groceries",
+                    nature = CategoryNature.NEED,
+                    parentId = "category:food",
+                ),
+        )
 
     /**
      * A taxonomy with both levels and three of the five natures (§8.3).

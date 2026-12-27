@@ -25,6 +25,7 @@ import org.junit.Test
  * Result: a visual diff fails the build when the turn's layout, the citation line or the refusal's
  *         treatment change unintentionally, and `docs/screens/SCREENS.md` has a current picture.
  * Changelog: 2026-10-17 — Created for ADR-0082 (every screen gets a render).
+ *            2026-12-27 — A question that got no answer.
  *
  * The fixtures are `ChatScreenTest`'s, so both tests look at the same screen.
  */
@@ -83,6 +84,15 @@ class ChatScreenshotTest {
     @Test
     fun opening_light() {
         paparazzi.snapshot { Screen(ChatUiState(), darkTheme = false) }
+    }
+
+    /**
+     * Input:  an earlier answer, then a question that failed outright.
+     * Output: the failure sits where the answer would be, in the assistant's own bubble.
+     */
+    @Test
+    fun askFailed_light() {
+        paparazzi.snapshot { Screen(answered().copy(hasAskFailed = true, errorCode = "storage"), darkTheme = false) }
     }
 
     /** Result: a state holding one answered turn. Output: [ChatUiState]. */

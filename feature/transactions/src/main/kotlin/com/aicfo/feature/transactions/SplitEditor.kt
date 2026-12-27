@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoAmountText
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
@@ -91,7 +92,9 @@ internal fun SplitToggle(
  *         is what stops a user hand-rounding three ways and losing a paise.
  * Result: the composition, or nothing. Input: [uiState], [onEvent]. Output: none.
  * Changelog: 2026-08-02 — Created for issue 3.3.
+ *            2026-12-27 — The two buttons wrap at a large font instead of squeezing each other.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SplitEditor(
     uiState: AddTransactionUiState,
@@ -103,10 +106,10 @@ internal fun SplitEditor(
         uiState.splitLines.forEachIndexed { index, line ->
             SplitLineRow(index = index, line = line, uiState = uiState, onEvent = onEvent)
         }
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
         ) {
             CfoSecondaryButton(
                 text = stringResource(R.string.add_txn_split_add_line),
@@ -197,7 +200,7 @@ private fun SplitLineCategories(
                         ),
                     )
                 },
-                label = { Text(category.name) },
+                label = { CfoChipLabel(category.name) },
             )
         }
     }

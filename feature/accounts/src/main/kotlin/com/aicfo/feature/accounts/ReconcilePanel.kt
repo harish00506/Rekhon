@@ -4,14 +4,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountField
@@ -19,7 +20,6 @@ import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
-import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.Money
@@ -70,6 +70,7 @@ fun ReconcilePanel(
             Text(
                 text = stringResource(R.string.accounts_reconcile_title, state.account.name),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             AppBalance(state.account)
             StatementField(state = state, onEvent = onEvent)
@@ -202,33 +203,35 @@ private fun AppBalance(account: Account) {
 
 /**
  * One labelled figure in the panel.
- * Why:    the label and the amount have to stay on one line together, and [CfoAmountText] already
- *         owns the formatting, the explicit sign and the no-wrap rule — re-implementing any of that
- *         here is how two screens come to render the same amount differently.
+ * Why:    an amount is never cut short: when the two do not fit on one line, at a large font or in
+ *         crores, the amount goes under its label. [CfoAmountText] already owns the formatting, the
+ *         explicit sign and the no-wrap rule — re-implementing any of that here is how two screens
+ *         come to render the same amount differently.
  * Result: the composition.
  * Input:  [label] — localised wording; [amount] — MNY-001 paise; [showSign] — off for a balance,
  *         which is not a gain. Output: none.
  * Changelog: 2026-08-02 — Created for issue 2.7.
+ *            2026-12-27 — Wraps instead of cutting the amount; read out once, label first.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FigureRow(
     label: String,
     amount: Money,
     showSign: Boolean = true,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
+    FlowRow(
+        // The label is the screen reader's context, so the two are read as one. Joined here rather than
+        // repeated in the amount's description, which the privacy blur drops.
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        // The label is the screen reader's context; without it the amount is announced bare. The
-        // wording goes through MoneyFormatter, never Money's toString, which would read out
-        // "Money(minor=42350)" to anyone using TalkBack.
-        CfoAmountText(
-            amount = amount,
-            contentDescription = "$label ${maskedAmount(amount)}",
-            showSign = showSign,
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(end = CfoDimens.spaceSm),
         )
+        CfoAmountText(amount = amount, showSign = showSign)
     }
 }
 

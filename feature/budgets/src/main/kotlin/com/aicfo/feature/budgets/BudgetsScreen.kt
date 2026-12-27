@@ -3,6 +3,7 @@ package com.aicfo.feature.budgets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,18 +14,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSectionHeader
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.component.maskedAmount
-import com.aicfo.core.designsystem.theme.CfoAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
 
@@ -78,6 +79,8 @@ fun BudgetsScreen(
  * Changelog: 2026-08-11 — Created for issue 4.4.
  *            2026-11-29 — planLinks: the "More planning" card (ADR-0085).
  *            2026-12-04 — onRecordSpend: the empty state's button.
+ *            2026-12-27 — `imePadding`, so the keyboard cannot cover the amount sheet's Save; an error
+ *            scrolls into view, because the button that caused it may be a screen below.
  */
 @Composable
 fun BudgetsContent(
@@ -95,6 +98,7 @@ fun BudgetsContent(
         modifier =
             modifier
                 .fillMaxWidth()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
@@ -102,7 +106,9 @@ fun BudgetsContent(
         CfoScreenHeader(title = stringResource(R.string.budgets_title))
 
         uiState.errorCode?.let { code ->
-            ErrorBanner(code = code, onDismiss = { onEvent(BudgetsEvent.DismissError) })
+            ScrollHereWhen(trigger = code) {
+                ErrorBanner(code = code, onDismiss = { onEvent(BudgetsEvent.DismissError) })
+            }
         }
 
         // Above the plan, because it is the answer to the question the user opened this screen with
@@ -178,10 +184,7 @@ private fun UnplannedSection(
                     supporting = stringResource(R.string.budgets_unplanned_supporting),
                     leadingIcon = row.category.icon(),
                     trailing = {
-                        BudgetAmountText(
-                            amount = row.status.spent,
-                            contentDescription = stringResource(R.string.budgets_spent_description),
-                        )
+                        BudgetAmountText(amount = row.status.spent)
                     },
                 )
                 CfoSecondaryButton(
@@ -255,30 +258,27 @@ private fun ErrorBanner(
 /**
  * A spend or budget figure — a **magnitude**, drawn without a sign's colour.
  *
- * Why:  `CfoAmountText` colours by sign, and every figure on this screen is a positive magnitude, so
- *       it rendered all of them in the "money in" green. Spending shown in the colour of income is
- *       actively misleading, and it survived every unit and Compose test because colour is not what
- *       any of them assert — it was caught by looking at the screen on a device.
+ * Why:  every figure on this screen is a positive magnitude, and drawing spending in the "money in"
+ *       green was actively misleading. It was caught by looking at the screen on a device.
  *
- *       The typography and the no-wrap rule still come from the design system: an amount that wraps
- *       reads as a different number, which is the lesson `CfoAmountText` records from a screenshot
- *       test. Only the colour is neutral here.
- * Result: the formatted amount, announced with the caller's wording.
- * Input:  [amount] — paise (MNY-001); [contentDescription] — localised, from the caller.
+ *       The design system now does this itself (`showSign = false` takes the text colour), so this
+ *       only adds what the screen knows: the words that say which figure it is.
+ * Result: the formatted amount, announced as "Suggested budget, ₹6,900.00", or as the amount alone.
+ * Input:  [amount] — paise (MNY-001); [spokenLabel] — localised, from the caller; `null` when the text
+ *         beside the figure already says what it is.
  * Output: the composition.
  * Changelog: 2026-08-11 — Created for issue 4.4, after the emulator run.
+ *            2026-12-27 — The label used to replace the figure, so TalkBack read "Spent this month" and
+ *            never the amount. It now reads both, and says "hidden" under the privacy blur.
  */
 @Composable
 internal fun BudgetAmountText(
     amount: Money,
-    contentDescription: String,
+    spokenLabel: String? = null,
 ) {
-    Text(
-        text = maskedAmount(amount),
-        style = CfoAmountTextStyle,
-        color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 1,
-        softWrap = false,
-        modifier = Modifier.semantics { this.contentDescription = contentDescription },
+    CfoAmountText(
+        amount = amount,
+        showSign = false,
+        contentDescription = spokenLabel?.let { "$it, ${maskedAmount(amount)}" },
     )
 }

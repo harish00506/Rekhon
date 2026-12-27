@@ -73,6 +73,26 @@ class LockScreenshotTest {
         }
     }
 
+    /**
+     * Input:  the lockout on a 320dp phone at 200%.
+     * Output: every wrapped line centred under the last, and Unlock still on the page.
+     * Changelog: 2026-12-27 — Created.
+     */
+    @Test
+    fun lockedOut_largeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig =
+                DeviceConfig.PIXEL_5.copy(
+                    screenWidth = NARROW_SCREEN,
+                    screenHeight = TALL_PAGE,
+                    fontScale = LARGE_FONT_SCALE,
+                ),
+        )
+        paparazzi.snapshot {
+            Screen(locked().copy(attemptsRemaining = 0, lockoutRemainingMillis = LOCKOUT_MILLIS), darkTheme = false)
+        }
+    }
+
     /** Result: a locked profile with biometrics enabled and two tries left. Output: the state. */
     private fun locked(): AppLockUiState =
         AppLockUiState(
@@ -104,6 +124,12 @@ class LockScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** 320dp at the Pixel 5's 440dpi, in pixels: the narrowest phone the app supports. */
+        const val NARROW_SCREEN = 880
+
+        /** Tall enough for the whole page, in pixels. */
+        const val TALL_PAGE = 2_600
 
         /** Half a minute of lockout, fixed so the countdown in the baseline is reproducible. */
         const val LOCKOUT_MILLIS = 30_000L

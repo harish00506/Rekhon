@@ -11,6 +11,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aicfo.core.designsystem.chart.CfoBandChart
 import com.aicfo.core.designsystem.chart.CfoBandColors
@@ -72,18 +76,25 @@ internal fun CashFlowBars(
  * A short label above a meter bar.
  * Why:    above, not beside: labels of different widths beside the bars would start each bar at a
  *         different x, and bars that do not share a left edge cannot be compared by length.
- * Result: the label, then a full-width bar. Input: [label]; [fraction]; [color]. Output: none.
+ * Result: the label, then a full-width bar. Input: [label]; [fraction]; [color]; [barModifier] —
+ *         extra meaning for the bar. Output: none.
  * Changelog: 2026-12-03 — Created.
+ *            2026-12-27 — TalkBack read the name twice; now the bar alone says it.
  */
 @Composable
 private fun LabelledBar(
     label: String,
     fraction: Float,
     color: Color,
+    barModifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
-        Text(text = label, style = MaterialTheme.typography.bodySmall)
-        CfoMeterBar(fraction = fraction, color = color, contentDescription = label)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        CfoMeterBar(fraction = fraction, color = color, contentDescription = label, modifier = barModifier)
     }
 }
 
@@ -176,6 +187,8 @@ internal fun ForecastChart(forecast: CashFlowForecast) {
  *         and five bars to compare; the pillar text stays in the working.
  * Result: the ring with the score in it, then one labelled bar per pillar with data.
  * Changelog: 2026-12-03 — Created.
+ *            2026-12-27 — The pillar bars use the engine's scale: all of them were drawn full.
+ *            2026-12-27 — Each pillar bar tells TalkBack how full it is; it only said its name.
  * Input:  [health] — the health engine's result; [score] — its score, known not null; [band] — the
  *         band's word; [description] — the full score sentence, for TalkBack. Output: none.
  */
@@ -204,10 +217,12 @@ internal fun HealthGraphic(
     }
     health.pillars.forEach { pillar ->
         val points = pillar.points ?: return@forEach
+        val fraction = points.toFloat() / PILLAR_SCALE
         LabelledBar(
             label = stringResource(pillar.pillar.label()),
-            fraction = points.toFloat() / PILLAR_SCALE,
+            fraction = fraction,
             color = MaterialTheme.colorScheme.primary,
+            barModifier = Modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) },
         )
     }
 }
@@ -231,7 +246,10 @@ private const val BAND_ALPHA = 0.2f
 /** §14's scale: the score is out of 1,000. */
 private const val HEALTH_SCALE = 1_000f
 
-/** A pillar's points are tenths of 100, so 1,000 is full marks. */
-private const val PILLAR_SCALE = 1_000f
+/**
+ * A pillar's points are hundredths of 100 (`PillarScore.points`), so 10,000 is full marks. This read
+ * 1,000 until 2026-12-27, which drew every pillar above 10 out of 100 as a full bar.
+ */
+private const val PILLAR_SCALE = 10_000f
 
 private val RING_DIAMETER = 112.dp

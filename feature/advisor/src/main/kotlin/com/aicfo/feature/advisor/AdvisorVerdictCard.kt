@@ -11,11 +11,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoHeroCard
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoToneBadge
 import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.DateFormatter
@@ -36,18 +40,20 @@ import com.aicfo.domain.engines.purchase.Verdict
  * Result: an answer the user can argue with.
  * Changelog: 2026-09-25 — Created for issue 10.1, extracted from `AdvisorScreen`.
  *            2026-12-24 — The card and its badge follow the verdict (screen review).
+ *            2026-12-27 — Scrolled to when it arrives: asking from the buy list or opening a past
+ *            verdict changed a card far above the finger, and looked like nothing happened.
  */
 @Composable
 internal fun VerdictCard(card: PurchaseVerdictCard) {
-    VerdictHero(card)
+    ScrollHereWhen(trigger = card) { VerdictHero(card) }
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(R.string.advisor_gates_label), style = MaterialTheme.typography.titleSmall)
+            CardTitle(R.string.advisor_gates_label)
             Gates(card.gates)
 
             ImpactStrip(card)
 
-            Text(stringResource(R.string.advisor_alternatives_label), style = MaterialTheme.typography.titleSmall)
+            CardTitle(R.string.advisor_alternatives_label)
             Alternatives(card)
 
             CfoWorking {
@@ -73,6 +79,7 @@ internal fun VerdictCard(card: PurchaseVerdictCard) {
  * Input:  [card]. Output: none.
  * Changelog: 2026-12-24 — Split out; the card and its badge follow the verdict (screen review).
  *            2026-12-24 — The line under it names the check that decided, not "something below".
+ *            2026-12-27 — Announced, and read as one: a "Not now" is never heard without its reason.
  */
 @Composable
 private fun VerdictHero(card: PurchaseVerdictCard) {
@@ -84,6 +91,7 @@ private fun VerdictHero(card: PurchaseVerdictCard) {
         label = stringResource(R.string.advisor_title),
         watermark = CfoIcons.Calculator,
         tone = look.hero,
+        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -128,7 +136,7 @@ private fun Gates(gates: List<GateResult>) {
 /** What the purchase does to the money at hand and the months it covers. Input: [card]. */
 @Composable
 private fun ImpactStrip(card: PurchaseVerdictCard) {
-    Text(stringResource(R.string.advisor_impact_label), style = MaterialTheme.typography.titleSmall)
+    CardTitle(R.string.advisor_impact_label)
     Text(
         stringResource(
             R.string.advisor_impact_money,

@@ -93,6 +93,7 @@ fun CfoStatRow(
  * Result: both tiles at half width in a row, or both at full width in a column.
  * Changelog: 2026-12-24 — Created for the screen review.
  *            2026-12-25 — A lambda (Sonar S6516).
+ *            2026-12-27 — Tiles side by side are the same height.
  */
 private val StatRowMeasurePolicy =
     MeasurePolicy { measurables, constraints ->
@@ -100,7 +101,10 @@ private val StatRowMeasurePolicy =
         val half = (constraints.maxWidth - gap) / 2
         val stacked = measurables.any { it.minIntrinsicWidth(Constraints.Infinity) > half }
         val tileWidth = if (stacked) constraints.maxWidth else half
-        val tiles = measurables.map { it.measure(Constraints.fixedWidth(tileWidth)) }
+        // Side by side, the shorter tile grows to match: two boxes of different heights read as a mistake.
+        val minHeight = if (stacked) 0 else measurables.maxOf { it.maxIntrinsicHeight(tileWidth) }
+        val tileConstraints = Constraints(minWidth = tileWidth, maxWidth = tileWidth, minHeight = minHeight)
+        val tiles = measurables.map { it.measure(tileConstraints) }
         val height = if (stacked) tiles.sumOf { it.height } + gap else tiles.maxOf { it.height }
         layout(constraints.maxWidth, height) {
             tiles.first().placeRelative(0, 0)

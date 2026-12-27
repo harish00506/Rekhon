@@ -3,6 +3,7 @@ package com.aicfo.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,12 +13,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.DateFormatter
 
@@ -48,6 +55,7 @@ fun ConsentsScreen(
 /**
  * The screen as a function of its state (ARC-004).
  * Result: the rendered screen. Input: [uiState]; [onEvent]; [onDone]; [modifier]. Output: none.
+ * Changelog: 2026-12-27 — Padded for the keyboard, which covered the Sarvam key's field.
  */
 @Composable
 internal fun ConsentsContent(
@@ -57,7 +65,12 @@ internal fun ConsentsContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         // Rekhon redesign (ADR-0083): the design's top bar replaces the button at the foot.
@@ -68,18 +81,33 @@ internal fun ConsentsContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         uiState.errorCode?.let {
-            CfoCard {
-                Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-                    Text(stringResource(R.string.consents_error), color = MaterialTheme.colorScheme.error)
-                    CfoSecondaryButton(
-                        text = stringResource(R.string.consents_dismiss),
-                        onClick = { onEvent(ConsentsEvent.DismissError) },
-                    )
-                }
-            }
+            ScrollHereWhen(trigger = it) { ConsentsError(onEvent) }
         }
         uiState.rows.forEach { row -> ConsentCard(row, uiState.cloudKey, onEvent) }
         Text(stringResource(R.string.consents_nothing_leaves), style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+/**
+ * A grant or withdrawal that was not saved.
+ * Result: the card. Input: [onEvent]. Output: none.
+ * Changelog: 2026-12-27 — Split from [ConsentsContent]; announced, and scrolled to, because the
+ *            tapped consent can be several cards below it.
+ */
+@Composable
+private fun ConsentsError(onEvent: (ConsentsEvent) -> Unit) {
+    CfoCard {
+        Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+            Text(
+                stringResource(R.string.consents_error),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            CfoSecondaryButton(
+                text = stringResource(R.string.consents_dismiss),
+                onClick = { onEvent(ConsentsEvent.DismissError) },
+            )
+        }
     }
 }
 
@@ -91,6 +119,7 @@ internal fun ConsentsContent(
  * Result: the card. Input: [row]; [onEvent]. Output: none.
  * Changelog: 2026-10-01 — Created for issue 11.3.
  *            2026-12-22 — ADR-0088: the Sarvam key and the cloud call count.
+ *            2026-12-27 — The title is a heading; the button moved to [ConsentButton].
  */
 @Composable
 private fun ConsentCard(
@@ -100,7 +129,11 @@ private fun ConsentCard(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(row.feature.label()), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(row.feature.label()),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
             Text(
                 stringResource(row.feature.purpose()),
                 style = MaterialTheme.typography.bodyMedium,
@@ -116,19 +149,32 @@ private fun ConsentCard(
             Text(historyOf(row), style = MaterialTheme.typography.labelMedium)
             // ADR-0088: the cloud assistant needs the user's own key as well as this consent.
             if (row.feature == ConsentFeature.CLOUD_LLM) CloudKeySection(cloudKey, onEvent)
-            if (row.granted) {
-                CfoSecondaryButton(
-                    text = stringResource(R.string.consents_withdraw),
-                    onClick = { onEvent(ConsentsEvent.Revoked(row.feature)) },
-                )
-            } else {
-                CfoSecondaryButton(
-                    text = stringResource(R.string.consents_allow),
-                    onClick = { onEvent(ConsentsEvent.Granted(row.feature)) },
-                )
-            }
+            ConsentButton(row, onEvent)
         }
     }
+}
+
+/**
+ * Allow or Withdraw, whichever this consent can do next.
+ * Why:    every card's button reads the same, so TalkBack moving from button to button heard "Allow,
+ *         Allow, Allow". The spoken name adds the consent's own title; the drawn label is unchanged.
+ * Result: the button. Input: [row]; [onEvent]. Output: none.
+ * Changelog: 2026-12-27 — Split from [ConsentCard] when it gained a spoken name.
+ */
+@Composable
+private fun ConsentButton(
+    row: ConsentRow,
+    onEvent: (ConsentsEvent) -> Unit,
+) {
+    val action = stringResource(if (row.granted) R.string.consents_withdraw else R.string.consents_allow)
+    val spoken = "$action, ${stringResource(row.feature.label())}"
+    CfoSecondaryButton(
+        text = action,
+        onClick = {
+            onEvent(if (row.granted) ConsentsEvent.Revoked(row.feature) else ConsentsEvent.Granted(row.feature))
+        },
+        modifier = Modifier.semantics { contentDescription = spoken },
+    )
 }
 
 /**

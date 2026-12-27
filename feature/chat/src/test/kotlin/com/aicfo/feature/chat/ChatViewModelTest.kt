@@ -37,6 +37,7 @@ import org.junit.Test
  * What: the subscription, asking, the field clearing, the double-ask guard, chips and the clear.
  * Result: one question in, one turn out.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-27 — The new answer is named, and a failed ask is not silent.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModelTest {
@@ -128,6 +129,33 @@ class ChatViewModelTest {
         }
 
     @Test
+    fun `the answer to the last question is named, and history read from the store is not`() =
+        runTest(dispatcher) {
+            repository.turns.value = listOf(turn())
+            val model = viewModel()
+            assertEquals(null, model.uiState.first().answeredId)
+
+            model.onEvent(ChatEvent.AskChip(ChatIntent.BALANCE))
+
+            assertEquals("chat:1", model.uiState.first().answeredId)
+        }
+
+    @Test
+    fun `a failed ask says so until the next question`() =
+        runTest(dispatcher) {
+            repository.askFailure = AppError.Storage("test")
+            val model = viewModel()
+
+            model.onEvent(ChatEvent.AskChip(ChatIntent.BALANCE))
+            assertTrue(model.uiState.first().hasAskFailed)
+            assertFalse(model.uiState.first().isAsking)
+
+            repository.askFailure = null
+            model.onEvent(ChatEvent.AskChip(ChatIntent.BALANCE))
+            assertFalse(model.uiState.first().hasAskFailed)
+        }
+
+    @Test
     fun `clearing is forwarded`() =
         runTest(dispatcher) {
             viewModel().onEvent(ChatEvent.Clear)
@@ -203,12 +231,13 @@ class ChatViewModelTest {
         var restores = 0
         var restoreResult: Result<Unit, AppError> = Ok(Unit)
         var reply: ChatTurn = turn()
+        var askFailure: AppError? = null
 
         override fun observeConversation(): Flow<List<ChatTurn>> = turns
 
         override suspend fun ask(text: String): Result<ChatTurn, AppError> {
             asked += text
-            return Ok(reply)
+            return askFailure?.let { Err(it) } ?: Ok(reply)
         }
 
         override suspend fun clear(): Result<ForgottenChat, AppError> {

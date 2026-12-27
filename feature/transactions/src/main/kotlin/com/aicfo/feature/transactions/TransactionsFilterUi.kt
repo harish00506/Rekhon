@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountField
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoSegmentedTabs
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.MoneyFormatter
@@ -63,6 +66,7 @@ internal fun TransactionFilterSheet(
  *         render it directly rather than fighting Robolectric over sheet animation.
  * Result: the composition. Input: [uiState], [onEvent]. Output: none.
  * Changelog: 2026-08-04 — Created for issue 3.6.
+ *            2026-12-27 — Scrolls: with many accounts or a large font the amount bounds were cut off.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -72,7 +76,7 @@ internal fun TransactionFilterContent(
 ) {
     val filter = uiState.filter
     Column(
-        modifier = Modifier.fillMaxWidth().padding(CfoDimens.spaceMd),
+        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
     ) {
         Row(
@@ -80,10 +84,7 @@ internal fun TransactionFilterContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = stringResource(R.string.transactions_filter),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            SheetTitle(R.string.transactions_filter, Modifier.weight(1f))
             TextButton(onClick = { onEvent(FilterEvent.Cleared) }) {
                 Text(stringResource(R.string.transactions_filter_clear))
             }
@@ -112,14 +113,13 @@ private fun FilterChipFacets(
     onEvent: (TransactionsEvent) -> Unit,
 ) {
     val filter = uiState.filter
+    val narrow = { next: TransactionFilter -> onEvent(FilterEvent.Changed(next)) }
     FilterFacet(labelId = R.string.transactions_filter_account) {
         uiState.accountNames.forEach { (id, name) ->
-            FilterChip(
+            FacetChip(
                 selected = filter.accountId == id,
-                onClick = {
-                    onEvent(FilterEvent.Changed(filter.copy(accountId = id.takeIf { it != filter.accountId })))
-                },
-                label = { Text(name) },
+                label = name,
+                onClick = { narrow(filter.copy(accountId = id.takeIf { it != filter.accountId })) },
             )
         }
     }
@@ -129,12 +129,10 @@ private fun FilterChipFacets(
         // a consequence of saving a transfer, not a kind of thing anyone goes looking for — and
         // filtering to one leg would show half of every transfer.
         FILTERABLE_TYPES.forEach { type ->
-            FilterChip(
+            FacetChip(
                 selected = filter.type == type,
-                onClick = {
-                    onEvent(FilterEvent.Changed(filter.copy(type = type.takeIf { it != filter.type })))
-                },
-                label = { Text(stringResource(TransactionLabels.typeName(type))) },
+                label = stringResource(TransactionLabels.typeName(type)),
+                onClick = { narrow(filter.copy(type = type.takeIf { it != filter.type })) },
             )
         }
     }
@@ -144,12 +142,10 @@ private fun FilterChipFacets(
     if (uiState.availableTags.isNotEmpty()) {
         FilterFacet(labelId = R.string.transactions_filter_tag) {
             uiState.availableTags.forEach { tag ->
-                FilterChip(
+                FacetChip(
                     selected = filter.tagId == tag.id,
-                    onClick = {
-                        onEvent(FilterEvent.Changed(filter.copy(tagId = tag.id.takeIf { it != filter.tagId })))
-                    },
-                    label = { Text(tag.name) },
+                    label = tag.name,
+                    onClick = { narrow(filter.copy(tagId = tag.id.takeIf { it != filter.tagId })) },
                 )
             }
         }
@@ -165,6 +161,20 @@ private fun FilterChipFacets(
  */
 private val FILTERABLE_TYPES =
     listOf(TransactionType.EXPENSE, TransactionType.INCOME, TransactionType.ADJUSTMENT)
+
+/**
+ * One chip of a facet.
+ * Result: the chip. Input: [selected]; [label]; [onClick]. Output: none.
+ * Changelog: 2026-12-27 — Extracted from [FilterChipFacets], which drew it three times.
+ */
+@Composable
+private fun FacetChip(
+    selected: Boolean,
+    label: String,
+    onClick: () -> Unit,
+) {
+    FilterChip(selected = selected, onClick = onClick, label = { CfoChipLabel(label) })
+}
 
 /**
  * One labelled row of filter chips (issue 3.6).

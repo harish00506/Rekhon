@@ -17,6 +17,8 @@
     <string name="chat_undo_failed">Could not put it back. Try again.</string>
     <string name="chat_empty">Nothing asked yet. Try one of these.</string>
     <string name="chat_you">You asked</string>
+    <!-- Read aloud beside the spinner; the advisor's own words for the same wait (2026-12-27). -->
+    <string name="chat_thinking">Working it out…</string>
 
     <string name="chat_refusal_out_of_scope">I can\'t help with that one — no stock tips, tax filing or legal advice. Here is what I can do.</string>
     <string name="chat_refusal_not_understood">I did not follow that. Try one of these.</string>

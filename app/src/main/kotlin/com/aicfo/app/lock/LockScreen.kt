@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -122,6 +123,7 @@ private fun LockoutCountdown(
  * Input:  [uiState]. Output: the composition.
  * Changelog: 2026-07-26 — Created for issue 2.2.
  *            2026-12-04 — Always one line, so the keypad above it never moves.
+ *            2026-12-27 — Announced, and centred when it wraps: a lockout was silent to TalkBack.
  */
 @Composable
 private fun LockoutOrAttempts(uiState: AppLockUiState) {
@@ -134,6 +136,8 @@ private fun LockoutOrAttempts(uiState: AppLockUiState) {
                 text = pluralStringResource(R.plurals.lock_locked_out, seconds, seconds),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
 
@@ -151,7 +155,12 @@ private fun LockoutOrAttempts(uiState: AppLockUiState) {
                 } else {
                     ""
                 }
-            Text(text = text, style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
         }
     }
 }
@@ -209,6 +218,7 @@ private const val FULL_ATTEMPTS = 5
  *            2026-12-03 — UI audit: the on-device line moved under the body, in sentence case.
  *            2026-12-24 — The line is blank, not gone, when a cloud feature is on: the keypad below
  *            must not move while the consents are read.
+ *            2026-12-27 — The title is a heading; the lines under it stay centred when they wrap.
  */
 @Composable
 private fun LockHeader(isAllLocal: Boolean) {
@@ -217,12 +227,21 @@ private fun LockHeader(isAllLocal: Boolean) {
         container = MaterialTheme.colorScheme.primaryContainer,
         content = MaterialTheme.colorScheme.onPrimaryContainer,
     )
-    Text(text = stringResource(R.string.lock_title), style = MaterialTheme.typography.headlineMedium)
-    Text(text = stringResource(R.string.lock_body), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(
+        text = stringResource(R.string.lock_title),
+        style = MaterialTheme.typography.headlineMedium,
+        modifier = Modifier.semantics { heading() },
+    )
+    Text(
+        text = stringResource(R.string.lock_body),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
     // Under the heading in sentence case, not an uppercase line above it that repeated "Locked"
     // (UI audit 2026-12-03).
     Text(
         text = if (isAllLocal) stringResource(R.string.lock_all_local) else "",
+        textAlign = TextAlign.Center,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

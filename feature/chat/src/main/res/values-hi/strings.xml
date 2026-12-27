@@ -15,6 +15,8 @@
     <string name="chat_undo_failed">वापस नहीं रखी जा सकी। फिर कोशिश करें।</string>
     <string name="chat_empty">अभी कुछ नहीं पूछा गया। इनमें से कोई आज़माएँ।</string>
     <string name="chat_you">आपने पूछा</string>
+    <!-- Read aloud beside the spinner; the advisor's own words for the same wait (2026-12-27). -->
+    <string name="chat_thinking">हिसाब लगाया जा रहा है…</string>
     <string name="chat_refusal_out_of_scope">इसमें मैं मदद नहीं कर सकता — शेयर की सलाह, टैक्स फाइलिंग या कानूनी सलाह नहीं। जो मैं कर सकता हूँ, वह यह है।</string>
     <string name="chat_refusal_not_understood">मैं समझ नहीं पाया। इनमें से कोई आज़माएँ।</string>
     <string name="chat_refusal_needs_price">कीमत भी बताइए, जैसे: Can I afford a phone for 45000?</string>

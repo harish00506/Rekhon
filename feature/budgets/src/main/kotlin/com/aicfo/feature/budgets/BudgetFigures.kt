@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.maskedAmount
+import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.CategoryBudget
 import com.aicfo.domain.engines.budget.BudgetAlertBand
@@ -23,6 +24,7 @@ import com.aicfo.domain.engines.budget.BudgetStatus
  * Result: one line on an ordinary phone. Input: [status]; [band]; [usedPct]. Output: none.
  * Changelog: 2026-12-24 — Split out; an overspent budget says how much it is over.
  *            2026-12-25 — The band moved onto this line, and carries the red.
+ *            2026-12-27 — A gap above the band when it wraps below the sentence.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -34,6 +36,7 @@ internal fun RemainingLine(
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text = remainingText(status), style = MaterialTheme.typography.bodyMedium)

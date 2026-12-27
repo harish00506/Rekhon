@@ -15,6 +15,8 @@
     <string name="chat_undo_failed">ಮರಳಿ ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="chat_empty">ಇನ್ನೂ ಏನನ್ನೂ ಕೇಳಿಲ್ಲ. ಇವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="chat_you">ನೀವು ಕೇಳಿದ್ದು</string>
+    <!-- Read aloud beside the spinner; the advisor's own words for the same wait (2026-12-27). -->
+    <string name="chat_thinking">ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ…</string>
     <string name="chat_refusal_out_of_scope">ಅದರಲ್ಲಿ ನಾನು ಸಹಾಯ ಮಾಡಲಾರೆ — ಷೇರು ಸಲಹೆ, ತೆರಿಗೆ ಸಲ್ಲಿಕೆ ಅಥವಾ ಕಾನೂನು ಸಲಹೆ ಇಲ್ಲ. ನಾನು ಮಾಡಬಲ್ಲದ್ದು ಇಲ್ಲಿದೆ.</string>
     <string name="chat_refusal_not_understood">ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ಇವುಗಳಲ್ಲಿ ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="chat_refusal_needs_price">ಬೆಲೆಯನ್ನೂ ತಿಳಿಸಿ, ಉದಾಹರಣೆಗೆ: Can I afford a phone for 45000?</string>

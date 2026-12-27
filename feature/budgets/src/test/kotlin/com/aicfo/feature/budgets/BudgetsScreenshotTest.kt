@@ -72,20 +72,26 @@ class BudgetsScreenshotTest {
      */
     @Test
     fun suggested_light() {
-        paparazzi.snapshot {
-            Screen(
-                BudgetsUiState(
-                    isLoading = false,
-                    suggestions =
-                        listOf(
-                            suggestionRow(),
-                            suggestionRow(name = "Dining out", amount = Money(3_50_000L)),
-                        ),
-                ),
-                darkTheme = false,
-            )
-        }
+        paparazzi.snapshot { Screen(suggested(), darkTheme = false) }
     }
+
+    /** The same at 200% font: the picture beside the name must not squeeze it (2026-12-27). */
+    @Test
+    fun suggested_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { Screen(suggested(), darkTheme = false) }
+    }
+
+    /** Result: two proposals and nothing planned. Input: none. Output: [BudgetsUiState]. */
+    private fun suggested(): BudgetsUiState =
+        BudgetsUiState(
+            isLoading = false,
+            suggestions =
+                listOf(
+                    suggestionRow(),
+                    suggestionRow(name = "Dining out", amount = Money(3_50_000L)),
+                ),
+        )
 
     /** Input: a user who has neither budgets nor history. Output: the empty invitation. */
     @Test

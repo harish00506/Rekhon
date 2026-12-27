@@ -6,6 +6,8 @@
   Result: a reviewer can hold any screen against this page; a new screen has a recipe.
   Changelog: 2026-11-25 — Created.
              2026-12-19 — "The Home screen": seven rules from the fourth Home review (ADR-0085).
+             2026-12-27 — "At a large font": the shared pieces that keep fields, chips, buttons and
+                          amounts whole at 200%.
 -->
 
 # How a Rekhon screen is built
@@ -26,6 +28,18 @@ components live in `core/designsystem/.../component/`; a screen never styles the
 Colour comes only from the theme: `primaryContainer` is the user's accent as chosen (large fills),
 `primary` the readable accent (text, bars), `secondaryContainer` the pale tint, `secondary` ink.
 Money is always `CfoAmountText` — Inter, tabular, masked by the privacy blur.
+
+## At a large font
+
+Check a new screen at 200% font, and at 320dp wide. The shared pieces already handle these:
+
+- **A field's label goes above its box**, never wrapped over the border: `CfoLabelledField`, used by
+  `CfoAmountField` and `CfoPinField`.
+- **A chip's words keep clear of its edge**: `CfoChipLabel` in every chip's `label`.
+- **A headline amount is set smaller before it is cut**: `CfoHeadlineAmountText`. A figure missing its
+  last digits is a wrong figure.
+- **Side by side becomes stacked** where two things no longer fit: `isLargeFont()`, or a `FlowRow`.
+- **Text is never faded to say "not yet".** Use a word and an icon; faded text falls under 4.5:1.
 
 ## The Home screen
 

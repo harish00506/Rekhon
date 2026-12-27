@@ -1,13 +1,16 @@
 package com.aicfo.feature.transactions
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
@@ -129,7 +132,7 @@ class SmsDraftsFlowTest {
     fun `scanning shows a spinner a screen reader can find`() {
         setContent(granted().copy(isScanning = true))
 
-        compose.onNodeWithContentDescription("sms-scanning").assertIsDisplayed()
+        compose.onNodeWithTag(SCANNING_TAG).assertIsDisplayed()
     }
 
     // --- the review list (P-02, P-07) ---------------------------------------------------------------
@@ -177,10 +180,11 @@ class SmsDraftsFlowTest {
     fun `a low-confidence draft announces itself to a screen reader`() {
         setContent(granted(draft(isLowConfidence = true)))
 
-        // A word and a content description, not only a colour — §21.6's accessibility line, and the
-        // same choice the receipt review screen makes.
+        // Words, not only a colour (§21.6), and nothing that replaces them: until 2026-12-27 a test
+        // handle in the content description was what TalkBack read out.
         compose.onNodeWithText(text(R.string.sms_low_confidence)).assertIsDisplayed()
-        compose.onNodeWithContentDescription("sms-draft-low-confidence").assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.sms_low_confidence))
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription))
     }
 
     @Test

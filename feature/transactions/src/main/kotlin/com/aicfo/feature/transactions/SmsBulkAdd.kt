@@ -7,10 +7,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
@@ -123,6 +122,7 @@ private fun total(
  *         no way to scan, so a re-read for a newer parser could not be started by hand.
  * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-12-09 — Extracted from the empty card.
+ *            2026-12-27 — TalkBack no longer reads out the test handle "sms-scanning".
  */
 @Composable
 internal fun ScanControl(
@@ -130,9 +130,8 @@ internal fun ScanControl(
     onEvent: (SmsDraftsEvent) -> Unit,
 ) {
     if (uiState.isScanning) {
-        CircularProgressIndicator(
-            modifier = Modifier.semantics { contentDescription = SCANNING_DESCRIPTION },
-        )
+        // Material announces an indeterminate indicator itself; the tag is only a test's handle.
+        CircularProgressIndicator(modifier = Modifier.testTag(SCANNING_TAG))
     } else {
         CfoSecondaryButton(text = stringResource(R.string.sms_scan), onClick = { onEvent(SmsDraftsEvent.Scan) })
     }

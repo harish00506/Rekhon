@@ -2,6 +2,7 @@ package com.aicfo.feature.settings
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import com.aicfo.core.datastore.ThemeSetting
+import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.designsystem.theme.accent.HexColor
 import com.aicfo.core.designsystem.theme.accent.HexColorError
@@ -71,6 +73,21 @@ class AppearanceSectionTest {
         show(AppearanceUiState(accentInput = "#6D28"))
 
         compose.onNodeWithTag(TAG_SAMPLE).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the sample is drawn but not offered as a button`() {
+        show(AppearanceUiState(accentInput = "#6D28D9"))
+
+        compose.onNodeWithText(text(R.string.settings_accent_preview_sample)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `every mode row is a full touch target`() {
+        show(AppearanceUiState())
+
+        listOf(R.string.settings_theme_system, R.string.settings_theme_light, R.string.settings_theme_dark)
+            .forEach { compose.onNodeWithText(text(it)).assertHeightIsAtLeast(CfoDimens.minTouchTarget) }
     }
 
     @Test

@@ -7,18 +7,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoAmountText
@@ -37,6 +40,7 @@ import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.data.repository.CategoryBudgetAlert
+import kotlinx.coroutines.launch
 
 /**
  * The dashboard (ARC-004) — the app's home screen.
@@ -51,6 +55,7 @@ import com.aicfo.data.repository.CategoryBudgetAlert
  *       navigation.
  * Changelog: 2026-07-25 — Created for issue 1.10.
  *            2026-11-29 — Pull-to-refresh replaces the Refresh button; the archive left (ADR-0085).
+ *            2026-12-27 — The pull indicator goes away again ([RefreshBox]).
  *
  * The figures are placeholders until issues 5.1/5.2; the structure is not.
  *
@@ -70,13 +75,43 @@ fun DashboardScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     // Laws-of-UX review (Jakob's law): pull down to refresh, as every other app does, instead of a
     // Refresh button at the foot of the screen. The archive moved to the You tab (BackupScreen).
-    PullToRefreshBox(
+    RefreshBox(
         isRefreshing = uiState.isLoading,
         onRefresh = { viewModel.onEvent(DashboardEvent.Refresh) },
         modifier = modifier,
     ) {
         DashboardContent(uiState = uiState, onEvent = viewModel::onEvent, actions = actions)
     }
+}
+
+/**
+ * Pull-to-refresh for a refresh that finishes at once.
+ * Why:    Material hides its indicator when `isRefreshing` goes from true to false. Every figure here
+ *         is already live, so a refresh only clears an error and the flag never turns true: after a
+ *         full pull the indicator stayed over the screen's title.
+ * Result: the content; the indicator retracts as soon as [onRefresh] has run.
+ * Input:  [isRefreshing]; [onRefresh]; [modifier]; [state] — passed in by a test; [content].
+ * Output: none. Changelog: 2026-12-27 — Created (design-skill pass).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun RefreshBox(
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    state: PullToRefreshState = rememberPullToRefreshState(),
+    content: @Composable () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = {
+            onRefresh()
+            scope.launch { state.animateToHidden() }
+        },
+        modifier = modifier,
+        state = state,
+    ) { content() }
 }
 
 /**
@@ -95,6 +130,7 @@ fun DashboardScreen(
  *            you, this month, explore. Analysis to the Reports tab, archive to the You tab, Refresh
  *            became pull-to-refresh.
  *            2026-12-19 — Fourth Home review: the needs-you block under one heading.
+ *            2026-12-27 — The error line is announced ([ErrorLine]).
  */
 @Composable
 fun DashboardContent(
@@ -116,13 +152,12 @@ fun DashboardContent(
 
         if (uiState.isLoading) {
             // Doherty threshold (ADR-0085): visible motion at once, so a wait reads as work.
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            Text(text = stringResource(R.string.dashboard_loading), style = MaterialTheme.typography.bodyMedium)
+            LoadingLines(stringResource(R.string.dashboard_loading))
             return@Column
         }
 
         if (uiState.errorCode != null) {
-            Text(text = stringResource(R.string.dashboard_error), color = CfoTheme.extendedColors.negative)
+            ErrorLine(stringResource(R.string.dashboard_error))
         }
 
         // Laws-of-UX review (2026-11-29): at most five blocks, in the order a person needs them.
@@ -235,6 +270,7 @@ private fun BudgetAlertsLine(alerts: List<CategoryBudgetAlert>) {
  *            2026-12-09 — Third pass: no empty state; the setup checklist carries the action.
  *            2026-12-12 — Header tagged [TAG_RECENT_ACTIVITY] for the device smoke test.
  *            2026-12-19 — Rows in a card with category icons (fourth pass, rule F).
+ *            2026-12-27 — TalkBack reads a row as one item, as the Reports rows are.
  */
 @Composable
 private fun RecentActivitySection(
@@ -262,6 +298,7 @@ private fun RecentActivitySection(
                 // this rendered a literal "2026-08-15" to users until a 2026-08-16 review caught it.
                 supporting = DateFormatter.day(transaction.bookedOn),
                 leadingIcon = recentRowIcon(transaction.categoryId),
+                modifier = Modifier.semantics(mergeDescendants = true) {},
                 trailing = {
                     // A ledger row keeps the paise (rule G covers sentences, not rows).
                     CfoAmountText(

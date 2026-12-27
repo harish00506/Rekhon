@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -31,8 +32,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.aicfo.core.datastore.ThemeSetting
@@ -41,6 +45,7 @@ import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTonalButton
+import com.aicfo.core.designsystem.component.fieldError
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.designsystem.theme.accent.AccentPalette
@@ -58,6 +63,7 @@ import com.aicfo.core.designsystem.theme.accent.HexColor
  * Result: Apply stores the code; the whole app, lock screen included, redraws in it.
  * Changelog: 2026-11-25 — Created for the user-chosen accent colour.
  *            2026-11-29 — Hex field behind "Custom colour…" unless the accent is already custom (ADR-0085).
+ *            2026-12-27 — The mode rows are 48dp; each choice is one group; the sample is silent.
  *
  * Input:  [state] — the card's slice of the settings state; [onEvent].
  * Output: the rendered card.
@@ -73,12 +79,14 @@ internal fun AppearanceSection(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        ThemeSetting.entries.forEach { theme ->
-            ThemeRow(
-                label = stringResource(themeLabel(theme)),
-                selected = theme == state.theme,
-                onSelect = { onEvent(AppearanceEvent.ThemeChosen(theme)) },
-            )
+        Column(modifier = Modifier.selectableGroup()) {
+            ThemeSetting.entries.forEach { theme ->
+                RadioRow(
+                    label = stringResource(themeLabel(theme)),
+                    selected = theme == state.theme,
+                    onSelect = { onEvent(AppearanceEvent.ThemeChosen(theme)) },
+                )
+            }
         }
         AccentPicker(state = state, onEvent = onEvent)
     }
@@ -96,7 +104,7 @@ private fun AccentPicker(
     Text(
         text = stringResource(R.string.settings_accent_title),
         style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(top = CfoDimens.spaceSm),
+        modifier = Modifier.padding(top = CfoDimens.spaceSm).semantics { heading() },
     )
     Text(
         text = stringResource(R.string.settings_accent_body),
@@ -106,6 +114,7 @@ private fun AccentPicker(
     // Wraps on a narrow phone: a Row squashed the last swatch instead (screen scan 2026-12-25). The
     // rings already leave a gap, so a small space keeps all six on one line on most phones.
     FlowRow(
+        modifier = Modifier.selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
     ) {
@@ -180,7 +189,7 @@ private fun HexField(
         label = { Text(stringResource(R.string.settings_accent_field_label)) },
         singleLine = true,
         isError = error != null,
-        supportingText = error?.let { { Text(stringResource(errorMessage(it))) } },
+        supportingText = fieldError(error?.let { stringResource(errorMessage(it)) }),
         leadingIcon = {
             val preview = state.previewAccent
             if (preview != null) {
@@ -200,6 +209,7 @@ private fun HexField(
  * Why:    the cheapest honest preview is the real components in a nested theme — it uses exactly
  *         the derivation the app will, so what the user sees here is what Apply gives them. It
  *         shows a sample label, never a figure: there is no money on this card to show (P-03).
+ *         Silent to TalkBack, which would otherwise offer "Looks right" as a button that does nothing.
  * Result: an accent pill and a tonal button themed with [accent]. Input: [accent]. Output: it.
  */
 @Composable
@@ -208,7 +218,7 @@ private fun AccentSample(accent: HexColor) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.testTag(TAG_SAMPLE),
+            modifier = Modifier.clearAndSetSemantics { testTag = TAG_SAMPLE },
         ) {
             Box(
                 modifier =
@@ -266,31 +276,6 @@ private fun swatchRing(selected: Boolean): Color =
 @Composable
 private fun Dot(color: Color) {
     Box(modifier = Modifier.size(CfoDimens.spaceLg).background(color, CircleShape))
-}
-
-/**
- * One mode radio row.
- * Result: a full-width selectable row. Input: [label], [selected], [onSelect]. Output: the row.
- */
-@Composable
-private fun ThemeRow(
-    label: String,
-    selected: Boolean,
-    onSelect: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-                .padding(vertical = CfoDimens.spaceXs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Column(modifier = Modifier.padding(start = CfoDimens.spaceSm)) {
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
 }
 
 /**

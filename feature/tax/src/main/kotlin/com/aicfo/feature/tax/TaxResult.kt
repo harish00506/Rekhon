@@ -4,11 +4,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoCard
@@ -19,6 +24,8 @@ import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.CfoStatRow
 import com.aicfo.core.designsystem.component.CfoStatTile
 import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.component.ScrollHereWhen
+import com.aicfo.core.designsystem.component.isLargeFont
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
@@ -37,6 +44,8 @@ import com.aicfo.domain.engines.tax.TaxEstimate
 //       the evidence line.
 // Result: figures with their limits and provenance attached; nothing here computes a number.
 // Changelog: 2026-11-28 — Created for the tax screen (ADR-0084).
+//            2026-12-27 — The verdict is scrolled to and announced; at a large font a working line
+//            puts its amount under its label, which had been squeezed to a few letters a line.
 
 /**
  * The whole answer, in reading order.
@@ -44,7 +53,8 @@ import com.aicfo.domain.engines.tax.TaxEstimate
  */
 @Composable
 internal fun TaxResult(estimate: TaxEstimate) {
-    Verdict(estimate)
+    // The button that asked for this is a screen above it at a large font or with the keyboard up.
+    ScrollHereWhen(trigger = estimate) { Verdict(estimate) }
     Limitations(estimate)
     Totals(estimate)
     BreakEven(estimate)
@@ -80,6 +90,7 @@ private fun Verdict(estimate: TaxEstimate) {
                     stringResource(R.string.tax_verdict_winner, stringResource(TaxLabels.regime(estimate.winner)))
                 },
             style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         if (!tie) {
             Text(
@@ -103,6 +114,7 @@ private fun Limitations(estimate: TaxEstimate) {
                 stringResource(R.string.tax_limits_label),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { heading() },
             )
             Bullet(stringResource(R.string.tax_limit_salary_only))
             estimate.limitations.forEach { Bullet(stringResource(TaxLabels.limitation(it.kind))) }
@@ -143,7 +155,7 @@ private fun BreakEven(estimate: TaxEstimate) {
 
 /** One regime's working: income to taxable income, each slab, rebate, cess, total (P-02). */
 @Composable
-private fun RegimeWorking(computation: RegimeComputation) {
+internal fun RegimeWorking(computation: RegimeComputation) {
     CfoSectionHeader(title = stringResource(TaxLabels.regime(computation.regime)))
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs)) {
@@ -171,13 +183,26 @@ private fun bandLabel(band: SlabBand): String {
     }
 }
 
-/** A label and its amount on one line; the amount yields to nothing. */
+/**
+ * A label and its amount, read as one item; the amount yields to nothing.
+ * Result: one line, or the amount under its label at a large font. Input: [label]; [amount].
+ * Output: none. Changelog: 2026-12-27 — Merged for TalkBack; stacks at a large font.
+ */
 @Composable
 private fun Line(
     label: String,
     amount: Money,
 ) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+    val whole = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}
+    if (isLargeFont()) {
+        // Closer to its own label than to the next line's.
+        Column(modifier = whole.padding(bottom = CfoDimens.spaceXs)) {
+            Text(label, style = MaterialTheme.typography.bodyMedium)
+            CfoAmountText(amount, showSign = false)
+        }
+        return
+    }
+    Row(modifier = whole, horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         CfoAmountText(amount, showSign = false, textAlign = TextAlign.End)
     }

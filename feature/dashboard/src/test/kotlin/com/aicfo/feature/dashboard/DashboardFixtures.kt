@@ -113,6 +113,13 @@ internal fun overspentFigure(): SafeToSpend =
             ),
     )
 
+/** Result: a month with ₹12,34,56,789 left, the longest headline drawn. Changelog: 2026-12-27 — Created. */
+internal fun longFigure(): SafeToSpend =
+    safeToSpendFigure().copy(
+        amount = Money(12_34_56_789_00L),
+        lines = listOf(SafeToSpendLine(SafeToSpendComponent.INCOME, Money(12_34_56_789_00L))),
+    )
+
 private fun budgetRow(): CategoryBudget =
     CategoryBudget(
         id = "budget:1",

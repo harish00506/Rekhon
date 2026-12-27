@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -23,15 +25,22 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoFootnote
 import com.aicfo.core.designsystem.component.CfoMenuItem
 import com.aicfo.core.designsystem.component.CfoOverflowMenu
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoStatusPill
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -75,6 +84,8 @@ fun GoalsScreen(
  * Changelog: 2026-08-30 — Created for issue 7.1.
  *            2026-09-06 — Issue 7.4: [onOpenGoal], the way to one goal's linked contributions.
  *            2026-12-03 — UI audit: a back arrow replaces the list's Cancel button.
+ *            2026-12-27 — Add a goal is the screen's one filled button; `imePadding` keeps the editor's
+ *            lower fields above the keyboard; an error is announced and scrolled to.
  */
 @Composable
 internal fun GoalsContent(
@@ -88,7 +99,8 @@ internal fun GoalsContent(
     // a LazyColumn inside a scrolling parent is measured with an infinite height constraint. A
     // person's goals number in the handful; there is nothing to virtualise.
     Column(
-        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        modifier =
+            Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         // A back arrow: Goals is pushed from Plan, and the list used to close with a "Cancel"
@@ -96,7 +108,13 @@ internal fun GoalsContent(
         CfoTopBar(title = stringResource(R.string.goals_title), onBack = onDone)
 
         uiState.errorCode?.let {
-            Text(text = stringResource(R.string.goals_error), color = CfoTheme.extendedColors.negative)
+            ScrollHereWhen(trigger = it) {
+                Text(
+                    text = stringResource(R.string.goals_error),
+                    color = CfoTheme.extendedColors.negative,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
             CfoSecondaryButton(
                 text = stringResource(R.string.goals_dismiss_error),
                 onClick = { onEvent(GoalsEvent.DismissError) },
@@ -109,13 +127,10 @@ internal fun GoalsContent(
         } else {
             uiState.waterfall?.let { GoalWaterfallCard(waterfall = it) }
             GoalList(uiState = uiState, onEvent = onEvent, onOpenGoal = onOpenGoal)
-            CfoSecondaryButton(text = stringResource(R.string.goals_add), onClick = { onEvent(GoalsEvent.AddGoal) })
+            CfoButton(text = stringResource(R.string.goals_add), onClick = { onEvent(GoalsEvent.AddGoal) })
         }
 
-        Text(
-            text = stringResource(R.string.goals_disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-        )
+        CfoFootnote(stringResource(R.string.goals_disclaimer))
     }
 }
 
@@ -180,6 +195,7 @@ private fun GoalList(
  * Input:  [index]; [goalId]; [canMoveUp]; [canMoveDown]; the two action labels; [onEvent].
  * Output: a [Modifier].
  * Changelog: 2026-09-03 — Created for issue 7.3.
+ *            2026-12-27 — A dragged card is drawn above its neighbours; it slid under the next one.
  */
 @Composable
 @Suppress("LongParameterList") // Seven: the row's identity, its two bounds, two labels, and the sink.
@@ -194,9 +210,11 @@ private fun Modifier.reorderable(
 ): Modifier {
     var dragOffset by remember(goalId) { mutableFloatStateOf(0f) }
     var rowHeightPx by remember(goalId) { mutableIntStateOf(1) }
+    var isDragging by remember(goalId) { mutableStateOf(false) }
     val settledIndex by remember(goalId, index) { mutableIntStateOf(index) }
     val actions = moveActions(goalId, canMoveUp, canMoveDown, moveUp, moveDown, onEvent)
     return this
+        .zIndex(if (isDragging) 1f else 0f)
         // The card measures itself rather than trusting a constant. A fixed dp pitch was wrong on
         // the first device it met: 96.dp is 264px at 440dpi and a goal card is roughly 900px, so a
         // one-card drag computed three rows, fell out of range and was silently ignored — the drag
@@ -211,6 +229,7 @@ private fun Modifier.reorderable(
         .semantics(mergeDescendants = true) { customActions = actions }
         .pointerInput(goalId, index) {
             detectDragGesturesAfterLongPress(
+                onDragStart = { isDragging = true },
                 onDrag = { change, amount ->
                     change.consume()
                     dragOffset += amount.y
@@ -220,9 +239,13 @@ private fun Modifier.reorderable(
                 onDragEnd = {
                     val target = settledIndex + (dragOffset / rowHeightPx).roundToInt()
                     dragOffset = 0f
+                    isDragging = false
                     onEvent(GoalsEvent.MoveGoal(settledIndex, target))
                 },
-                onDragCancel = { dragOffset = 0f },
+                onDragCancel = {
+                    dragOffset = 0f
+                    isDragging = false
+                },
             )
         }
 }
@@ -242,6 +265,7 @@ private fun Modifier.reorderable(
  *            2026-12-24 — One link instead of two: the rule moved to the page that link opens.
  *            2026-12-24 — Status, monthly amount and one reason. The date, the plan, the levers and
  *            the typed figure moved to that page too: ten lines a goal hid which goal needed help.
+ *            2026-12-27 — The status is a pill in the bar's own tone, as budgets' bands are.
  */
 @Composable
 private fun GoalCard(
@@ -253,7 +277,7 @@ private fun GoalCard(
 ) {
     CfoCard(modifier = modifier) {
         GoalCardTitle(goal, onEvent)
-        Text(text = stringResource(GoalLabels.status(goal.status)))
+        CfoStatusPill(text = stringResource(GoalLabels.status(goal.status)), tone = goal.tone())
         // Rekhon redesign (ADR-0083): the design's progress track, drawn from the engine's figures.
         GoalProgressBar(goal)
         Text(

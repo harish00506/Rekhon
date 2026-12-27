@@ -2,9 +2,12 @@ package com.aicfo.feature.accounts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -20,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -94,7 +98,13 @@ fun AccountsContent(
     // own under a fixed block of hero, buttons and links, so on a phone it got a sliver of the
     // screen, and an account's buttons sat under the tab bar where nothing could scroll them out.
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // Before verticalScroll: the app is edge-to-edge, so the keyboard covers a field otherwise.
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         CfoScreenHeader(title = stringResource(R.string.accounts_title))
@@ -220,6 +230,7 @@ private fun ArchivedToggle(
  *         reports a problem. Rendering a blank screen for both is how a storage failure gets
  *         mistaken for "I have no accounts".
  * Result: the composition. Input: none.
+ * Changelog: 2026-12-27 — Its title is a heading.
  */
 @Composable
 private fun EmptyState() {
@@ -228,6 +239,7 @@ private fun EmptyState() {
             Text(
                 text = stringResource(R.string.accounts_empty_title),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = stringResource(R.string.accounts_empty_body),
@@ -271,7 +283,9 @@ internal fun ErrorBanner(
  *         hides them like every other figure.
  * Result: the hero. Input: [netWorth]. Output: the composition.
  * Changelog: 2026-11-25 — Created.
+ *            2026-12-27 — What is owned and owed wraps instead of being cut.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NetWorthHero(netWorth: NetWorthResult) {
     val onInk = CfoTheme.extendedColors.onHeroInk
@@ -286,20 +300,28 @@ private fun NetWorthHero(netWorth: NetWorthResult) {
             style = CfoHeroAmountTextStyle,
             color = onInk,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceXl)) {
+        // Wraps: side by side at 200% font, crores owned left the debt one letter wide.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceXl),
+            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+        ) {
             HeroFigure(stringResource(R.string.accounts_own), netWorth.assets)
             HeroFigure(stringResource(R.string.accounts_owe), netWorth.liabilities)
         }
     }
 }
 
-/** One small labelled figure inside the ink hero. Input: [label], [amount]. Output: the column. */
+/**
+ * One small labelled figure inside the ink hero.
+ * Result: the label over its amount, read out together. Input: [label], [amount]. Output: the column.
+ * Changelog: 2026-12-27 — One stop for TalkBack, not a bare "Own" and then a bare amount.
+ */
 @Composable
 private fun HeroFigure(
     label: String,
     amount: Money,
 ) {
-    Column {
+    Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
         // Sentence case, untracked (UI audit 2026-12-03).
         Text(text = label, style = MaterialTheme.typography.bodySmall)
         CfoAmountText(amount = amount, showSign = false, color = CfoTheme.extendedColors.onHeroInk)

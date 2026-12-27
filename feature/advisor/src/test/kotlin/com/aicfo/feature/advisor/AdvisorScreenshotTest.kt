@@ -5,6 +5,9 @@ import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.domain.engines.purchase.InterviewOutcome
+import com.aicfo.domain.engines.purchase.InterviewQuestion
+import com.aicfo.domain.engines.purchase.ScoreDelta
 import com.aicfo.domain.engines.purchase.Verdict
 import org.junit.Rule
 import org.junit.Test
@@ -22,6 +25,7 @@ import org.junit.Test
  * What: the three verdicts a user actually meets, in the three configurations §21.5 asks for.
  * Result: a visual diff fails the build when the advisor's layout or theming changes unintentionally.
  * Changelog: 2026-10-02 — Created for issue 12.3.
+ *            2026-12-27 — The buy list, at the normal size and at 200% font.
  *
  * Record baselines with `./gradlew :feature:advisor:recordPaparazziDebug`; verify with
  * `verifyPaparazziDebug`. Baselines are committed — **a screenshot test with no committed baseline
@@ -82,6 +86,42 @@ class AdvisorScreenshotTest {
         paparazzi.snapshot { Screen(Verdict.COMFORTABLE, darkTheme = false) }
     }
 
+    /** Input: two wishes, one half-asked and one to drop. Output: each wish reads as its own block. */
+    @Test
+    fun buyList_light() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = TALL)
+        paparazzi.snapshot { BuyList() }
+    }
+
+    /** Input: the same wishes at a 2x font scale. Output: no answer or action is cut off. */
+    @Test
+    fun buyList_largeFont() {
+        paparazzi.unsafeUpdateConfig(deviceConfig = TALL.copy(fontScale = LARGE_FONT_SCALE))
+        paparazzi.snapshot { BuyList() }
+    }
+
+    /**
+     * The screen with a buy list and no verdict.
+     * Result: the composition. Input: none. Output: none. Changelog: 2026-12-27 — Created.
+     */
+    @Composable
+    private fun BuyList() {
+        val toDrop =
+            FakeBuyListRepository.assessment(
+                score = 25,
+                outcome = InterviewOutcome.SUGGEST_REMOVE,
+                nextQuestion = null,
+            ).copy(deltas = listOf(ScoreDelta(InterviewQuestion.ALREADY_OWN_SIMILAR, -20, "owns_similar")))
+        val wishes =
+            listOf(
+                FakeBuyListRepository.entry(),
+                FakeBuyListRepository.entry(id = "wish:2", name = "Air fryer", assessment = toDrop),
+            )
+        CfoTheme(darkTheme = false) {
+            Surface { AdvisorContent(uiState = AdvisorUiState(buyList = wishes), onEvent = {}, onDone = {}) }
+        }
+    }
+
     /**
      * The screen under one theme.
      * Why:    no wrapping Column and no padding of its own — `AdvisorContent` already applies
@@ -110,5 +150,8 @@ class AdvisorScreenshotTest {
     private companion object {
         /** 200%, which is what §21.5 and the Definition of Done mean by the large-font case. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** Tall enough to show the buy list, which sits below the question. */
+        val TALL = DeviceConfig.PIXEL_5.copy(screenHeight = 6_000)
     }
 }

@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoButton
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSegmentedTabs
@@ -141,7 +141,7 @@ private fun RenewalForm(
             FilterChip(
                 selected = uiState.renewalItem == item,
                 onClick = { onEvent(VehiclesEvent.RenewalItemChanged(item)) },
-                label = { Text(stringResource(renewalLabel(item))) },
+                label = { CfoChipLabel(stringResource(renewalLabel(item))) },
             )
         }
     }
@@ -163,7 +163,9 @@ private fun RenewalForm(
 /**
  * Save, and — while correcting a row — Cancel beside it.
  * Input: [textRes]; [enabled]; [editing]; [onSave]; [onCancel]. Output: none.
+ * Changelog: 2026-12-27 — The buttons wrap: at 200% font on a 320dp phone Cancel had no room at all.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SaveRow(
     textRes: Int,
@@ -172,7 +174,7 @@ private fun SaveRow(
     onSave: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
         CfoButton(text = stringResource(textRes), onClick = onSave, enabled = enabled)
         if (editing) CfoSecondaryButton(text = stringResource(R.string.vehicles_cancel), onClick = onCancel)
     }

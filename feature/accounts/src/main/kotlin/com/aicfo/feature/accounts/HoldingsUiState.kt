@@ -52,6 +52,7 @@ data class HoldingsUiState(
  * What: the id being edited (`null` when new), the account, and every field.
  * Result: an editor state a test can construct without touching Compose.
  * Changelog: 2026-08-24 — Created for issue 6.3.
+ *            2026-12-27 — [saveAttempts].
  *
  * @property holdingId the row being edited, or `null` when this is a new holding.
  * @property name what the user has typed for the name.
@@ -61,7 +62,9 @@ data class HoldingsUiState(
  * @property pricedOn the ISO day the price was observed; blank alongside a blank price.
  * @property lots the lot rows being edited beneath the holding.
  * @property removedLotIds stored lots the user has removed here; deleted on save, forgotten on cancel.
- * @property fieldError which field the last save refused, or `null`.
+ * @property fieldError which part the last save refused, or `null`; while set, each field shows its
+ *   own problem ([holdingProblems], [lotProblems]).
+ * @property saveAttempts how many saves were refused, so each one scrolls to the first problem.
  */
 @Immutable
 data class HoldingEditorState(
@@ -73,6 +76,7 @@ data class HoldingEditorState(
     val lots: List<LotEditorState> = emptyList(),
     val removedLotIds: List<String> = emptyList(),
     val fieldError: String? = null,
+    val saveAttempts: Int = 0,
 )
 
 /**

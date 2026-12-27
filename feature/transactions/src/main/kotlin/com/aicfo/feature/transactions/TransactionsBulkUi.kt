@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -33,8 +35,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.aicfo.core.designsystem.component.CfoChipLabel
+import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /*
@@ -144,6 +153,7 @@ private enum class BulkPicker { NONE, CATEGORY, TAG }
  *         repository supports it, so leaving it out would make the operation one-way.
  * Result: the composition. Input: [uiState], [onDismiss], [onPick]. Output: none.
  * Changelog: 2026-08-04 — Created for issue 3.6.
+ *            2026-12-27 — Scrolls: a long taxonomy ran past the bottom of the sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -154,24 +164,21 @@ private fun CategoryPickerSheet(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(CfoDimens.spaceMd),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
             verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
         ) {
-            Text(
-                text = stringResource(R.string.transactions_bulk_recategorise),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            SheetTitle(R.string.transactions_bulk_recategorise)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
                 FilterChip(
                     selected = false,
                     onClick = { onPick(null) },
-                    label = { Text(stringResource(R.string.transactions_bulk_no_category)) },
+                    label = { CfoChipLabel(stringResource(R.string.transactions_bulk_no_category)) },
                 )
                 uiState.categories.forEach { category ->
                     FilterChip(
                         selected = false,
                         onClick = { onPick(category.id) },
-                        label = { Text(category.name) },
+                        label = { CfoChipLabel(category.name) },
                     )
                 }
             }
@@ -200,6 +207,7 @@ private fun CategoryPickerSheet(
  *         says an empty list means. It is the only way to untag in bulk, so the button stays enabled.
  * Result: the composition. Input: [uiState], [onDismiss], [onApply]. Output: none.
  * Changelog: 2026-08-04 — Created for issue 3.6.
+ *            2026-12-27 — Scrolls, so Apply stays reachable above the keyboard.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -211,13 +219,10 @@ private fun TagPickerSheet(
     var typed by remember { mutableStateOf("") }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(CfoDimens.spaceMd),
+            modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
             verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
         ) {
-            Text(
-                text = stringResource(R.string.transactions_bulk_retag),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            SheetTitle(R.string.transactions_bulk_retag)
             OutlinedTextField(
                 value = typed,
                 onValueChange = { typed = it },
@@ -230,7 +235,7 @@ private fun TagPickerSheet(
                     FilterChip(
                         selected = false,
                         onClick = { typed = appendTag(typed, tag.name) },
-                        label = { Text(tag.name) },
+                        label = { CfoChipLabel(tag.name) },
                     )
                 }
             }
@@ -252,6 +257,7 @@ private fun TagPickerSheet(
  *         once — a per-row bin and a bulk Delete — is how a user deletes the wrong thing.
  * Result: the composition. Input: [item], [uiState], [onEvent]. Output: none.
  * Changelog: 2026-08-04 — Created for issue 3.6 (FR-TXN-008).
+ *            2026-12-27 — TalkBack says whether each row is selected, in selection mode only.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -267,7 +273,7 @@ internal fun SelectableRow(
         selection = RowSelection(isSelected = item.isSelected, showDelete = !uiState.isSelecting),
         onDelete = { onEvent(TransactionsEvent.Delete(row.id)) },
         modifier =
-            Modifier.combinedClickable(
+            Modifier.semantics { if (uiState.isSelecting) selected = item.isSelected }.combinedClickable(
                 onClick = {
                     if (uiState.isSelecting) {
                         onEvent(BulkEvent.Toggled(row.id))
@@ -325,7 +331,14 @@ internal fun UndoSnackbar(
 internal data class RowSelection(
     val isSelected: Boolean = false,
     val showDelete: Boolean = true,
-)
+) {
+    /**
+     * Why:    the tint alone is lost in greyscale and is faint in dark mode (P-02).
+     * Result: a tick while selected, otherwise the row's own picture, so nothing moves.
+     * Input: [icon] — the row's picture. Output: [ImageVector]. Changelog: 2026-12-27 — Created.
+     */
+    fun iconOr(icon: ImageVector): ImageVector = if (isSelected) CfoIcons.Check else icon
+}
 
 /**
  * The action bar's controls (issue 3.6; FR-TXN-008).
@@ -338,7 +351,10 @@ internal data class RowSelection(
  *         second delete cannot be queued behind the first.
  * Result: the composition. Input: [uiState]; [onPick] — opens a picker; [onEvent]. Output: none.
  * Changelog: 2026-08-04 — Created for issue 3.6.
+ *            2026-12-27 — Wraps: at 200% font the three actions left the count no width. The count is
+ *            announced as it changes.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BulkActionRow(
     uiState: TransactionsUiState,
@@ -346,9 +362,9 @@ private fun BulkActionRow(
     onEvent: (TransactionsEvent) -> Unit,
 ) {
     val count = uiState.selection.size
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
     ) {
         IconButton(
@@ -364,7 +380,7 @@ private fun BulkActionRow(
             // ICU plural: "1 selected" must not read as "1 selecteds" (§21.6).
             text = pluralStringResource(R.plurals.transactions_selected, count, count),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
         TextButton(onClick = { onPick(BulkPicker.CATEGORY) }, enabled = !uiState.isBulkRunning) {
             Text(stringResource(R.string.transactions_bulk_recategorise))

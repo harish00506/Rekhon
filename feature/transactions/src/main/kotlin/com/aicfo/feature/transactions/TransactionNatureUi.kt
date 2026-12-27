@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.CategoryNature
@@ -52,8 +53,8 @@ import com.aicfo.domain.engines.nature.NatureVerdict
  *         `null` to withdraw an override and hand the transaction back to the rules.
  * Output: none.
  * Changelog: 2026-08-10 — Created for issue 4.3.
+ *            2026-12-27 — The chips moved to [NatureChips].
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun NatureSection(
     verdict: NatureVerdict?,
@@ -66,19 +67,7 @@ internal fun NatureSection(
             text = stringResource(R.string.transactions_detail_nature),
             style = MaterialTheme.typography.labelLarge,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            CategoryNature.entries.forEach { nature ->
-                val selected = nature == verdict.nature
-                FilterChip(
-                    selected = selected,
-                    // Tapping the selected nature withdraws the override rather than doing nothing,
-                    // which is how the user gets back to "whatever the rules say" — the only reason
-                    // storing solely the correction is a choice they can undo.
-                    onClick = { onOverride(if (selected) null else nature) },
-                    label = { Text(stringResource(NatureLabels.name(nature))) },
-                )
-            }
-        }
+        NatureChips(chosen = verdict.nature, onOverride = onOverride)
         Text(
             text = stringResource(R.string.transactions_detail_nature_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -100,6 +89,32 @@ internal fun NatureSection(
                 // review flag is a question the app is raising, and a question nobody hears is not
                 // one. A word, not a colour (§21.6 accessibility).
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+    }
+}
+
+/**
+ * One chip per nature, the decided one selected.
+ * Result: a wrapping row. Input: [chosen]; [onOverride] — as [NatureSection] takes it. Output: none.
+ * Changelog: 2026-12-27 — Extracted from [NatureSection] at detekt's 40-line limit (§21.6).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NatureChips(
+    chosen: CategoryNature,
+    onOverride: (CategoryNature?) -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        CategoryNature.entries.forEach { nature ->
+            val selected = nature == chosen
+            FilterChip(
+                selected = selected,
+                // Tapping the selected nature withdraws the override rather than doing nothing,
+                // which is how the user gets back to "whatever the rules say" — the only reason
+                // storing solely the correction is a choice they can undo.
+                onClick = { onOverride(if (selected) null else nature) },
+                label = { CfoChipLabel(stringResource(NatureLabels.name(nature))) },
             )
         }
     }

@@ -7,6 +7,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoHeadlineAmountText
 import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.component.asAmount
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.DateFormatter
@@ -37,6 +38,7 @@ import com.aicfo.domain.engines.forecast.ScheduledItem
  *
  * Input:  [forecast] — or `null`. Output: the composition.
  * Changelog: 2026-12-21 — Reports redesign: drawn as a report card.
+ *            2026-12-27 — The figure is in the amount typeface and always fits the card.
  */
 @Composable
 internal fun ForecastSection(forecast: CashFlowForecast?) {
@@ -47,7 +49,7 @@ internal fun ForecastSection(forecast: CashFlowForecast?) {
         // read as good news. The crunch line below says which it is.
         CfoHeadlineAmountText(
             amount = lowest.p50,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineMedium.asAmount(),
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(

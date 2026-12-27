@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -107,7 +106,9 @@ private fun VehicleHeader(
 /**
  * The name and kind, open for editing, with Save and Cancel.
  * Result: the form. Input: [uiState]; [onEvent]. Output: none. Changelog: 2026-12-08 — Created.
+ *            2026-12-27 — The buttons wrap instead of squeezing Cancel.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VehicleEditForm(
     uiState: VehiclesUiState,
@@ -119,7 +120,7 @@ private fun VehicleEditForm(
         onLabel = { onEvent(VehiclesEvent.EditLabelChanged(it)) },
         onClass = { onEvent(VehiclesEvent.EditClassChanged(it)) },
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
         CfoButton(
             text = stringResource(R.string.vehicles_edit_save),
             onClick = { onEvent(VehiclesEvent.SaveVehicle) },
@@ -145,7 +146,10 @@ private fun VehiclePrediction(entry: VehicleEntry) {
     costSentence(entry)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     if (prediction.alerts.isNotEmpty()) {
         // A pill, not another line of grey text: an overdue service has to stand out (Von Restorff).
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceXs),
+        ) {
             prediction.alerts.forEach { alert -> CfoStatusPill(alertSentence(alert), toneOf(alert)) }
         }
     }

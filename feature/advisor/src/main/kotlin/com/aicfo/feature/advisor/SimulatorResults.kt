@@ -1,12 +1,19 @@
 package com.aicfo.feature.advisor
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
+import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.simulator.PayoffComparison
 import com.aicfo.domain.engines.simulator.PrepayComparison
@@ -22,6 +29,7 @@ import com.aicfo.domain.engines.simulator.SimulatorVerdict
 // Result: figures with their provenance attached; nothing here computes a number.
 // Changelog: 2026-09-26 — Split out of SimulatorsScreen.kt for issue 10.3.
 //            2026-12-04 — Each result opens with the inputs that produced it.
+//            2026-12-27 — The conclusion is the strongest line of the result, and is announced.
 
 /**
  * What §36's comparison came to, with the breakeven that decides it.
@@ -34,33 +42,35 @@ internal fun PrepayResult(
     comparison: PrepayComparison,
     inputs: String?,
 ) {
-    inputs?.let { InputsLine(it) }
-    Text(
-        stringResource(
-            R.string.sim_prepay_saved,
-            maskedAmount(comparison.prepay.interestSaved),
-            months(comparison.prepay.monthsSaved),
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    Text(
-        stringResource(R.string.sim_invest_gain, maskedAmount(comparison.invest.afterTaxGain)),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    Text(verdict(comparison), style = MaterialTheme.typography.bodyLarge)
-    Text(
-        stringResource(R.string.sim_breakeven, comparison.breakevenReturnBps / BPS_PER_PERCENT),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    Evidence(
-        comparison.provenance.engineId,
-        comparison.provenance.engineVersion,
-        comparison.provenance.evidence.joinToString(
-            ", ",
-        ) {
-            it.ruleId
-        },
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        inputs?.let { InputsLine(it) }
+        Text(
+            stringResource(
+                R.string.sim_prepay_saved,
+                maskedAmount(comparison.prepay.interestSaved),
+                months(comparison.prepay.monthsSaved),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            stringResource(R.string.sim_invest_gain, maskedAmount(comparison.invest.afterTaxGain)),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Conclusion(verdict(comparison))
+        Text(
+            stringResource(R.string.sim_breakeven, comparison.breakevenReturnBps / BPS_PER_PERCENT),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Evidence(
+            comparison.provenance.engineId,
+            comparison.provenance.engineVersion,
+            comparison.provenance.evidence.joinToString(
+                ", ",
+            ) {
+                it.ruleId
+            },
+        )
+    }
 }
 
 /**
@@ -73,37 +83,39 @@ internal fun PayoffResult(
     comparison: PayoffComparison,
     inputs: String,
 ) {
-    InputsLine(inputs)
-    Text(
-        stringResource(
-            R.string.sim_avalanche,
-            months(comparison.avalanche.months),
-            maskedAmount(comparison.avalanche.totalInterest),
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    Text(
-        stringResource(
-            R.string.sim_snowball,
-            months(comparison.snowball.months),
-            maskedAmount(comparison.snowball.totalInterest),
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
-    PayoffDelta(comparison)
-    Text(
-        stringResource(R.string.sim_order, comparison.avalanche.order.joinToString(", ")),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    Evidence(
-        comparison.provenance.engineId,
-        comparison.provenance.engineVersion,
-        comparison.provenance.evidence.joinToString(
-            ", ",
-        ) {
-            it.ruleId
-        },
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+        InputsLine(inputs)
+        Text(
+            stringResource(
+                R.string.sim_avalanche,
+                months(comparison.avalanche.months),
+                maskedAmount(comparison.avalanche.totalInterest),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            stringResource(
+                R.string.sim_snowball,
+                months(comparison.snowball.months),
+                maskedAmount(comparison.snowball.totalInterest),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        PayoffDelta(comparison)
+        Text(
+            stringResource(R.string.sim_order, comparison.avalanche.order.joinToString(", ")),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Evidence(
+            comparison.provenance.engineId,
+            comparison.provenance.engineVersion,
+            comparison.provenance.evidence.joinToString(
+                ", ",
+            ) {
+                it.ruleId
+            },
+        )
+    }
 }
 
 /**
@@ -115,16 +127,15 @@ internal fun PayoffResult(
 private fun PayoffDelta(comparison: PayoffComparison) {
     val saved = comparison.interestSavedByAvalanche
     if (saved > Money.ZERO || comparison.monthsSavedByAvalanche > 0) {
-        Text(
+        Conclusion(
             stringResource(
                 R.string.sim_payoff_saved,
                 maskedAmount(saved),
                 months(comparison.monthsSavedByAvalanche),
             ),
-            style = MaterialTheme.typography.bodyLarge,
         )
     } else {
-        Text(stringResource(R.string.sim_payoff_same), style = MaterialTheme.typography.bodyLarge)
+        Conclusion(stringResource(R.string.sim_payoff_same))
     }
 }
 
@@ -137,6 +148,21 @@ private fun PayoffDelta(comparison: PayoffComparison) {
 @Composable
 private fun InputsLine(text: String) {
     Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/**
+ * What a comparison came to.
+ * Why:    the sentence that answers the question had the size and weight of the workings around it.
+ * Result: the sentence, semibold and announced. Input: [text]. Output: none.
+ * Changelog: 2026-12-27 — Created.
+ */
+@Composable
+private fun Conclusion(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /** Which engine and rules produced a figure (P-02). */

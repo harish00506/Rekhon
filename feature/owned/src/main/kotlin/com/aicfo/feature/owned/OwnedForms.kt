@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -71,7 +74,10 @@ internal fun CareForm(
     FormButtons(R.string.owned_save, form.canSave, onEvent)
 }
 
-/** A titled card around a form's fields. Input: [title]; [content]. */
+/**
+ * A titled card around a form's fields. Input: [title]; [content].
+ * Changelog: 2026-12-27 — The title is a heading for TalkBack.
+ */
 @Composable
 private fun FormCard(
     title: Int,
@@ -79,7 +85,11 @@ private fun FormCard(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(title),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() },
+            )
             content()
         }
     }

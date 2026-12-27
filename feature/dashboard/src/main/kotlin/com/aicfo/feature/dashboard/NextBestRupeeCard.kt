@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,6 +33,7 @@ import com.aicfo.domain.engines.orderofoperations.StageOutcome
  * Changelog: 2026-09-17 — Created for issue 7.5.
  *            2026-12-19 — Fourth Home review (ADR-0085): no pending state (rule C); "See all steps"
  *            is a text button (rule B); amounts in whole rupees (rule G).
+ *            2026-12-27 — "See all steps" starts on the card's text edge.
  *
  * Every amount goes through [maskedWholeAmount], so the privacy blur (issue 5.3) hides this card like
  * every other figure on the dashboard. Nothing is computed here (P-03): the amount, the need and the
@@ -53,7 +53,7 @@ internal fun NextBestRupeeCard(
             Text(text = stringResource(R.string.dashboard_foo_title), style = MaterialTheme.typography.titleMedium)
             val top = ranking.topAction
             if (top == null) NothingToDo(unallocated = ranking.unallocated) else TopAction(top)
-            TextButton(onClick = onOpen) { Text(text = stringResource(R.string.dashboard_foo_open)) }
+            InlineTextButton(text = stringResource(R.string.dashboard_foo_open), onClick = onOpen)
         }
     }
 }

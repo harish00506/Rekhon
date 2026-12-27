@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.common.Clock
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.theme.CfoDimens
 import java.time.Instant
@@ -74,14 +75,14 @@ internal fun ScheduleField(
             FilterChip(
                 selected = uiState.bookedOn == null,
                 onClick = { onEvent(ScheduleEvent.DateSelected(uiState.todayInProfileZone)) },
-                label = { Text(stringResource(R.string.add_txn_date_today)) },
+                label = { CfoChipLabel(stringResource(R.string.add_txn_date_today)) },
             )
             // Most back-dated entries are yesterday's spend, typed the next morning: one tap, not a
             // calendar (screen review 2026-12-08; Hick, Fitts).
             FilterChip(
                 selected = uiState.bookedOn == yesterday,
                 onClick = { onEvent(ScheduleEvent.DateSelected(yesterday)) },
-                label = { Text(stringResource(R.string.add_txn_date_yesterday)) },
+                label = { CfoChipLabel(stringResource(R.string.add_txn_date_yesterday)) },
             )
             FilterChip(
                 selected = otherDay != null,
@@ -89,7 +90,7 @@ internal fun ScheduleField(
                 // `toString()` gives ISO `yyyy-MM-dd`, the format `dayHeader` localises — the same
                 // one the list headers go through, so the chip and the header agree.
                 label = {
-                    Text(
+                    CfoChipLabel(
                         otherDay?.let { TransactionLabels.dayHeader(it.toString()) }
                             ?: stringResource(R.string.add_txn_date_other),
                     )
@@ -127,7 +128,7 @@ private fun TimeChip(
         }
     AssistChip(
         onClick = { onEvent(ScheduleEvent.TimePickerOpened) },
-        label = { Text(label) },
+        label = { CfoChipLabel(label) },
     )
 }
 

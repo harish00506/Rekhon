@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,6 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoButton
@@ -29,6 +33,7 @@ import com.aicfo.core.designsystem.component.CfoHeroCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.CfoTopBar
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.component.maskedWholeAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.EngineProvenance
@@ -42,6 +47,8 @@ import com.aicfo.core.model.Money
  * What: the count, the two add actions, the things, and the yearly renewals.
  * Result: suggestions with their figures. It ends by saying nothing was bought or renewed (P-07).
  * Changelog: 2026-12-23 — Created for ADR-0090.
+ *            2026-12-27 — Fields stay above the keyboard; an error, or an item opened for editing
+ *            from a card further down, is scrolled to.
  * Input:  [onDone]; [onOpenBuyList] — the Purchase Advisor, through :app; [modifier]; [viewModel].
  */
 @Composable
@@ -90,7 +97,13 @@ internal fun OwnedContent(
     var question by remember { mutableStateOf<RemovalQuestion?>(null) }
     val actions = OwnedActions(onEvent, { question = it }, onOpenBuyList, uiState.register?.provenance)
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        // Edge-to-edge, so the keyboard covers a field unless its inset is taken before the scroll.
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         CfoTopBar(title = stringResource(R.string.owned_title), onBack = onDone)
@@ -99,18 +112,27 @@ internal fun OwnedContent(
         } else if (uiState.register != null) {
             WaitingHero(uiState.waiting, uiState.register.yearlyRenewalCost)
         }
-        if (uiState.hasError) {
-            Text(
-                stringResource(R.string.owned_error),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
+        if (uiState.hasError) ScrollHereWhen(trigger = Unit) { ErrorLine() }
         AddSection(uiState.form, onEvent)
         Register(uiState, actions)
         CfoFootnote(stringResource(R.string.owned_nothing_done))
     }
     question?.let { RemovalDialog(it, onEvent) { question = null } }
+}
+
+/**
+ * What was refused, announced: the form that caused it can be a whole list below.
+ * Result: one line in the error colour. Input: none. Output: none.
+ * Changelog: 2026-12-27 — Split out of [OwnedContent] and announced.
+ */
+@Composable
+private fun ErrorLine() {
+    Text(
+        stringResource(R.string.owned_error),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /** The one answer: how many need a decision, and what the renewals cost a year. */
@@ -145,8 +167,8 @@ private fun AddSection(
     onEvent: (OwnedEvent) -> Unit,
 ) {
     when (form) {
-        is OwnedForm.Item -> ItemForm(form, onEvent)
-        is OwnedForm.Renewal -> RenewalForm(form, onEvent)
+        is OwnedForm.Item -> ScrollHereWhen(form.id, active = form.id != null) { ItemForm(form, onEvent) }
+        is OwnedForm.Renewal -> ScrollHereWhen(form.id, active = form.id != null) { RenewalForm(form, onEvent) }
         else ->
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),

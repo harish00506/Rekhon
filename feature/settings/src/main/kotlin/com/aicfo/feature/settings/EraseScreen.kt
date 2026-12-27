@@ -3,6 +3,7 @@ package com.aicfo.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -15,6 +16,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -25,6 +29,7 @@ import com.aicfo.core.designsystem.component.CfoDangerButton
 import com.aicfo.core.designsystem.component.CfoPinField
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -64,6 +69,7 @@ fun EraseScreen(
  * Result: the rendered screen. Input: [uiState]; [onEvent]; [onDone]; [onErased]; [modifier].
  * Output: none.
  * Changelog: 2026-10-01 — Created for issue 11.4.
+ *            2026-12-27 — Padded for the keyboard; a refusal is scrolled to.
  */
 @Composable
 internal fun EraseContent(
@@ -74,7 +80,12 @@ internal fun EraseContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(CfoDimens.spaceMd),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
         CfoScreenHeader(title = stringResource(R.string.erase_title))
@@ -82,7 +93,7 @@ internal fun EraseContent(
             ErasedCard(onErased)
         } else {
             EraseExplanation()
-            uiState.errorCode?.let { code -> ErrorCard(code, onEvent) }
+            uiState.errorCode?.let { code -> ScrollHereWhen(trigger = code) { ErrorCard(code, onEvent) } }
             EraseGates(uiState, onEvent)
             // Red: this is the one button in the app nothing can take back.
             CfoDangerButton(
@@ -173,12 +184,17 @@ private fun EraseGates(
  *         rather than being dropped into a dashboard that is about to fail.
  * Result: the composition. Input: [onErased]. Output: none.
  * Changelog: 2026-10-01 — Created for issue 11.4.
+ *            2026-12-27 — Announced.
  */
 @Composable
 private fun ErasedCard(onErased: () -> Unit) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(R.string.erase_done), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.erase_done),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
             Text(stringResource(R.string.erase_done_detail), style = MaterialTheme.typography.bodyMedium)
             CfoButton(text = stringResource(R.string.erase_close_app), onClick = onErased)
         }
@@ -193,6 +209,7 @@ private fun ErasedCard(onErased: () -> Unit) {
  *         worse than no banner at all.
  * Result: the composition. Input: [code]; [onEvent]. Output: none.
  * Changelog: 2026-10-01 — Created for issue 11.4.
+ *            2026-12-27 — Announced.
  */
 @Composable
 private fun ErrorCard(
@@ -204,6 +221,7 @@ private fun ErrorCard(
             Text(
                 stringResource(if (code == "erase.pin") R.string.erase_error_pin else R.string.erase_error_failed),
                 color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             CfoSecondaryButton(
                 text = stringResource(R.string.erase_dismiss),

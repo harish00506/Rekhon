@@ -9,7 +9,6 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.common.toAppError
 import com.aicfo.core.model.AssetClass
-import com.aicfo.core.model.Money
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.Quantity
 import com.aicfo.data.repository.DeletedItem
@@ -293,7 +292,9 @@ class HoldingsViewModel
         /** Marks the open editor as refused, naming [field]. Leaves everything the user typed. */
         private fun setFieldError(field: String) {
             _uiState.update { state ->
-                state.editor?.let { state.copy(editor = it.copy(fieldError = field)) } ?: state
+                state.editor?.let {
+                    state.copy(editor = it.copy(fieldError = field, saveAttempts = it.saveAttempts + 1))
+                } ?: state
             }
         }
 
@@ -316,23 +317,17 @@ class HoldingsViewModel
  *         its date disagree about whether they exist.
  * Input:  the receiver; [accountId] — the account the holding sits in. Output: [HoldingDraft]?.
  * Changelog: 2026-08-24 — Created for issue 6.3.
+ *            2026-12-27 — The rules moved to [holdingProblems], which the screen shows too.
  */
 internal fun HoldingEditorState.toDraft(accountId: String): HoldingDraft? {
-    val hasPrice = unitPrice.isNotBlank()
-    val hasDay = pricedOn.isNotBlank()
-    val parsed = if (hasPrice) MoneyFormatter.parse(unitPrice) else null
-    val priceIsUsable = !hasPrice || (parsed != null && parsed > Money.ZERO)
-    return if (name.isBlank() || hasPrice != hasDay || !priceIsUsable) {
-        null
-    } else {
-        HoldingDraft(
-            accountId = accountId,
-            name = name.trim(),
-            assetClass = assetClass,
-            unitPrice = parsed,
-            pricedOnIsoDate = pricedOn.takeIf { hasDay },
-        )
-    }
+    if (holdingProblems().isNotEmpty()) return null
+    return HoldingDraft(
+        accountId = accountId,
+        name = name.trim(),
+        assetClass = assetClass,
+        unitPrice = unitPrice.takeIf { it.isNotBlank() }?.let(MoneyFormatter::parse),
+        pricedOnIsoDate = pricedOn.takeIf { it.isNotBlank() },
+    )
 }
 
 /**
@@ -341,13 +336,12 @@ internal fun HoldingEditorState.toDraft(accountId: String): HoldingDraft? {
  *         count is [Quantity.ZERO], which is what an income lot is.
  * Input:  the receiver. Output: [LotDraft]?.
  * Changelog: 2026-08-24 — Created for issue 6.3.
+ *            2026-12-27 — The rules moved to [lotProblems], which the screen shows too.
  */
 internal fun LotEditorState.toDraftOrNull(): LotDraft? {
+    if (lotProblems().isNotEmpty()) return null
     val cash = MoneyFormatter.parse(amount) ?: return null
-    if (cash <= Money.ZERO) return null
     val quantity = if (units.isBlank()) Quantity.ZERO else units.toQuantityOrNull() ?: return null
-    if (quantity < Quantity.ZERO) return null
-    if (day.isBlank()) return null
     return LotDraft(
         // Replaced by the caller once the holding has an id; a draft cannot know it before then.
         holdingId = "",
@@ -367,7 +361,7 @@ internal fun LotEditorState.toDraftOrNull(): LotDraft? {
  * Input:  the receiver — as typed. Output: [Quantity]?.
  * Changelog: 2026-08-24 — Created for issue 6.3.
  */
-private fun String.toQuantityOrNull(): Quantity? =
+internal fun String.toQuantityOrNull(): Quantity? =
     try {
         Quantity(
             BigDecimal(trim())

@@ -44,11 +44,11 @@ import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
  * Changelog: 2026-11-25 — Created.
  *            2026-12-03 — UI audit: the target line is sentence case, and hidden while the fund
  *            cannot be sized.
+ *            2026-12-27 — No ring either while it cannot be sized: "0% ready" was a measurement nobody
+ *            had made, whatever the user has saved.
  */
 @Composable
 internal fun FundHero(plan: EmergencyFundPlan) {
-    val pct = plan.fundedRatioBps / BPS_PER_PERCENT
-    val accent = CfoTheme.extendedColors.accentOnInk
     val onInk = CfoTheme.extendedColors.onHeroInk
     CfoHeroCard(
         label = stringResource(EmergencyFundLabels.status(plan.status)),
@@ -56,16 +56,7 @@ internal fun FundHero(plan: EmergencyFundPlan) {
         tone = CfoHeroTone.INK,
     ) {
         Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            CfoRing(
-                fraction = plan.fundedRatioBps / BPS_FULL,
-                contentDescription = stringResource(R.string.emf_ring_description, pct),
-                track = onInk.copy(alpha = RING_TRACK_ALPHA),
-                fill = accent,
-            ) {
-                // Two lines, so the word cannot push the figure into the ring at a large font.
-                Text(text = stringResource(R.string.emf_ready_pct, pct), style = MaterialTheme.typography.titleLarge)
-                Text(text = stringResource(R.string.emf_ready), style = MaterialTheme.typography.labelMedium)
-            }
+            if (plan.status != EmergencyStatus.UNKNOWN) FundRing(plan)
             // Not for a fund that cannot be sized: "Target ₹0.00" would tell someone with nothing
             // saved that they are done. The uppercase styling hid this line from the test that
             // forbids it (UI audit 2026-12-03).
@@ -79,6 +70,27 @@ internal fun FundHero(plan: EmergencyFundPlan) {
             }
             CfoAmountText(amount = plan.liquidFunds, showSign = false, style = CfoHeroAmountTextStyle, color = onInk)
         }
+    }
+}
+
+/**
+ * How full the cushion is, as a ring with its percentage inside.
+ * Why:    split out of [FundHero] for the 40-line limit, and so it can be left out as one thing.
+ * Result: the ring. Input: [plan] — one with a target. Output: the composition.
+ * Changelog: 2026-12-27 — Split out of [FundHero].
+ */
+@Composable
+private fun FundRing(plan: EmergencyFundPlan) {
+    val pct = plan.fundedRatioBps / BPS_PER_PERCENT
+    CfoRing(
+        fraction = plan.fundedRatioBps / BPS_FULL,
+        contentDescription = stringResource(R.string.emf_ring_description, pct),
+        track = CfoTheme.extendedColors.onHeroInk.copy(alpha = RING_TRACK_ALPHA),
+        fill = CfoTheme.extendedColors.accentOnInk,
+    ) {
+        // Two lines, so the word cannot push the figure into the ring at a large font.
+        Text(text = stringResource(R.string.emf_ready_pct, pct), style = MaterialTheme.typography.titleLarge)
+        Text(text = stringResource(R.string.emf_ready), style = MaterialTheme.typography.labelMedium)
     }
 }
 

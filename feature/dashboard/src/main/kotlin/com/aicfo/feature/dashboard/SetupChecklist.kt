@@ -5,8 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoNavRow
@@ -22,6 +25,7 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  * What: a progress bar, "N of M done", and one row per open step that goes where the step is done.
  * Result: nothing when setup is complete; otherwise the next actions, first one first.
  * Changelog: 2026-11-29 — Created for the laws-of-UX review.
+ *            2026-12-27 — The title is a heading for TalkBack (rule C).
  *
  * Input:  [progress] — from [SetupProgress.of]; [actions] — where each step is done. Output: none.
  */
@@ -33,7 +37,11 @@ internal fun SetupChecklist(
     if (progress.isComplete) return
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.setup_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
             val doneText =
                 pluralStringResource(R.plurals.setup_progress, progress.done.size, progress.done.size, progress.total)
             Text(doneText, style = MaterialTheme.typography.bodySmall)

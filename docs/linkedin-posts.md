@@ -50,6 +50,8 @@
              and given its poster (build_w09_erase.py). Hashtags changed to newcomer ones.
              2026-12-17 — W09's poster replaced by build_w09_glance.py: one annotated phone, built for a
              single glance in the feed. The post text is unchanged.
+             2026-12-27 — New W10 on permissions, with its poster (build_w10_switches.py), after a
+             look at the live profile and analytics. The old W10 is kept, unscheduled.
 -->
 
 # The sixteen posts, in full
@@ -149,7 +151,7 @@ Figures are from that export, dated 7 Nov, so W01 had two more weeks than W03 to
 | W07 | Tue 01 Dec | The check that never passed | Ready. Moved from W05. GitHub Actions: 85 runs, none passed |
 | W08 | Tue 08 Dec | A score you can't check is a verdict | Rewritten as a story 2026-12-06. Claims checked; three old claims corrected, see section. Poster built for v1: headline B, light ground, w08-working.png (build_w08_verdict.py). v2, a story version, added 2026-12-06 with its own poster (build_w08_verdict_v2.py) |
 | W09 | Tue 15 Dec | Every test passed. The net worth was still there. | Rewritten as a story for newcomers 2026-12-16. Claims checked: ADR-0060 §1, §2, §5, §6, ADR-0057, nine workers in `app/.../work/`, the screen's backup string. Poster chosen 2026-12-17: w09-glance(-dark).png (build_w09_glance.py) |
-| W10 | Tue 22 Dec | Numbers from math | Two-tool limit checked: ADR-0053 §4, `FLOW.md`. Rest not re-checked |
+| W10 | Tue 29 Dec | Four permissions. Say no to all four. | Scheduled on LinkedIn for 2:00 PM. Claims checked against the code 2026-12-27. Poster: w10-switches(-dark).png. "Numbers from math" is unscheduled, and W11 onward need new dates |
 | W11 | Tue 29 Dec | A real LLM on the phone | Figures checked: ADR-0079. Still needs a run on real hardware |
 | W12 | Tue 05 Jan | A truncated download | Figures checked: ADR-0079 |
 | W13 | Tue 12 Jan | Stricter check than gate | Claim checked: ADR-0080 |
@@ -1570,7 +1572,71 @@ a real phone."
 
 ---
 
-## W10 · Tue 22 Dec 2026 · Numbers from math, words from AI
+## W10 · Tue 29 Dec 2026 · Four permissions. Say no to all four.
+
+**Pillar:** Privacy · **Job:** get the first comments of the run. Nine posts in, reach is falling and
+nobody is replying, so this one is shorter than W09 and ends on a question answerable with one digit.
+It takes the W10 slot from "Numbers from math, words from AI", which is kept below, unscheduled.
+
+```
+My finance app asks for four permissions. Say no to all four, and it still works.
+
+I'm building Rekhon, a personal finance app that keeps your data on your phone. Each permission starts off. Before you say yes, it tells you what you'd be giving away. Say no, and you just type your spending in yourself.
+
+1. Read my bank messages. They are read on the phone and sent nowhere.
+2. Fetch market prices. Not connected yet. When it is, only a name goes out, like gold.
+3. Ask a cloud AI. It gets the topic and the final figures, never your transactions.
+4. Save a backup elsewhere. It's locked with your passphrase before it leaves.
+
+There's one promise I can't make. I control what goes to the cloud AI, not what happens to it there. Its policy says it keeps inputs for 30 days by default, and uses them for training unless you opt out.
+
+I read that while checking this post. The app's own screen said we don't know. I've fixed that line.
+
+Which would you say yes to: 1, 2, 3, 4 or none?
+
+#Privacy #Fintech #BuildInPublic
+```
+
+**First comment:** "The real names, for anyone who wants to check. The switches are `ConsentFeature`, stored
+on the phone, and a missing entry counts as no. The cloud AI is Sarvam, with your own API key, and every
+call is counted on the same screen. What is sent is in ADR-0088, in the repo:
+https://github.com/harish00506/Rekhon Their policy: https://www.sarvam.ai/privacy-policy"
+
+**Proof:** off by default: `cfo_settings.proto` ("absence is never consent"). Four, not five:
+`ConsentFeature.isOffered` hides Account Aggregator, which is not built. Item 1: `SmsRepository`. Item 2:
+`NetworkModule` ships `NetworkConfig.UNCONFIGURED`; the request in `MarketPriceService` carries price keys
+only. Item 3: `VerbalisationPrompt` sends an instruction, the intent and the rendered figures. Item 4:
+ADR-0039. The gap: Sarvam's privacy policy, updated 2026-07-29, read 2026-12-27: inputs and outputs are kept
+"30 days after last access" by default and used for training "unless you explicitly opt-out". ADR-0088 and
+`consent_cloud_llm_purpose` said Sarvam does not say; both were corrected on 2026-12-27.
+
+**Watch out:** (1) Do not write "nothing ever leaves your phone": see W06 on ML Kit's usage logger. (2) The
+final figures are the reader's own amounts. If asked, say so plainly. (3) The fix is in the code, not yet
+in a released build. (4) Two lines on the app's
+permission screen were corrected on 2026-12-27: a price key does show what is wanted priced, and turning off
+bank messages deletes only drafts still waiting for approval. Older builds show the old lines.
+
+**Asset:** `docs/design/posters/w10-switches.png` (or `-dark`), built by `build_w10_switches.py`, 1080x1350
+at 2x. Two changes from the series: 4:5, which fills more of a phone screen than 1200x1280, and no colour
+wash. Colour means "on", every switch is off, so the only colour is "It still works." The rows are the
+post's items word for word. The brand line drops "adviser", as the note on that word above advises.
+
+**Inspired by (Refero, principles only):** 14islands (oversized type, near-monochrome),
+https://styles.refero.design/style/139c4bee-396d-494c-baf0-fe211bf4928d · Modern Treasury (hairline ledger
+rows), https://styles.refero.design/style/2e9b3dcb-f937-488d-891c-351c7366188f · Nuxt (colour as a
+switched-on signal), https://styles.refero.design/style/d9a19632-e9ee-4c9c-849b-ed48b1c43ee7
+
+**Alt text:** "Poster for Rekhon, a personal finance app. Headline: Four permissions. Say no to all four. It
+still works. Four switches, all off: read my bank messages, fetch market prices (not connected yet), ask a
+cloud AI, save a backup elsewhere. A note reads: One promise I can't make: what the cloud AI does next. Its
+policy: kept 30 days by default, used for training unless you opt out."
+
+---
+
+## Unscheduled (was W10) · Numbers from math, words from AI
+
+> Moved out of W10 on 2026-12-27. Before posting, fix "runs entirely on the phone" and the rest of the
+> pipeline description: since ADR-0088 an opted-in user's answers can be worded by a cloud model.
 
 **Pillar:** AI · **Job:** the architectural idea people will remember you for. First post of the
 deep block, so the register can firm up here.

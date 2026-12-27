@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoCard
@@ -183,7 +185,11 @@ private fun ContributionsSection(
     uiState.contributions.forEach { contribution -> ContributionRow(contribution, onEvent) }
 
     if (uiState.isPickerOpen) {
-        Text(text = stringResource(R.string.goal_detail_picker_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            text = stringResource(R.string.goal_detail_picker_title),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
+        )
         if (uiState.linkable.isEmpty()) {
             Text(text = stringResource(R.string.goal_detail_picker_empty))
         }

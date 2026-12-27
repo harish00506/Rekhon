@@ -2,6 +2,8 @@ package com.aicfo.feature.accounts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,14 +13,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aicfo.core.designsystem.chart.CfoLegendSwatch
 import com.aicfo.core.designsystem.chart.CfoProportionBar
 import com.aicfo.core.designsystem.chart.CfoProportionSegment
 import com.aicfo.core.designsystem.component.CfoCard
@@ -27,6 +34,7 @@ import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.AssetClass
 import com.aicfo.domain.engines.investment.AllocationSlice
 import com.aicfo.domain.engines.investment.AllocationUnavailable
@@ -74,6 +82,7 @@ fun AllocationScreen(
  * The screen, separated from Hilt so a test can drive it from a literal state.
  * Result: the composition. Input: [uiState]; [onDone]. Output: none.
  * Changelog: 2026-08-28 — Created for issue 6.4.
+ *            2026-12-27 — A failed read looks like an error and is announced.
  */
 @Composable
 internal fun AllocationContent(
@@ -89,7 +98,16 @@ internal fun AllocationContent(
 
         val allocation = uiState.allocation
         when {
-            uiState.errorCode != null -> Text(stringResource(R.string.allocation_error))
+            // Announced, and in the error colour: as plain text it read as a caption.
+            uiState.errorCode != null ->
+                CfoCard {
+                    Text(
+                        text = stringResource(R.string.allocation_error),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
             allocation == null -> Unit
             allocation.unavailable != null -> Unavailable(allocation.unavailable!!)
             else -> {
@@ -173,10 +191,14 @@ private fun Split(allocation: PortfolioAllocation) {
 }
 
 /**
- * One class's line under the bar: its name, its amount and its share.
+ * One class's line under the bar: its colour, its name, its amount and its share.
+ * Why:    without the swatch nothing said which segment was which. The amount goes under the name when
+ *         the two do not fit on one line.
  * Result: the composition. Input: [slice]. Output: none.
  * Changelog: 2026-08-28 — Created for issue 6.4.
+ *            2026-12-27 — The swatch; the amount wraps as a whole instead of running into the name.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LegendRow(slice: AllocationSlice) {
     val label = stringResource(AccountLabels.assetClassLabel(slice.assetClass))
@@ -185,11 +207,18 @@ private fun LegendRow(slice: AllocationSlice) {
     // One node for a screen reader, not three: a name, an amount and a percentage announced
     // separately are three fragments the user has to reassemble.
     val spoken = stringResource(R.string.allocation_legend_row, label, amount, share)
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = spoken },
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        Row(
+            modifier = Modifier.padding(end = CfoDimens.spaceSm),
+            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CfoLegendSwatch(color = colourOf(slice.assetClass))
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        }
         Text(text = "$amount ($share)", style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -235,6 +264,7 @@ private fun Flags(allocation: PortfolioAllocation) {
             Text(
                 text = stringResource(R.string.allocation_flags_title),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             if (allocation.flags.isEmpty()) {
                 Text(
@@ -312,6 +342,7 @@ private fun percent(bps: Int): String = stringResource(R.string.allocation_share
  * Result: a colour per class, stable across recompositions and themes.
  * Input:  [assetClass]. Output: [Color].
  * Changelog: 2026-08-28 — Created for issue 6.4.
+ *            2026-12-27 — Property is drawn in a colour that shows on the card.
  */
 @Composable
 private fun colourOf(assetClass: AssetClass): Color =
@@ -321,7 +352,9 @@ private fun colourOf(assetClass: AssetClass): Color =
         AssetClass.GOLD -> MaterialTheme.colorScheme.tertiary
         AssetClass.CRYPTO -> MaterialTheme.colorScheme.error
         AssetClass.CASH -> MaterialTheme.colorScheme.primaryContainer
-        AssetClass.REAL_ESTATE -> MaterialTheme.colorScheme.secondaryContainer
+        // Not `secondaryContainer`: that pale tint is nearly the card's own white, so a flat, often the
+        // largest slice, looked like a gap in the bar.
+        AssetClass.REAL_ESTATE -> CfoTheme.extendedColors.positive
         AssetClass.OTHER -> MaterialTheme.colorScheme.outline
     }
 

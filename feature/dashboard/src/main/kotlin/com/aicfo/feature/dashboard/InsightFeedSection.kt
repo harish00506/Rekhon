@@ -11,6 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoMenuItem
 import com.aicfo.core.designsystem.component.CfoOverflowMenu
@@ -87,6 +90,7 @@ internal fun InsightFeedSection(
  *            2026-12-09 — Drawn inside a CfoCard (law of common region).
  *            2026-12-19 — Fourth Home review (ADR-0085, rule D): severity pill, body-coloured
  *            finding, Later/Dismiss in a ⋮ menu.
+ *            2026-12-27 — TalkBack reads the ⋮ after the finding it acts on.
  */
 @Composable
 private fun InsightCard(
@@ -96,7 +100,7 @@ private fun InsightCard(
 ) {
     // 2026-12-09: each insight in its own card (common region). Loose on the page, one card's
     // Later/Dismiss sat closer to the next card's finding than to its own.
-    CfoCard(modifier = Modifier.fillMaxWidth()) {
+    CfoCard(modifier = Modifier.fillMaxWidth().semantics { isTraversalGroup = true }) {
         val insight = card.insight
         InsightCardTop(card = card, onDismiss = onDismiss, onSnooze = onSnooze)
         Text(text = finding(insight), style = MaterialTheme.typography.bodyMedium)
@@ -145,6 +149,12 @@ private fun InsightCardTop(
                     CfoMenuItem(stringResource(R.string.dashboard_insights_dismiss)) { onDismiss(card.id) },
                 ),
             contentDescription = stringResource(R.string.dashboard_insights_more),
+            // Drawn first, read last: "this insight" means nothing before the finding is heard.
+            modifier =
+                Modifier.semantics {
+                    isTraversalGroup = true
+                    traversalIndex = 1f
+                },
         )
     }
 }

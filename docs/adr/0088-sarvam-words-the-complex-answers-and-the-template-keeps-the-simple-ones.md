@@ -4,6 +4,8 @@
   What: ADR-0088 — Sarvam AI as the opt-in cloud verbaliser, routed by complexity (RULE-CHT-ROUTE).
   Result: a reader can see what is sent, when, under which consent, and why each choice was made.
   Changelog: 2026-12-22 — Created.
+             2026-12-27 — Corrected: the first version said Sarvam does not state its retention or
+             training terms. Its privacy policy does.
 -->
 
 # ADR-0088 — Sarvam words the complex answers; the template keeps the simple ones
@@ -61,8 +63,10 @@ The owner chose two things when asked:
 
 - With the consent off (the default) the app behaves as before, except for point 2.
 - **What leaves the phone:** the verbaliser instruction, the intent name and the rendered
-  figures of one answer. Sarvam's documentation does not say whether API inputs are kept or used
-  for training. The consent text says so plainly.
+  figures of one answer. [Sarvam's privacy policy](https://www.sarvam.ai/privacy-policy) (updated
+  2026-07-29, read 2026-12-27) covers chat completion: inputs and outputs are kept for 30 days after
+  last access by default, and used to train its models unless the user opts out in their Sarvam
+  account settings or by writing to Sarvam. The consent text says so, with the policy's date.
 - The language comes from the app's language setting, not from the question's script. A Hindi
   question typed with the app set to English is routed as English.
 - Sarvam bills per token. Introductory pricing runs to the end of 2026.

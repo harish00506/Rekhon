@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -22,17 +23,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.LocalCurrency
@@ -180,12 +187,18 @@ private fun CaptureChoices(
     }
 }
 
-/** The on-device pipeline running. Result: the composition. Input: none. Output: none. */
+/**
+ * The on-device pipeline running.
+ * Result: the composition, announced when it appears. Input: none. Output: none.
+ * Changelog: 2026-08-06 — Created for issue 3.8.
+ *            2026-12-27 — Announced to TalkBack; the words centred on the spinner.
+ */
 @Composable
 private fun ScanningIndicator() {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         CircularProgressIndicator()
         Text(text = stringResource(R.string.receipt_scanning), style = MaterialTheme.typography.bodyMedium)
@@ -217,6 +230,8 @@ private fun ReceiptFieldsSection(
                 // `canSave`'s, not this line's — the ViewModel refuses too, because a disabled
                 // button is a rendering and an accessibility service can still deliver the tap.
                 enabled = uiState.canSave,
+                // Full width, as Save is on the add and edit screens.
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         CfoSecondaryButton(
@@ -316,6 +331,8 @@ private fun ReceiptField(
         isError = flagged,
         supportingText = if (flagged) ({ Text(warning) }) else null,
         singleLine = true,
+        keyboardOptions =
+            KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -344,7 +361,7 @@ private fun ReceiptAccountPicker(
                 FilterChip(
                     selected = account.id == uiState.selectedAccountId,
                     onClick = { onEvent(ReceiptReviewEvent.AccountSelected(account.id)) },
-                    label = { Text(account.name) },
+                    label = { CfoChipLabel(account.name) },
                 )
             }
         }
@@ -359,6 +376,7 @@ private fun ReceiptAccountPicker(
  *         the app overruling someone about their own money.
  * Result: the composition. Input: [duplicates]; [onEvent]. Output: none.
  * Changelog: 2026-08-06 — Created for issue 3.8.
+ *            2026-12-27 — The card's own inset alone; a second one indented it past every other card.
  */
 @Composable
 private fun DuplicateOffer(
@@ -366,34 +384,29 @@ private fun DuplicateOffer(
     onEvent: (ReceiptReviewEvent) -> Unit,
 ) {
     CfoCard {
-        Column(
-            modifier = Modifier.padding(CfoDimens.spaceMd),
-            verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-        ) {
-            Text(
-                text = stringResource(R.string.receipt_duplicate_title),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            duplicates.forEach { candidate ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-                ) {
-                    CfoAmountText(amount = candidate.amount)
-                    Text(
-                        text = TransactionLabels.dayHeader(candidate.bookedOn),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                CfoButton(
-                    text = stringResource(R.string.receipt_duplicate_merge),
-                    onClick = { onEvent(ReceiptReviewEvent.MergeInto(candidate.id)) },
+        Text(
+            text = stringResource(R.string.receipt_duplicate_title),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        duplicates.forEach { candidate ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+            ) {
+                CfoAmountText(amount = candidate.amount)
+                Text(
+                    text = TransactionLabels.dayHeader(candidate.bookedOn),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            CfoSecondaryButton(
-                text = stringResource(R.string.receipt_duplicate_save_anyway),
-                onClick = { onEvent(ReceiptReviewEvent.SaveAnyway) },
+            CfoButton(
+                text = stringResource(R.string.receipt_duplicate_merge),
+                onClick = { onEvent(ReceiptReviewEvent.MergeInto(candidate.id)) },
             )
         }
+        CfoSecondaryButton(
+            text = stringResource(R.string.receipt_duplicate_save_anyway),
+            onClick = { onEvent(ReceiptReviewEvent.SaveAnyway) },
+        )
     }
 }

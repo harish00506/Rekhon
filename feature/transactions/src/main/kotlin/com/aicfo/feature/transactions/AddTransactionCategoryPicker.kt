@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +54,7 @@ import com.aicfo.core.model.Category
  * Changelog: 2026-08-02 — Created for issue 3.1 (as chips).
  *            2026-08-10 — Issue 4.2: the suggestion line under the chips.
  *            2026-12-11 — Chips became a tile grid; tiles gained category pictures.
+ *            2026-12-27 — The section title is a heading.
  */
 @Composable
 internal fun CategoryPicker(
@@ -60,7 +63,11 @@ internal fun CategoryPicker(
 ) {
     if (!uiState.hasCategories) return
     Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-        Text(text = stringResource(R.string.add_txn_category), style = MaterialTheme.typography.titleSmall)
+        Text(
+            text = stringResource(R.string.add_txn_category),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.semantics { heading() },
+        )
         CategoryTileGrid(
             categories = uiState.categories,
             selectedId = uiState.selectedCategoryId,

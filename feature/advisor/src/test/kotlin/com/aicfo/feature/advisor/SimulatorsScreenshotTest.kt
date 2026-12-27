@@ -20,6 +20,7 @@ import org.junit.Test
  * Result: a visual diff fails the build when either comparison's layout, the evidence line or the
  *         framing move unintentionally, and `docs/screens/SCREENS.md` has a current picture.
  * Changelog: 2026-10-17 — Created for ADR-0082 (every screen gets a render).
+ *            2026-12-27 — Several loans on a narrow phone at 200% font.
  *
  * The fixtures are `FakeSimulatorRepository`'s, the ones `SimulatorsScreenTest` asserts against.
  */
@@ -85,6 +86,25 @@ class SimulatorsScreenshotTest {
         paparazzi.snapshot { Screen(SimulatorsUiState(debts = emptyList()), darkTheme = false) }
     }
 
+    /**
+     * Input:  three loans on a 320dp phone at a 2x font scale.
+     * Output: every loan can be chosen. On one line the later chips are squeezed or fall off the edge.
+     */
+    @Test
+    fun loans_narrowLargeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = NARROW_WIDTH_PX, fontScale = LARGE_FONT_SCALE),
+        )
+        val loan = FakeSimulatorRepository.DEBTS.first { it.isLoan }
+        val loans =
+            listOf(
+                loan,
+                loan.copy(accountId = "account:car", name = "Car loan"),
+                loan.copy(accountId = "account:study", name = "Education loan"),
+            )
+        paparazzi.snapshot { Screen(SimulatorsUiState(debts = loans, selectedAccountId = "account:car"), false) }
+    }
+
     /** Result: the prepay comparison as the repository returns it. Output: [SimulatorsUiState]. */
     private fun prepay(): SimulatorsUiState =
         SimulatorsUiState(debts = FakeSimulatorRepository.DEBTS, prepay = FakeSimulatorRepository.PREPAY)
@@ -110,5 +130,8 @@ class SimulatorsScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** 320dp at the Pixel 5's 440dpi: the narrowest phone the layout has to hold on. */
+        const val NARROW_WIDTH_PX = 880
     }
 }

@@ -1,11 +1,16 @@
 package com.aicfo.feature.budgets
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.component.CfoCategoryIcons
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -25,6 +30,7 @@ import org.robolectric.annotation.Config
  *         reachable and still send the same events.
  * Result: the card's own behaviour, apart from the screen's ([BudgetsFlowTest]).
  * Changelog: 2026-12-25 — Created.
+ *            2026-12-27 — What TalkBack reads, the whole-row switch, and the sheet scrolling into view.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w400dp-h1200dp")
@@ -64,6 +70,44 @@ class BudgetCardTest {
     fun `a category has its own picture, and an unknown one a receipt`() {
         assertEquals(CfoCategoryIcons.Fuel, Category("c:1", "Petrol", CategoryNature.NEED).icon())
         assertEquals(CfoIcons.Receipt, Category("c:2", "Zzz", CategoryNature.WANT).icon())
+    }
+
+    @Test
+    fun `an amount is announced as a figure, and a suggested one says what it is`() {
+        // The label used to replace the amount, so TalkBack never read a rupee of it (2026-12-27).
+        show(
+            BudgetsUiState(
+                isLoading = false,
+                budgets = listOf(budgetRow(name = "Dining", spent = Money(460_000L))),
+                suggestions = listOf(suggestionRow(amount = Money(690_000L))),
+            ),
+        )
+        val suggested = compose.activity.getString(R.string.budgets_suggested_description)
+
+        compose.onNodeWithContentDescription("₹4,600.00").assertIsDisplayed()
+        compose.onNodeWithContentDescription("$suggested, ₹6,900.00").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `the carry-over label is the switch`() {
+        show(BudgetsUiState(isLoading = false, editing = BudgetEditorState("c:1", "Groceries")))
+
+        compose.onNodeWithText(compose.activity.getString(R.string.budget_editor_rollover)).assertIsOff().performClick()
+
+        assertEquals(listOf<BudgetsEvent>(BudgetsEvent.RolloverChanged(true)), events.toList())
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `the amount sheet comes into view when a row far down the list opens it`() {
+        val rows = List(8) { budgetRow(id = "budget:$it", name = "Row $it") }
+        var state by mutableStateOf(BudgetsUiState(isLoading = false, budgets = rows))
+        compose.setContent { CfoTheme { BudgetsContent(uiState = state, onEvent = { }) } }
+        compose.onNodeWithText("Row 7").performScrollTo()
+
+        state = state.copy(editing = BudgetEditorState("c:7", "Row 7"))
+
+        compose.onNodeWithText(compose.activity.getString(R.string.budget_editor_title, "Row 7")).assertIsDisplayed()
     }
 
     /** Result: the screen under the theme, its events kept in [events]. Input: [state]. Output: none. */

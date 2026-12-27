@@ -47,6 +47,33 @@ class ReportsScreenshotTest {
         paparazzi.snapshot { CfoTheme(darkTheme = false) { Surface { ReportsContent(populatedDashboardState(), {}) } } }
     }
 
+    /**
+     * Input:  crore-sized figures, ₹1,23,45,678 overspent, at 200% font on a 320dp-wide phone.
+     * Output: the net is whole, and each amount too wide for its row sits under its name.
+     * Changelog: 2026-12-27 — Created (design-skill pass).
+     */
+    @Test
+    fun reports_longAmounts_narrow_largeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE, screenWidth = NARROW_PX),
+        )
+        val state =
+            populatedDashboardState().copy(
+                cashFlow = CashFlowSummary(Money(10_00_000_00L), Money(1_33_45_678_00L), Money(-1_23_45_678_00L)),
+                spendSplit =
+                    SpendSplit(needsMinor = 1_23_45_678_00L, wantsMinor = 25_500_00L, savingsMinor = 17_00_000_00L),
+            )
+        paparazzi.snapshot { CfoTheme(darkTheme = false) { Surface { ReportsContent(state, {}) } } }
+    }
+
+    /** Input: the health card alone. Output: pillar bars as long as their scores, not all full. */
+    @Test
+    fun health_light() {
+        paparazzi.snapshot {
+            CfoTheme(darkTheme = false) { Surface { HealthSection(populatedDashboardState().health) } }
+        }
+    }
+
     /** Input: a month with outcomes and more spent than received. Output: the words and the rows. */
     @Test
     fun reports_overspent() {
@@ -72,6 +99,9 @@ class ReportsScreenshotTest {
 
     private companion object {
         const val LARGE_FONT_SCALE = 2f
+
+        /** 320dp at this device's 440dpi. */
+        const val NARROW_PX = 880
     }
 
     private fun noActions() = DashboardActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {})

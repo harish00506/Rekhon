@@ -44,13 +44,13 @@ import com.aicfo.core.model.Money
  */
 class CfoWidget : GlanceAppWidget() {
     /**
-     * One layout for every size.
+     * Drawn for the exact size the launcher gives.
      *
-     * Two lines of text with a label each do not want a different arrangement at 4×1 than at 2×2 —
-     * [SizeMode.Exact] would mean maintaining variants that all say the same thing. The launcher
-     * scales the single layout instead.
+     * Until 2026-12-27 this was [SizeMode.Single], on the belief that the launcher scales the layout.
+     * It does not, it clips: at the 70dp minimum height the first label and the net worth were cut.
+     * There is still one arrangement; [WidgetLayout] decides how much of it fits.
      */
-    override val sizeMode: SizeMode = SizeMode.Single
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     /**
      * Draws the widget from whatever is in its state.

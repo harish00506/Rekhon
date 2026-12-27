@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /*
@@ -36,6 +37,7 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  * Result: consistent spacing and touch targets without every screen re-deciding them.
  * Changelog: 2026-07-25 — Created for issue 1.8.
  *            2026-11-25 — Rekhon redesign: white bordered cards, ink buttons, icon rows.
+ *            2026-12-27 — A button label that wraps is centred; [isLargeFont] is public.
  *
  * Every clickable here is at least [CfoDimens.minTouchTarget] (48dp) tall. That is the most
  * commonly failed accessibility rule in review, so it is encoded in the component rather than left
@@ -106,7 +108,7 @@ fun CfoButton(
         contentPadding = ButtonPadding,
         modifier = modifier.defaultMinSize(minHeight = CfoDimens.minTouchTarget),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -139,7 +141,7 @@ fun CfoSecondaryButton(
         contentPadding = ButtonPadding,
         modifier = modifier.defaultMinSize(minHeight = CfoDimens.minTouchTarget),
     ) {
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
+        Text(text = text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 
@@ -230,7 +232,7 @@ private fun CfoListRowText(
  * Changelog: 2026-12-25 — Extracted from [CfoListRow] when the amount field needed it.
  */
 @Composable
-internal fun isLargeFont(): Boolean = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+fun isLargeFont(): Boolean = LocalDensity.current.fontScale >= LARGE_FONT_SCALE
 
 /** The font scale from which rows and fields stack instead of sitting side by side. */
 private const val LARGE_FONT_SCALE = 1.5f

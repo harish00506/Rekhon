@@ -125,10 +125,10 @@
     <string name="consents_done">Done</string>
 
     <string name="consent_sms_parsing_purpose">Reads transaction alerts from banks and UPI apps to fill in your spending. It happens on this phone; no message is sent anywhere.</string>
-    <string name="consent_sms_parsing_withdrawn">No message is read again, and everything already read from your messages is deleted.</string>
-    <string name="consent_market_data_purpose">Fetches gold, crypto and fund prices so your holdings can be valued. Only the price key is sent — never an amount, and never what you own.</string>
+    <string name="consent_sms_parsing_withdrawn">No message is read again, and anything still waiting for your approval is deleted. Transactions you already added stay.</string>
+    <string name="consent_market_data_purpose">Fetches gold, crypto and fund prices so your holdings can be valued. Only the price key is sent, never an amount. The key does show what you want priced, such as gold.</string>
     <string name="consent_market_data_withdrawn">No price is fetched again. The prices already saved stay, labelled with how old they are.</string>
-    <string name="consent_cloud_llm_purpose">Lets the assistant ask Sarvam AI to word answers that combine several figures, or that are in Hindi, Kannada or Tamil. Only the topic of your question and the figures the app already worked out are sent, never your transactions, accounts or names. Sarvam does not say whether it keeps what it receives. Needs your own Sarvam API key below.</string>
+    <string name="consent_cloud_llm_purpose">Lets the assistant ask Sarvam AI to word answers that combine several figures, or that are in Hindi, Kannada or Tamil. Only the topic of your question and the figures the app already worked out are sent, never your transactions, accounts or names. Sarvam\'s policy (July 2026) says it keeps what it receives for 30 days after last access by default, and uses it to train its AI unless you opt out with Sarvam. Needs your own Sarvam API key below.</string>
     <string name="consent_cloud_llm_withdrawn">The assistant stops sending anything at once and words every answer on the phone again.</string>
     <string name="consent_cloud_backup_purpose">Lets you save an encrypted backup somewhere other than this phone. The file is locked with your passphrase before it leaves.</string>
     <string name="consent_cloud_backup_withdrawn">No backup can be written off this device, and a backup waiting to be saved is dropped.</string>

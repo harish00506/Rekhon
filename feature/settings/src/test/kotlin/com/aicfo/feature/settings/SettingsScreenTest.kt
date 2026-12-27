@@ -1,6 +1,10 @@
 package com.aicfo.feature.settings
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -368,6 +372,27 @@ class SettingsScreenTest {
         compose.onNodeWithText(text(R.string.settings_money_save)).performClick()
 
         assertEquals(listOf<SettingsEvent>(SettingsEvent.SaveMoneyPlan), events)
+    }
+
+    @Test
+    fun `a finished restore is announced`() {
+        page(
+            SettingsPage.BACKUP,
+            SettingsUiState(isLoading = false, restore = RestoreUiState(status = RestoreStatus.Failed("crypto"))),
+        )
+
+        compose
+            .onNodeWithText(text(R.string.settings_restore_wrong_passphrase))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    @Test
+    fun `a missing income is the field's own error`() {
+        page(SettingsPage.MONTHLY_MONEY, SettingsUiState(isLoading = false, fieldError = "monthlyIncome"))
+
+        compose
+            .onNodeWithText(text(R.string.settings_monthly_income))
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Error))
     }
 
     // --- helpers ----------------------------------------------------------------------------------

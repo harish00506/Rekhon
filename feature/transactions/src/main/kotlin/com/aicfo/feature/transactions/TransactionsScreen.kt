@@ -3,6 +3,7 @@ package com.aicfo.feature.transactions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,8 +11,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,10 +29,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
@@ -38,6 +47,7 @@ import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoIcons
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoTileButton
+import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Transaction
 
@@ -130,7 +140,12 @@ fun TransactionsContent(
                 onManageCategories = onManageCategories,
             )
 
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
+            LazyColumn(
+                // The global add button floats over the bottom corner: without room under it, the
+                // last row's ⋮ could never be scrolled clear of it (2026-12-27).
+                contentPadding = PaddingValues(bottom = FloatingAddClearance),
+                verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+            ) {
                 // Issue 3.7, above the scheduled rows: a question the app is asking is the one thing
                 // on this screen a user cannot find by scrolling. It renders nothing when there is
                 // nothing to propose, which is the common case.
@@ -161,9 +176,7 @@ fun TransactionsContent(
         // control that could take it back was not.
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier =
-                Modifier.align(Alignment.BottomCenter)
-                    .padding(bottom = CfoDimens.minTouchTarget + CfoDimens.spaceXl),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = FloatingAddClearance),
         )
 
         // Issue 3.5: renders nothing until a row is tapped.
@@ -173,6 +186,9 @@ fun TransactionsContent(
         TransactionFilterSheet(uiState = uiState, onEvent = onEvent)
     }
 }
+
+/** The height the app's floating add button takes from the bottom of this screen, with a gap. */
+private val FloatingAddClearance = CfoDimens.minTouchTarget + CfoDimens.spaceXl
 
 /**
  * Everything above the list: the title or the action bar, the error, search, chips, empty state.
@@ -249,12 +265,15 @@ private fun ListHeader(
  *         the common case to save work in a case that costs nothing.
  * Result: the composition. Input: [uiState], [onEvent]. Output: none.
  * Changelog: 2026-08-04 — Created for issue 3.6 (FR-TXN-007).
+ *            2026-12-27 — The keyboard's search key puts the keyboard away, so the results show; the
+ *            filter button moved to [FilterButton].
  */
 @Composable
 private fun SearchField(
     uiState: TransactionsUiState,
     onEvent: (TransactionsEvent) -> Unit,
 ) {
+    val keyboard = LocalSoftwareKeyboardController.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
@@ -265,12 +284,33 @@ private fun SearchField(
             onValueChange = { onEvent(TransactionsEvent.SearchChanged(it)) },
             label = { Text(stringResource(R.string.transactions_search)) },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             modifier = Modifier.weight(1f),
         )
-        IconButton(
-            onClick = { onEvent(FilterEvent.Opened) },
-            modifier = Modifier.defaultMinSize(CfoDimens.minTouchTarget),
-        ) {
+        FilterButton(isActive = uiState.filter.isActive, onClick = { onEvent(FilterEvent.Opened) })
+    }
+}
+
+/**
+ * The way into the filter sheet, marked while a filter is on.
+ *
+ * Why:    an active filter was shown by the icon's colour alone, which greyscale and TalkBack both
+ *         lose (P-02), and it is the only thing that explains missing rows. A dot joins the colour,
+ *         and the button is announced as selected.
+ * Result: the button. Input: [isActive] — something narrows the list; [onClick]. Output: none.
+ * Changelog: 2026-12-27 — Extracted from [SearchField]; the dot and the selected state.
+ */
+@Composable
+private fun FilterButton(
+    isActive: Boolean,
+    onClick: () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.defaultMinSize(CfoDimens.minTouchTarget).semantics { selected = isActive },
+    ) {
+        BadgedBox(badge = { if (isActive) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.List,
                 // Icon-only, so this is the whole of what a screen reader announces (§21.6).
@@ -278,7 +318,7 @@ private fun SearchField(
                 // Tinted when something is narrowing the list, so an active filter is visible
                 // without opening the sheet — otherwise a user wonders where their rows went.
                 tint =
-                    if (uiState.filter.isActive) {
+                    if (isActive) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -302,6 +342,7 @@ private fun SearchField(
  *         has merely narrowed the view that they have none reads as the app having lost them.
  * Result: the composition, or nothing. Input: [uiState]. Output: none.
  * Changelog: 2026-08-03 — Created for issue 3.5.
+ *            2026-12-27 — Announced when it appears.
  */
 @Composable
 private fun EmptyState(
@@ -325,7 +366,12 @@ private fun EmptyState(
             uiState.filter.isActive -> R.string.transactions_filter_empty
             else -> R.string.transactions_empty
         }
-    Text(text = stringResource(message), style = MaterialTheme.typography.bodyMedium)
+    Text(
+        text = stringResource(message),
+        style = MaterialTheme.typography.bodyMedium,
+        // A search that empties the list is otherwise silent for someone who cannot see it empty.
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /**
@@ -335,20 +381,30 @@ private fun EmptyState(
  *         It is a **net** figure, not a spend figure: an income booked on the same day offsets the
  *         outflows, which is what makes it consistent with the account balance the user will check
  *         it against.
- * Result: the composition. Input: [day]. Output: none.
+ * Result: the composition. Input: [item]. Output: none.
  * Changelog: 2026-08-02 — Created for issue 3.1.
+ *            2026-12-27 — A heading TalkBack can jump between, read as one item. The total says its
+ *            figure: the description replaced it, so only "Total for the day" was spoken.
  */
 @Composable
 private fun DayHeader(item: TransactionListItem.DayHeader) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = CfoDimens.spaceSm),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(top = CfoDimens.spaceSm)
+                .semantics(mergeDescendants = true) { heading() },
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = TransactionLabels.dayHeader(item.isoDate), style = MaterialTheme.typography.titleSmall)
+        Text(
+            text = TransactionLabels.dayHeader(item.isoDate),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f),
+        )
         CfoAmountText(
             amount = item.total,
-            contentDescription = stringResource(R.string.transactions_day_total),
+            contentDescription = stringResource(R.string.transactions_day_total) + ", " + maskedAmount(item.total),
         )
     }
 }

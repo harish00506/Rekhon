@@ -18,7 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aicfo.core.designsystem.R
@@ -60,7 +62,12 @@ fun CfoPinPad(
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
-            modifier = Modifier.semantics { contentDescription = announced },
+            // Announced as it changes: the count only, never a digit.
+            modifier =
+                Modifier.semantics {
+                    contentDescription = announced
+                    liveRegion = LiveRegionMode.Polite
+                },
         ) {
             repeat(length) { i ->
                 val filled = i < entered

@@ -12,11 +12,14 @@ import com.aicfo.domain.engines.chat.ChatIntent
  * What: the conversation, what is being typed, whether a question is in flight, and the chips.
  * Result: the screen renders this and nothing else.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-27 — [answeredId] and [hasAskFailed]: an ask that failed showed nothing.
  *
  * Input:  [turns] — oldest first; [typed] — the question being written; [isAsking] — true while the
  *         pipeline runs, so the screen can say it is thinking rather than looking broken;
  *         [chips] — what to offer (CHT-003); [errorCode] — the field a refusal named, or `null`;
- *         [canUndoClear] — the conversation was just deleted and can still be put back.
+ *         [canUndoClear] — the conversation was just deleted and can still be put back;
+ *         [answeredId] — the turn that answered the last question asked here, or `null`;
+ *         [hasAskFailed] — the last question got no answer at all.
  * Output: an immutable value.
  */
 data class ChatUiState(
@@ -26,6 +29,8 @@ data class ChatUiState(
     val chips: List<ChatIntent> = DEFAULT_CHIPS,
     val errorCode: String? = null,
     val canUndoClear: Boolean = false,
+    val answeredId: String? = null,
+    val hasAskFailed: Boolean = false,
 ) {
     /** Whether the ask button does anything. */
     val canAsk: Boolean get() = typed.isNotBlank() && !isAsking

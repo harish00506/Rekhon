@@ -65,6 +65,7 @@ internal fun EditTransactionSheet(
  * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-12-20 — Created.
  *            2026-12-25 — The amount and the date.
+ *            2026-12-27 — The title is a heading.
  */
 @Composable
 internal fun EditTransactionContent(
@@ -80,7 +81,7 @@ internal fun EditTransactionContent(
                 .padding(CfoDimens.spaceMd),
         verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
     ) {
-        Text(text = stringResource(R.string.transactions_edit_title), style = MaterialTheme.typography.titleMedium)
+        SheetTitle(R.string.transactions_edit_title)
         OutlinedTextField(
             value = uiState.name,
             onValueChange = { onEvent(EditTransactionEvent.NameChanged(it)) },

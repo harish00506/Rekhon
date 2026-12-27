@@ -2,12 +2,17 @@ package com.aicfo.feature.onboarding
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.model.AppCurrency
 
@@ -18,6 +23,7 @@ import com.aicfo.core.model.AppCurrency
  * Result: the label, one row per currency, and that note.
  * Input:  [uiState], [onEvent]. Output: none. Changelog: 2026-12-04 — Created.
  *         2026-12-26 — A real choice again: rupees or dollars.
+ *         2026-12-27 — The label is a heading, for TalkBack.
  */
 @Composable
 private fun CurrencyChoice(
@@ -27,10 +33,16 @@ private fun CurrencyChoice(
     Text(
         text = stringResource(R.string.onboarding_profile_currency_label),
         style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { heading() },
     )
-    OnboardingOptions.currencies.forEach { currency ->
-        ChoiceRow(label = stringResource(currencyName(currency)), selected = currency.code == uiState.currencyCode) {
-            onEvent(OnboardingEvent.CurrencyChanged(currency.code))
+    ChoiceGroup {
+        OnboardingOptions.currencies.forEach { currency ->
+            ChoiceRow(
+                label = stringResource(currencyName(currency)),
+                selected = currency.code == uiState.currencyCode,
+            ) {
+                onEvent(OnboardingEvent.CurrencyChanged(currency.code))
+            }
         }
     }
     // Said before the choice is made, because there is no switch for it afterwards (ADR-0093).
@@ -57,6 +69,7 @@ private fun currencyName(currency: AppCurrency): Int =
  * Result: the composition. Input: [uiState], [onEvent]. Output: the rendered step.
  * Changelog: 2026-07-25 — Created for issue 2.1.
  *            2026-12-04 — Zones labelled by city; a lone currency stated, not offered.
+ *            2026-12-27 — The keyboard capitalises a name; the help text is muted.
  */
 @Composable
 internal fun ProfileStep(
@@ -70,17 +83,26 @@ internal fun ProfileStep(
         onValueChange = { onEvent(OnboardingEvent.DisplayNameChanged(it)) },
         label = { Text(text = stringResource(R.string.onboarding_profile_name_label)) },
         singleLine = true,
+        keyboardOptions =
+            KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
         modifier = Modifier.fillMaxWidth(),
     )
     CurrencyChoice(uiState, onEvent)
     Text(
         text = stringResource(R.string.onboarding_profile_time_zone_label),
         style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { heading() },
     )
-    Text(text = stringResource(R.string.onboarding_profile_time_zone_help), style = MaterialTheme.typography.bodySmall)
-    uiState.timeZoneOptions.forEach { zoneId ->
-        ChoiceRow(label = OnboardingOptions.zoneLabel(zoneId), selected = zoneId == uiState.timeZoneId) {
-            onEvent(OnboardingEvent.TimeZoneChanged(zoneId))
+    Text(
+        text = stringResource(R.string.onboarding_profile_time_zone_help),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    ChoiceGroup {
+        uiState.timeZoneOptions.forEach { zoneId ->
+            ChoiceRow(label = OnboardingOptions.zoneLabel(zoneId), selected = zoneId == uiState.timeZoneId) {
+                onEvent(OnboardingEvent.TimeZoneChanged(zoneId))
+            }
         }
     }
 }

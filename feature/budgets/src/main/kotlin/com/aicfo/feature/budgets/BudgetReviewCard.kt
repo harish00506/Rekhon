@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.aicfo.core.designsystem.component.CfoButton
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoTonalButton
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -29,6 +32,7 @@ import com.aicfo.domain.engines.budget.VarianceDirection
  * What: the month's totals, one row per material category, and a way to close the card.
  * Result: FR-BUD-*'s month-end summary with §5.5's proposed adjustments, each accept-only.
  * Changelog: 2026-08-15 — Created for issue 4.6.
+ *            2026-12-27 — The title is a heading TalkBack can jump to.
  *
  * Input:  [uiState]; [onEvent]. Output: the composition, or nothing when there is no review to show.
  */
@@ -40,7 +44,11 @@ internal fun BudgetReviewSection(
     val review = uiState.review ?: return
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(text = stringResource(R.string.budgets_review_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.budgets_review_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
             Text(text = review.summary(), style = MaterialTheme.typography.bodyMedium)
             review.materialCategories.forEach { category ->
                 ReviewedCategoryRow(category = category, onEvent = onEvent)
@@ -63,6 +71,8 @@ internal fun BudgetReviewSection(
  *         not fabricate a figure it could not price).
  * Input:  [category]; [onEvent]. Output: the composition.
  * Changelog: 2026-08-15 — Created for issue 4.6.
+ *            2026-12-27 — A tonal Accept, since it repeats per category; the figure is no longer
+ *            announced as "Spent this month", which last month's spending is not.
  */
 @Composable
 private fun ReviewedCategoryRow(
@@ -72,10 +82,7 @@ private fun ReviewedCategoryRow(
     CfoListRow(
         title = category.categoryName,
         trailing = {
-            BudgetAmountText(
-                amount = category.actual,
-                contentDescription = stringResource(R.string.budgets_spent_description),
-            )
+            BudgetAmountText(amount = category.actual)
         },
     )
     Text(text = category.varianceSentence(), style = MaterialTheme.typography.bodyMedium)
@@ -91,7 +98,7 @@ private fun ReviewedCategoryRow(
             text = stringResource(R.string.budgets_review_proposal, maskedAmount(proposal.amount)),
             style = MaterialTheme.typography.bodyMedium,
         )
-        CfoButton(
+        CfoTonalButton(
             text = stringResource(R.string.budgets_suggestion_accept),
             onClick = { onEvent(BudgetsEvent.AcceptReviewProposal(category.categoryId)) },
         )

@@ -1,6 +1,9 @@
 package com.aicfo.feature.onboarding
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -9,14 +12,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoListRow
 import com.aicfo.core.designsystem.component.CfoPinField
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.ScrollHereWhen
+import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.core.designsystem.theme.CfoTheme
 
 /*
  * The four faces of the onboarding flow (issue 2.1; FR-ONB-001/002/003).
@@ -42,6 +52,7 @@ import com.aicfo.core.designsystem.component.CfoSecondaryButton
  * Result: the composition. Input: [uiState], [onEvent]. Output: the rendered step.
  * Changelog: 2026-07-25 — Created for issue 2.1.
  *            2026-07-28 — Issue 2.4: the demo entry point.
+ *            2026-12-27 — The two card titles are headings, for TalkBack.
  */
 @Composable
 internal fun WelcomeStep(
@@ -55,6 +66,7 @@ internal fun WelcomeStep(
         Text(
             text = stringResource(R.string.onboarding_welcome_pledge_title),
             style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
         )
         Text(text = stringResource(R.string.onboarding_welcome_pledge))
     }
@@ -62,6 +74,7 @@ internal fun WelcomeStep(
         Text(
             text = stringResource(R.string.onboarding_demo_title),
             style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
         )
         // Says what the demo is *and* that leaving it erases everything, because the question a
         // privacy-first user asks before tapping is "what does this leave behind?" (P-02).
@@ -117,6 +130,7 @@ internal fun ConsentStep(
     Text(
         text = stringResource(R.string.onboarding_consent_optional),
         style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -152,6 +166,20 @@ internal fun QuickSetupStep(
         label = stringResource(R.string.onboarding_quick_setup_savings_label),
     ) { onEvent(OnboardingEvent.TypicalSavingsChanged(it)) }
     uiState.quickSetupPlan?.let { QuickSetupSummary(plan = it) }
+}
+
+/**
+ * A set of [ChoiceRow]s where one is chosen.
+ * Why:    marked as one group, so TalkBack can say which option of how many it is on.
+ * Result: the rows, at the step's own spacing. Input: [rows]. Output: the composition.
+ * Changelog: 2026-12-27 — Created.
+ */
+@Composable
+internal fun ChoiceGroup(rows: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier.selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
+    ) { rows() }
 }
 
 /**
@@ -239,6 +267,7 @@ internal fun SecurityStep(
     Text(
         text = stringResource(R.string.onboarding_security_optional),
         style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -272,5 +301,33 @@ private fun PinFields(
     Text(
         text = stringResource(R.string.onboarding_security_pin_help),
         style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    if (uiState.hasPinProblem) PinProblem(uiState)
+}
+
+/**
+ * What is wrong with the typed PIN, between its fields and Next.
+ * Why:    it was a banner at the top of the step, out of sight of someone who had scrolled down to
+ *         type a PIN and tap Next, so Next looked dead.
+ * Result: the sentence, scrolled to and announced; typing clears it. Input: [uiState]. Output: none.
+ * Changelog: 2026-12-27 — Moved here from the banner in `OnboardingScreen.kt`.
+ */
+@Composable
+private fun PinProblem(uiState: OnboardingUiState) {
+    val tooShort = uiState.errorCode == ERROR_PIN_TOO_SHORT
+    ScrollHereWhen(trigger = uiState.errorCode) {
+        Text(
+            text =
+                stringResource(
+                    if (tooShort) {
+                        R.string.onboarding_security_error_pin_short
+                    } else {
+                        R.string.onboarding_security_error_pin_mismatch
+                    },
+                ),
+            color = CfoTheme.extendedColors.negative,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
 }

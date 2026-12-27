@@ -1,16 +1,22 @@
 package com.aicfo.core.designsystem.component
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.aicfo.core.designsystem.R
 import com.aicfo.core.designsystem.theme.CfoAmountTextStyle
 import com.aicfo.core.designsystem.theme.CfoTheme
@@ -102,6 +108,8 @@ fun CfoAmountText(
  * Output: the rendered figure.
  * Changelog: 2026-12-03 — Created (ADR-0085).
  *            2026-12-19 — Formats through [maskedWholeAmount], shared with Home's sentences.
+ *            2026-12-27 — Set smaller when it would not fit: at 200% font a figure in lakhs ran off the
+ *            card and lost its last digits. A size that fits is kept, so other figures look the same.
  */
 @Composable
 fun CfoHeadlineAmountText(
@@ -112,8 +120,48 @@ fun CfoHeadlineAmountText(
     color: Color? = null,
 ) {
     val text = maskedWholeAmount(amount)
-    AmountLine(amount, text, modifier, contentDescription, textAlign = null, style = style, color = color)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints {
+        val available = constraints.maxWidth
+        val size =
+            remember(text, style, available, density) {
+                fittedSize(style.fontSize) { candidate ->
+                    val sized = style.copy(fontSize = candidate)
+                    measurer.measure(text, sized, softWrap = false, maxLines = 1).size.width <= available
+                }
+            }
+        val fitted = style.copy(fontSize = size)
+        AmountLine(amount, text, modifier, contentDescription, textAlign = null, style = fitted, color = color)
+    }
 }
+
+/**
+ * The largest size, from [wanted] down in tenths, that fits.
+ * Why:    a plain function, so the stepping is tested without a composition.
+ * Result: [wanted] when it fits, never below [MIN_HEADLINE_SIZE], the type scale's own floor.
+ * Input:  [wanted]; [fits] — whether the text fits at a size. Output: [TextUnit].
+ * Changelog: 2026-12-27 — Created.
+ */
+internal fun fittedSize(
+    wanted: TextUnit,
+    fits: (TextUnit) -> Boolean,
+): TextUnit =
+    generateSequence(wanted) { it * SHRINK_STEP }
+        .takeWhile { it.value > MIN_HEADLINE_SIZE.value }
+        .firstOrNull(fits) ?: MIN_HEADLINE_SIZE
+
+/**
+ * The amount typeface at another style's size.
+ * Why:    amounts are Inter with tabular figures and never Outfit, which has no ₹ (`Type.kt`), so a
+ *         figure borrows a heading's size, not its face.
+ * Result: [CfoAmountTextStyle] at the receiver's size. Input: the receiver. Output: [TextStyle].
+ * Changelog: 2026-12-27 — Created.
+ */
+fun TextStyle.asAmount(): TextStyle = CfoAmountTextStyle.copy(fontSize = fontSize)
+
+private const val SHRINK_STEP = 0.9f
+private val MIN_HEADLINE_SIZE = 12.sp
 
 /**
  * The one-line rendering both amount components share.

@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
@@ -19,6 +23,7 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-08-29 — Created for FR-SET-001.
  *            2026-12-25 — On its own page, whose bar carries the title.
+ *            2026-12-27 — "Saved" is announced.
  */
 @Composable
 internal fun MoneySection(
@@ -41,6 +46,7 @@ internal fun MoneySection(
                 Text(
                     text = stringResource(R.string.settings_money_saved),
                     style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
         }
@@ -53,6 +59,7 @@ internal fun MoneySection(
  *         pressure that split the account editor's type-specific forms out.
  * Result: the composition. Input: [uiState]; [onEvent]. Output: none.
  * Changelog: 2026-08-29 — Created for FR-SET-001.
+ *            2026-12-27 — The income's problem is the field's own error: red box, announced.
  */
 @Composable
 private fun MoneyFields(
@@ -63,14 +70,8 @@ private fun MoneyFields(
         value = uiState.monthlyIncomeText,
         label = stringResource(R.string.settings_monthly_income),
         onValueChange = { onEvent(SettingsEvent.MonthlyIncomeChanged(it)) },
+        error = if (uiState.fieldError == INCOME_FIELD) stringResource(R.string.settings_income_required) else null,
     )
-    if (uiState.fieldError == INCOME_FIELD) {
-        Text(
-            text = stringResource(R.string.settings_income_required),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
     CfoAmountField(
         value = uiState.rentOrEmiText,
         label = stringResource(R.string.settings_rent_or_emi),

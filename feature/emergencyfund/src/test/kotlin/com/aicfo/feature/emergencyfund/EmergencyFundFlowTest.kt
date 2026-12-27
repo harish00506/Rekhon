@@ -134,6 +134,8 @@ class EmergencyFundFlowTest {
                 "size this for you.",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Target ₹0.00").assertDoesNotExistYet()
+        // Nor a measured "0% ready": the fake profile has money saved, and no target to divide it by.
+        compose.onNodeWithText("0%").assertDoesNotExistYet()
     }
 
     /**

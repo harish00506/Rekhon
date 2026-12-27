@@ -60,6 +60,19 @@ class SmsDraftsScreenshotTest {
     }
 
     /**
+     * Input:  the 2x font scale on a screen tall enough to reach the drafts themselves.
+     * Output: a whole draft card: both answers readable, wrapped rather than squeezed side by side.
+     * Changelog: 2026-12-27 — Created.
+     */
+    @Test
+    fun draftCards_largeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE, screenHeight = TALL_SCREEN),
+        )
+        paparazzi.snapshot { Screen(granted(), darkTheme = false) }
+    }
+
+    /**
      * Input:  a profile that has not consented to SMS reading.
      * Output: the default P-01 requires — off, with the offer explained. This is the state every
      *         install starts in and most stay in, so it is the screen most users will ever see.
@@ -140,5 +153,8 @@ class SmsDraftsScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** Pixels: tall enough to show the queue's cards under its header. */
+        const val TALL_SCREEN = 5_000
     }
 }

@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import com.aicfo.core.designsystem.component.CfoChipLabel
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.AccountType
 
@@ -118,7 +119,7 @@ private fun AccountTypePicker(
                     FilterChip(
                         selected = type == selected,
                         onClick = { onSelect(type) },
-                        label = { Text(stringResource(AccountLabels.typeLabel(type))) },
+                        label = { CfoChipLabel(stringResource(AccountLabels.typeLabel(type))) },
                     )
                 }
             }

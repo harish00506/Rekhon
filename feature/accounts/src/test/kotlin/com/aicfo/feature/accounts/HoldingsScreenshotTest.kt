@@ -31,6 +31,7 @@ import java.time.LocalDate
  * Result: a visual diff fails the build when the row's layout, the rate's rendering or the footer
  *         move unintentionally, and `docs/screens/SCREENS.md` has a current picture of the screen.
  * Changelog: 2026-10-17 — Created for ADR-0082 (every screen gets a render).
+ *            2026-12-27 — A refused holding.
  *
  * The fixtures are `HoldingsScreenTest`'s, deliberately: the two tests should be looking at the
  * same screen, and a screenshot of a state no other test exercises is a screenshot of nothing.
@@ -180,6 +181,14 @@ class HoldingsScreenshotTest {
     fun editing_largeFont() {
         paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE))
         paparazzi.snapshot { Screen(editing(), darkTheme = false) }
+    }
+
+    /** Input: a refused holding, priced with no day. Output: the problem on the day, not on the name. */
+    @Test
+    fun refused_light() {
+        val open = editing()
+        val refused = open.editor?.copy(pricedOn = "", fieldError = HoldingsViewModel.FIELD_HOLDING)
+        paparazzi.snapshot { Screen(open.copy(editor = refused), darkTheme = false) }
     }
 
     /** Result: the editor open on a holding with one purchase. Input: none. Output: [HoldingsUiState]. */

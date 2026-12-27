@@ -3,9 +3,14 @@ package com.aicfo.feature.onboarding
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -191,6 +196,19 @@ class OnboardingFlowTest {
         assertEquals(Money(85_000_00), saved.quickSetup.monthlyIncome)
         assertEquals(listOf(ConsentFeature.SMS_PARSING), consents.granted)
         assertEquals("navigates once the save succeeded, not on the tap", 1, finishedCount)
+    }
+
+    /** Input: one Next. Output: the step counter is announced, and the bar does not repeat it. */
+    @Test
+    fun `the step counter speaks once`() {
+        compose.showFlow()
+        clickNext()
+
+        val counter = context.getString(R.string.onboarding_step_of, 2, OnboardingStep.entries.size)
+        compose
+            .onNodeWithText(counter)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        compose.onNodeWithContentDescription(counter).assertDoesNotExist()
     }
 
     /**

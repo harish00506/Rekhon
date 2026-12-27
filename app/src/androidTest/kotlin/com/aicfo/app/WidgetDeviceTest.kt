@@ -8,6 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.glance.ExperimentalGlanceApi
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.compose
@@ -147,7 +149,7 @@ class WidgetDeviceTest {
     @OptIn(ExperimentalGlanceApi::class)
     private suspend fun renderedText(): List<String> {
         val glanceId = GlanceAppWidgetManager(context).getGlanceIds(CfoWidget::class.java).first()
-        val remoteViews = CfoWidget().compose(context, id = glanceId)
+        val remoteViews = CfoWidget().compose(context, id = glanceId, size = BOTH_FIGURES_SIZE)
         val root = remoteViews.apply(context, FrameLayout(context))
         return buildList { collectText(root, this) }
     }
@@ -171,5 +173,8 @@ class WidgetDeviceTest {
     private companion object {
         /** Any id not used by a real launcher; the host is created and torn down by this test. */
         const val HOST_ID = 0x5F5F
+
+        /** Tall enough for both figures; one row shows safe-to-spend alone (2026-12-27). */
+        val BOTH_FIGURES_SIZE = DpSize(180.dp, 130.dp)
     }
 }

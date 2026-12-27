@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoStatusPill
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.budget.BudgetAlertBand
 
@@ -83,6 +84,8 @@ internal fun BudgetAlertBanner(uiState: BudgetsUiState) {
  * Result: the label, or nothing when this row has crossed no band.
  * Input:  [band] — the row's band, `null` when it is within its budget. Output: the composition.
  * Changelog: 2026-08-13 — Created for issue 4.5.
+ *            2026-12-27 — A pill in the bar's own tone, as every other state in the app is drawn
+ *            (rekhon-principles, rule 5); it was bare coloured text.
  *
  * **Colour is never the only signal**: the label says the band in words, so it survives a
  * colour-blind user, a greyscale screenshot and a high-contrast theme.
@@ -109,15 +112,14 @@ internal fun BudgetBandChip(
         } else {
             stringResource(R.string.budgets_band_warn_description, usedPct)
         }
-    Text(
+    CfoStatusPill(
         text =
             if (exceeded) {
                 stringResource(R.string.budgets_band_exceeded)
             } else {
                 stringResource(R.string.budgets_band_warn, usedPct)
             },
-        style = MaterialTheme.typography.labelMedium,
-        color = if (exceeded) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary,
+        tone = band.tone(),
         modifier = Modifier.semantics { contentDescription = description },
     )
 }

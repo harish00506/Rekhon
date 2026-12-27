@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.maskedAmount
@@ -28,6 +31,7 @@ import com.aicfo.domain.engines.goals.SurplusBasis
  *       `RULE-EMERG-FIRST` fires, the leftover, and the rule citation.
  * Result: the composition.
  * Changelog: 2026-09-03 — Created for issue 7.3.
+ *            2026-12-27 — The title is a heading TalkBack can jump to.
  *
  * **Every figure names where it came from** (P-02). The surplus in particular: §15.1 asks for a
  * forecast this app does not have, so the card says "the middle of your last 6 closed months"
@@ -37,7 +41,11 @@ import com.aicfo.domain.engines.goals.SurplusBasis
 @Composable
 internal fun GoalWaterfallCard(waterfall: GoalWaterfall) {
     CfoCard {
-        Text(text = stringResource(R.string.goals_plan_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(R.string.goals_plan_title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() },
+        )
         Verdict(waterfall)
         SurplusLine(waterfall)
         if (waterfall.emergencyFirstApplied && waterfall.emergencyAllocated > Money.ZERO) {

@@ -2,7 +2,9 @@ package com.aicfo.feature.dashboard
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -48,6 +50,18 @@ class HealthSectionTest {
         )
             .assertIsDisplayed()
         compose.onNodeWithText(text(R.string.dashboard_health_band_good)).assertIsDisplayed()
+    }
+
+    /**
+     * Input:  the fixture, whose liquidity pillar scores 80.0 of 100 (8 000 on the engine's scale).
+     * Output: its bar is 80% full and says so; it was drawn full until 2026-12-27.
+     */
+    @Test
+    fun `a pillar's bar is as full as its score`() {
+        render(fixtureHealth())
+
+        compose.onNodeWithContentDescription(text(R.string.dashboard_health_pillar_liquidity))
+            .assertRangeInfoEquals(ProgressBarRangeInfo(0.8f, 0f..1f))
     }
 
     @Test

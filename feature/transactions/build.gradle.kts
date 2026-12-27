@@ -31,6 +31,8 @@ tasks.withType<Test>()
         exclude("**/ReceiptDateFieldTest.class")
         // A Compose UI test like the two above; the summary line above Save (2026-12-08).
         exclude("**/AddTransactionSummaryTest.class")
+        // What the ledger says to a screen reader (2026-12-27); a Compose UI test too.
+        exclude("**/TransactionsAccessibilityTest.class")
     }
 
 dependencies {

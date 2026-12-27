@@ -414,6 +414,15 @@ clearest gap is zero comments, reposts, saves or sends on all three. So W05 asks
 one word to answer, and each post should go directly to a few people who would care, as §2.6 already
 says. All three used the same hashtags, so they cannot show which hashtags work. Log W04 onward here.
 
+**Read from the live analytics on 2026-12-27** (last 90 days: 2,260 impressions, 646 members reached, 37%
+outside the network; 394 followers). Older posts have had longer to collect views.
+
+| W01 | W02 | W03 | W04 | W06 | W09 |
+|---|---|---|---|---|---|
+| 525 | 426 | 215 | 181 | 221 | 58 |
+
+W05, W07 and W08 were not visible in that view. The last seven days: 61 impressions, 15 members reached.
+
 **Decision point at W09:** if DMs are still zero *and* impressions have grown past the first
 month's double digits, rewrite W10–W16 to lead with the freelance positioning rather than the
 engineering. If impressions are still tiny, the posts are not being seen and rewriting them fixes

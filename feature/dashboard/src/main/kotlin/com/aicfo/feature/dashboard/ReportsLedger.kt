@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +23,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountText
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.asAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.model.Money
 
@@ -64,7 +67,10 @@ internal fun ReportCard(
  *         itself under Hide amounts.
  * Input:  [label]; [amount]; [swatch] — the colour this figure has in the chart above.
  * Output: none. Changelog: 2026-12-21 — Created.
+ *            2026-12-27 — An amount too wide to sit beside its name goes under it; at 200% font it
+ *            took the row and the name broke letter by letter. Tabular figures, so columns align.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LedgerRow(
     label: String,
@@ -73,18 +79,24 @@ internal fun LedgerRow(
 ) {
     Column {
         HorizontalDivider(thickness = CfoDimens.hairline, color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
+        FlowRow(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .padding(top = CfoDimens.spaceSm)
                     .semantics(mergeDescendants = true) {},
-            horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(CfoDimens.spaceSm).background(swatch, CircleShape))
-            Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            CfoAmountText(amount = amount, showSign = false, style = MaterialTheme.typography.titleSmall)
+            Row(
+                modifier = Modifier.padding(end = CfoDimens.spaceSm),
+                horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(CfoDimens.spaceSm).background(swatch, CircleShape))
+                Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            }
+            CfoAmountText(amount = amount, showSign = false, style = MaterialTheme.typography.titleSmall.asAmount())
         }
     }
 }

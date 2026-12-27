@@ -1,10 +1,18 @@
 package com.aicfo.feature.chat
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.data.repository.ChatTurn
@@ -29,6 +37,7 @@ import org.robolectric.RobolectricTestRunner
  * What: an answered turn with its evidence, each refusal's own wording, the chips, and the promise.
  * Result: an assistant a user can check.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-27 — Waiting, failing and answering are shown and announced; Send on the keyboard asks.
  */
 @RunWith(RobolectricTestRunner::class)
 class ChatScreenTest {
@@ -164,6 +173,56 @@ class ChatScreenTest {
 
         assertTrue("a second question was sent while the first was running: $events", events.isEmpty())
     }
+
+    @Test
+    fun `waiting for an answer is shown and announced, and no question can be sent`() {
+        render(ChatUiState(isAsking = true))
+
+        compose.onNodeWithContentDescription("Working it out…").assert(isPoliteLiveRegion())
+        compose.onNodeWithText("Nothing asked yet. Try one of these.").assertDoesNotExist()
+        compose.onNodeWithText("What is my balance?").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a question that got no answer says so`() {
+        render(ChatUiState(hasAskFailed = true, errorCode = "storage"))
+
+        compose
+            .onNodeWithText("The assistant is not available right now, so I would rather say nothing than guess.")
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assert(isPoliteLiveRegion())
+    }
+
+    @Test
+    fun `only the new answer is announced, not the history`() {
+        val history = turn(text = "You have ₹500.00.").copy(id = "chat:0")
+        render(ChatUiState(turns = listOf(history, turn(text = "You have ₹900.00.")), answeredId = "chat:1"))
+
+        compose.onNodeWithText("You have ₹900.00.").assert(isPoliteLiveRegion())
+        compose.onNodeWithText("You have ₹500.00.").assert(isPoliteLiveRegion().not())
+    }
+
+    @Test
+    fun `a question says who asked it`() {
+        render(ChatUiState(turns = listOf(turn(text = "You have ₹500.00."))))
+
+        compose.onNodeWithContentDescription("You asked: what is my balance?").assertExists()
+    }
+
+    @Test
+    fun `send on the keyboard asks the question`() {
+        val events = mutableListOf<ChatEvent>()
+        render(ChatUiState(typed = "what is my balance?"), onEvent = events::add)
+
+        compose.onNode(hasSetTextAction()).performScrollTo().performImeAction()
+
+        assertEquals(listOf<ChatEvent>(ChatEvent.Ask), events)
+    }
+
+    /** Result: matches a node TalkBack reads out when it changes. Input: none. */
+    private fun isPoliteLiveRegion() =
+        SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
 
     private fun turn(
         text: String = "",

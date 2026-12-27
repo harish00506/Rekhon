@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aicfo.core.designsystem.component.CfoFootnote
@@ -65,6 +67,7 @@ fun OrderOfOperationsScreen(
  * The screen's body, with no dependencies of its own.
  * Why:    stateless, so a test can render any state without Hilt or navigation.
  * Result: the composition. Input: [uiState]; [onEvent]; [actions]. Output: none.
+ * Changelog: 2026-12-27 — The wait shows a moving bar; an error is announced.
  */
 @Composable
 internal fun OrderOfOperationsContent(
@@ -86,13 +89,13 @@ internal fun OrderOfOperationsContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         uiState.errorCode?.let {
-            Text(text = stringResource(R.string.foo_error), color = CfoTheme.extendedColors.negative)
+            ErrorLine(stringResource(R.string.foo_error))
             CfoSecondaryButton(
                 text = stringResource(R.string.foo_dismiss_error),
                 onClick = { onEvent(OrderOfOperationsEvent.DismissError) },
             )
         }
-        if (uiState.isLoading) Text(text = stringResource(R.string.foo_loading))
+        if (uiState.isLoading) LoadingLines(stringResource(R.string.foo_loading))
         uiState.ranking?.let { ranking -> Ranking(ranking, actions) }
         CfoFootnote(stringResource(R.string.foo_disclaimer))
     }
@@ -153,6 +156,7 @@ private fun SurplusBasisLine(ranking: OrderOfOperations) {
  * Result: the step. Input: [stage]; [actions]; [isLast] — drops the connector. Output: none.
  * Changelog: 2026-11-25 — Rekhon redesign: a timeline step (was a card).
  *            2026-12-03 — UI audit: only the step that asks for money cites its rules inline.
+ *            2026-12-27 — Each step's title is a heading, so TalkBack can move step by step.
  */
 @Composable
 private fun StageCard(
@@ -174,6 +178,7 @@ private fun StageCard(
                         stringResource(OrderOfOperationsLabels.stage(stage.stage)),
                     ),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = stringResource(OrderOfOperationsLabels.status(stage.status, stage.reason)),

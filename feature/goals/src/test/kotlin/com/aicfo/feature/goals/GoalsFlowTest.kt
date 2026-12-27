@@ -1,6 +1,9 @@
 package com.aicfo.feature.goals
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -76,6 +79,19 @@ class GoalsFlowTest {
         // The date, the rule and the plan's arithmetic are on the page this opens: see GoalDetailFlowTest.
         compose.onNodeWithText(string(R.string.goals_open_detail)).performScrollTo().assertIsDisplayed()
         compose.onAllNodesWithText("How is this worked out?").assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `a refused save brings its message into view`() {
+        // Save sits a screen below the message, so a refusal looked like a dead button (2026-12-27).
+        var state by mutableStateOf(GoalsUiState(isLoading = false, editor = GoalEditorState()))
+        compose.setContent { CfoTheme { GoalsContent(uiState = state, onEvent = {}, onDone = {}) } }
+        compose.onNodeWithText(string(R.string.goals_editor_save)).performScrollTo()
+
+        state = state.copy(editor = GoalEditorState(fieldError = GoalsViewModel.FIELD_GOAL))
+
+        compose.onNodeWithText(string(R.string.goals_editor_error)).assertIsDisplayed()
     }
 
     @Test

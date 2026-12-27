@@ -1,15 +1,32 @@
 package com.aicfo.feature.dashboard
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import com.aicfo.core.designsystem.component.LocalPrivacyBlur
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
 import org.junit.Assert.assertEquals
@@ -31,6 +48,7 @@ import org.robolectric.RobolectricTestRunner
  *       Rule D (the insight card) is pinned in [InsightFeedSectionTest].
  * Result: a regression on any of them fails `unitTests`.
  * Changelog: 2026-12-19 — Created for the fourth Home review.
+ *            2026-12-27 — What TalkBack hears, the pull indicator, and figures that always fit.
  */
 @RunWith(RobolectricTestRunner::class)
 class DashboardHomeRulesTest {
@@ -185,6 +203,58 @@ class DashboardHomeRulesTest {
         compose.onNodeWithText("-₹2,450.00").performScrollTo().assertIsDisplayed()
     }
 
+    // --- what a screen reader hears (2026-12-27) ----------------------------------------------
+
+    /** Input: the figure shown. Output: its name and its amount; it used to be the name alone. */
+    @Test
+    fun `the hero's figure is read out`() {
+        show(populatedDashboardState())
+
+        compose.onNodeWithContentDescription("Safe to spend this month, ₹34,600").assertIsDisplayed()
+    }
+
+    /** Input: Hide amounts on. Output: the figure is announced as hidden, never read (P-01). */
+    @Test
+    fun `the hidden figure is not read out`() {
+        show(populatedDashboardState(), blurred = true)
+
+        compose.onNodeWithContentDescription("₹34,600", substring = true).assertDoesNotExist()
+        assertTrue(compose.onAllNodes(hasText("₹•••••••")).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    /** Input: a new profile. Output: the checklist's title is a heading (rule C). */
+    @Test
+    fun `the checklist title is a heading`() {
+        show(DashboardUiState(isLoading = false))
+
+        compose.onNode(hasText("Finish setting up") and isHeading()).assertIsDisplayed()
+    }
+
+    // --- pull to refresh ----------------------------------------------------------------------
+
+    /**
+     * Input:  a full pull while the refreshing flag never turns true, as on Home.
+     * Output: the refresh runs once and the indicator is fully hidden again.
+     */
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Test
+    fun `the pull indicator goes away after an instant refresh`() {
+        var refreshed = 0
+        lateinit var state: PullToRefreshState
+        compose.setContent {
+            state = rememberPullToRefreshState()
+            RefreshBox(isRefreshing = false, onRefresh = { refreshed++ }, state = state) {
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("page"))
+            }
+        }
+
+        compose.onNodeWithTag("page").performTouchInput { swipeDown() }
+        compose.waitForIdle()
+
+        assertEquals(1, refreshed)
+        assertEquals(0f, state.distanceFraction, 0f)
+    }
+
     // --- fixtures -----------------------------------------------------------------------------
 
     /** The populated state with its one alert moved onto [categoryId]. */
@@ -194,7 +264,10 @@ class DashboardHomeRulesTest {
         return base.copy(budgetAlerts = listOf(alert.copy(category = alert.category.copy(id = categoryId))))
     }
 
-    private fun show(state: DashboardUiState) {
+    private fun show(
+        state: DashboardUiState,
+        blurred: Boolean = false,
+    ) {
         val actions =
             DashboardActions(
                 onNavigateToTransactions = { opened += "transactions" },
@@ -207,7 +280,11 @@ class DashboardHomeRulesTest {
                 onNavigateToChat = { opened += "chat" },
                 onNavigateToDebts = { opened += "debts" },
             )
-        compose.setContent { CfoTheme { DashboardContent(uiState = state, onEvent = {}, actions = actions) } }
+        compose.setContent {
+            CompositionLocalProvider(LocalPrivacyBlur provides blurred) {
+                CfoTheme { DashboardContent(uiState = state, onEvent = {}, actions = actions) }
+            }
+        }
     }
 
     private companion object {

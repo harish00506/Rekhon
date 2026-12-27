@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rekhon</title>
+<style>
+  @font-face { font-family: "Bricolage"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/BricolageGrotesque-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Instrument"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/InstrumentSans-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Instrument"; src: url("file:///home/harish/.claude/skills/canvas-design/canvas-fonts/InstrumentSans-Bold.ttf"); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 1280px; background: #fefefe; color: #0f1f1e;
+                font-family: "Instrument", system-ui, sans-serif; }
+  .sheet { position: relative; width: 1200px; height: 1280px; overflow: hidden; padding: 0 72px;
+            background:
+              radial-gradient(760px 560px at 96% -2%, rgba(0, 105, 110, 0.26), transparent 64%),
+              radial-gradient(620px 480px at -4% 104%, rgba(0, 105, 110, 0.15), transparent 66%),
+              #fefefe; }
+  .mono { letter-spacing: 0.13em; text-transform: uppercase; }
+
+  header { display: flex; align-items: baseline; padding-top: 68px; }
+  .brand { font-weight: 700; font-size: 25px; letter-spacing: -0.015em; }
+  .brand span { font-weight: 400; font-size: 16px; letter-spacing: 0.13em;
+                 text-transform: uppercase; color: #9aabaa; margin-left: 16px; }
+  .rule { height: 1px; background: #e2e8e7; margin-top: 18px; }
+
+  h1 { font-family: "Bricolage", sans-serif; font-weight: 700; font-size: 88px; line-height: 1.02;
+        letter-spacing: -0.036em; margin-top: 60px; }
+  h1 em { font-style: normal; color: #00696e; }
+
+  .compare { margin-top: 44px; display: grid; grid-template-columns: 1fr 1.45fr; gap: 20px; }
+  .panel { border-radius: 22px; padding: 30px 32px; background: #f3f7f6;
+            border: 1px solid #e2e8e7; }
+  .panel h2 { font-size: 16px; font-weight: 700; color: #9aabaa; }
+  .picture { display: flex; flex-direction: column; }
+  .phone { margin: 26px auto 0; width: 170px; height: 280px; border-radius: 30px;
+            border: 3px solid #9aabaa; position: relative; display: flex;
+            flex-direction: column; align-items: center; justify-content: center; padding: 0 18px;
+            background: #fefefe; }
+  .tick { width: 54px; height: 54px; border-radius: 50%; background: #00696e;
+           color: #fefefe; font-size: 30px; font-weight: 700; display: flex;
+           align-items: center; justify-content: center; }
+  .donemsg { margin-top: 14px; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.25; }
+  .phone::before { content: ""; position: absolute; top: 12px; left: 50%; width: 44px; height: 6px;
+                    margin-left: -22px; border-radius: 3px; background: #9aabaa; opacity: 0.6; }
+  .nothing { margin-top: 26px; text-align: center; font-family: "Bricolage", sans-serif;
+              font-size: 34px; letter-spacing: -0.02em; }
+  .reality { border: 2px solid #00696e; }
+  .reality h2 { color: #00696e; }
+  ul { list-style: none; margin-top: 14px; }
+  li { display: grid; grid-template-columns: 46px 1fr; align-items: start; padding: 17px 0;
+        border-top: 1px solid #e2e8e7; }
+  li:first-child { border-top: none; }
+  .dot { width: 24px; height: 24px; margin-top: 5px; border-radius: 50%;
+          border: 2.5px solid #00696e; }
+  li.done .dot { background: #00696e; }
+  .fixed .dot { background: rgba(0, 105, 110, 0.26); }
+  .item { font-size: 27px; line-height: 1.22; letter-spacing: -0.015em; }
+  .status { margin-top: 4px; font-size: 20px; font-weight: 700; color: #00696e; }
+  .open .status { color: #4e6160; }
+
+  .def { margin-top: 36px; padding: 22px 28px; border-left: 4px solid #00696e;
+          background: rgba(0, 105, 110, 0.15); border-radius: 0 14px 14px 0;
+          font-family: "Bricolage", sans-serif; font-size: 29px; line-height: 1.25;
+          letter-spacing: -0.02em; }
+
+  footer { position: absolute; left: 72px; right: 72px; bottom: 46px; display: flex; }
+  footer .r { font-size: 16px; color: #9aabaa; opacity: 0.75; }
+</style></head>
+<body><div class="sheet">
+  <header>
+    <div class="brand">Rekhon<span>Personal financial adviser</span></div>
+  </header>
+  <div class="rule"></div>
+
+  <h1><em>Every test passed.</em><br>The net worth was<br>still there.</h1>
+
+  <div class="compare">
+    <div class="panel picture">
+      <h2 class="mono">What you picture</h2>
+      <div class="phone"><span class="tick">&#10003;</span><p class="donemsg">Everything has been erased</p></div>
+      <p class="nothing">Nothing left.</p>
+    </div>
+    <div class="panel reality">
+      <h2 class="mono">What the phone still had</h2>
+      <ul>
+        <li class="done"><span class="dot"></span><div><p class="item">The key</p><p class="status">Destroyed first</p></div></li>
+        <li class="fixed"><span class="dot"></span><div><p class="item">The widget's copy of the net worth</p><p class="status">Found, fixed</p></div></li>
+        <li class="fixed"><span class="dot"></span><div><p class="item">Nine background jobs</p><p class="status">Found, fixed</p></div></li>
+        <li class="open"><span class="dot"></span><div><p class="item">A backup file you saved elsewhere</p><p class="status">Out of reach. The screen says so.</p></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="def">&ldquo;Erased&rdquo; is a promise. Prove it on a real phone.</p>
+
+  <footer>
+    <div class="mono r">github.com/harish00506/Rekhon</div>
+  </footer>
+</div></body></html>

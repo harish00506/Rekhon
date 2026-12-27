@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -13,10 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -28,6 +34,7 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  * What: the amount field, the carry-over switch, and Save/Cancel.
  * Result: a budget can be set or changed without leaving the list it appears in.
  * Changelog: 2026-08-11 — Created for issue 4.4.
+ *            2026-12-27 — Scrolls itself into view when it opens; the title is a heading.
  *
  * Input:  [state] — the sheet's own fields; [onEvent] — events up. Output: the composition.
  */
@@ -39,10 +46,14 @@ internal fun BudgetEditorSheet(
 ) {
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd)) {
-            Text(
-                text = stringResource(R.string.budget_editor_title, state.categoryName),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            // The sheet opens above the list, so the row that was tapped is often a screen below it.
+            ScrollHereWhen(trigger = state.categoryId) {
+                Text(
+                    text = stringResource(R.string.budget_editor_title, state.categoryName),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+            }
 
             CfoAmountField(
                 value = state.amountText,
@@ -78,6 +89,8 @@ internal fun BudgetEditorSheet(
  *         overspend does not follow the user into next month.
  * Result: the composition. Input: [state]; [onEvent]. Output: none.
  * Changelog: 2026-08-11 — Created for issue 4.4.
+ *            2026-12-27 — The whole row is the switch, announced with its label; it was an unnamed
+ *            switch beside two loose lines of text.
  */
 @Composable
 private fun RolloverToggle(
@@ -85,11 +98,19 @@ private fun RolloverToggle(
     onEvent: (BudgetsEvent) -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = CfoDimens.minTouchTarget)
+                .toggleable(
+                    value = state.rolloverEnabled,
+                    role = Role.Switch,
+                    onValueChange = { onEvent(BudgetsEvent.RolloverChanged(it)) },
+                ),
+        horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceMd),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f, fill = false)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.budget_editor_rollover),
                 style = MaterialTheme.typography.bodyLarge,
@@ -99,9 +120,6 @@ private fun RolloverToggle(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        Switch(
-            checked = state.rolloverEnabled,
-            onCheckedChange = { onEvent(BudgetsEvent.RolloverChanged(it)) },
-        )
+        Switch(checked = state.rolloverEnabled, onCheckedChange = null)
     }
 }

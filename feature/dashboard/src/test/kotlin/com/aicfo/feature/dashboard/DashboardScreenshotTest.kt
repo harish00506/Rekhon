@@ -72,6 +72,20 @@ class DashboardScreenshotTest {
     }
 
     /**
+     * Input:  ₹12,34,56,789 at a 2x font on a 320dp-wide phone.
+     * Output: the whole figure on one line; at the asked-for size its last digits left the card.
+     * Changelog: 2026-12-27 — Created (design-skill pass).
+     */
+    @Test
+    fun longAmount_narrow_largeFont() {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(fontScale = LARGE_FONT_SCALE, screenWidth = NARROW_PX),
+        )
+        val state = populatedDashboardState().copy(safeToSpend = longFigure())
+        paparazzi.snapshot { Screen(state, darkTheme = false) }
+    }
+
+    /**
      * Input:  a brand-new profile — no net worth snapshot, no budget, no transactions.
      * Output: every issue-5.1 section's empty-state line renders instead of a figure the app made
      *         up (P-03) — the state most likely to regress silently, since it has no numbers to
@@ -177,5 +191,8 @@ class DashboardScreenshotTest {
     private companion object {
         /** The DoD's accessibility case: text at twice the default size. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** 320dp at this device's 440dpi. */
+        const val NARROW_PX = 880
     }
 }

@@ -1,8 +1,13 @@
 package com.aicfo.feature.advisor
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -65,6 +70,17 @@ class AdvisorScreenTest {
         // A failed check outranks a warning, wherever it sits in the table.
         composeRule.onNodeWithText("EMIs and rent would take 30% of your income.").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("It is still your call.").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a verdict against is announced together with its reason`() {
+        show(AdvisorUiState(card = FakePurchaseAdvisorRepository.card(Verdict.NOT_NOW)))
+
+        composeRule
+            .onNodeWithText("Not now")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .assert(hasText("This would delay your goals by 60 days."))
+            .assert(hasText("It is still your call."))
     }
 
     @Test

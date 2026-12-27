@@ -1,6 +1,8 @@
 package com.aicfo.feature.accounts
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -337,6 +339,41 @@ class HoldingsScreenTest {
 
         val percent = text(R.string.holdings_return_percent, "-", 0, 5)
         compose.onNodeWithText(text(R.string.holdings_return, percent)).performScrollTo().assertIsDisplayed()
+    }
+
+    /**
+     * Why:    TalkBack was given its own sentence, built in English, whatever the app's language.
+     * Input:  a priced holding. Output: asserts the return line carries no second wording.
+     * Changelog: 2026-12-27 — Created.
+     */
+    @Test
+    fun `a return is read out in the words on screen`() {
+        val holding = priced(performance = performance(xirrBps = 1_567))
+        render(HoldingsUiState(holdings = listOf(holding), isLoading = false))
+
+        val line = compose.onNodeWithText("15.6%", substring = true).performScrollTo().fetchSemanticsNode()
+        assertTrue("no hard-coded wording", SemanticsProperties.ContentDescription !in line.config)
+    }
+
+    /**
+     * Input:  a refused save: a named holding with a price and no day.
+     * Output: asserts the problem is written on the page, brought into view, and gone once not refused.
+     * Changelog: 2026-12-27 — Created.
+     */
+    @Test
+    fun `a refused holding says what is missing`() {
+        val open = HoldingEditorState(name = "Gold bond", unitPrice = "82.50")
+        val state = mutableStateOf(HoldingsUiState(isLoading = false, editor = open))
+        compose.setContent {
+            CfoTheme { HoldingsContent(uiState = state.value, onEvent = {}, onDone = {}) }
+        }
+        compose.onNodeWithText(text(R.string.account_editor_problem_missing)).assertDoesNotExist()
+
+        val refused = open.copy(fieldError = HoldingsViewModel.FIELD_HOLDING, saveAttempts = 1)
+        state.value = state.value.copy(editor = refused)
+        compose.waitForIdle()
+
+        compose.onNodeWithText(text(R.string.account_editor_problem_missing)).assertIsDisplayed()
     }
 
     private companion object {
