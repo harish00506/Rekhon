@@ -125,6 +125,18 @@ class ForecastEngineTest {
         assertEquals(listOf(5L, 33L, 61L, 89L).map { TODAY.plusDays(it) }, dates)
     }
 
+    /** A salary paid on the last working day moves with the month, and never drifts (ADR-0094). */
+    @Test
+    fun `a last-working-day salary lands on each month's last weekday`() {
+        val salary =
+            commitment("Salary", 80_000_00L, Cadence.MONTHLY_LAST_WORKING_DAY, LocalDate.parse("2026-01-30"))
+
+        val dates = forecast(commitments = listOf(salary)).scheduled.map { it.date }
+
+        // 31 October 2026 is a Saturday, so October is paid on the 30th.
+        assertEquals(listOf("2026-09-30", "2026-10-30", "2026-11-30").map(LocalDate::parse), dates)
+    }
+
     @Test
     fun `nothing past the horizon is scheduled`() {
         val far = ScheduledItem(TODAY.plusDays(91), Money(-1_00L), "Later", ItemSource.FUTURE_DATED)

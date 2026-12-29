@@ -212,7 +212,9 @@ data class PurchaseRequest(
  *       re-deriving what they own, and then two parts of the app would disagree about the same
  *       number. The repository maps each one across.
  * Input:  [liquidFunds]; [emergencyFloor] — AI-EMF's target, the line the advisor will not cross
- *         silently; [monthlyEssentials] — for the runway; [safeToSpend] — AI-STS's figure for this
+ *         silently; [monthlyEssentials] — a month of emergency cover, for the runway only;
+ *         [monthlyNeeds] — needs alone, for what a month has left: cover also holds bills that
+ *         [monthlyObligations] already counts; [safeToSpend] — AI-STS's figure for this
  *         month; [forecastLowest] — AI-FCT's lowest projected day, `null` with too little history;
  *         [forecastBuffer]; [forecastCrunchDays] — how many days are *already* under it;
  *         [monthlyIncome]; [monthlyObligations] — EMIs and rent today; [goalContributionsMonthly] —
@@ -220,11 +222,13 @@ data class PurchaseRequest(
  *         budget, `null` when none is set; [cheaperMonth] — AI-SEAS's nearest cheaper month.
  * Output: an immutable value.
  * Changelog: 2026-09-25 — Created for issue 10.1.
+ *            2026-12-29 — [monthlyNeeds] split from [monthlyEssentials] (ADR-0094).
  */
 data class PurchaseSignals(
     val liquidFunds: Money,
     val emergencyFloor: Money,
     val monthlyEssentials: Money,
+    val monthlyNeeds: Money,
     val safeToSpend: Money,
     val forecastLowest: Money?,
     val forecastBuffer: Money,

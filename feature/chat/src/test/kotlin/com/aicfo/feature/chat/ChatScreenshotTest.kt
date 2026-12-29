@@ -5,7 +5,10 @@ import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.EngineProvenance
+import com.aicfo.core.model.Payday
+import com.aicfo.data.repository.ChatCard
 import com.aicfo.data.repository.ChatTurn
 import com.aicfo.domain.engines.chat.ChatReply
 import com.aicfo.domain.engines.chat.RefusalReason
@@ -95,6 +98,45 @@ class ChatScreenshotTest {
         paparazzi.snapshot { Screen(answered().copy(hasAskFailed = true, errorCode = "storage"), darkTheme = false) }
     }
 
+    /** Input: an answer with the emergency-fund card, light. Output: switches, sliders and the target. */
+    @Test
+    fun fundCard_light() = cards(darkTheme = false, ChatCardFixtures.fund(EmergencyCoverChoice(wants = true)))
+
+    /** Input: the same card in dark mode. Output: proves the sliders and switches are themed. */
+    @Test
+    fun fundCard_dark() = cards(darkTheme = true, ChatCardFixtures.fund(EmergencyCoverChoice(wants = true)))
+
+    /** Input: the same card at 200% font. Output: every amount drops under its label rather than off the edge. */
+    @Test
+    fun fundCard_largeFont() = cards(darkTheme = false, ChatCardFixtures.fund(), fontScale = LARGE_FONT_SCALE)
+
+    /** Input: the bills, purchase and payday cards. Output: records/verifies the baseline. */
+    @Test
+    fun decisionCards_light() =
+        cards(
+            darkTheme = false,
+            ChatCardFixtures.bills(stopped = setOf("Claude")),
+            ChatCardFixtures.purchase(left = -8_400_00L),
+            ChatCardFixtures.payday(Payday.LastWorkingDay),
+        )
+
+    /** Input: the two read-only breakdowns. Output: records/verifies the baseline. */
+    @Test
+    fun breakdownCards_light() = cards(darkTheme = false, ChatCardFixtures.safeToSpend(), ChatCardFixtures.budgets())
+
+    /** Result: one answer with [cards] under it, on a page tall enough to show them. Input: [darkTheme]; [cards]. */
+    private fun cards(
+        darkTheme: Boolean,
+        vararg cards: ChatCard,
+        fontScale: Float = 1f,
+    ) {
+        paparazzi.unsafeUpdateConfig(
+            deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = TALL_SCREEN, fontScale = fontScale),
+        )
+        val extras = TurnExtras(cards.map { LiveCard(it) }, ChatLink.EMERGENCY_FUND)
+        paparazzi.snapshot { Screen(answered().copy(extras = mapOf("chat:1" to extras)), darkTheme) }
+    }
+
     /** Result: a state holding one answered turn. Output: [ChatUiState]. */
     private fun answered(): ChatUiState =
         ChatUiState(turns = listOf(turn(text = "You have ₹9,823.00 safe to spend this month.")))
@@ -154,6 +196,9 @@ class ChatScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** Tall enough for a whole card under an answer. */
+        const val TALL_SCREEN = 4_600
 
         /** A fixed instant, so the turn's timestamp is reproducible (TIM-001). */
         const val NOW = 1_790_000_000_000L

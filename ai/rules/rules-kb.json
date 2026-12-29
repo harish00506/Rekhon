@@ -5,7 +5,7 @@
     "what": "Seed rows for the rules_knowledge_base table (§29.1). RuleEngine.evaluate(ruleId, FeatureSnapshot) -> RuleResult{pass|warn|fail, measuredValue, threshold, evidence, ruleId, version}.",
     "result": "Changing a number here changes the app's advice everywhere that rule is cited, reproducibly and with an audit trail.",
     "source_section": "§29",
-    "version": "1.27.0",
+    "version": "1.28.0",
     "changelog": [
       "2026-07-17 — Created from SRS v1.7 §29.2–§29.5; defaults are the floor, refined by user overrides at runtime.",
       "2026-08-07 — Added RULE-SMS-PARSE for issue 3.9's opt-in, on-device bank-alert parser (§18, §23).",
@@ -27,7 +27,8 @@
       "2026-10-03 \u2014 Issue 13.3 (AI-INS, \u00a739.1): RULE-TERM-10X 1.0 \u2192 1.1 gains the IRDAI HLV age multipliers, outstanding liabilities and \u00a739.3's single-income nudge; RULE-HEALTH-COVER 1.0 \u2192 1.1 gains the ~14% healthcare inflation it is sized against; RULE-TERM-VS-ENDOW added for INS-002's endowment/ULIP detector. No existing threshold changed value. See ADR-0071.",
       "2026-12-09 — RULE-SMS-PARSE 1.0 → 1.1: Bank of Baroda wording, found on the owner's phone where 1,754 of 2,884 BOB alerts made no draft. debit_keywords += transferred, dr.; credit_keywords += cr.; balance_keywords += avlbl, avlbal, avbl, available ('Avlbl Amt' and 'AvlBal' were read as a second amount, or as the amount). 1.0's params are this row minus those seven words. ADR-0017 trigger 3 fires in letter only: nothing re-derives a stored draft, which the user already confirmed or dismissed (see the 2026-12-09 session).",
       "2026-12-20 — RULE-RECUR-DETECT 1.1: cadence_tolerance_days.every_28_days = 1, for the 28-day prepaid recharge cycle, which matched monthly before and drifted.",
-      "2026-12-20 — RULE-RECUR-DETECT 1.2: every_28_days replaced by fixed_cycle {tolerance_days 1, min_gaps 2, min_days 5, max_days 400} — any steady N-day prepaid cycle; a payee is split into tagged plans and price tiers (amount_tolerance_pct) before a series is looked for."
+      "2026-12-20 — RULE-RECUR-DETECT 1.2: every_28_days replaced by fixed_cycle {tolerance_days 1, min_gaps 2, min_days 5, max_days 400} — any steady N-day prepaid cycle; a payee is split into tagged plans and price tiers (amount_tolerance_pct) before a series is looked for.",
+      "2026-12-28 — RULE-RECUR-DETECT 1.3: month_end {min_occurrences 3}, for a salary or bill that lands on the month's last working day in its latest 3 or more months in a row, and salary_match {min_pct_of_declared 50}, how much of the salary typed at setup a monthly credit must reach to be that salary, with no upper limit. Added RULE-EMF-COVER 1.0: which parts of a month's spending the emergency fund is sized to cover, and how a bill that is not monthly is spread over the year. No existing threshold changed value. See ADR-0094."
     ],
     "schema": {
       "rule_id": "stable public ID cited in evidence — never rename, deprecate instead",
@@ -200,13 +201,13 @@
       "domain": "saving",
       "name": "Propose a recurring series when >= 2 transactions share a merchant, an amount within tolerance, and a regular cadence.",
       "formula_id": "recurring_series_match",
-      "params_json": { "min_occurrences": 2, "amount_tolerance_pct": 5, "cadence_tolerance_days": { "weekly": 2, "monthly": 4, "yearly": 10 }, "fixed_cycle": { "tolerance_days": 1, "min_gaps": 2, "min_days": 5, "max_days": 400 } },
+      "params_json": { "min_occurrences": 2, "amount_tolerance_pct": 5, "cadence_tolerance_days": { "weekly": 2, "monthly": 4, "yearly": 10 }, "fixed_cycle": { "tolerance_days": 1, "min_gaps": 2, "min_days": 5, "max_days": 400 }, "month_end": { "min_occurrences": 3 }, "salary_match": { "min_pct_of_declared": 50 } },
       "severity": "info",
       "rationale": "Subscriptions and bills are the spending a user forgets they authorised; naming them is the precondition for forecasting and for cancelling them. Proposes only - the user confirms (P-07, FR-TXN-006).",
       "source_note": "FR-TXN-006 (SRS 5.3). Tolerances chosen so a bill that moves for a weekend or a short month still matches.",
       "consumed_by": ["recurring_detector"],
       "enabled": true,
-      "version": "1.2"
+      "version": "1.3"
     },
     {
       "rule_id": "RULE-RECEIPT-PARSE",
@@ -521,6 +522,19 @@
       "severity": "info",
       "rationale": "Six months is the consensus floor; a volatile income needs longer because the gap it has to bridge is longer. The bump is the only thing here that makes M personal rather than a constant.",
       "source_note": "SRS §10.1. Only the terms the app can measure are minted: §10.1's dependents, health-cover and job-stability bumps have no field to read and are deferred (ADR-0034).",
+      "consumed_by": ["AI-EMF"],
+      "enabled": true,
+      "version": "1.0"
+    },
+    {
+      "rule_id": "RULE-EMF-COVER",
+      "domain": "protection",
+      "name": "One month of emergency cover is needs plus confirmed bills and subscriptions, each spread to a monthly figure; wants and investments are added only when the user asks.",
+      "formula_id": "emergency_cover_parts",
+      "params_json": { "counts_subscriptions": true, "counts_wants": false, "counts_investments": false, "days_per_year": 365, "months_per_year": 12, "what_if_steps": 20, "what_if_fastest_months": 3, "what_if_round_to_minor": 10000 },
+      "severity": "info",
+      "rationale": "A median month misses a bill that does not land every month: an 84-day recharge or a yearly plan reads as nothing. Spreading each confirmed bill over the year counts it, and leaves out one-off wants that would stop first in a real emergency.",
+      "source_note": "SRS 10.1 sizes the fund on essentials; bills that keep charging whether or not income arrives are added to it (ADR-0094). The user can switch each optional part on or off.",
       "consumed_by": ["AI-EMF"],
       "enabled": true,
       "version": "1.0"

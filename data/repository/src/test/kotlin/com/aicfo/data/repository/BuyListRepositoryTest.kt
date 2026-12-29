@@ -239,6 +239,10 @@ private class RecordingAdvisor : PurchaseAdvisorRepository {
     /** Every request the buy list made, in order. */
     val asked: MutableList<com.aicfo.domain.engines.purchase.PurchaseRequest> = mutableListOf()
 
+    override suspend fun preview(
+        request: com.aicfo.domain.engines.purchase.PurchaseRequest,
+    ): Result<com.aicfo.domain.engines.purchase.PurchaseVerdictCard, AppError> = Ok(card(request))
+
     override suspend fun advise(
         request: com.aicfo.domain.engines.purchase.PurchaseRequest,
     ): Result<com.aicfo.domain.engines.purchase.PurchaseVerdictCard, AppError> {

@@ -233,9 +233,13 @@ data class ChatComposition(
  * Input:  [text] — the checked words, empty when refused; [figures] — every figure the reply is
  *         allowed to contain, so the screen can render evidence; [chips]; [citations];
  *         [refusal] — why there are no words, when there are none; [verified] — the claims the
- *         guardrail checked, for the trace; [provenance].
+ *         guardrail checked, for the trace; [provenance]; [calls] — the tools this turn planned, so the
+ *         app (never the model) picks the cards and the link that go with the words. Kept on a
+ *         refusal too, where it says which screen could fill the gap; it carries no figure a tool
+ *         returned.
  * Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-28 — [calls] (ADR-0094).
  */
 data class ChatReply(
     val text: String,
@@ -245,6 +249,7 @@ data class ChatReply(
     val refusal: RefusalReason?,
     val verified: List<GuardrailClaim>,
     val provenance: EngineProvenance,
+    val calls: List<ToolCall> = emptyList(),
 ) {
     /** Whether the app has something to say. */
     val answered: Boolean get() = refusal == null && text.isNotBlank()

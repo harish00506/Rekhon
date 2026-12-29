@@ -1,39 +1,18 @@
 package com.aicfo.data.repository
 
-import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
-import com.aicfo.core.common.AppError
-import com.aicfo.core.common.Err
-import com.aicfo.core.common.FakeClock
-import com.aicfo.core.common.FakeIdGenerator
-import com.aicfo.core.common.Ok
-import com.aicfo.core.common.TestDispatchers
-import com.aicfo.core.database.CfoDatabase
-import com.aicfo.core.model.Account
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
-import com.aicfo.domain.engines.classification.ClassificationEngineFactory
-import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngineFactory
-import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
+import com.aicfo.domain.engines.emergencyfund.CoverState
 import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
 import com.aicfo.domain.engines.emergencyfund.EssentialsBasis
-import com.aicfo.domain.engines.nature.NatureEngineFactory
-import com.aicfo.domain.engines.quicksetup.QuickSetupEngineFactory
-import com.aicfo.domain.engines.quicksetup.QuickSetupInput
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
 import java.time.LocalDate
 
 /**
@@ -58,6 +37,8 @@ import java.time.LocalDate
  *       the exclusion of the live month.
  * Result: the first runway figure in the app is proven against a real SQL engine.
  * Changelog: 2026-09-02 — Created for issue 7.2.
+ *            2026-12-29 — The setup moved to [EmergencyFundRepositoryFixture]; the parts beside needs are
+ *            tested in `EmergencyCoverRepositoryTest`.
  *
  * Unencrypted in-memory Room and the **real** engines rather than stubs, the reasoning
  * `GoalRepositoryTest` gives: the claim is that a runway reaches the screen, and a stub could not
@@ -65,55 +46,7 @@ import java.time.LocalDate
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-class EmergencyFundRepositoryTest {
-    private lateinit var database: CfoDatabase
-    private lateinit var transactions: TransactionRepository
-    private lateinit var accounts: AccountRepository
-    private lateinit var categories: CategoryRepository
-    private lateinit var quickSetup: QuickSetupRepository
-    private lateinit var emergencyFund: EmergencyFundRepository
-
-    // Mid-month on purpose: the history window is the *closed* months behind this one, and a clock
-    // on the 1st or the 31st would let an off-by-one bound pass unnoticed.
-    private val clock = FakeClock(initialMillis = Instant.parse("2026-09-14T06:00:00Z").toEpochMilli())
-    private val ids = FakeIdGenerator()
-
-    // One dispatcher, one scheduler, shared by setUp and every test. `combine` yields
-    // between sources, and two schedulers make that throw rather than emit.
-    private val dispatcher = UnconfinedTestDispatcher()
-    private val activeProfileId = MutableStateFlow(REAL_PROFILE)
-
-    /** Input: none. Output: a fresh in-memory database, the repositories, and a seeded taxonomy. */
-    @Before
-    fun setUp() =
-        runTest(dispatcher) {
-            database =
-                Room.inMemoryDatabaseBuilder(
-                    ApplicationProvider.getApplicationContext(),
-                    CfoDatabase::class.java,
-                ).allowMainThreadQueries().build()
-            val dispatchers = TestDispatchers(dispatcher)
-            transactions =
-                RepositoryFactory.transactions(
-                    database, clock, ids, dispatchers, activeProfileId,
-                    ClassificationEngineFactory.create(), NatureEngineFactory.create(),
-                )
-            accounts = RepositoryFactory.accounts(database, clock, ids, dispatchers, activeProfileId)
-            categories = RepositoryFactory.categories(database, clock, ids, dispatchers, activeProfileId)
-            quickSetup = RepositoryFactory.quickSetup(database, clock, dispatchers, activeProfileId)
-            categories.ensureSeeded()
-            emergencyFund =
-                RepositoryFactory.emergencyFund(
-                    transactions, accounts, quickSetup, EmergencyFundEngineFactory.create(), clock, dispatchers,
-                )
-        }
-
-    /** Input: none. Output: closes the database between tests. */
-    @After
-    fun tearDown() {
-        database.close()
-    }
-
+class EmergencyFundRepositoryTest : EmergencyFundRepositoryFixture() {
     /**
      * Input:  three closed months of groceries — ₹30,000, ₹40,000 and one outlier month of
      *         ₹1,00,000 — with a steady ₹50,000 salary each month.
@@ -186,6 +119,11 @@ class EmergencyFundRepositoryTest {
             assertEquals(EssentialsBasis.DECLARED_ENVELOPE, plan.essentialsBasis)
             assertEquals(Money(50_000_00L), plan.monthlyEssentials)
             assertEquals(Money(3_00_000_00L), plan.target)
+            assertEquals(
+                "two months cannot say what is usual, and ₹0 would be a claim (ADR-0094)",
+                listOf(CoverState.NOT_MEASURED, CoverState.NOT_MEASURED),
+                plan.lines.takeLast(2).map { it.state },
+            )
         }
 
     /**
@@ -263,112 +201,8 @@ class EmergencyFundRepositoryTest {
             assertTrue("the volatility bump never reached M: ${plan.multiplierMonths}", plan.multiplierMonths > 6)
         }
 
-    // --- helpers ----------------------------------------------------------------------------------
-
-    /** Result: the current assessment. Input: none. Output: [EmergencyFundPlan]. */
-    private suspend fun plan(): EmergencyFundPlan = emergencyFund.observeEmergencyFund().first()
-
-    /**
-     * Seeds three closed months: groceries of ₹30,000 / ₹40,000 / ₹1,00,000 and a steady salary.
-     * Result: the bank account. Input: none. Output: the account.
-     */
-    private suspend fun seedThreeMonths(): Account {
-        val bank = newBank()
-        val groceries = idOf("Groceries")
-        listOf("2026-06" to 30_000_00L, "2026-07" to 40_000_00L, "2026-08" to 1_00_000_00L)
-            .forEach { (month, amount) ->
-                expense(bank.id, Money(-amount), LocalDate.parse("$month-10"), groceries)
-                income(bank.id, Money(50_000_00L), LocalDate.parse("$month-01"))
-            }
-        return bank
-    }
-
-    /** Result: a bank account opened with ₹2,00,000. Input: none. Output: the account. */
-    private suspend fun newBank() = newAccount(AccountType.BANK, "HDFC Savings", Money(2_00_000_00L))
-
-    /** Result: a saved account. Input: [type]; [name]; [opening]. Output: the account. */
-    private suspend fun newAccount(
-        type: AccountType,
-        name: String,
-        opening: Money,
-    ) = database.trackedSince(
-        accounts.create(
-            AccountDraft(name = name, type = type, openingBalance = opening, currencyCode = "INR"),
-        ).expectOk(),
-    )
-
-    /** Result: the seeded bank's id. Input: none. Output: [String]. */
-    private suspend fun bankId(): String = accounts.observeAccounts().first().first { it.name == "HDFC Savings" }.id
-
-    /** Result: a saved expense. Input: [accountId]; [amount]; [on]; [categoryId]. Output: none. */
-    private suspend fun expense(
-        accountId: String,
-        amount: Money,
-        on: LocalDate,
-        categoryId: String? = null,
-    ) {
-        transactions.create(
-            TransactionDraft(accountId = accountId, amount = amount, categoryId = categoryId, bookedOn = on),
-        ).expectOk()
-    }
-
-    /** Result: a saved income row — a positive amount is `INCOME`. Input: [accountId]; [amount]; [on]. */
-    private suspend fun income(
-        accountId: String,
-        amount: Money,
-        on: LocalDate,
-    ) {
-        transactions.create(TransactionDraft(accountId = accountId, amount = amount, bookedOn = on)).expectOk()
-    }
-
-    /** Result: the seeded category's id. Input: [name]. Output: [String]. */
-    private suspend fun idOf(name: String): String = categories.observeCategories().first().first { it.name == name }.id
-
-    /**
-     * Writes the onboarding envelopes, so the fallback has something to fall back to.
-     * Result: none. Input: none. Output: none.
-     */
-    private suspend fun seedEnvelopes() {
-        // Through the real engine rather than a hand-built plan, the reasoning
-        // `QuickSetupRepositoryTest` gives: a fixture would let this pass against an envelope the
-        // engine never produces. ₹1,00,000 income with ₹20,000 rent keeps needs inside RULE-50-30-20's
-        // 50% band with no metro flex, so the NEED envelope is exactly ₹50,000.
-        val plan =
-            (
-                QuickSetupEngineFactory.create().plan(
-                    QuickSetupInput(
-                        monthlyIncome = Money(1_00_000_00L),
-                        rentOrEmi = Money(20_000_00L),
-                        typicalSavings = Money(20_000_00L),
-                        periodStartIsoDate = "2026-09-01",
-                        nowUtcMillis = clock.nowUtcMillis(),
-                    ),
-                ) as Ok
-            ).value
-        quickSetup.applySeeds(
-            plan,
-            ProfileSeed(displayName = "Arjun", timeZoneId = "Asia/Kolkata", currencyCode = "INR"),
-        ).expectOk()
-    }
-
     private companion object {
-        const val REAL_PROFILE = "local"
-
         /** ₹20,000 / ₹50,000 / ₹80,000 — the same mean as the steady case, a far wider spread. */
         val LUMPY_SALARIES = listOf(Money(20_000_00L), Money(50_000_00L), Money(80_000_00L))
     }
 }
-
-/**
- * Unwraps a result the test expects to have succeeded.
- * Why:    an `Err` here is a test failure, and `as Ok` would report it as a `ClassCastException`
- *         naming neither the code nor the call — the helper every repository test in this module
- *         carries, kept file-private so each states its own reason.
- * Result: the value. Input: the receiver. Output: [T]; throws [AssertionError] on an `Err`.
- * Changelog: 2026-09-02 — Created for issue 7.2.
- */
-private fun <T> com.aicfo.core.common.Result<T, AppError>.expectOk(): T =
-    when (this) {
-        is Ok -> value
-        is Err -> throw AssertionError("expected Ok, got Err(${error.code})")
-    }

@@ -32,7 +32,7 @@ AI-EMF would start re-deriving what they own.
 ## Formula / algorithm
 | # | Gate | Passes / warns / fails when |
 |---|------|------------------------------|
-| 1 | Affordability | cash: fails if the balance cannot cover it, **warns** if what is left falls under the emergency floor (§13.1's "verdict ≤ STRETCH"); EMI: fails if the instalment exceeds the monthly surplus, warns if it exceeds Safe-to-Spend |
+| 1 | Affordability | cash: fails if the balance cannot cover it, **warns** if what is left falls under the emergency floor (§13.1's "verdict ≤ STRETCH"); EMI: fails if the instalment exceeds the monthly surplus (income − obligations − needs, never the emergency-cover total), warns if it exceeds Safe-to-Spend |
 | 2 | Cash flow | fails if the forecast's lowest day goes negative, warns if it falls under the buffer **or** days are already under it (reported separately) |
 | 3 | Obligations | (obligations + new EMI) ÷ income: ≥ 50% fails, ≥ 40% warns (RULE-EMI-40) |
 | 4 | Goal impact | delay = price × 30 ÷ monthly goal contributions; more than a month warns |
@@ -97,6 +97,8 @@ note, and "From AI-PA v1.0 · <rules>". The card is kept, so the same screen can
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-09-25 | Initial implementation from SRS §13 (issue 10.1, ADR-0049). |
+| 1.0 | 2026-12-28 | `PurchasePriceSteps`: the prices the chat slider offers, a tenth of the typed price to twice it (ADR-0094). **Version unchanged**: no verdict moved. |
+| 1.0 | 2026-12-29 | The EMI surplus is income − obligations − **needs**. Needs arrive apart from the month of emergency cover (`monthlyNeeds`), because cover now holds bills that obligations already count (ADR-0094). **Version unchanged**: this is the figure 1.0 always used. |
 
 ---
 

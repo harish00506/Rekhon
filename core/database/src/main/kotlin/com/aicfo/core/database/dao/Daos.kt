@@ -1115,7 +1115,8 @@ interface TransactionDao {
             "c.nature AS category_nature, a.type AS account_type, " +
             "(SELECT a2.type FROM transactions t2 JOIN account a2 ON a2.id = t2.account_id " +
             "WHERE t2.transfer_id = t.transfer_id AND t2.id <> t.id " +
-            "AND t2.deleted_at_utc_millis IS NULL LIMIT 1) AS counterpart_account_type " +
+            "AND t2.deleted_at_utc_millis IS NULL LIMIT 1) AS counterpart_account_type, " +
+            "t.recurring_plan AS recurring_plan " +
             "FROM transactions t " +
             "JOIN account a ON a.id = t.account_id " +
             "LEFT JOIN category c ON c.id = t.category_id " +
@@ -1130,7 +1131,8 @@ interface TransactionDao {
             "c.nature AS category_nature, a.type AS account_type, " +
             "(SELECT a2.type FROM transactions t2 JOIN account a2 ON a2.id = t2.account_id " +
             "WHERE t2.transfer_id = t.transfer_id AND t2.id <> t.id " +
-            "AND t2.deleted_at_utc_millis IS NULL LIMIT 1) AS counterpart_account_type " +
+            "AND t2.deleted_at_utc_millis IS NULL LIMIT 1) AS counterpart_account_type, " +
+            "t.recurring_plan AS recurring_plan " +
             "FROM transaction_splits s " +
             "JOIN transactions t ON t.id = s.transaction_id " +
             "JOIN account a ON a.id = t.account_id " +
@@ -1275,7 +1277,8 @@ interface TransactionDao {
             "c.nature AS category_nature, a.type AS account_type, " +
             "(SELECT a2.type FROM transactions t2 JOIN account a2 ON a2.id = t2.account_id " +
             "WHERE t2.transfer_id = t.transfer_id AND t2.id <> t.id " +
-            "AND t2.deleted_at_utc_millis IS NULL LIMIT 1) AS counterpart_account_type " +
+            "AND t2.deleted_at_utc_millis IS NULL LIMIT 1) AS counterpart_account_type, " +
+            "t.recurring_plan AS recurring_plan " +
             "FROM transactions t " +
             "JOIN account a ON a.id = t.account_id " +
             "LEFT JOIN category c ON c.id = t.category_id " +
@@ -1676,6 +1679,8 @@ data class NatureCandidateRow(
     @ColumnInfo(name = "category_nature") val categoryNature: String?,
     @ColumnInfo(name = "account_type") val accountType: String,
     @ColumnInfo(name = "counterpart_account_type") val counterpartAccountType: String?,
+    /** The parent's tagged recharge plan, or null; tells which bill a payment paid (2026-12-29). */
+    @ColumnInfo(name = "recurring_plan") val recurringPlan: String? = null,
 )
 
 /**
@@ -2197,6 +2202,13 @@ interface RecurringRuleDao {
     suspend fun upsertAll(rules: List<RecurringRuleEntity>)
 
     /**
+     * One rule by id (ADR-0094).
+     * Result: the row, deleted or not, or `null`. Input: [id]. Output: `RecurringRuleEntity?`.
+     */
+    @Query("SELECT * FROM recurring_rule WHERE id = :id")
+    suspend fun find(id: String): RecurringRuleEntity?
+
+    /**
      * Observes a profile's live recurring rules, soonest due first.
      * Result: emits on every change; soft-deleted rows excluded.
      * Input:  [profileId]. Output: `Flow<List<RecurringRuleEntity>>`.
@@ -2209,25 +2221,18 @@ interface RecurringRuleDao {
     fun observeForProfile(profileId: String): Flow<List<RecurringRuleEntity>>
 
     /**
-     * Observes when the profile's income is next expected (issue 7.4; `RULE-PAY-FIRST`).
-     *
-     * Why:    the rule says goal contributions belong on the salary-credit day rather than at month
-     *         end, and the day of the month is the only thing it needs. No field in this app holds a
-     *         payday, but quick setup writes an `income` recurring rule at onboarding (issue 2.3),
-     *         and its due date carries the day — so the fact already exists and this query is what
-     *         finds it, rather than a new column asking the user something they have answered.
-     * What:   the soonest-due live income seed's `next_due_iso_date`.
-     * Result: null for a profile that never onboarded, or one whose income rule was dismissed or
-     *         deleted. Null is the honest answer and the caller says nothing rather than inventing a
-     *         payday (P-03).
-     * Input:  [profileId]. Output: `Flow<String?>` — an ISO date (TIM-002), or null.
+     * Observes the bills the user confirmed and later stopped (ADR-0094).
+     * Why:    their old payments stay in the ledger, and the forecast must not read them as spending
+     *         that will go on.
+     * Result: confirmed, soft-deleted outflows. Input: [profileId]. Output: `Flow<List<RecurringRuleEntity>>`.
+     * Changelog: 2026-12-29 — Created.
      */
     @Query(
-        "SELECT next_due_iso_date FROM recurring_rule WHERE profile_id = :profileId " +
-            "AND seed_kind = 'income' AND deleted_at_utc_millis IS NULL " +
-            "AND dismissed_at_utc_millis IS NULL ORDER BY next_due_iso_date, id LIMIT 1",
+        "SELECT * FROM recurring_rule WHERE profile_id = :profileId AND deleted_at_utc_millis IS NOT NULL " +
+            "AND dismissed_at_utc_millis IS NULL AND is_confirmed = 1 AND amount_minor < 0 " +
+            "AND name IS NOT NULL ORDER BY id",
     )
-    fun observeIncomeDueDate(profileId: String): Flow<String?>
+    fun observeStopped(profileId: String): Flow<List<RecurringRuleEntity>>
 
     /**
      * Observes the names of every rule a profile has *decided about* (issue 3.7; FR-TXN-006).
@@ -2317,6 +2322,20 @@ interface RecurringRuleDao {
     suspend fun softDelete(
         id: String,
         deletedAtUtcMillis: Long,
+    ): Int
+
+    /**
+     * Brings back a rule [softDelete] marked, exactly as it was.
+     * Result: rows affected; 0 when nothing in the profile is deleted under that id.
+     * Input:  [profileId]; [id]. Output: [Int]. Changelog: 2026-12-29 — Created for ADR-0094.
+     */
+    @Query(
+        "UPDATE recurring_rule SET deleted_at_utc_millis = NULL " +
+            "WHERE profile_id = :profileId AND id = :id AND deleted_at_utc_millis IS NOT NULL",
+    )
+    suspend fun restore(
+        profileId: String,
+        id: String,
     ): Int
 }
 

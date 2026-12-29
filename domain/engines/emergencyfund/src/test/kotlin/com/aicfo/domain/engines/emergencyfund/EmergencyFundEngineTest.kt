@@ -103,7 +103,7 @@ class EmergencyFundEngineTest {
         val plan = (result as Ok).value
 
         assertEquals("AI-EMF", plan.provenance.engineId)
-        assertEquals("1.0", plan.provenance.engineVersion)
+        assertEquals("1.1", plan.provenance.engineVersion)
         assertEquals(1_756_000_000_000L, plan.provenance.computedAtUtcMillis)
         assertEquals(TODAY.toString(), plan.provenance.inputWindow)
         // Not an omission: this is arithmetic, not an inference. How much history it rests on is

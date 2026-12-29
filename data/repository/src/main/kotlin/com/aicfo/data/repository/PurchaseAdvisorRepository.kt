@@ -72,6 +72,14 @@ interface PurchaseAdvisorRepository {
     suspend fun advise(request: PurchaseRequest): Result<PurchaseVerdictCard, AppError>
 
     /**
+     * Judges one purchase and keeps nothing (ADR-0094).
+     * Why:    moving a price slider asks the question many times, and twenty cards in the history would
+     *         bury the one the user meant.
+     * Result: the same card [advise] would give. Input: [request]. Output: `Result<…, AppError>`.
+     */
+    suspend fun preview(request: PurchaseRequest): Result<PurchaseVerdictCard, AppError>
+
+    /**
      * The verdicts already given, newest first.
      * Result: re-emits on every new verdict. Input: [limit]. Output: `Flow<List<KeptVerdict>>`.
      */
@@ -128,7 +136,7 @@ internal data class PurchaseSources(
  *         [activeProfileId]; [idGenerator]. Output: the repository.
  * Changelog: 2026-09-25 — Created for issue 10.1.
  */
-@Suppress("LongParameterList") // the store, the sources, the engine and four seams
+@Suppress("LongParameterList", "TooManyFunctions") // four seams; the interface plus the card's row mapping
 internal class StoredPurchaseAdvisorRepository(
     private val database: CfoDatabase,
     private val sources: PurchaseSources,
@@ -141,15 +149,19 @@ internal class StoredPurchaseAdvisorRepository(
     override suspend fun advise(request: PurchaseRequest): Result<PurchaseVerdictCard, AppError> =
         withContext(dispatchers.io) {
             val profileId = activeProfileId.first()
+            preview(request).flatMap { card ->
+                runCatchingToResult {
+                    store(profileId, card)
+                    card
+                }
+            }
+        }
+
+    override suspend fun preview(request: PurchaseRequest): Result<PurchaseVerdictCard, AppError> =
+        withContext(dispatchers.io) {
             runCatchingToResult { signals(request) }
                 .flatMap { signals ->
                     engine.advise(PurchaseInput(request, signals, clock.today(), clock.nowUtcMillis(), PurchaseRules()))
-                }
-                .flatMap { card ->
-                    runCatchingToResult {
-                        store(profileId, card)
-                        card
-                    }
                 }
         }
 
@@ -191,6 +203,8 @@ internal class StoredPurchaseAdvisorRepository(
             liquidFunds = plan.liquidFunds,
             emergencyFloor = plan.target,
             monthlyEssentials = plan.monthlyEssentials ?: Money.ZERO,
+            // Needs alone: the cover total holds bills the obligations below already count.
+            monthlyNeeds = plan.needs ?: Money.ZERO,
             safeToSpend = sources.safeToSpend.first()?.amount ?: Money.ZERO,
             forecastLowest = forecast?.lowest?.p50,
             forecastBuffer = forecast?.buffer ?: Money.ZERO,

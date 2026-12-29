@@ -6,6 +6,7 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
+import com.aicfo.core.model.Payday
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -112,6 +113,8 @@ internal class HeuristicForecastEngine : ForecastEngine {
                     Cadence.MONTHLY -> commitment.nextDue.plusMonths(k)
                     Cadence.YEARLY -> commitment.nextDue.plusYears(k)
                     Cadence.EVERY_N_DAYS -> commitment.nextDue.plusDays(k * cycleDays(commitment))
+                    Cadence.MONTHLY_LAST_WORKING_DAY ->
+                        Payday.lastWorkingDayOf(YearMonth.from(commitment.nextDue).plusMonths(k))
                 }
             }
             .takeWhile { it <= end }

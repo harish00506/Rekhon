@@ -1,6 +1,6 @@
 # AI-CHAT — the assistant's planner and composer
 
-> `:domain:engines:chat` · version **1.1** · layer **L6** · issue 10.5 · SRS **§19** ·
+> `:domain:engines:chat` · version **1.3** · layer **L6** · issue 10.5 · SRS **§19** ·
 > [ADR-0053](../../../docs/adr/0053-chat-plans-tools-and-the-model-only-gets-words.md)
 
 ## Contract
@@ -57,8 +57,17 @@ triggers, and answering the half it understands would be answering the dangerous
 The best match is the intent with the most keyword hits; ties keep registry order. At most
 `max_tools_per_turn` (2) tools are called, so one question cannot walk the whole registry.
 
-An **exclusive** intent (AFFORD) runs only its own tools: "can I afford a car?" also matches
+An **exclusive** intent (AFFORD, EMERGENCY_FUND, SUBSCRIPTIONS, PAYDAY) runs only its own tools, and one
+that loses the match adds none: "can I afford a car?" also matches
 VEHICLE, and with no vehicle recorded that second tool failed the whole answer.
+
+An intent with **`yields_to`** drops out when one of the listed intents matched too. The fund, the bills
+and the salary are often only the background: "can I afford a phone without touching my emergency fund?"
+is a purchase question. **`keeps`** holds words that count for no other intent once this one matched, so
+"are my subscriptions worth it?" stays about the subscriptions.
+
+**`opening_chips`** are offered on a fresh screen and when nothing matched. From them, chips alone reach
+every intent whose answer has a control; `ChatEngineTest` walks the graph.
 
 ### Purchase questions (ADR-0089)
 
@@ -68,6 +77,11 @@ is a model number, not a price. The method is assumed to be cash and the answer 
 
 `ToolResult.verdict` carries AI-PA's decision. RULE-CHT-ROUTE keeps those answers on the template:
 AI-GRD checks figures, and a model was measured calling money left over "short by".
+
+### The cards under an answer (ADR-0094)
+
+`ChatReply.calls` names the tools that ran, on a refusal too. The app builds its sliders and switches
+from those names, so the model has no say in which card appears or what it shows.
 
 ### The allowlist
 
@@ -100,7 +114,7 @@ refusal written by an engine could not be translated.
 
 ## Data it reads
 
-`ai/skills/tool-registry.json` **v1.2**, mirrored as `ToolRegistry.BUNDLED` and held to the file by
+`ai/skills/tool-registry.json` **v1.4**, mirrored as `ToolRegistry.BUNDLED` and held to the file by
 `ChatRegistryDriftTest` — with the file declared a test input in `build.gradle.kts`, without which
 Gradle leaves the gate `UP-TO-DATE` and it passes without running (issue 10.4's lesson).
 
@@ -108,8 +122,8 @@ Gradle leaves the gate `UP-TO-DATE` and it passes without running (issue 10.4's 
 
 | Suite | What it holds |
 |-------|---------------|
-| `ChatEngineTest` (17) | routing, every intent reachable, both refusal orders, the tool cap, the guardrail blocking an invented figure, a blocked reply carrying nothing, kinds not collapsing, provenance, determinism |
-| `ChatGoldenTest` (1) | fourteen questions, line for line against `golden/chat_oracle.py` — an **independent** Python implementation of the routing from the registry |
+| `ChatEngineTest` (20) | routing, every intent reachable, both refusal orders, the tool cap, the guardrail blocking an invented figure, a blocked reply carrying nothing, kinds not collapsing, provenance, determinism |
+| `ChatGoldenTest` (1) | forty-one questions, line for line against `golden/chat_oracle.py` — an **independent** Python implementation of the routing from the registry |
 | `ChatPropertyTest` (6 × 300) | the tool cap; only declared tools; a refusal reads nothing; **an invented figure is never answered**; a refusal never carries a figure; determinism |
 | `ChatRegistryDriftTest` (9) | every tool and access level, every intent's tools/keywords/chips, the routing numbers, the out-of-scope triggers, that no tool writes without the user, and that CHT-001/002 still say what the code assumes |
 
@@ -124,3 +138,5 @@ blocked reply, and collapsing the figure kinds. Three registry drifts were watch
 | 1.0 | 10.5 | Created. Registry-driven routing, refusal-first ordering, the two-tool cap, the `LlmEngine` port, and AI-GRD between every draft and the user. |
 | 1.1 | ADR-0089 | `purchase_check` carries item and price; `NEEDS_PRICE`; exclusive intents; `ToolVerdict` and `ReplyAuthor`. |
 | 1.1 | ADR-0093 | A draft carries its currency; a price may be asked in `$`, `usd` or dollars. |
+| 1.2 | ADR-0094 | Emergency fund, subscriptions and payday intents; `ChatReply.calls`; a losing exclusive intent adds no tools. |
+| 1.3 | ADR-0094 review | `yields_to`, `keeps` and `opening_chips`; PAYDAY no longer matches a bare "salary" or "paid on"; common misspellings and Indian English phrasings as keywords. |

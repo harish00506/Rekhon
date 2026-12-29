@@ -103,10 +103,12 @@ class PurchasePropertyTest {
     private fun household(random: Random): PurchaseSignals {
         val liquid = Money(random.nextLong(10_000_00L, 10_00_000_00L))
         val income = Money(random.nextLong(20_000_00L, 5_00_000_00L))
+        val needs = Money(random.nextLong(1_000_00L, income.minor))
         return PurchaseSignals(
             liquidFunds = liquid,
             emergencyFloor = Money(random.nextLong(0L, liquid.minor)),
-            monthlyEssentials = Money(random.nextLong(1_000_00L, income.minor)),
+            monthlyEssentials = needs,
+            monthlyNeeds = needs,
             safeToSpend = Money(random.nextLong(0L, income.minor)),
             // The forecast watches the same account, so its low point never exceeds today's balance.
             forecastLowest = Money(random.nextLong(0L, liquid.minor)),

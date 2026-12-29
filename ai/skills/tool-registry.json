@@ -5,12 +5,14 @@
     "what": "The registry of callable 'skills' the L6 chat layer may invoke. Each tool maps a natural-language intent to a deterministic engine/query and returns a STRUCTURED result the LLM then verbalises (never computes).",
     "result": "Every numeric statement in a reply originates from a tool result here; the guardrail (../chat/guardrail.md) cross-checks and blocks any figure not traceable to one of these tools.",
     "source_section": "§19.2, §19.3",
-    "version": "1.2",
+    "version": "1.4",
     "changelog": [
       "2026-07-17 — Created from SRS v1.7 §19.2 tool registry.",
       "2026-09-26 — Issue 10.5 added `get_vehicle_status`: issue 10.4 shipped AI-VEH, and the VEHICLE intent had been routed at `get_forecast` — which answers a different question, so 'when is the car service due?' would have come back with the ninety-day low. A tool the app can actually serve is a registry change, not a code change.",
       "2026-09-26 — Issue 10.5 built AI-CHAT against this file. The `intents` block below is new: which words route to which tool, which tools each intent needs, and what to offer next. It was going to be a `when` in an engine, and a `when` is not a thing a reader can audit or a translator can extend. `routing` holds the two numbers the planner needs. No tool, parameter or return changed. See ADR-0053.",
-      "2026-12-22 — v1.2 (ADR-0089): AFFORD is `exclusive`, so 'can I afford a car?' runs only purchase_check and is not failed by an empty vehicle list. BALANCE gains 'can i spend', 'much can i spend' and 'to spend': 'how much can I spend' asks what is safe to spend, not what was spent."
+      "2026-12-22 — v1.2 (ADR-0089): AFFORD is `exclusive`, so 'can I afford a car?' runs only purchase_check and is not failed by an empty vehicle list. BALANCE gains 'can i spend', 'much can i spend' and 'to spend': 'how much can I spend' asks what is safe to spend, not what was spent.",
+      "2026-12-28 — v1.3 (ADR-0094): three read tools and their intents: get_emergency_fund, get_subscriptions and get_payday. All three are `exclusive`: each answers a whole question by itself. An exclusive intent that does not win no longer adds its tools to another intent's answer, so 'how much of my salary can I spend' is not failed by a missing payday.",
+      "2026-12-29 — v1.4 (ADR-0094 review): `yields_to` and `keeps`. An emergency fund, a bill or a salary is often only the background of a question about something else: 'can I afford a phone without touching my emergency fund' is a purchase question. PAYDAY loses the bare 'salary' and 'paid on', which took 'what is my salary' and 'how much have I paid on groceries'. `opening_chips` is new: a first screen must offer an answer that has a control on it. FORECAST and the out-of-scope refusal each offer one more chip. The three intents also take the common misspellings (salery, emergancy, subcription, recharg) and two Indian English phrasings, as plain keywords."
     ],
     "behaviour_rules": {
       "CHT-001": "Every numeric statement in a reply MUST originate from a tool result; the guardrail blocks fabricated figures.",
@@ -29,10 +31,14 @@
     "min_keyword_hits": 1,
     "max_tools_per_turn": 2,
     "max_chips": 3,
+    "opening_chips": ["BALANCE", "EMERGENCY_FUND", "SUBSCRIPTIONS"],
     "notes": {
       "min_keyword_hits": "How many of an intent's keywords must appear before it is chosen. One is deliberate: a single strong word ('balance', 'afford') is usually the whole question.",
       "max_tools_per_turn": "A turn calls at most this many tools, so one question cannot walk the whole registry.",
-      "max_chips": "CHT-003's discovery chips: two or three, never a wall."
+      "max_chips": "CHT-003's discovery chips: two or three, never a wall.",
+      "opening_chips": "Offered before the first question and when a question matched nothing. From these, following chips reaches every intent whose answer has a control.",
+      "yields_to": "On an intent: it drops out when one of these was asked about too, because its own words were only the background.",
+      "keeps": "On an intent: words that stay its own when it matches, so they count for no other intent. 'Are my subscriptions worth it?' asks about the subscriptions, not about a purchase."
     }
   },
 
@@ -53,7 +59,7 @@
       "id": "FORECAST",
       "tools": ["get_forecast"],
       "keywords": ["forecast", "next 90", "ninety days", "run out", "crunch", "shortfall"],
-      "chips": ["BALANCE", "GOALS"]
+      "chips": ["BALANCE", "GOALS", "PAYDAY"]
     },
     {
       "id": "BUDGET",
@@ -97,6 +103,31 @@
       "tools": ["get_vehicle_status"],
       "keywords": ["car", "bike", "scooter", "service due", "vehicle"],
       "chips": ["FORECAST", "SPEND"]
+    },
+    {
+      "id": "EMERGENCY_FUND",
+      "tools": ["get_emergency_fund"],
+      "keywords": ["emergency fund", "emergency", "rainy day", "emergancy", "months can i survive", "survive without salary", "survive without salery"],
+      "chips": ["SUBSCRIPTIONS", "PAYDAY"],
+      "exclusive": true,
+      "yields_to": ["AFFORD", "DEBT"]
+    },
+    {
+      "id": "SUBSCRIPTIONS",
+      "tools": ["get_subscriptions"],
+      "keywords": ["subscription", "subscriptions", "recurring", "my bills", "monthly bills", "recharg", "subcription"],
+      "chips": ["EMERGENCY_FUND", "BUDGET"],
+      "exclusive": true,
+      "yields_to": ["AFFORD", "DEBT", "BUDGET"],
+      "keeps": ["worth it"]
+    },
+    {
+      "id": "PAYDAY",
+      "tools": ["get_payday"],
+      "keywords": ["when is my salary", "when does my salary", "when will my salary", "get salary", "get my salary", "salary date", "salary day", "salary come", "salary credit", "payday", "get paid", "salary will come", "when is my salery", "when will my salery", "get salery", "get my salery", "salery date", "salery day", "salery come", "salery will come", "salery credit"],
+      "chips": ["BALANCE", "FORECAST"],
+      "exclusive": true,
+      "yields_to": ["AFFORD", "DEBT", "FORECAST"]
     }
   ],
 
@@ -105,7 +136,7 @@
     "version": "1.0",
     "why": "CHT-002: an out-of-scope ask gets a friendly refusal and an offer of what the assistant CAN do. The words live in the app's string resources; the triggers live here, so the list can grow without a code change.",
     "keywords": ["stock tip", "should i buy reliance", "which stock", "file my taxes", "tax filing", "itr", "legal advice", "sue", "lawyer", "crypto tip", "guaranteed return", "insider"],
-    "offer_chips": ["HEALTH", "AFFORD"]
+    "offer_chips": ["HEALTH", "AFFORD", "EMERGENCY_FUND"]
   },
 
   "tools": [
@@ -270,6 +301,33 @@
       },
       "returns": { "amount_minor": "int", "rate": "number", "as_of": "date", "stale": "boolean" },
       "srs": "§19.2, §34.2"
+    },
+    {
+      "name": "get_emergency_fund",
+      "access": "read",
+      "engine": "AI-EMF (L5)",
+      "description": "What one month of cover comes to, the months to hold, the target and what is ready.",
+      "parameters": {},
+      "returns": { "monthly_cover_minor": "int", "months": "int", "target_minor": "int", "ready_minor": "int" },
+      "srs": "§10.1"
+    },
+    {
+      "name": "get_subscriptions",
+      "access": "read",
+      "engine": "AI-EMF (L5)",
+      "description": "The confirmed recurring bills: how many, and their cost per month and per year.",
+      "parameters": {},
+      "returns": { "count": "int", "monthly_minor": "int", "yearly_minor": "int" },
+      "srs": "§6, §10.1"
+    },
+    {
+      "name": "get_payday",
+      "access": "read",
+      "engine": "repository (L1)",
+      "description": "The next day the salary is expected. No date when the user has not said when it arrives.",
+      "parameters": {},
+      "returns": { "next_payday": "date?" },
+      "srs": "§9"
     }
   ]
 }

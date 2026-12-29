@@ -1,7 +1,7 @@
 # EmergencyFundEngine — AI-EMF
 
 **SRS:** §10.1, §15, §36 · **Pipeline layer:** L4 · **Module:** `:domain:engines:emergencyfund`
-**Version:** 1.0 · **Status:** active
+**Version:** 1.1 · **Status:** active
 
 ---
 
@@ -37,8 +37,12 @@ The division is trivial. Deciding what to divide is not:
 ```kotlin
 interface EmergencyFundEngine {
     fun assess(input: EmergencyFundInput): Result<EmergencyFundPlan, AppError>
+    fun tryOut(input: EmergencyWhatIfInput): Result<EmergencyWhatIf, AppError>
 }
 ```
+
+`tryOut` answers "what if?" for a plan already worked out: another choice of parts, another number of
+months, a monthly set-aside. It saves nothing.
 
 ### Input
 
@@ -49,6 +53,8 @@ interface EmergencyFundEngine {
 | `monthlyIncomes` | total income per **whole closed month**, paise. The live month is excluded by the caller: a half-elapsed month is not a month's income and would read as a collapse every time. |
 | `liquidFunds` | what could be spent today. Never negative — an overdrawn account is a liability, not negative liquidity. |
 | `liquidAccountNames` / `essentialCategoryNames` | the evidence §10.1 requires ("which accounts counted as liquid, which categories counted as essential"). Names only, no per-account amounts. |
+| `cover` | the other parts of a month: needs and wants with the bills' own payments taken out, the confirmed bills, investments. Null means not measured, and the month is then needs alone. |
+| `choice` | which optional parts to count. Its defaults are `RULE-EMF-COVER`'s. |
 | `today` | the day to reckon from, **already resolved in the profile's time zone by the caller** (TIM-001). |
 | `nowUtcMillis` | the caller's instant. Stamped onto the provenance and **never read as a clock**. |
 | `rules` | the thresholds. Injected, so a test can move a band and assert the engine moves with it. |
@@ -66,12 +72,15 @@ and `runwayMonthsBps` where **10 000 is one month**, so 15 000 reads as one and 
 ```
 incomeCvBps     = stdDev(monthlyIncomes) / mean(monthlyIncomes) x 10 000
                   null when fewer than `min_months_observed` months, or the mean is not positive
+monthlyCover    = needs + bills + wants + investments                  RULE-EMF-COVER, parts switched on
+  bill          = amount x 365 / (days x 12)  or  amount / months      a bill's cycle spread per month
+  needs, wants  = without the bills' payments while bills count; in full while they do not
 M               = (base_months + volatilityBump(incomeCvBps))
                     .coerceIn(clamp_months[0], clamp_months[1])          RULE-RUNWAY-M
-target          = monthlyEssentials x M
+target          = monthlyCover x M
 shortfall       = max(0, target - liquidFunds)
 topUpMonthly    = shortfall.split(M).max()                              0 when there is no shortfall
-runwayMonthsBps = liquidFunds / monthlyEssentials x 10 000              null when essentials <= 0
+runwayMonthsBps = liquidFunds / monthlyCover x 10 000                   null when it is unknown or 0
 fundedRatioBps  = liquidFunds / target x 10 000                         0 when target <= 0, not capped
 status          = UNKNOWN -> SURPLUS -> FUNDED -> BUILDING -> URGENT    RULE-EMF-COACH
 ```
@@ -93,6 +102,7 @@ should not be told they are urgent for having cleared it.
 |---|---|---|
 | `RULE-EMF-MULT` | 1.0 | `base_months`, the cv band edges and bumps, the lookback and the minimum months observed |
 | `RULE-EMF-COACH` | 1.0 | `urgent_below_months`, `surplus_above_target_months` |
+| `RULE-EMF-COVER` | 1.0 | which parts of a month count by default, and the what-if slider's steps. Cited when `cover` was given |
 | `RULE-RUNWAY-M` | 1.0 | `clamp_months` — **cited only when the clamp changed the answer** |
 
 Citing a rule that did not fire is the quiet kind of wrong: it survives every test that looks at
@@ -102,6 +112,15 @@ discipline `QuickSetupRules.runwayWasClamped` keeps.
 ---
 
 ## Assumptions
+
+**A month of cover is more than needs (ADR-0094).** A median month misses a bill that does not land
+every month, so each confirmed bill is spread over the year and counted on its own line. Confirmed
+transfers into investments are investments, not bills. Bills the user has not confirmed are not listed.
+The caller leaves a bill the user stopped out of `cover`, and its payments up to that day out of the needs
+and wants it passes, whichever parts are counted. A later payment counts again.
+Until there are three full months of records, needs are quick setup's envelope: an estimate from the
+income the user entered, not a figure they typed. Bills are listed but not added on top of it
+(`INSIDE_NEEDS`), and wants and investments are `NOT_MEASURED`: not known, never ₹0, and never added.
 
 **Only two of §10.1's five multiplier terms are applied, and the gap is deliberate.** The spec's M
 also adds +1 for a single-earner household with dependents, +1 for no health cover, and ±1 for a
@@ -162,3 +181,4 @@ inflating a stranger's target on no data would be the app inventing a number abo
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-02 | Created for issue 7.2. Base months + income volatility, clamped; runway, funded ratio, top-up and the coach bands. |
+| 1.1 | 2026-12-28 | One month of cover is needs plus the chosen parts (`RULE-EMF-COVER`), and `tryOut` (ADR-0094). With no `cover` every figure is 1.0's; the golden file is unchanged. |

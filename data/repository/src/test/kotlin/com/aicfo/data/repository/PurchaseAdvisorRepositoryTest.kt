@@ -16,8 +16,10 @@ import com.aicfo.core.model.RuleCitation
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
 import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
 import com.aicfo.domain.engines.emergencyfund.EssentialsBasis
+import com.aicfo.domain.engines.loan.AmortisationRow
 import com.aicfo.domain.engines.nature.NatureBreakdown
 import com.aicfo.domain.engines.purchase.GateId
+import com.aicfo.domain.engines.purchase.GateOutcome
 import com.aicfo.domain.engines.purchase.PaymentMethod
 import com.aicfo.domain.engines.purchase.PurchaseAdvisorEngineFactory
 import com.aicfo.domain.engines.purchase.PurchaseRequest
@@ -162,6 +164,30 @@ class PurchaseAdvisorRepositoryTest {
             assertTrue("nothing was stored", repository.observeRecent().first().isEmpty())
         }
 
+    /**
+     * Output: a loan EMI is taken off once. It is an obligation, and the month of emergency cover counts
+     * it too; taking the cover off as well refused a phone the month could carry (review A1).
+     */
+    @Test
+    fun `an instalment is judged on needs, not on the emergency cover`() =
+        runTest(dispatcher) {
+            emergency.value = plan().copy(monthlyEssentials = Money(70_000_00L), needs = Money(40_000_00L))
+            val withLoan = advisor(sources().copy(instalments = flowOf(mapOf("loan" to instalment()))))
+            val phone =
+                PurchaseRequest(
+                    "Phone",
+                    Money(60_000_00L),
+                    PaymentMethod.EMI,
+                    Urgency.ROUTINE,
+                    monthlyEmi = Money(5_000_00L),
+                )
+
+            val gate = withLoan.advise(phone).expectOk().gates.first { it.gate == GateId.AFFORDABILITY }
+
+            assertEquals(Money(30_000_00L), gate.figures.first { it.key == "monthlySurplusBefore" }.amount)
+            assertTrue(gate.outcome != GateOutcome.FAIL)
+        }
+
     // --- fixtures ---------------------------------------------------------------------------------
 
     private fun advisor(sources: PurchaseSources = sources()): PurchaseAdvisorRepository =
@@ -203,6 +229,18 @@ class PurchaseAdvisorRepositoryTest {
         database.purchaseTraceDao().allTraces(PROFILE).maxBy {
             it.createdAtUtcMillis
         }.id
+
+    /** Result: a ₹30,000 loan instalment. */
+    private fun instalment() =
+        AmortisationRow(
+            number = 1,
+            dueIsoDate = "2026-10-05",
+            amount = Money(30_000_00L),
+            principal = Money(20_000_00L),
+            interest = Money(10_000_00L),
+            openingBalance = Money(10_00_000_00L),
+            closingBalance = Money(9_80_000_00L),
+        )
 
     private fun plan(liquid: Long = 1_00_000_00L) =
         EmergencyFundPlan(

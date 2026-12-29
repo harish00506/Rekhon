@@ -1,6 +1,7 @@
 package com.aicfo.core.datastore
 
 import com.aicfo.core.model.AppCurrency
+import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
 
 /*
@@ -139,6 +140,8 @@ data class SettingsSnapshot(
     val smsScanEngineVersion: String = "",
     val language: LanguageSetting = LanguageSetting.SYSTEM,
     val accentHex: String? = null,
+    /** Which optional parts the emergency fund covers (ADR-0094); the demo's own while the demo is on. */
+    val emergencyCover: EmergencyCoverChoice = EmergencyCoverChoice(),
 ) {
     /**
      * Whether first-run onboarding has been completed.

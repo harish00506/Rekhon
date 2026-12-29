@@ -18,6 +18,7 @@ import com.aicfo.core.model.RuleCitation
  * Result: every number this engine reports is attributable to a row a reviewer can open and change
  *       (P-02, AI-ARC-006).
  * Changelog: 2026-09-02 — Created for issue 7.2 from rules-kb.json v1.15.0.
+ *            2026-12-28 — `RULE-EMF-COVER` (ADR-0094).
  *
  * **Three of §10.1's five multiplier terms are missing on purpose.** The spec also adds +1 for a
  * single-earner household with dependents, +1 for no health cover, and ±1 for a job-stability
@@ -36,7 +37,8 @@ import com.aicfo.core.model.RuleCitation
  *         above the band; [essentialsLookbackMonths] / [minMonthsObserved] — how much history the
  *         caller gathers and how little it may act on; [runwayMinMonths] / [runwayMaxMonths] —
  *         `RULE-RUNWAY-M.clamp_months`; [urgentBelowMonths] / [surplusAboveTargetMonths] —
- *         `RULE-EMF-COACH`'s two bands.
+ *         `RULE-EMF-COACH`'s two bands; [daysPerYear] / [monthsPerYear] and the three `whatIf`
+ *         values — `RULE-EMF-COVER`.
  * Output: an immutable value.
  */
 data class EmergencyFundRules(
@@ -62,6 +64,16 @@ data class EmergencyFundRules(
     val urgentBelowMonths: Int = 1,
     /** `RULE-EMF-COACH.surplus_above_target_months` — the margin past the target that reads as idle. */
     val surplusAboveTargetMonths: Int = 2,
+    /** `RULE-EMF-COVER.days_per_year` — spreads a bill charged every so many days. */
+    val daysPerYear: Int = 365,
+    /** `RULE-EMF-COVER.months_per_year`. */
+    val monthsPerYear: Int = 12,
+    /** `RULE-EMF-COVER.what_if_steps` — stops on the set-aside slider. */
+    val whatIfSteps: Int = 20,
+    /** `RULE-EMF-COVER.what_if_fastest_months` — the slider's far end fills an empty fund this fast. */
+    val whatIfFastestMonths: Int = 3,
+    /** `RULE-EMF-COVER.what_if_round_to_minor` — each step is a multiple of this many paise. */
+    val whatIfRoundToMinor: Long = 100_00L,
 ) {
     init {
         require(baseMonths > 0) { "baseMonths is a count of months and must be positive, was $baseMonths" }
@@ -82,6 +94,10 @@ data class EmergencyFundRules(
         }
         require(runwayMinMonths in 1..runwayMaxMonths) {
             "The runway clamp must be a positive, ordered range"
+        }
+        require(daysPerYear > 0 && monthsPerYear > 0) { "A year has a positive number of days and months" }
+        require(whatIfSteps > 0 && whatIfFastestMonths > 0 && whatIfRoundToMinor > 0L) {
+            "The what-if slider needs a positive number of steps, months and paise per step"
         }
         require(urgentBelowMonths >= 0) { "urgentBelowMonths is a months floor, was $urgentBelowMonths" }
         require(surplusAboveTargetMonths >= 0) {
@@ -137,6 +153,9 @@ data class EmergencyFundRules(
         /** §10.1's coach behaviour — how to frame the runway the user actually has. */
         val COACH = RuleCitation("RULE-EMF-COACH", "1.0")
 
+        /** What one month of cover is made of (ADR-0094). */
+        val COVER = RuleCitation("RULE-EMF-COVER", "1.0")
+
         /** The clamp on M; cited **only when it changed the answer**, as `QuickSetupRules` does. */
         val RUNWAY_CLAMP = RuleCitation("RULE-RUNWAY-M", "1.0")
 
@@ -147,7 +166,7 @@ data class EmergencyFundRules(
          * whenever any rule anywhere is added. Issue 7.2 added two rows, which is why 1.14.0 became
          * 1.15.0 in six places at once.
          */
-        const val RULEBOOK_VERSION = "1.27.0" // RULE-RECUR-DETECT 1.2 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.28.0" // ADR-0094 raised it; no row mirrored here changed.
 
         /** 10 000 bps = 100% (MNY-002). Also the scale [EmergencyFundPlan.runwayMonthsBps] uses. */
         internal const val BPS_FULL = 10_000

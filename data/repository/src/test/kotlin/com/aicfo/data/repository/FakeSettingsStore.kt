@@ -10,6 +10,7 @@ import com.aicfo.core.datastore.QuickSetupSeeds
 import com.aicfo.core.datastore.SettingsSnapshot
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.datastore.ThemeSetting
+import com.aicfo.core.model.EmergencyCoverChoice
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -53,6 +54,15 @@ internal class FakeSettingsStore : SettingsStore {
     override suspend fun setCurrencyCode(currencyCode: String): Result<Unit, AppError> =
         Ok(Unit).also { state.update { current -> current.copy(currencyCode = currencyCode) } }
 
+    /** The user's own choice, kept while the demo shows another, as the real store does (ADR-0094). */
+    private var ownCover = EmergencyCoverChoice()
+
+    override suspend fun setEmergencyCover(choice: EmergencyCoverChoice): Result<Unit, AppError> {
+        if (!state.value.demoModeActive) ownCover = choice
+        state.update { current -> current.copy(emergencyCover = choice) }
+        return Ok(Unit)
+    }
+
     override suspend fun setPrivacyBlurEnabled(enabled: Boolean): Result<Unit, AppError> =
         Ok(Unit).also { state.update { current -> current.copy(privacyBlurEnabled = enabled) } }
 
@@ -85,7 +95,8 @@ internal class FakeSettingsStore : SettingsStore {
     override suspend fun setDemoModeActive(active: Boolean): Result<Unit, AppError> {
         demoWriteCount++
         if (failDemoWrites) return Err(AppError.Storage("FakeSettingsStore"))
-        state.update { current -> current.copy(demoModeActive = active) }
+        val cover = if (active) EmergencyCoverChoice() else ownCover
+        state.update { current -> current.copy(demoModeActive = active, emergencyCover = cover) }
         return Ok(Unit)
     }
 

@@ -40,15 +40,16 @@
     <string name="emf_coach_surplus">The extra could work towards a goal instead of sitting idle.</string>
     <string name="emf_coach_funded">Anything you save beyond this could go towards your goals instead.</string>
     <string name="emf_coach_building">Adding what you have spare each month is usually the next step.</string>
-    <string name="emf_coach_unknown">Record a few months of spending, or set your monthly needs during setup, and the app can size this for you.</string>
+    <string name="emf_coach_unknown">Record a few months of spending, or add your monthly income in Settings, and the app can size this for you.</string>
     <string name="emf_coach_urgent">Pausing non-essential goals for now is usually wise.</string>
 
     <!-- The evidence §10.1 requires: "every number links to its evidence". -->
     <string name="emf_evidence_show">Show the working</string>
     <string name="emf_evidence_hide">Hide the working</string>
     <string name="emf_evidence_essentials">A month of essentials: %1$s</string>
+    <string name="emf_evidence_cover">One month of cover, with everything you count: %1$s</string>
     <string name="emf_basis_observed">the middle month of what you actually spent on needs</string>
-    <string name="emf_basis_declared">the monthly needs you entered during setup</string>
+    <string name="emf_basis_declared">an estimate from the income you entered</string>
     <string name="emf_basis_none">not known yet</string>
     <plurals name="emf_evidence_multiplier">
         <item quantity="one">Held for %1$d month: 6 to start with, %2$s</item>
@@ -82,16 +83,47 @@
     <string name="emf_evidence_liquid_note">Only savings and cash count for now. Deposits and investments are not included, so your real cover may be longer than this.</string>
 
     <!-- P-02: the figure names the rules that shaped it, as the goal card names RULE-HORIZON. -->
-    <string name="emf_rule">Rules RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0</string>
+    <string name="emf_rule">Rules RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0, RULE-EMF-COVER v1.0</string>
 
     <!-- §11.1's tone: the app advises, it does not instruct (P-07). -->
     <string name="emf_disclaimer">Worked out from what you have recorded. A guide, not advice about a product.</string>
     <string name="emf_ready_pct">%1$d%%</string>
     <string name="emf_ready">ready</string>
     <string name="emf_ring_description">Emergency fund %1$d%% of its target</string>
-    <string name="emf_monthly_need">Monthly need</string>
+    <string name="emf_monthly_need">One month of cover</string>
     <string name="emf_current_runway">Current runway</string>
     <string name="emf_unknown_value">Not known yet</string>
     <string name="emf_kept_in">Where the cushion is kept</string>
     <string name="emf_kept_in_row">Counts as ready cash</string>
+    <!-- What a month of cover is made of (ADR-0094). -->
+    <string name="emf_cover_title">What one month covers</string>
+    <string name="emf_cover_needs_besides_bills">Needs besides bills</string>
+    <string name="emf_cover_needs">Needs</string>
+    <string name="emf_cover_subscriptions">Subscriptions and bills</string>
+    <string name="emf_cover_wants">Wants</string>
+    <string name="emf_cover_investments">Investments</string>
+    <string name="emf_cover_switch">%1$s, %2$s a month</string>
+    <string name="emf_cover_not_measured">%1$s: not known yet. This needs a few full months of records.</string>
+    <string name="emf_cover_inside_needs">Needs are estimated from your income for now. Your bills, %1$s a month, are not added on top until there are three full months of records.</string>
+    <string name="emf_cover_bills">See each bill</string>
+    <string name="emf_cover_bill_cost">%1$s a month, %2$s a year</string>
+    <string name="emf_cover_spread">A bill that is not monthly, like an 84-day recharge, is spread evenly over the year.</string>
+    <string name="emf_cover_no_bills">No recurring bills are confirmed yet. When a payment repeats, you can confirm it under Transactions.</string>
+    <string name="emf_bill_stop">No longer paying this</string>
+    <string name="emf_bill_stop_description">No longer paying %1$s, %2$s a month</string>
+    <string name="emf_stopped_bills">Stopped bills</string>
+    <string name="emf_bill_stopped">%1$s, %2$s each time, stopped on %3$s.</string>
+    <string name="emf_bill_resume">Count it again</string>
+    <string name="emf_bill_resume_description">Count %1$s, %2$s each time, again</string>
+    <string name="emf_bill_failed">That bill could not be changed. Try again.</string>
+    <plurals name="emf_bills_waiting">
+        <item quantity="one">%1$d payment looks recurring and is not counted yet. Confirm it under Transactions.</item>
+        <item quantity="other">%1$d payments look recurring and are not counted yet. Confirm them under Transactions.</item>
+    </plurals>
+    <!-- While needs are only an estimate, confirming a bill adds nothing yet, so this says when it will. -->
+    <plurals name="emf_bills_waiting_later">
+        <item quantity="one">%1$d payment looks recurring. If you confirm it under Transactions, it is counted once there are three full months of records.</item>
+        <item quantity="other">%1$d payments look recurring. If you confirm them under Transactions, they are counted once there are three full months of records.</item>
+    </plurals>
+    <string name="emf_open_transactions">Open Transactions</string>
 </resources>

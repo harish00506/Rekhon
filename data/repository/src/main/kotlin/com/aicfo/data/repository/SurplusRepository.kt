@@ -88,7 +88,7 @@ internal class RoomSurplusRepository(
     ): MonthlySurplus {
         val observed = history.map { it.income - (it.nature.needs + it.nature.wants) }
         if (observed.size >= RULES.minMonthsObserved) {
-            return MonthlySurplus(observed.median(), SurplusBasis.OBSERVED_MEDIAN)
+            return MonthlySurplus(observed.lowerMedian(), SurplusBasis.OBSERVED_MEDIAN)
         }
         val declared = envelopes.firstOrNull { it.nature == BudgetNature.INVEST }?.amount
         return if (declared != null && declared > Money.ZERO) {
@@ -97,9 +97,6 @@ internal class RoomSurplusRepository(
             MonthlySurplus(null, SurplusBasis.NONE)
         }
     }
-
-    /** The lower middle of an odd or even list — the P50 this file's KDoc describes. */
-    private fun List<Money>.median(): Money = sorted()[(size - 1) / 2]
 
     private companion object {
         /** `RULE-EMF-MULT`'s window and its minimum, reused rather than mirrored again. */

@@ -12,12 +12,15 @@ import com.aicfo.domain.engines.chat.ToolFigure
 import com.aicfo.domain.engines.chat.ToolName
 import com.aicfo.domain.engines.chat.ToolResult
 import com.aicfo.domain.engines.chat.ToolVerdict
+import com.aicfo.domain.engines.emergencyfund.EmergencyFundRules
+import com.aicfo.domain.engines.emergencyfund.totals
 import com.aicfo.domain.engines.forecast.ForecastRules
 import com.aicfo.domain.engines.healthscore.HealthRules
 import com.aicfo.domain.engines.purchase.GateOutcome
 import com.aicfo.domain.engines.purchase.PurchaseRequest
 import com.aicfo.domain.engines.purchase.PurchaseVerdictCard
 import com.aicfo.domain.engines.purchase.Verdict
+import com.aicfo.domain.engines.recurring.RecurringRules
 import com.aicfo.domain.engines.safetospend.SafeToSpendComponent
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -53,6 +56,8 @@ fun interface ChatToolExecutor {
  * Changelog: 2026-09-26 — Created for issue 10.5.
  *            2026-12-22 — ADR-0089: serves purchase_check, get_budget_status and simulate, which the
  *            registry had routed since 10.5 and nothing here answered.
+ *            2026-12-28 — ADR-0094: the emergency fund, the subscriptions and the payday.
+ *            2026-12-29 — Says how many bills wait to be confirmed when none is (ADR-0094 review).
  */
 @Suppress("LongParameterList", "TooManyFunctions")
 internal class RepositoryChatToolExecutor(
@@ -65,7 +70,11 @@ internal class RepositoryChatToolExecutor(
     private val advisor: PurchaseAdvisorRepository,
     private val budgets: BudgetRepository,
     private val simulators: SimulatorRepository,
+    private val emergencyFund: EmergencyFundRepository,
+    private val payday: PaydayRepository,
+    private val bills: BillRepository,
 ) : ChatToolExecutor {
+    @Suppress("CyclomaticComplexMethod") // a flat table: one line per tool, and no branch inside any
     override suspend fun run(call: ToolCall): ToolResult =
         when (call.tool) {
             ToolName.GET_BALANCE -> balance()
@@ -78,6 +87,9 @@ internal class RepositoryChatToolExecutor(
             ToolName.PURCHASE_CHECK -> purchase(call)
             ToolName.GET_BUDGET_STATUS -> budget()
             ToolName.SIMULATE -> debt()
+            ToolName.GET_EMERGENCY_FUND -> fund()
+            ToolName.GET_SUBSCRIPTIONS -> subscriptions()
+            ToolName.GET_PAYDAY -> payday()
             else -> ToolResult(call.tool, failed = true)
         }
 
@@ -204,10 +216,10 @@ internal class RepositoryChatToolExecutor(
     private suspend fun vehicle(): ToolResult {
         val outflows = vehicles.observePredictedOutflows().first()
         return if (outflows.isEmpty()) {
-            ToolResult(ToolName.GET_FORECAST, failed = true)
+            ToolResult(ToolName.GET_VEHICLE_STATUS, failed = true)
         } else {
             ToolResult(
-                tool = ToolName.GET_FORECAST,
+                tool = ToolName.GET_VEHICLE_STATUS,
                 figures =
                     listOf(
                         ToolFigure(
@@ -319,6 +331,91 @@ internal class RepositoryChatToolExecutor(
                 citations = overview.provenance?.evidence.orEmpty().map { it.ruleId }.distinct(),
             )
         }
+    }
+
+    /**
+     * What a month of cover is and how far along the fund is, from AI-EMF (§10.1).
+     * Result: the month, the months held, the target and what is ready; a failed result while the
+     *         fund cannot be sized. Input: none. Output: [ToolResult].
+     * Changelog: 2026-12-28 — Created for ADR-0094.
+     */
+    private suspend fun fund(): ToolResult {
+        val plan = emergencyFund.observeEmergencyFund().first()
+        val month = plan.monthlyEssentials
+        return if (month == null) {
+            ToolResult(ToolName.GET_EMERGENCY_FUND, failed = true)
+        } else {
+            ToolResult(
+                tool = ToolName.GET_EMERGENCY_FUND,
+                figures =
+                    listOf(
+                        ToolFigure("monthlyCover", FigureKind.AMOUNT, amount = month),
+                        ToolFigure("months", FigureKind.COUNT, number = plan.multiplierMonths),
+                        ToolFigure("target", FigureKind.AMOUNT, amount = plan.target),
+                        ToolFigure("ready", FigureKind.AMOUNT, amount = plan.liquidFunds),
+                    ),
+                citations = plan.provenance.evidence.map { it.ruleId }.distinct(),
+            )
+        }
+    }
+
+    /**
+     * The confirmed recurring bills and what they cost, spread evenly (`RULE-EMF-COVER`).
+     * Result: how many, per month and per year; how many wait to be confirmed when none is.
+     * Input:  none. Output: [ToolResult]. Changelog: 2026-12-28 — Created for ADR-0094.
+     */
+    private suspend fun subscriptions(): ToolResult {
+        val confirmed = emergencyFund.observeEmergencyFund().first().bills
+        val totals = confirmed.totals()
+        return if (confirmed.isEmpty()) {
+            unconfirmedBills()
+        } else {
+            ToolResult(
+                tool = ToolName.GET_SUBSCRIPTIONS,
+                figures =
+                    listOf(
+                        ToolFigure("count", FigureKind.COUNT, number = confirmed.size),
+                        ToolFigure("monthly", FigureKind.AMOUNT, amount = totals.monthly),
+                        ToolFigure("yearly", FigureKind.AMOUNT, amount = totals.yearly),
+                    ),
+                citations = listOf(EmergencyFundRules.COVER.ruleId),
+            )
+        }
+    }
+
+    /**
+     * The answer while no bill is confirmed.
+     * Why:    "not enough recorded" was untrue when the app had found bills and only waits for a yes.
+     * Result: how many look recurring; a failed result when none does.
+     * Input:  none. Output: [ToolResult]. Changelog: 2026-12-29 — Created after the ADR-0094 review.
+     */
+    private suspend fun unconfirmedBills(): ToolResult {
+        val found = bills.observeUnconfirmedCount().first()
+        return if (found == 0) {
+            ToolResult(ToolName.GET_SUBSCRIPTIONS, failed = true)
+        } else {
+            ToolResult(
+                tool = ToolName.GET_SUBSCRIPTIONS,
+                figures = listOf(ToolFigure("unconfirmed", FigureKind.COUNT, number = found)),
+                citations = listOf(RecurringRules.SERIES_MATCH.ruleId),
+            )
+        }
+    }
+
+    /**
+     * When the salary is next expected.
+     * Why:    a salary with no payday yet is an answer, not a failure: the reply asks, and the card
+     *         under it takes the reply.
+     * Result: the date, or no figure while the user has not said; failed with no salary at all.
+     * Input:  none. Output: [ToolResult]. Changelog: 2026-12-28 — Created for ADR-0094.
+     */
+    private suspend fun payday(): ToolResult {
+        val status = payday.observePayday().first()
+        return ToolResult(
+            tool = ToolName.GET_PAYDAY,
+            figures = listOfNotNull(status.nextIsoDate?.let { ToolFigure("payday", FigureKind.DATE, isoDate = it) }),
+            failed = !status.hasSalary,
+        )
     }
 }
 

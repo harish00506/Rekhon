@@ -762,7 +762,7 @@ private fun <T> Result<T, AppError>.expectOk(): T =
  * Result: every feature reads as `NOT_GRANTED`. Input: none. Output: the stub.
  * Changelog: 2026-10-01 — Created for issue 11.5.
  */
-private object EmptyConsentLedger : ConsentStore {
+internal object EmptyConsentLedger : ConsentStore {
     override fun observe(feature: ConsentFeature) = flowOf(Ok(ConsentState.NOT_GRANTED))
 
     override fun observeAll() = flowOf(Ok(emptyMap<ConsentFeature, ConsentState>()))

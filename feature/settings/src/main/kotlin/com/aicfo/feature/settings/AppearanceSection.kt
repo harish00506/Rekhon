@@ -43,6 +43,7 @@ import com.aicfo.core.datastore.ThemeSetting
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoRadioRow
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTonalButton
 import com.aicfo.core.designsystem.component.fieldError
@@ -81,7 +82,7 @@ internal fun AppearanceSection(
         )
         Column(modifier = Modifier.selectableGroup()) {
             ThemeSetting.entries.forEach { theme ->
-                RadioRow(
+                CfoRadioRow(
                     label = stringResource(themeLabel(theme)),
                     selected = theme == state.theme,
                     onSelect = { onEvent(AppearanceEvent.ThemeChosen(theme)) },

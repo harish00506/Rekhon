@@ -1,6 +1,7 @@
 package com.aicfo.feature.emergencyfund
 
 import androidx.annotation.StringRes
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
 import com.aicfo.domain.engines.emergencyfund.EssentialsBasis
 
@@ -73,6 +74,23 @@ internal object EmergencyFundLabels {
         when (name) {
             NEED_NATURE -> R.string.emf_essential_nature_need
             else -> null
+        }
+
+    /**
+     * Result: what a part of the month is called. Input: [part]; [billsApart] — bills have their own
+     *         line. Output: a string resource id.
+     * Changelog: 2026-12-28 — Created for ADR-0094.
+     */
+    @StringRes
+    fun coverPart(
+        part: CoverPart,
+        billsApart: Boolean,
+    ): Int =
+        when (part) {
+            CoverPart.NEEDS -> if (billsApart) R.string.emf_cover_needs_besides_bills else R.string.emf_cover_needs
+            CoverPart.SUBSCRIPTIONS -> R.string.emf_cover_subscriptions
+            CoverPart.WANTS -> R.string.emf_cover_wants
+            CoverPart.INVESTMENTS -> R.string.emf_cover_investments
         }
 
     /** The `CategoryNature.NEED` token the repository puts in the evidence list. */

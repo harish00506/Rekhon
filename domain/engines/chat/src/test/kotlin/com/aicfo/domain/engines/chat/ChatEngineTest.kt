@@ -48,13 +48,44 @@ class ChatEngineTest {
     }
 
     @Test
+    fun `every card with a control is reachable by chips alone`() {
+        // The 2026-12-29 finding: the fund, the bills and the payday had chips that only led to each
+        // other, so a person who never typed the right word never saw them.
+        val withControls = setOf(ChatIntent.EMERGENCY_FUND, ChatIntent.SUBSCRIPTIONS, ChatIntent.PAYDAY)
+        val registry = ToolRegistry.BUNDLED
+
+        listOf(registry.routing.openingChips, registry.outOfScope.offerChips).forEach { start ->
+            assertTrue("$start is a wall", start.size <= registry.routing.maxChips)
+            assertTrue("$start never reaches $withControls", reachableFrom(start).containsAll(withControls))
+        }
+        assertTrue("payday hangs on the new intents only", registry.intents.any { it.leadsToPaydayFromOutside() })
+    }
+
+    @Test
+    fun `a topic that is only the background of the question steps aside`() {
+        val asked = "can i afford a 40000 phone without touching my emergency fund?"
+
+        assertEquals(ChatIntent.AFFORD, engine.plan(request(asked)).expectOk().intent)
+        assertEquals(ChatIntent.EMERGENCY_FUND, engine.plan(request("is my emergency fund ok?")).expectOk().intent)
+    }
+
+    @Test
+    fun `a word an intent keeps does not turn its question into a purchase`() {
+        val plan = engine.plan(request("is my netflix subscription worth it?")).expectOk()
+
+        assertEquals(ChatIntent.SUBSCRIPTIONS, plan.intent)
+        assertNull("it must not ask for a price", plan.refusal)
+        assertEquals(ChatIntent.AFFORD, engine.plan(request("is a 5000 watch worth it?")).expectOk().intent)
+    }
+
+    @Test
     fun `a stock tip is refused, and something useful is offered instead`() {
         // CHT-002. The refusal is a key, not a sentence: §21.6 keeps the words in strings.xml.
         val plan = engine.plan(request("should i buy reliance today?")).expectOk()
 
         assertEquals(RefusalReason.OUT_OF_SCOPE, plan.refusal)
         assertTrue("a refusal must read no data", plan.calls.isEmpty())
-        assertEquals(listOf(ChatIntent.HEALTH, ChatIntent.AFFORD), plan.chips)
+        assertEquals(listOf(ChatIntent.HEALTH, ChatIntent.AFFORD, ChatIntent.EMERGENCY_FUND), plan.chips)
     }
 
     @Test
@@ -183,7 +214,7 @@ class ChatEngineTest {
         val reply = compose(draft = "You spent ₹61,427.00 across 23 transactions this month.")
 
         assertEquals("AI-CHAT", reply.provenance.engineId)
-        assertEquals("1.1", reply.provenance.engineVersion)
+        assertEquals("1.3", reply.provenance.engineVersion)
         assertTrue(
             "the model must be named: ${reply.provenance.inputWindow}",
             reply.provenance.inputWindow?.contains("template") == true,
@@ -196,6 +227,21 @@ class ChatEngineTest {
     }
 
     // --- fixtures ----------------------------------------------------------------------------------
+
+    /** Result: every intent a person can get to by tapping chips. Input: [start]. Output: the intents. */
+    private fun reachableFrom(start: List<ChatIntent>): Set<ChatIntent> {
+        val chips = ToolRegistry.BUNDLED.intents.associate { it.intent to it.chips }
+        val seen = start.toMutableSet()
+        val waiting = ArrayDeque(start)
+        while (waiting.isNotEmpty()) {
+            chips.getValue(waiting.removeFirst()).filter(seen::add).forEach(waiting::addLast)
+        }
+        return seen
+    }
+
+    /** Result: whether an intent older than ADR-0094 offers the payday. Output: [Boolean]. */
+    private fun IntentRoute.leadsToPaydayFromOutside(): Boolean =
+        intent < ChatIntent.EMERGENCY_FUND && ChatIntent.PAYDAY in chips
 
     private fun request(text: String) = ChatRequest(text = text, nowUtcMillis = NOW)
 

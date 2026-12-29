@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoPinField
+import com.aicfo.core.designsystem.component.CfoToggleRow
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -51,14 +52,14 @@ internal fun AppLockSection(
                     )
                 }
             }
-            ToggleRow(
+            CfoToggleRow(
                 label = stringResource(R.string.settings_lock_toggle),
                 checked = uiState.appLockEnabled,
                 onCheckedChange = { onEvent(SettingsEvent.AppLockToggled(it)) },
             )
             // Only while the lock is on: with no lock there is nothing for a fingerprint to open.
             if (uiState.appLockEnabled) {
-                ToggleRow(
+                CfoToggleRow(
                     label = stringResource(R.string.settings_biometric_toggle),
                     checked = uiState.biometricEnabled,
                     onCheckedChange = { onEvent(SettingsEvent.BiometricToggled(it)) },

@@ -5,8 +5,11 @@ import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.IdGenerator
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.data.repository.BillRepository
 import com.aicfo.data.repository.BudgetRepository
 import com.aicfo.data.repository.BuyListRepository
+import com.aicfo.data.repository.ChatCardFactory
+import com.aicfo.data.repository.ChatCardRepository
 import com.aicfo.data.repository.ChatRepository
 import com.aicfo.data.repository.ChatToolExecutor
 import com.aicfo.data.repository.ChatToolsFactory
@@ -17,6 +20,7 @@ import com.aicfo.data.repository.ForecastRepository
 import com.aicfo.data.repository.GoalRepository
 import com.aicfo.data.repository.HealthScoreRepository
 import com.aicfo.data.repository.LoanRepository
+import com.aicfo.data.repository.PaydayRepository
 import com.aicfo.data.repository.PurchaseAdvisorRepository
 import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.data.repository.SafeToSpendRepository
@@ -201,7 +205,7 @@ object AdviceRepositoryModule {
 
     /**
      * The complete list of what chat may read (issue 10.5; §19.2).
-     * Result: the executor. Input: the nine repositories it reads. Output: [ChatToolExecutor].
+     * Result: the executor. Input: the repositories it reads. Output: [ChatToolExecutor].
      * Changelog: 2026-09-26 — Created for issue 10.5.
      *            2026-12-22 — ADR-0089: the advisor, the budgets and the debt simulators.
      */
@@ -218,6 +222,9 @@ object AdviceRepositoryModule {
         advisor: PurchaseAdvisorRepository,
         budgets: BudgetRepository,
         simulators: SimulatorRepository,
+        emergencyFund: EmergencyFundRepository,
+        payday: PaydayRepository,
+        bills: BillRepository,
     ): ChatToolExecutor =
         ChatToolsFactory.create(
             safeToSpend = safeToSpend,
@@ -229,7 +236,28 @@ object AdviceRepositoryModule {
             advisor = advisor,
             budgets = budgets,
             simulators = simulators,
+            emergencyFund = emergencyFund,
+            payday = payday,
+            bills = bills,
         )
+
+    /**
+     * The interactive cards under a chat answer (ADR-0094).
+     * Result: a [ChatCardRepository]. Input: the six repositories the cards read. Output: it.
+     * Changelog: 2026-12-28 — Created.
+     *            2026-12-29 — The bills' own repository.
+     */
+    @Provides
+    @Singleton
+    @Suppress("LongParameterList") // one per screen a card stands for
+    fun provideChatCardRepository(
+        emergencyFund: EmergencyFundRepository,
+        safeToSpend: SafeToSpendRepository,
+        budgets: BudgetRepository,
+        advisor: PurchaseAdvisorRepository,
+        payday: PaydayRepository,
+        bills: BillRepository,
+    ): ChatCardRepository = ChatCardFactory.create(emergencyFund, safeToSpend, budgets, advisor, payday, bills)
 
     /**
      * The chat pipeline (issue 10.5; §19).

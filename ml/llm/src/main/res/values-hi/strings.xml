@@ -29,5 +29,20 @@
         <item quantity="other">आपकी खरीद सूची में %1$d चीज़ें हैं।</item>
     </plurals>
     <string name="llm_vehicle">अगली सर्विस तक आपके वाहन का खर्च %1$s है, जो %2$s को होनी है।</string>
+    <!-- ADR-0094: the emergency fund, the subscriptions and the payday. -->
+    <plurals name="llm_emergency_fund">
+        <item quantity="one">एक महीने का खर्च %1$s है। %2$d महीने के लिए यह %3$s होता है, और आपके पास %4$s तैयार हैं।</item>
+        <item quantity="other">एक महीने का खर्च %1$s है। %2$d महीनों के लिए यह %3$s होता है, और आपके पास %4$s तैयार हैं।</item>
+    </plurals>
+    <plurals name="llm_subscriptions">
+        <item quantity="one">आपका %1$d नियमित बिल है, लगभग %2$s महीना या %3$s साल।</item>
+        <item quantity="other">आपके %1$d नियमित बिल हैं, लगभग %2$s महीना या %3$s साल।</item>
+    </plurals>
+    <plurals name="llm_subscriptions_unconfirmed">
+        <item quantity="one">मुझे %1$d भुगतान मिला जो नियमित लगता है। उसकी पुष्टि करें, तो मैं उसे जोड़ सकता हूँ।</item>
+        <item quantity="other">मुझे %1$d भुगतान मिले जो नियमित लगते हैं। उनकी पुष्टि करें, तो मैं उन्हें जोड़ सकता हूँ।</item>
+    </plurals>
+    <string name="llm_payday">आपका अगला वेतन %1$s को है।</string>
+    <string name="llm_payday_unset">मुझे अभी नहीं पता कि आपका वेतन कब आता है। जब आप दिन चुन लेंगे, तो पूर्वानुमान उसे इस्तेमाल करेगा।</string>
     <string name="llm_nothing">इसका जवाब देने लायक अभी मुझे कुछ नहीं मिला।</string>
 </resources>

@@ -28,6 +28,13 @@ message ConsentRecordProto {
   int64 revoked_at_utc_millis = 3;
 }
 
+// The emergency-fund choice made inside the demo; worded as fields 21 to 23 of CfoSettingsProto are.
+message DemoEmergencyCoverProto {
+  bool skips_subscriptions = 1;
+  bool counts_wants = 2;
+  bool counts_investments = 3;
+}
+
 message CfoSettingsProto {
   // IANA zone id. Empty means "not set" — the Clock then falls back to the device zone.
   string profile_time_zone_id = 1;
@@ -125,4 +132,17 @@ message CfoSettingsProto {
   // parser that learnt a bank's wording should not leave that bank's earlier alerts behind the cursor.
   // Empty means never recorded: either a fresh install or an install from before this field.
   string sms_scan_engine_version = 20;
+
+  // --- Emergency fund (ADR-0094) ---
+
+  // Which optional parts of a month the emergency fund covers. Needs are always covered.
+  // The first is worded in the negative because proto3's default is false and the rule's default is to
+  // count subscriptions: an install that never opened the setting must read as "counted".
+  bool emergency_cover_skips_subscriptions = 21;
+  bool emergency_cover_counts_wants = 22;
+  bool emergency_cover_counts_investments = 23;
+
+  // The same choice, made while the sample dataset is on screen (2026-12-29). Kept apart so trying the
+  // switches in the demo never changes the user's own fund, and cleared whenever the demo starts or ends.
+  DemoEmergencyCoverProto demo_emergency_cover = 24;
 }

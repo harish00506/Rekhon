@@ -66,6 +66,7 @@ import kotlinx.serialization.Serializable
  *   [applianceConsumables] (ADR-0070).
  *   2026-09-26 — Issue 10.4 added [vehicles], [vehicleOdometer], [vehicleServices] and
  *   [vehicleRenewals]: a restored phone keeps the readings, because they *are* the prediction.
+ *   2026-12-29 — ADR-0094 added [emergencyCover].
  *
  * **`goal` was missing from here for two issues, and the warning below is what it disproved.**
  * The argument for holding entities directly is that "a new column is in the archive the moment it
@@ -173,6 +174,12 @@ data class CfoArchive(
      * a way to grant consents nobody ever gave. See [ConsentRecord] and ADR-0061.
      */
     val consents: List<ConsentRecord> = emptyList(),
+    /**
+     * What the emergency fund covers (ADR-0094). From the settings store too, and restored, unlike the
+     * consents: it permits nothing, it only says how a figure is worked out. **`null` means "not said"**:
+     * an archive from before 2026-12-29, or the demo's. A restore then leaves the phone's choice alone.
+     */
+    val emergencyCover: EmergencyCoverRecord? = null,
 ) {
     companion object {
         /**
@@ -236,4 +243,20 @@ data class ConsentRecord(
     val granted: Boolean,
     val grantedAtUtcMillis: Long? = null,
     val revokedAtUtcMillis: Long? = null,
+)
+
+/**
+ * Which optional parts of a month the emergency fund covers, as the archive writes it (ADR-0094).
+ *
+ * Why:  the choice moves the fund, the goals and the health score, so a restore without it would show
+ *       other figures than the ones that were backed up. Its own type, because these names are on
+ *       users' phones and renaming the model's must not change the file.
+ * Input:  [subscriptions]; [wants]; [investments] — whether each is counted. Each defaults to the
+ *         rule's default. Output: immutable, serialisable. Changelog: 2026-12-29 — Created.
+ */
+@Serializable
+data class EmergencyCoverRecord(
+    val subscriptions: Boolean = true,
+    val wants: Boolean = false,
+    val investments: Boolean = false,
 )

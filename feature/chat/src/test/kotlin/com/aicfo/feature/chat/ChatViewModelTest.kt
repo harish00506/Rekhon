@@ -4,13 +4,20 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.EngineProvenance
+import com.aicfo.data.repository.ChatCard
+import com.aicfo.data.repository.ChatCardChange
 import com.aicfo.data.repository.ChatRepository
 import com.aicfo.data.repository.ChatTurn
 import com.aicfo.data.repository.ForgottenChat
 import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.ChatReply
+import com.aicfo.domain.engines.chat.RefusalReason
 import com.aicfo.domain.engines.chat.ReplyAuthor
+import com.aicfo.domain.engines.chat.ToolCall
+import com.aicfo.domain.engines.chat.ToolName
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +50,7 @@ import org.junit.Test
 class ChatViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
     private val repository = RecordingChatRepository()
+    private val cards = FakeCards()
 
     /** Input: none. Output: the main dispatcher is the test one. */
     @Before
@@ -203,25 +211,163 @@ class ChatViewModelTest {
             assertEquals(0, repository.restores)
         }
 
-    private fun viewModel() = ChatViewModel(repository)
+    @Test
+    fun `an answer brings its card and its link`() =
+        runTest(dispatcher) {
+            val model = answeredFund()
 
-    private fun turn(chips: List<ChatIntent> = emptyList()) =
-        ChatTurn(
-            id = "chat:1",
-            question = "what is my balance?",
-            reply =
-                ChatReply(
-                    text = "You have ₹9,823.00 available.",
-                    figures = emptyList(),
-                    chips = chips,
-                    citations = listOf("RULE-STS"),
-                    refusal = null,
-                    verified = emptyList(),
-                    provenance = EngineProvenance("AI-CHAT", "1.0", NOW),
-                ),
-            askedAtUtcMillis = NOW,
-            wordedBy = ReplyAuthor.TEMPLATE,
-        )
+            val extras = model.uiState.first().extras.getValue("chat:1")
+            assertEquals(cards.opened, extras.cards.single().card)
+            assertEquals(ChatLink.EMERGENCY_FUND, extras.link)
+        }
+
+    @Test
+    fun `a refusal gets the way to the missing data and no card`() =
+        runTest(dispatcher) {
+            val answered = turn(tool = ToolName.GET_EMERGENCY_FUND)
+            repository.reply = answered.copy(reply = answered.reply.copy(refusal = RefusalReason.NO_DATA, text = ""))
+            val model = viewModel()
+
+            model.onEvent(ChatEvent.AskChip(ChatIntent.EMERGENCY_FUND))
+
+            assertEquals(TurnExtras(link = ChatLink.EMERGENCY_FUND), model.uiState.first().extras["chat:1"])
+        }
+
+    @Test
+    fun `a control moves at once and its answer follows`() =
+        runTest(dispatcher) {
+            val model = answeredFund()
+            cards.gate = CompletableDeferred()
+
+            model.onEvent(ChatEvent.MoveCard(KEY, ChatCardChange.CoverMonths(9)))
+            assertEquals(9, model.fund().months)
+            assertEquals("the answer is still the old one", cards.opened.answer, model.fund().answer)
+
+            cards.gate?.complete(Unit)
+            assertEquals(cards.answer, model.fund().answer)
+            assertEquals("moving saves nothing", 0, cards.saves)
+        }
+
+    @Test
+    fun `a slow answer never lands under a control that has moved on`() =
+        runTest(dispatcher) {
+            val model = answeredFund()
+            val slow = CompletableDeferred<Unit>()
+            cards.gate = slow
+            model.onEvent(ChatEvent.MoveCard(KEY, ChatCardChange.CoverMonths(9)))
+            cards.gate = null
+            model.onEvent(ChatEvent.MoveCard(KEY, ChatCardChange.CoverMonths(4)))
+
+            slow.complete(Unit)
+
+            assertEquals(4, model.fund().months)
+        }
+
+    @Test
+    fun `saving says so, and a failure keeps the card`() =
+        runTest(dispatcher) {
+            val model = answeredFund()
+
+            model.onEvent(ChatEvent.SaveCard(KEY))
+            assertEquals(1, cards.saves)
+            assertTrue(model.live().isSaved)
+
+            cards.failure = AppError.Storage("disk full")
+            model.onEvent(ChatEvent.SaveCard(KEY))
+            assertTrue(model.live().hasFailed)
+            assertFalse(model.live().isSaved)
+            assertEquals(cards.opened, model.fund())
+        }
+
+    @Test
+    fun `forgetting the conversation forgets its cards, and a late event is ignored`() =
+        runTest(dispatcher) {
+            val model = answeredFund()
+
+            model.onEvent(ChatEvent.Clear)
+            model.onEvent(ChatEvent.MoveCard(KEY, ChatCardChange.CoverMonths(9)))
+            model.onEvent(ChatEvent.SaveCard(KEY))
+
+            assertTrue(model.uiState.first().extras.isEmpty())
+            assertEquals(0, cards.saves)
+        }
+
+    @Test
+    fun `a fund changed on its own screen reaches the open card, and a moved switch stays`() =
+        runTest(dispatcher) {
+            val model = answeredFund()
+            model.onEvent(ChatEvent.MoveCard(KEY, ChatCardChange.CoverParts(EmergencyCoverChoice(wants = true))))
+
+            cards.stored.emit(ChatCardFixtures.savedFund(EmergencyCoverChoice(investments = true)))
+
+            assertEquals(EmergencyCoverChoice(investments = true), model.fund().plan.choice)
+            assertEquals(EmergencyCoverChoice(wants = true, investments = true), model.fund().choice)
+            assertEquals("following saves nothing", 0, cards.saves)
+        }
+
+    @Test
+    fun `a stored state that changes nothing keeps the saved message and asks nothing`() =
+        runTest(dispatcher) {
+            val model = answeredFund()
+            model.onEvent(ChatEvent.SaveCard(KEY))
+            val asked = cards.recalculations
+
+            cards.stored.emit(ChatCardFixtures.savedFund(EmergencyCoverChoice()))
+
+            assertTrue(model.live().isSaved)
+            assertEquals(asked, cards.recalculations)
+        }
+
+    @Test
+    fun `one watch serves every card, and clearing ends it`() =
+        runTest(dispatcher) {
+            val model = answeredFund()
+            model.onEvent(ChatEvent.AskChip(ChatIntent.EMERGENCY_FUND))
+            assertEquals(1, cards.stored.subscriptionCount.value)
+
+            model.onEvent(ChatEvent.Clear)
+
+            assertEquals(0, cards.stored.subscriptionCount.value)
+        }
+
+    @Test
+    fun `the first chips lead to a card with a control`() {
+        assertTrue(ChatIntent.EMERGENCY_FUND in ChatUiState().chips)
+        assertTrue(ChatIntent.SUBSCRIPTIONS in ChatUiState().chips)
+    }
+
+    private suspend fun ChatViewModel.live() = uiState.first().extras.getValue("chat:1").cards.single()
+
+    private suspend fun ChatViewModel.fund() = live().card as ChatCard.EmergencyFund
+
+    /** Result: a view model that has just answered the emergency-fund question. */
+    private fun answeredFund(): ChatViewModel {
+        repository.reply = turn(tool = ToolName.GET_EMERGENCY_FUND)
+        return viewModel().also { it.onEvent(ChatEvent.AskChip(ChatIntent.EMERGENCY_FUND)) }
+    }
+
+    private fun viewModel() = ChatViewModel(repository, cards)
+
+    private fun turn(
+        chips: List<ChatIntent> = emptyList(),
+        tool: ToolName? = null,
+    ) = ChatTurn(
+        id = "chat:1",
+        question = "what is my balance?",
+        reply =
+            ChatReply(
+                text = "You have ₹9,823.00 available.",
+                figures = emptyList(),
+                chips = chips,
+                citations = listOf("RULE-STS"),
+                refusal = null,
+                verified = emptyList(),
+                provenance = EngineProvenance("AI-CHAT", "1.0", NOW),
+                calls = listOfNotNull(tool?.let { ToolCall(it) }),
+            ),
+        askedAtUtcMillis = NOW,
+        wordedBy = ReplyAuthor.TEMPLATE,
+    )
 
     /** Records what was asked, and answers with whatever the test set. */
     private inner class RecordingChatRepository : ChatRepository {
@@ -253,5 +399,6 @@ class ChatViewModelTest {
 
     private companion object {
         const val NOW = 1_790_000_000_000L
+        val KEY = CardKey("chat:1", 0)
     }
 }

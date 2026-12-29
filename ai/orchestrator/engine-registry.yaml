@@ -33,6 +33,7 @@
 #   2026-09-27 — Issue 10.7: AI-MKT built — §30's opportunity score over cached closes (ADR-0055).
 #                Its library moved to 1.1: the ladders, the minimums and the hit-rate policy are
 #                numbers an engine can read instead of prose.
+#   2026-12-28 — ADR-0094: AI-EMF 1.1, AI-CHAT 1.3, recurring-detector 1.3.
 # =============================================================================
 
 version: "1.1"
@@ -128,9 +129,9 @@ engines:
     name: Emergency Fund
     layer: L4
     module: ":domain:engines:emergencyfund"
-    version: "1.0"
-    contract: "essentials + income volatility -> {target, runwayMonths, multiplier M}"
-    reads: [../rules/rules-kb.json]      # RULE-EMF-MULT, RULE-EMF-COACH, RULE-RUNWAY-M (clamp)
+    version: "1.1"
+    contract: "essentials + bills (+ wants, investments) + income volatility -> {target, runwayMonths, multiplier M}"
+    reads: [../rules/rules-kb.json]      # RULE-EMF-MULT, RULE-EMF-COACH, RULE-EMF-COVER, RULE-RUNWAY-M (clamp)
     srs: "§10"
 
   - id: AI-INV
@@ -414,7 +415,7 @@ engines:
     name: Recurring Series Detection
     layer: L2
     module: ":domain:engines:recurring"
-    version: "1.2"
+    version: "1.3"
     # Issue 3.7. It proposes only (P-07) — a series becomes a `recurring_rule` row when the user
     # confirms it, never before.
     contract: "flat transaction list -> proposed series {cadence, amount, next due, occurrences} with evidence"
@@ -471,7 +472,7 @@ engines:
     name: Chat Assistant (verbaliser)
     layer: L6
     module: ":domain:engines:chat + :ml:llm + :feature:chat"
-    version: "1.1"
+    version: "1.3"
     # Issue 10.5 built it (ADR-0053): the engine plans which registry tools to call and composes the
     # reply; a repository executes the tools (ARC-005); the model behind LlmEngine is handed only
     # the results (§19.4) and asked for words; and AI-GRD checks every figure in those words before

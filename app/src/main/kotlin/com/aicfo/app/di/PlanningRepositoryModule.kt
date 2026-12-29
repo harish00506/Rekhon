@@ -4,16 +4,24 @@ import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.IdGenerator
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.data.repository.AccountRepository
+import com.aicfo.data.repository.BillRepository
+import com.aicfo.data.repository.BillRepositoryFactory
 import com.aicfo.data.repository.CreditCardRepository
 import com.aicfo.data.repository.DemoModeRepository
+import com.aicfo.data.repository.EmergencyFundFactory
+import com.aicfo.data.repository.EmergencyFundReads
 import com.aicfo.data.repository.EmergencyFundRepository
 import com.aicfo.data.repository.GoalContributionRepository
 import com.aicfo.data.repository.GoalRepository
 import com.aicfo.data.repository.GoalWaterfallRepository
 import com.aicfo.data.repository.LoanRepository
 import com.aicfo.data.repository.OrderOfOperationsRepository
+import com.aicfo.data.repository.PaydayRepository
+import com.aicfo.data.repository.PaydayRepositoryFactory
 import com.aicfo.data.repository.QuickSetupRepository
+import com.aicfo.data.repository.RecurringRepository
 import com.aicfo.data.repository.RepositoryFactory
 import com.aicfo.data.repository.SimulatorRepository
 import com.aicfo.data.repository.SurplusRepository
@@ -22,6 +30,7 @@ import com.aicfo.data.repository.TransactionRepository
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngine
 import com.aicfo.domain.engines.goals.GoalEngine
 import com.aicfo.domain.engines.goals.GoalWaterfallEngine
+import com.aicfo.domain.engines.nature.NatureEngine
 import com.aicfo.domain.engines.orderofoperations.OrderOfOperationsEngine
 import com.aicfo.domain.engines.simulator.DebtPayoffSimulator
 import com.aicfo.domain.engines.simulator.PrepayVsInvestSimulator
@@ -100,29 +109,73 @@ object PlanningRepositoryModule {
         )
 
     /**
+     * When the salary arrives (ADR-0094).
+     * Result: a [PaydayRepository]. Input: [database]; [clock]; [dispatchers]; [demoMode] — for the
+     *         active profile. Output: it. Changelog: 2026-12-28 — Created.
+     */
+    @Provides
+    @Singleton
+    fun providePaydayRepository(
+        database: CfoDatabase,
+        clock: Clock,
+        dispatchers: DispatcherProvider,
+        demoMode: DemoModeRepository,
+    ): PaydayRepository = PaydayRepositoryFactory.create(database, clock, dispatchers, demoMode.activeProfileId)
+
+    /**
+     * The recurring bills: how many wait for an answer, and ending one (ADR-0094).
+     * Result: a [BillRepository]. Input: [database]; [recurring] — the proposals; [natureEngine] — what
+     *         is an investment; [clock]; [dispatchers]; [demoMode] — for the active profile.
+     * Output: it. Changelog: 2026-12-29 — Created.
+     */
+    @Provides
+    @Singleton
+    @Suppress("LongParameterList") // Hilt reads the signature; each argument is one binding.
+    fun provideBillRepository(
+        database: CfoDatabase,
+        recurring: RecurringRepository,
+        natureEngine: NatureEngine,
+        clock: Clock,
+        dispatchers: DispatcherProvider,
+        demoMode: DemoModeRepository,
+    ): BillRepository =
+        BillRepositoryFactory.create(database, recurring, natureEngine, clock, dispatchers, demoMode.activeProfileId)
+
+    /**
      * The emergency-fund assessment (issue 7.2; §10.1, AI-EMF).
-     * Why:    **built from three repositories rather than from the database**, which is why it
-     *         takes no [CfoDatabase] of its own: the classified ledger, the balances and the
-     *         onboarding envelopes each already have an owner, and every one of those owners is
-     *         already gated on the locked database (SEC-002), so this inherits the gate rather
-     *         than opening a second door to it.
+     * Why:    the classified ledger, the balances and the onboarding envelopes each already have an
+     *         owner and are read through it; the database is needed only for the recurring bills.
      * Result: an [EmergencyFundRepository].
-     * Input:  [transactions]; [accounts]; [quickSetup]; [engine]; [clock]; [dispatchers].
+     * Input:  [database]; [transactions]; [accounts]; [quickSetup]; [settings] — the choice of parts;
+     *         [engine]; [natureEngine]; [clock]; [dispatchers]; [demoMode] — for the active profile.
      * Output: [EmergencyFundRepository].
      * Changelog: 2026-09-02 — Created for issue 7.2.
+     *            2026-12-28 — The database, the settings and the nature engine (ADR-0094).
      */
     @Provides
     @Singleton
     @Suppress("LongParameterList") // Hilt reads the signature; each argument is one binding.
     fun provideEmergencyFundRepository(
+        database: CfoDatabase,
         transactions: TransactionRepository,
         accounts: AccountRepository,
         quickSetup: QuickSetupRepository,
+        settings: SettingsStore,
         engine: EmergencyFundEngine,
+        natureEngine: NatureEngine,
         clock: Clock,
         dispatchers: DispatcherProvider,
+        demoMode: DemoModeRepository,
     ): EmergencyFundRepository =
-        RepositoryFactory.emergencyFund(transactions, accounts, quickSetup, engine, clock, dispatchers)
+        EmergencyFundFactory.create(
+            reads = EmergencyFundReads(transactions, accounts, quickSetup, settings),
+            database = database,
+            engine = engine,
+            natureEngine = natureEngine,
+            clock = clock,
+            dispatchers = dispatchers,
+            activeProfileId = demoMode.activeProfileId,
+        )
 
     /**
      * The goal-feasibility and contribution plan (issue 7.3; §15.1, FR-GOAL-003/005).

@@ -27,13 +27,14 @@
     <string name="emf_coach_surplus">மிகுதியான பணம் சும்மா கிடப்பதற்குப் பதிலாக ஏதேனும் இலக்குக்குப் பயன்படலாம்.</string>
     <string name="emf_coach_funded">இதற்கு மேல் சேமிப்பது உங்கள் இலக்குகளுக்குச் செல்லலாம்.</string>
     <string name="emf_coach_building">மாதம் மிஞ்சுவதைச் சேர்ப்பதே வழக்கமாக அடுத்த படி.</string>
-    <string name="emf_coach_unknown">சில மாதச் செலவுகளைப் பதியுங்கள், அல்லது அமைப்பின்போது உங்கள் மாதத் தேவைகளைச் சொல்லுங்கள்; அப்போது ஆப் இதன் அளவைக் கணிக்கும்.</string>
+    <string name="emf_coach_unknown">சில மாதச் செலவுகளைப் பதியுங்கள், அல்லது அமைப்புகளில் உங்கள் மாத வருமானத்தை உள்ளிடுங்கள்; அப்போது ஆப் இதன் அளவைக் கணிக்கும்.</string>
     <string name="emf_coach_urgent">இப்போதைக்கு அவசியமற்ற இலக்குகளை நிறுத்தி வைப்பதே வழக்கமாக நல்லது.</string>
     <string name="emf_evidence_show">கணக்கைக் காட்டு</string>
     <string name="emf_evidence_hide">கணக்கை மறை</string>
     <string name="emf_evidence_essentials">ஒரு மாத அத்தியாவசியச் செலவு: %1$s</string>
+    <string name="emf_evidence_cover">நீங்கள் கணக்கிடும் அனைத்தும் சேர்த்து ஒரு மாதச் செலவு: %1$s</string>
     <string name="emf_basis_observed">தேவைகளுக்கு நீங்கள் உண்மையில் செலவழித்த மாதங்களின் நடுத்தர மாதம்</string>
-    <string name="emf_basis_declared">அமைப்பின்போது நீங்கள் சொன்ன மாதத் தேவைகள்</string>
+    <string name="emf_basis_declared">நீங்கள் உள்ளிட்ட வருமானத்திலிருந்து எடுத்த மதிப்பீடு</string>
     <string name="emf_basis_none">இன்னும் தெரியவில்லை</string>
     <plurals name="emf_evidence_multiplier">
         <item quantity="one">%1$d மாதத்திற்கு வைக்கப்பட்டது: 6 இல் தொடங்கி, %2$s</item>
@@ -48,14 +49,45 @@
     <string name="emf_evidence_liquid">இன்று செலவழிக்கக் கூடியது எனக் கணக்கிடப்பட்டது: %1$s</string>
     <string name="emf_evidence_liquid_none">இன்னும் சேமிப்பு அல்லது ரொக்கக் கணக்கு இல்லை</string>
     <string name="emf_evidence_liquid_note">இப்போதைக்கு சேமிப்பும் ரொக்கமும் மட்டுமே கணக்கில் வருகின்றன. வைப்புகளும் முதலீடுகளும் சேர்க்கப்படவில்லை, எனவே உங்கள் உண்மையான பாதுகாப்பு இதைவிட நீளமாக இருக்கலாம்.</string>
-    <string name="emf_rule">விதிகள் RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0</string>
+    <string name="emf_rule">விதிகள் RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0, RULE-EMF-COVER v1.0</string>
     <string name="emf_disclaimer">இந்த எண்கள் நீங்கள் பதிந்தவற்றிலிருந்தே கணிக்கப்பட்டவை. இவை வழிகாட்டுதல், எந்தக் குறிப்பிட்ட தயாரிப்பு பற்றிய ஆலோசனையும் அல்ல.</string>
     <string name="emf_ready_pct">%1$d%%</string>
     <string name="emf_ready">தயார்</string>
     <string name="emf_ring_description">அவசர நிதி இலக்கின் %1$d%%</string>
-    <string name="emf_monthly_need">மாத தேவை</string>
+    <string name="emf_monthly_need">ஒரு மாதச் செலவு</string>
     <string name="emf_current_runway">தற்போதைய காலம்</string>
     <string name="emf_unknown_value">இன்னும் தெரியவில்லை</string>
     <string name="emf_kept_in">இந்தச் சேமிப்பு எங்கே உள்ளது</string>
     <string name="emf_kept_in_row">உடனடிப் பணமாகக் கணக்கிடப்படுகிறது</string>
+    <!-- What a month of cover is made of (ADR-0094). -->
+    <string name="emf_cover_title">ஒரு மாதத்தில் என்ன அடங்கும்</string>
+    <string name="emf_cover_needs_besides_bills">பில்கள் தவிர்த்த தேவைகள்</string>
+    <string name="emf_cover_needs">தேவைகள்</string>
+    <string name="emf_cover_subscriptions">சந்தாக்கள் மற்றும் பில்கள்</string>
+    <string name="emf_cover_wants">விருப்பங்கள்</string>
+    <string name="emf_cover_investments">முதலீடுகள்</string>
+    <string name="emf_cover_switch">%1$s, மாதம் %2$s</string>
+    <string name="emf_cover_not_measured">%1$s: இன்னும் தெரியவில்லை. இதற்குச் சில முழு மாதங்களின் பதிவு தேவை.</string>
+    <string name="emf_cover_inside_needs">இப்போதைக்குத் தேவைகள் உங்கள் வருமானத்திலிருந்து மதிப்பிடப்படுகின்றன. உங்கள் பில்கள், மாதம் %1$s, மூன்று முழு மாதங்களின் பதிவு கிடைக்கும் வரை அதன் மேல் சேர்க்கப்படாது.</string>
+    <string name="emf_cover_bills">ஒவ்வொரு பில்லையும் காண்க</string>
+    <string name="emf_cover_bill_cost">மாதம் %1$s, ஆண்டுக்கு %2$s</string>
+    <string name="emf_cover_spread">84 நாள் ரீசார்ஜ் போன்ற மாதாந்திரம் அல்லாத பில் ஆண்டு முழுவதும் சமமாகப் பிரிக்கப்படுகிறது.</string>
+    <string name="emf_cover_no_bills">இன்னும் வழக்கமான பில் எதுவும் உறுதிசெய்யப்படவில்லை. ஒரு கட்டணம் மீண்டும் வந்தால், அதைப் பரிவர்த்தனைகளில் உறுதிசெய்யலாம்.</string>
+    <string name="emf_bill_stop">இதற்கு இப்போது கட்டணம் செலுத்துவதில்லை</string>
+    <string name="emf_bill_stop_description">%1$s, மாதம் %2$s, இப்போது செலுத்துவதில்லை</string>
+    <string name="emf_stopped_bills">நிறுத்திய பில்கள்</string>
+    <string name="emf_bill_stopped">%1$s, ஒவ்வொரு முறையும் %2$s, %3$s அன்று நிறுத்தப்பட்டது.</string>
+    <string name="emf_bill_resume">மீண்டும் கணக்கிடு</string>
+    <string name="emf_bill_resume_description">%1$s, ஒவ்வொரு முறையும் %2$s, மீண்டும் கணக்கிடு</string>
+    <string name="emf_bill_failed">அந்த பில்லை மாற்ற முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
+    <plurals name="emf_bills_waiting">
+        <item quantity="one">%1$d கட்டணம் வழக்கமானதாகத் தெரிகிறது, இன்னும் கணக்கிடப்படவில்லை. அதைப் பரிவர்த்தனைகளில் உறுதிசெய்யுங்கள்.</item>
+        <item quantity="other">%1$d கட்டணங்கள் வழக்கமானவையாகத் தெரிகின்றன, இன்னும் கணக்கிடப்படவில்லை. அவற்றைப் பரிவர்த்தனைகளில் உறுதிசெய்யுங்கள்.</item>
+    </plurals>
+    <!-- While needs are only an estimate, confirming a bill adds nothing yet, so this says when it will. -->
+    <plurals name="emf_bills_waiting_later">
+        <item quantity="one">%1$d கட்டணம் வழக்கமானதாகத் தெரிகிறது. பரிவர்த்தனைகளில் உறுதிசெய்தால், மூன்று முழு மாதங்களின் பதிவு கிடைத்த பிறகு அது கணக்கிடப்படும்.</item>
+        <item quantity="other">%1$d கட்டணங்கள் வழக்கமானவையாகத் தெரிகின்றன. பரிவர்த்தனைகளில் உறுதிசெய்தால், மூன்று முழு மாதங்களின் பதிவு கிடைத்த பிறகு அவை கணக்கிடப்படும்.</item>
+    </plurals>
+    <string name="emf_open_transactions">பரிவர்த்தனைகளைத் திற</string>
 </resources>

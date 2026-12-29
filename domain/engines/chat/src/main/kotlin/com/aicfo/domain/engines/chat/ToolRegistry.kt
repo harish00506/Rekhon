@@ -25,12 +25,12 @@ data class ToolRegistry(
 ) {
     companion object {
         /**
-         * The bundled registry, mirroring `tool-registry.json` v1.1.
+         * The bundled registry, mirroring `tool-registry.json` v1.4.
          * Result: the routes the app ships with. Input: none. Output: [ToolRegistry].
          */
         val BUNDLED =
             ToolRegistry(
-                version = "1.2",
+                version = "1.4",
                 intents =
                     listOf(
                         IntentRoute(
@@ -58,7 +58,7 @@ data class ToolRegistry(
                             ChatIntent.FORECAST,
                             listOf(ToolName.GET_FORECAST),
                             listOf("forecast", "next 90", "ninety days", "run out", "crunch", "shortfall"),
-                            listOf(ChatIntent.BALANCE, ChatIntent.GOALS),
+                            listOf(ChatIntent.BALANCE, ChatIntent.GOALS, ChatIntent.PAYDAY),
                         ),
                         IntentRoute(
                             ChatIntent.BUDGET,
@@ -103,6 +103,69 @@ data class ToolRegistry(
                             listOf("car", "bike", "scooter", "service due", "vehicle"),
                             listOf(ChatIntent.FORECAST, ChatIntent.SPEND),
                         ),
+                        IntentRoute(
+                            ChatIntent.EMERGENCY_FUND,
+                            listOf(ToolName.GET_EMERGENCY_FUND),
+                            listOf(
+                                "emergency fund",
+                                "emergency",
+                                "rainy day",
+                                "emergancy",
+                                "months can i survive",
+                                "survive without salary",
+                                "survive without salery",
+                            ),
+                            listOf(ChatIntent.SUBSCRIPTIONS, ChatIntent.PAYDAY),
+                            exclusive = true,
+                            yieldsTo = listOf(ChatIntent.AFFORD, ChatIntent.DEBT),
+                        ),
+                        IntentRoute(
+                            ChatIntent.SUBSCRIPTIONS,
+                            listOf(ToolName.GET_SUBSCRIPTIONS),
+                            listOf(
+                                "subscription",
+                                "subscriptions",
+                                "recurring",
+                                "my bills",
+                                "monthly bills",
+                                "recharg",
+                                "subcription",
+                            ),
+                            listOf(ChatIntent.EMERGENCY_FUND, ChatIntent.BUDGET),
+                            exclusive = true,
+                            yieldsTo = listOf(ChatIntent.AFFORD, ChatIntent.DEBT, ChatIntent.BUDGET),
+                            keeps = listOf("worth it"),
+                        ),
+                        IntentRoute(
+                            ChatIntent.PAYDAY,
+                            listOf(ToolName.GET_PAYDAY),
+                            listOf(
+                                "when is my salary",
+                                "when does my salary",
+                                "when will my salary",
+                                "get salary",
+                                "get my salary",
+                                "salary date",
+                                "salary day",
+                                "salary come",
+                                "salary credit",
+                                "payday",
+                                "get paid",
+                                "salary will come",
+                                "when is my salery",
+                                "when will my salery",
+                                "get salery",
+                                "get my salery",
+                                "salery date",
+                                "salery day",
+                                "salery come",
+                                "salery will come",
+                                "salery credit",
+                            ),
+                            listOf(ChatIntent.BALANCE, ChatIntent.FORECAST),
+                            exclusive = true,
+                            yieldsTo = listOf(ChatIntent.AFFORD, ChatIntent.DEBT, ChatIntent.FORECAST),
+                        ),
                     ),
                 routing = RoutingSpec(),
                 outOfScope =
@@ -113,7 +176,7 @@ data class ToolRegistry(
                                 "tax filing", "itr", "legal advice", "sue", "lawyer", "crypto tip",
                                 "guaranteed return", "insider",
                             ),
-                        offerChips = listOf(ChatIntent.HEALTH, ChatIntent.AFFORD),
+                        offerChips = listOf(ChatIntent.HEALTH, ChatIntent.AFFORD, ChatIntent.EMERGENCY_FUND),
                     ),
             )
     }
@@ -123,9 +186,14 @@ data class ToolRegistry(
  * One route: the words that pick an intent, the tools it needs, and what to offer next.
  * Input:  [intent]; [tools]; [keywords] — lower-case, matched as substrings of the question;
  *         [chips] — CHT-003's suggestions; [exclusive] — run only this intent's tools when it
- *         wins, so "can I afford a car?" is not failed by an empty vehicle list (ADR-0089).
+ *         wins, so "can I afford a car?" is not failed by an empty vehicle list (ADR-0089), and none
+ *         of them when it does not (ADR-0094); [yieldsTo] — it drops out when one of these was asked
+ *         about too: "a phone without touching my emergency fund" is a purchase question; [keeps] —
+ *         words that count for no other intent once this one matched, so "are my subscriptions worth
+ *         it?" stays about the subscriptions.
  * Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-29 — [yieldsTo] and [keeps] (ADR-0094 review).
  */
 data class IntentRoute(
     val intent: ChatIntent,
@@ -133,6 +201,8 @@ data class IntentRoute(
     val keywords: List<String>,
     val chips: List<ChatIntent>,
     val exclusive: Boolean = false,
+    val yieldsTo: List<ChatIntent> = emptyList(),
+    val keeps: List<String> = emptyList(),
 ) {
     init {
         require(keywords.isNotEmpty()) { "an intent with no keywords can never be matched" }
@@ -143,13 +213,17 @@ data class IntentRoute(
 /**
  * The registry's `routing` block (CHT-ROUTE v1.0).
  * Input:  [minKeywordHits]; [maxToolsPerTurn] — one question cannot walk the whole registry;
- *         [maxChips]. Output: an immutable value.
+ *         [maxChips]; [openingChips] — offered before the first question and when a question matched
+ *         nothing. Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-29 — [openingChips]: a first screen could not lead to any card with a control.
  */
 data class RoutingSpec(
     val minKeywordHits: Int = 1,
     val maxToolsPerTurn: Int = 2,
     val maxChips: Int = 3,
+    val openingChips: List<ChatIntent> =
+        listOf(ChatIntent.BALANCE, ChatIntent.EMERGENCY_FUND, ChatIntent.SUBSCRIPTIONS),
 )
 
 /**
@@ -198,6 +272,15 @@ enum class ChatIntent {
 
     /** A vehicle's upcoming costs. */
     VEHICLE,
+
+    /** What a month of cover is, and how far along the fund is (ADR-0094). */
+    EMERGENCY_FUND,
+
+    /** What the recurring bills cost (ADR-0094). */
+    SUBSCRIPTIONS,
+
+    /** When the salary arrives (ADR-0094). */
+    PAYDAY,
 }
 
 /**
@@ -258,6 +341,15 @@ enum class ToolName(
 
     /** FX conversion at cached reference rates. */
     CONVERT_CURRENCY("convert_currency", ToolAccess.READ),
+
+    /** The emergency fund: a month of cover, the target and what is ready (§10.1, ADR-0094). */
+    GET_EMERGENCY_FUND("get_emergency_fund", ToolAccess.READ),
+
+    /** The confirmed recurring bills and what they cost (ADR-0094). */
+    GET_SUBSCRIPTIONS("get_subscriptions", ToolAccess.READ),
+
+    /** The next payday, when the user has said when it is (ADR-0094). */
+    GET_PAYDAY("get_payday", ToolAccess.READ),
 }
 
 /**

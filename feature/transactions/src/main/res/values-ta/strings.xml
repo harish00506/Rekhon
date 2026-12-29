@@ -66,6 +66,7 @@
     <string name="transactions_recurring_next_due">அடுத்தது %1$s அன்று</string>
     <string name="transactions_cadence_weekly">வாரந்தோறும்</string>
     <string name="transactions_cadence_monthly">மாதந்தோறும்</string>
+    <string name="transactions_cadence_last_working_day">மாதத்தின் கடைசி வேலை நாள்</string>
     <string name="transactions_cadence_yearly">ஆண்டுதோறும்</string>
     <string name="transactions_detail_title">பரிவர்த்தனை</string>
     <string name="transactions_detail_amount">தொகை</string>

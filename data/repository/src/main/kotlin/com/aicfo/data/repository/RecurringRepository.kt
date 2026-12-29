@@ -137,7 +137,8 @@ internal class RoomRecurringRepository(
                 combine(
                     database.transactionDao().observeRecurringCandidates(profileId, from, today.toString()),
                     database.recurringRuleDao().observeDecidedRules(profileId),
-                ) { rows, decided -> suggest(rows, decided) }
+                    database.recurringRuleDao().observeStopped(profileId),
+                ) { rows, decided, stopped -> suggest(rows, decided, stopped) }
             }
             .flowOn(dispatchers.io)
 
@@ -163,15 +164,19 @@ internal class RoomRecurringRepository(
      *         2026-12-20: matched on name **and** amount (`isAnsweredBy`), because one payee can now
      *         hold several series — answering Jio's ₹299 plan must not hide its ₹719 plan.
      * Input:  [rows] — the candidate projection, with each row's tagged plan; [decided] — every rule
-     *         the user has confirmed, dismissed or deleted, by name and amount.
-     * Output: `List<RecurringSeries>`.
+     *         the user has confirmed, dismissed or deleted, by name and amount; [stopped] — the bills
+     *         they ended. Those answer only up to the day of the stop, by dropping the payments they
+     *         covered; what was paid after it can be proposed again.
+     * Output: `List<RecurringSeries>`. Changelog: 2026-12-29 — [stopped] (ADR-0094).
      */
     private fun suggest(
         rows: List<RecurringCandidateRow>,
         decided: List<DecidedRuleRow>,
+        stopped: List<RecurringRuleEntity>,
     ): List<RecurringSeries> {
+        val ended = stopped.map { merchantKey(it.name) to it.amountMinor }
         val candidates =
-            rows.map { row ->
+            rows.withoutEnded(stopped.mapNotNull { it.endedBill(clock) }).map { row ->
                 RecurringCandidate(
                     transactionId = row.id,
                     // Non-null by the query's WHERE; the column is nullable, so Kotlin needs the fallback.
@@ -183,7 +188,10 @@ internal class RoomRecurringRepository(
             }
         val detected = engine.detect(RecurringInput(candidates, nowUtcMillis = clock.nowUtcMillis())).getOrNull()
         return detected.orEmpty().filterNot { series ->
-            decided.any { rule -> series.isAnsweredBy(rule.name, Money(rule.amountMinor)) }
+            decided.any { rule ->
+                (merchantKey(rule.name) to rule.amountMinor) !in ended &&
+                    series.isAnsweredBy(rule.name, Money(rule.amountMinor))
+            }
         }
     }
 
@@ -233,6 +241,29 @@ internal class RoomRecurringRepository(
                 id
             }
         }
+
+    /**
+     * The candidates without the payments of bills the user stopped.
+     * Why:    a tagged plan is one series whatever it cost, so its older prices go with the stopped one;
+     *         only what came after the last payment at that price can be a new bill.
+     * Result: the rows. Input: the receiver; [ended]. Output: the rows. Changelog: 2026-12-29 — Created.
+     */
+    private fun List<RecurringCandidateRow>.withoutEnded(ended: List<EndedBill>): List<RecurringCandidateRow> =
+        ended.fold(this) { rows, bill ->
+            val covered = rows.filter { row -> row.price()?.let { bill.covers(it, row.bookedOnIsoDate) } == true }
+            val last = covered.maxOfOrNull { it.bookedOnIsoDate }
+            val older = rows.filter { last != null && it.bookedOnIsoDate <= last && it.isOfPlan(bill.price) }
+            rows - (covered + older).toSet()
+        }
+
+    /** Whether a candidate carries the bill's own plan tag, at any price. Output: [Boolean]. */
+    private fun RecurringCandidateRow.isOfPlan(bill: BillPrice): Boolean =
+        bill.plan != null && merchantKey(merchant) == bill.payee && merchantKey(recurringPlan) == bill.plan
+
+    /** What a candidate paid, to whom. Output: [BillPrice], or `null` for money in. */
+    private fun RecurringCandidateRow.price(): BillPrice? =
+        merchantKey(merchant)?.takeIf { amountMinor < 0L }
+            ?.let { BillPrice(it, merchantKey(recurringPlan), Money(-amountMinor)) }
 
     private companion object {
         /** `recurring_rule.source` for a row the detector proposed (FR-TXN-009). */

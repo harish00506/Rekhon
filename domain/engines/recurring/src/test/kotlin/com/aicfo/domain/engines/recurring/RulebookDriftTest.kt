@@ -78,6 +78,22 @@ class RulebookDriftTest {
         assertEquals(rules.fixedCycleMaxDays, cycle.intParam("max_days"))
     }
 
+    /** The month-end threshold matches RULE-RECUR-DETECT 1.3's `month_end`. */
+    @Test
+    fun `the month-end threshold matches RULE-RECUR-DETECT`() {
+        val monthEnd = ruleBlock(RULE_ID).substringAfter("\"month_end\"")
+
+        assertEquals(RecurringRules().monthEndMinOccurrences, monthEnd.intParam("min_occurrences"))
+    }
+
+    /** The salary match agrees with RULE-RECUR-DETECT 1.3's `salary_match`. */
+    @Test
+    fun `the salary match agrees with RULE-RECUR-DETECT`() {
+        val salary = ruleBlock(RULE_ID).substringAfter("\"salary_match\"")
+
+        assertEquals(RecurringRules().salaryMinPctOfDeclared, salary.intParam("min_pct_of_declared"))
+    }
+
     /**
      * Input:  the rule the engine cites.
      * Output: asserts it exists and is enabled. A citation pointing at a rule that has been

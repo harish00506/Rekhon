@@ -157,6 +157,7 @@
     -->
     <string name="transactions_cadence_weekly">Weekly</string>
     <string name="transactions_cadence_monthly">Monthly</string>
+    <string name="transactions_cadence_last_working_day">Last working day of the month</string>
     <string name="transactions_cadence_yearly">Yearly</string>
 
     <!--

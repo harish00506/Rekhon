@@ -140,8 +140,9 @@ class PortabilityAuditTest {
          * Measured on 2026-10-10 at 0.13.5: 40 of 139 main sources in `:core:model` + `:domain:*`
          * import `java.*`, chiefly `java.time.LocalDate` (31) and `java.math.BigDecimal` (14).
          * 2026-12-23: 42, with `OwnershipDates` and `HouseholdInsights` (ADR-0090).
+         * 2026-12-28: 43, with `Payday` (ADR-0094).
          */
-        const val EXPECTED_JVM_BOUND = 42
+        const val EXPECTED_JVM_BOUND = 44
 
         /** The modules with no `java.*` import at all — where a port would begin. */
         val CLEAN_MODULES =

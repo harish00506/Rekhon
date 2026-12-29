@@ -108,6 +108,7 @@ data class Commitment(
  * Changelog: 2026-12-20 — `EVERY_28_DAYS`, so a confirmed 28-day recharge rule projects on its
  *            own cycle instead of being dropped by `ForecastRepository`'s name lookup.
  *            2026-12-20 — Replaced by [EVERY_N_DAYS]: the commitment carries its own length.
+ *            2026-12-28 — [MONTHLY_LAST_WORKING_DAY].
  */
 enum class Cadence {
     WEEKLY,
@@ -116,6 +117,9 @@ enum class Cadence {
 
     /** A steady cycle of `Commitment.everyDays` days — a prepaid plan (RULE-RECUR-DETECT 1.2). */
     EVERY_N_DAYS,
+
+    /** The last Monday-to-Friday day of each month — how many salaries are paid (ADR-0094). */
+    MONTHLY_LAST_WORKING_DAY,
 }
 
 /**

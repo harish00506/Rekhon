@@ -13,8 +13,6 @@ import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.dao.ArchiveDao
 import com.aicfo.core.database.dao.DemoDao
-import com.aicfo.core.datastore.ConsentFeature
-import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
 import com.aicfo.core.datastore.SettingsStore
 import kotlinx.coroutines.flow.Flow
@@ -101,7 +99,7 @@ internal class RoomArchiveRepository(
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
     private val consents: ConsentStore,
-    /** Where the restored profile's currency is written (ADR-0093); `null` in tests that ignore it. */
+    /** Holds the profile's currency and its emergency-fund choice (ADR-0093, ADR-0094); `null` in tests without. */
     private val settings: SettingsStore? = null,
 ) : ArchiveRepository {
     override suspend fun export(): Result<String, AppError> =
@@ -140,7 +138,7 @@ internal class RoomArchiveRepository(
                             goalFundingAccounts = dao.goalFundingAccounts(profileId),
                             insights = dao.insights(profileId),
                             notificationLog = dao.notificationLog(profileId),
-                        ).withHousehold(dao, profileId).withAdvisor(dao, profileId).withConsentRecord(record),
+                        ).withHousehold(dao, profileId).withAdvisor(dao, profileId).withSettings(record, profileId),
                     )
                 }
             }
@@ -231,16 +229,21 @@ internal class RoomArchiveRepository(
         )
 
     /**
-     * Attaches the consent record to an archive (issue 11.5; §32, DPDP).
+     * Attaches what the settings store holds: the consent record and the emergency-fund choice
+     * (issue 11.5; §32, DPDP; ADR-0094).
      * Why:    chained rather than passed into the constructor, for the reason [withAdvisor] gives —
      *         `export` sits at detekt's length limit — and because this genuinely is not a table
      *         read: it is the one list in the archive that does not come from a DAO, and the one a
-     *         restore deliberately ignores (ADR-0061).
+     *         restore deliberately ignores (ADR-0061). The choice is restored.
      * Result: the archive with its permissions recorded.
-     * Input:  the receiver; [record] — one row per declared consent. Output: [CfoArchive].
+     * Input:  the receiver; [record] — one row per declared consent; [profileId]. Output: [CfoArchive].
      * Changelog: 2026-10-01 — Created for issue 11.5.
+     *            2026-12-29 — Carries the emergency-fund choice.
      */
-    private fun CfoArchive.withConsentRecord(record: List<ConsentRecord>): CfoArchive = copy(consents = record)
+    private suspend fun CfoArchive.withSettings(
+        record: List<ConsentRecord>,
+        profileId: String,
+    ): CfoArchive = copy(consents = record, emergencyCover = settings.coverRecord(profileId))
 
     override suspend fun import(json: String): Result<ImportSummary, AppError> =
         withContext(dispatchers.io) {
@@ -261,7 +264,7 @@ internal class RoomArchiveRepository(
                     restore(archive)
                 }
                 ImportSummary(rowsImported = archive.rowCount(), exportedAtUtcMillis = archive.exportedAtUtcMillis)
-            }.flatMap { summary -> settings.restoreCurrency(archive, profileId).map { summary } }
+            }.flatMap { summary -> settings.restoreFrom(archive, profileId).map { summary } }
         }
 
     /**
@@ -460,31 +463,6 @@ internal fun CfoArchive.rowCount(): Int =
         vehicleServices.size + vehicleRenewals.size + marketCloses.size
 
 /**
- * Turns the consent ledger into the export's rows (issue 11.5; §32, DPDP).
- *
- * Why:  the ledger holds a row only for a feature somebody has answered for, and the export must
- *       list **every** feature regardless — "never asked" is a fact about the user's choices, and a
- *       record showing only the answered ones would read as a shorter list of permissions than the
- *       app actually has. That is the exact shape of the vacuous test issue 11.3 was caught on, so
- *       this iterates `ConsentFeature.entries` rather than the map.
- * What: one row per declared feature, filling absences with `NOT_GRANTED` and inventing no dates.
- * Result: a complete, ordered account of the app's permissions.
- * Input:  the receiver — what the ledger has recorded, which is empty on a fresh install.
- * Output: one [ConsentRecord] per [ConsentFeature], in the enum's own order.
- * Changelog: 2026-10-01 — Created for issue 11.5.
- */
-private fun Map<ConsentFeature, ConsentState>.toConsentRecords(): List<ConsentRecord> =
-    ConsentFeature.entries.map { feature ->
-        val state = this[feature] ?: ConsentState.NOT_GRANTED
-        ConsentRecord(
-            featureId = feature.id,
-            granted = state.granted,
-            grantedAtUtcMillis = state.grantedAtUtcMillis,
-            revokedAtUtcMillis = state.revokedAtUtcMillis,
-        )
-    }
-
-/**
  * The Epic 10 and Epic 13 tables, wiped children-first.
  * Why:    a top-level private function rather than a method, because extracting it as one
  *         pushed `RoomArchiveRepository` past detekt's eleven-function limit. Split out when
@@ -518,25 +496,4 @@ private suspend fun wipeLaterEpics(
     demo.deleteApplianceConsumables(profileId)
     demo.deleteAppliances(profileId)
     demo.deleteYearlyRenewals(profileId)
-}
-
-/**
- * Shows the restored amounts in the currency they were saved in (ADR-0093).
- * Why:    the currency on screen comes from settings, which an archive does not carry. Without
- *         this, a dollar backup restored on a phone set up in rupees would show $500 as ₹500.
- *         Not for the demo, whose currency is fixed.
- * Result: `Ok`, or the settings store's failure, so a wrong label is never reported as a success.
- * Input:  the receiver; [archive]; [profileId]. Output: `Result<Unit, AppError>`.
- * Changelog: 2026-12-26 — Created.
- */
-private suspend fun SettingsStore?.restoreCurrency(
-    archive: CfoArchive,
-    profileId: String,
-): Result<Unit, AppError> {
-    val code = archive.profiles.firstOrNull()?.currencyCode
-    return if (this == null || code == null || profileId == DemoModeRepository.DEMO_PROFILE_ID) {
-        Ok(Unit)
-    } else {
-        setCurrencyCode(code)
-    }
 }

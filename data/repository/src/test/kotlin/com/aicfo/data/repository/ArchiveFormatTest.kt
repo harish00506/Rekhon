@@ -60,7 +60,7 @@ class ArchiveFormatTest {
 
     /**
      * Input:  the envelope's own descriptor.
-     * Output: asserts it carries exactly the three scalars and thirty-nine lists it has today.
+     * Output: asserts it carries exactly the three scalars, the lists and the one setting it has today.
      *
      * Why:  [TABLES] is derived from the serializer, which makes it impossible to go stale but also
      *       unable to notice a field being **removed** — the key and the expectation would vanish
@@ -79,16 +79,17 @@ class ArchiveFormatTest {
         // them still decodes and `archiveVersion` stays 1 — the envelope's shape did not change in
         // a way any reader has to know about.
         // 43 at ADR-0090: `yearlyRenewals`, empty by default for the same reason.
+        // 44 at ADR-0094: `emergencyCover`, a setting and not a table; `null` in every older archive.
         assertEquals(
             "a key was added to or removed from CfoArchive: say which table, and why a backup " +
                 "taken by an older build still restores",
-            43,
+            44,
             TABLES.size,
         )
         assertEquals(
-            "the three scalars are the envelope's header; the rest are tables",
+            "the three scalars are the envelope's header and one key is a setting; the rest are tables",
             40,
-            TABLES.size - 3,
+            TABLES.size - 4,
         )
     }
 

@@ -2,6 +2,7 @@ package com.aicfo.domain.engines.emergencyfund
 
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
 import java.time.LocalDate
@@ -27,6 +28,7 @@ import java.time.LocalDate
  *       (AI-ARC-003). Every figure is exact paise (MNY-001) and every ratio integer basis points
  *       (MNY-002) — there is no `Double` anywhere in this module.
  * Changelog: 2026-09-02 — Created for issue 7.2.
+ *            2026-12-28 — A month of cover has parts, and [tryOut] answers a what-if (ADR-0094).
  *
  * **It decides nothing about what counts as essential or what counts as liquid.** Both arrive
  * resolved: which categories are `NEED` is `AI-NATURE`'s question and which accounts are spendable
@@ -38,7 +40,7 @@ import java.time.LocalDate
  *
  * Pure Kotlin (ARC-002); the caller supplies the day, so no wall clock is read here (TIM-001).
  */
-fun interface EmergencyFundEngine {
+interface EmergencyFundEngine {
     /**
      * Assesses the emergency fund described by [input].
      *
@@ -56,6 +58,14 @@ fun interface EmergencyFundEngine {
      * Output: `Result<EmergencyFundPlan, AppError>`.
      */
     fun assess(input: EmergencyFundInput): Result<EmergencyFundPlan, AppError>
+
+    /**
+     * What a different choice of parts, months or monthly saving would mean (ADR-0094).
+     * Why:    the chat lets the user move these and see the answer; the arithmetic stays here (P-03).
+     * Result: `Ok(whatIf)`, changing nothing (P-07); `Err` only when an amount overflows.
+     * Input:  [input]. Output: `Result<EmergencyWhatIf, AppError>`. Changelog: 2026-12-28 — Created.
+     */
+    fun tryOut(input: EmergencyWhatIfInput): Result<EmergencyWhatIf, AppError>
 }
 
 /**
@@ -63,7 +73,7 @@ fun interface EmergencyFundEngine {
  *
  * Changelog: 2026-09-02 — Created for issue 7.2.
  *
- * @property monthlyEssentials what a month of essential living costs, in paise (MNY-001), as the
+ * @property monthlyEssentials what a month of **needs** costs, in paise (MNY-001), as the
  *   caller resolved it. **Null means "not known yet"** — a fresh install with no ledger and no
  *   declared envelope — and is reported rather than replaced by a guess (P-03).
  * @property essentialsBasis where [monthlyEssentials] came from, carried onto the result so the
@@ -92,6 +102,10 @@ data class EmergencyFundInput(
     val liquidFunds: Money = Money.ZERO,
     val liquidAccountNames: List<String> = emptyList(),
     val essentialCategoryNames: List<String> = emptyList(),
+    /** What was measured beyond needs, or `null` when the caller has only a needs figure (ADR-0094). */
+    val cover: EmergencyCover? = null,
+    /** Which of [cover]'s parts the user wants counted (ADR-0094). */
+    val choice: EmergencyCoverChoice = EmergencyCoverChoice(),
     val today: LocalDate,
     val nowUtcMillis: Long = 0L,
     val rules: EmergencyFundRules = EmergencyFundRules(),
@@ -142,7 +156,8 @@ enum class EssentialsBasis {
  *
  * Changelog: 2026-09-02 — Created for issue 7.2.
  *
- * @property monthlyEssentials the figure the target was sized from, echoed back; null when unknown.
+ * @property monthlyEssentials **the month of cover the target was sized from**: needs plus every
+ *   counted part of [lines]; null when needs are unknown.
  * @property essentialsBasis where that figure came from.
  * @property incomeCvBps the coefficient of variation of monthly income, in basis points (MNY-002) —
  *   3 000 is a cv of 0.30. **Null when fewer than `min_months_observed` months were supplied**, or
@@ -190,6 +205,16 @@ data class EmergencyFundPlan(
     val liquidAccountNames: List<String>,
     val essentialCategoryNames: List<String>,
     val provenance: EngineProvenance,
+    /** The parts of a month, counted or not — how [monthlyEssentials] was reached (ADR-0094). */
+    val lines: List<CoverLine> = emptyList(),
+    /** Each confirmed bill's monthly and yearly cost, dearest first (ADR-0094). */
+    val bills: List<MonthlyBill> = emptyList(),
+    /** The choice these figures were worked out with (ADR-0094). */
+    val choice: EmergencyCoverChoice = EmergencyCoverChoice(),
+    /** The needs figure on its own, kept so a what-if can start again from it (ADR-0094). */
+    val needs: Money? = null,
+    /** The measurements a what-if starts from (ADR-0094). */
+    val cover: EmergencyCover? = null,
 ) {
     init {
         require(provenance.evidence.isNotEmpty()) {

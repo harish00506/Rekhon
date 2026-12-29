@@ -1,7 +1,9 @@
 package com.aicfo.feature.chat
 
+import com.aicfo.data.repository.ChatCardChange
 import com.aicfo.data.repository.ChatTurn
 import com.aicfo.domain.engines.chat.ChatIntent
+import com.aicfo.domain.engines.chat.ToolRegistry
 
 /**
  * What §19's assistant screen shows (issue 10.5; ARC-004).
@@ -19,7 +21,8 @@ import com.aicfo.domain.engines.chat.ChatIntent
  *         [chips] — what to offer (CHT-003); [errorCode] — the field a refusal named, or `null`;
  *         [canUndoClear] — the conversation was just deleted and can still be put back;
  *         [answeredId] — the turn that answered the last question asked here, or `null`;
- *         [hasAskFailed] — the last question got no answer at all.
+ *         [hasAskFailed] — the last question got no answer at all; [extras] — the cards and the link
+ *         under each answer given while this screen is open, by turn id (ADR-0094).
  * Output: an immutable value.
  */
 data class ChatUiState(
@@ -31,6 +34,7 @@ data class ChatUiState(
     val canUndoClear: Boolean = false,
     val answeredId: String? = null,
     val hasAskFailed: Boolean = false,
+    val extras: Map<String, TurnExtras> = emptyMap(),
 ) {
     /** Whether the ask button does anything. */
     val canAsk: Boolean get() = typed.isNotBlank() && !isAsking
@@ -39,9 +43,11 @@ data class ChatUiState(
         /**
          * The chips a fresh conversation offers.
          * Why:    CHT-003 — chips drive discovery, and a blank box with a cursor is the worst way
-         *         to introduce an assistant that can only answer a bounded set of questions.
+         *         to introduce an assistant that can only answer a bounded set of questions. Read from
+         *         the registry, so the list has one home (§6).
+         * Changelog: 2026-12-29 — The registry's own; none of the old three led to a card with a control.
          */
-        val DEFAULT_CHIPS = listOf(ChatIntent.BALANCE, ChatIntent.FORECAST, ChatIntent.HEALTH)
+        val DEFAULT_CHIPS: List<ChatIntent> = ToolRegistry.BUNDLED.routing.openingChips
     }
 }
 
@@ -58,6 +64,12 @@ sealed interface ChatEvent {
 
     /** Ask one of the suggested questions (CHT-003). */
     data class AskChip(val intent: ChatIntent) : ChatEvent
+
+    /** A control on a card moved (ADR-0094). Saves nothing. */
+    data class MoveCard(val key: CardKey, val change: ChatCardChange) : ChatEvent
+
+    /** The user tapped a card's save button: the only thing in chat that writes (ADR-0094, P-07). */
+    data class SaveCard(val key: CardKey) : ChatEvent
 
     /** Forget the conversation (CHT-004). */
     data object Clear : ChatEvent

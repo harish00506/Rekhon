@@ -132,13 +132,14 @@ class OrderOfOperationsRepositoryTest {
         dispatchers: TestDispatchers,
     ) {
         val emergencyFund =
-            RepositoryFactory.emergencyFund(
-                transactions,
-                accounts,
-                quickSetup,
-                EmergencyFundEngineFactory.create(),
-                clock,
-                dispatchers,
+            EmergencyFundFactory.create(
+                reads = EmergencyFundReads(transactions, accounts, quickSetup, FakeSettingsStore()),
+                database = database,
+                engine = EmergencyFundEngineFactory.create(),
+                natureEngine = NatureEngineFactory.create(),
+                clock = clock,
+                dispatchers = dispatchers,
+                activeProfileId = activeProfileId,
             )
         ranking =
             RepositoryFactory.orderOfOperations(

@@ -21,7 +21,6 @@ import com.aicfo.domain.engines.card.CardEngine
 import com.aicfo.domain.engines.chat.ChatEngine
 import com.aicfo.domain.engines.chat.LlmEngine
 import com.aicfo.domain.engines.classification.ClassificationEngine
-import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngine
 import com.aicfo.domain.engines.forecast.ForecastEngine
 import com.aicfo.domain.engines.goals.GoalEngine
 import com.aicfo.domain.engines.goals.GoalWaterfallEngine
@@ -347,7 +346,7 @@ object RepositoryFactory {
      * Why:    separate from [goals] because the two own different tables — `goal` there, the two
      *         link tables here — and ARC-005 asks that exactly one class touch a DAO, not that one
      *         class touch every DAO. It takes [transactions] and [accounts] as repositories rather
-     *         than reaching for their DAOs, for the reason [emergencyFund] does: those rows already
+     *         than reaching for their DAOs, for the reason [EmergencyFundFactory] does: those rows already
      *         have owners, and a second reader of them would be a second answer.
      * Result: a [GoalContributionRepository] over Room and those two.
      * Input:  [database]; [transactions]; [accounts]; [clock]; [ids]; [dispatchers];
@@ -375,32 +374,8 @@ object RepositoryFactory {
         )
 
     /**
-     * The emergency-fund repository (issue 7.2; §10.1).
-     * Why:    **the only repository here built from other repositories rather than from the
-     *         database.** Its three inputs already have owners — the classified ledger is
-     *         [TransactionRepository]'s, the balances are [AccountRepository]'s, the onboarding
-     *         envelopes are [QuickSetupRepository]'s — and reaching past them to the DAOs would put a
-     *         second answer to "is this rupee a need?" in the codebase (ARC-005 is about who may
-     *         touch a DAO, not about how many layers a repository may be).
-     * Result: an [EmergencyFundRepository] over those three and [EmergencyFundEngine].
-     * Input:  [transactions]; [accounts]; [quickSetup]; [engine]; [clock]; [dispatchers].
-     * Output: [EmergencyFundRepository].
-     */
-    @Suppress("LongParameterList") // Six collaborators, each a distinct binding — as [goals].
-    fun emergencyFund(
-        transactions: TransactionRepository,
-        accounts: AccountRepository,
-        quickSetup: QuickSetupRepository,
-        engine: EmergencyFundEngine,
-        clock: Clock,
-        dispatchers: DispatcherProvider,
-    ): EmergencyFundRepository =
-        RoomEmergencyFundRepository(transactions, accounts, quickSetup, engine, clock, dispatchers)
-
-    /**
      * The goal-feasibility and contribution waterfall (issue 7.3; §15.1, FR-GOAL-003/005).
-     * Why:    the second repository here built entirely from other repositories, for
-     *         [emergencyFund]'s reason and one more: the goals are already projected by
+     * Why:    built entirely from other repositories, like the emergency fund: the goals are already projected by
      *         [GoalRepository] and the runway is already resolved by [EmergencyFundRepository], so
      *         recomputing either here would give the app two answers to one question.
      * Result: a [GoalWaterfallRepository] over those three and [GoalWaterfallEngine].
@@ -410,7 +385,7 @@ object RepositoryFactory {
      *         every source is already profile-scoped.
      * Output: [GoalWaterfallRepository].
      */
-    @Suppress("LongParameterList") // Six collaborators, each a distinct binding — as [emergencyFund].
+    @Suppress("LongParameterList") // Six collaborators, each a distinct binding — as [EmergencyFundFactory].
     fun goalWaterfall(
         goals: GoalRepository,
         ranking: OrderOfOperationsRepository,

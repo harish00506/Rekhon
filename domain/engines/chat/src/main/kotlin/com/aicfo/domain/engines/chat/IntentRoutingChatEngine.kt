@@ -26,6 +26,9 @@ import com.aicfo.domain.engines.guardrail.GuardrailVerdict
  * Result: a [ChatReply] whose every figure came from a tool (CHT-001).
  * Changelog: 2026-09-26 — Created for issue 10.5.
  *            2026-12-22 — 1.1, ADR-0089: a purchase question carries its price; exclusive intents.
+ *            2026-12-28 — 1.2, ADR-0094: a reply names the tools it called; an exclusive intent that
+ *            did not win adds nothing.
+ *            2026-12-29 — 1.3: an intent that was only the background of a question steps aside.
  *
  * `internal` per ARC-003; pure, with no clock and no I/O (P-08, ARC-002).
  */
@@ -59,17 +62,18 @@ internal class IntentRoutingChatEngine(
                 refusal = RefusalReason.OUT_OF_SCOPE,
             )
         }
-        val matches = registry.intents.filter { route -> hits(route, question) >= registry.routing.minKeywordHits }
-        val best = matches.maxByOrNull { hits(it, question) }
+        val asked = registry.withoutKeptWords(question)
+        val matches = registry.matching(asked)
+        val best = matches.maxByOrNull { hits(it, asked) }
         return if (best == null) {
             ChatPlan(
                 intent = null,
                 calls = emptyList(),
-                chips = registry.intents.take(registry.routing.maxChips).map { it.intent },
+                chips = registry.routing.openingChips.take(registry.routing.maxChips),
                 refusal = RefusalReason.NOT_UNDERSTOOD,
             )
         } else {
-            answerable(best, toolsFor(best, matches, question), typed)
+            answerable(best, toolsFor(best, matches, asked), typed)
         }
     }
 
@@ -101,7 +105,7 @@ internal class IntentRoutingChatEngine(
         matches: List<IntentRoute>,
         question: String,
     ): List<ToolName> =
-        (if (best.exclusive) listOf(best) else matches.sortedByDescending { hits(it, question) })
+        (if (best.exclusive) listOf(best) else sharing(matches, question))
             .flatMap { it.tools }
             .distinct()
             .take(registry.routing.maxToolsPerTurn)
@@ -184,6 +188,7 @@ internal class IntentRoutingChatEngine(
                             refusal = null,
                             verified = outcome.verified,
                             provenance = provenance(composition),
+                            calls = composition.plan.calls,
                         )
                     else -> refused(composition, RefusalReason.GUARDRAIL_BLOCKED)
                 }
@@ -207,6 +212,7 @@ internal class IntentRoutingChatEngine(
             refusal = reason,
             verified = emptyList(),
             provenance = provenance(composition),
+            calls = composition.plan.calls,
         )
 
     /**
@@ -228,7 +234,7 @@ internal class IntentRoutingChatEngine(
 
     private companion object {
         const val ENGINE_ID = "AI-CHAT"
-        const val ENGINE_VERSION = "1.1"
+        const val ENGINE_VERSION = "1.3"
         const val FIELD_TEXT = "chat.text"
         const val REGISTRY_CITATION = "CHT-ROUTE"
     }
@@ -239,3 +245,39 @@ private fun hits(
     route: IntentRoute,
     question: String,
 ): Int = route.keywords.count { it in question }
+
+/**
+ * Result: the matches that may answer together, best first. An exclusive intent that did not win
+ *         is left out, or its empty tool would fail the turn it did not win.
+ * Input:  [matches]; [question]. Output: the routes. Changelog: 2026-12-28 — ADR-0094.
+ */
+private fun sharing(
+    matches: List<IntentRoute>,
+    question: String,
+): List<IntentRoute> = matches.filterNot { it.exclusive }.sortedByDescending { hits(it, question) }
+
+/**
+ * The question as the other intents should read it: without words a matched intent keeps for itself.
+ * Why:    "worth it" is a purchase question's word, but in "are my subscriptions worth it?" it asks about
+ *         the subscriptions, and a purchase check would only ask for a price.
+ * Result: the question, or the same text when nothing is kept. Input: the receiver; [question].
+ * Output: [String]. Changelog: 2026-12-29 — Created after the ADR-0094 review.
+ */
+private fun ToolRegistry.withoutKeptWords(question: String): String =
+    intents
+        .filter { route -> hits(route, question) >= routing.minKeywordHits }
+        .flatMap { it.keeps }
+        .fold(question) { text, word -> text.replace(word, " ") }
+
+/**
+ * The intents the question is about.
+ * Why:    "can I afford a phone without touching my emergency fund?" names the fund and asks about the
+ *         phone; the fund has more keywords in it, so counting alone answered the wrong one.
+ * Result: every match, less those that yield to another match. Input: the receiver; [question].
+ * Output: the routes in registry order. Changelog: 2026-12-29 — Created after the ADR-0094 review.
+ */
+private fun ToolRegistry.matching(question: String): List<IntentRoute> {
+    val matched = intents.filter { route -> hits(route, question) >= routing.minKeywordHits }
+    val named = matched.map { it.intent }.toSet()
+    return matched.filterNot { route -> route.yieldsTo.any { it in named } }
+}

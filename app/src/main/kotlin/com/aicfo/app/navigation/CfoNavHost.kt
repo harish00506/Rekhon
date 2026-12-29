@@ -2,6 +2,7 @@ package com.aicfo.app.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -19,6 +20,7 @@ import com.aicfo.feature.advisor.SimulatorsScreen
 import com.aicfo.feature.budgets.BudgetsScreen
 import com.aicfo.feature.budgets.PlanLinks
 import com.aicfo.feature.categories.CategoriesScreen
+import com.aicfo.feature.chat.ChatLink
 import com.aicfo.feature.chat.ChatScreen
 import com.aicfo.feature.dashboard.DashboardActions
 import com.aicfo.feature.dashboard.DashboardScreen
@@ -151,7 +153,7 @@ private fun NavGraphBuilder.planningDestinations(navController: NavHostControlle
     // Issue 7.2: beside the goals destination. §10.1 suggests pausing goals when the runway is
     // thin, so the screen that says so belongs within a tap of the screen it is about.
     composable<CfoRoute.Chat> {
-        ChatScreen(onDone = { navController.popBackStack() })
+        ChatScreen(onDone = { navController.popBackStack() }, onOpen = navController::openFromChat)
     }
     composable<CfoRoute.Vehicles> {
         VehiclesScreen(onDone = { navController.popBackStack() })
@@ -163,7 +165,8 @@ private fun NavGraphBuilder.planningDestinations(navController: NavHostControlle
         AdvisorScreen(onDone = { navController.popBackStack() })
     }
     composable<CfoRoute.EmergencyFund> {
-        EmergencyFundScreen(onDone = { navController.popBackStack() })
+        val openTransactions = { navController.navigate(CfoRoute.Transactions) }
+        EmergencyFundScreen(onDone = { navController.popBackStack() }, onOpenTransactions = openTransactions)
     }
 
     // Issue 7.5: with the plan, because it ranks the plan — the fund and the goals it links to are
@@ -374,3 +377,32 @@ private fun NavGraphBuilder.planAndReportsTabs(navController: NavHostController)
         ReportsScreen(onManageCategories = { navController.navigate(CfoRoute.Categories) })
     }
 }
+
+/**
+ * Goes to the screen behind a chat answer (ADR-0094).
+ * Why:    chat is opened from the dashboard, so "home" is back, not a second dashboard on top.
+ * Result: the screen is showing. Input: the receiver; [link]. Output: none.
+ * Changelog: 2026-12-28 — Created.
+ */
+private fun NavController.openFromChat(link: ChatLink) {
+    val isBackHome = link == ChatLink.HOME && popBackStack<CfoRoute.Dashboard>(inclusive = false)
+    if (!isBackHome) navigate(routeOf(link))
+}
+
+/**
+ * Where a chat answer's link goes (ADR-0094; ARC-001).
+ * Why:    a `when`, so a link chat adds will not compile until it leads somewhere.
+ * Input:  [link]. Output: the typed route. Changelog: 2026-12-28 — Created.
+ */
+private fun routeOf(link: ChatLink): CfoRoute =
+    when (link) {
+        ChatLink.HOME -> CfoRoute.Dashboard
+        ChatLink.TRANSACTIONS -> CfoRoute.Transactions
+        ChatLink.BUDGETS -> CfoRoute.Budgets
+        ChatLink.GOALS -> CfoRoute.Goals
+        ChatLink.ADVISOR -> CfoRoute.PurchaseAdvisor
+        ChatLink.SIMULATORS -> CfoRoute.Simulators
+        ChatLink.VEHICLES -> CfoRoute.Vehicles
+        ChatLink.EMERGENCY_FUND -> CfoRoute.EmergencyFund
+        ChatLink.MONTHLY_MONEY -> CfoRoute.SettingsMonthlyMoney
+    }

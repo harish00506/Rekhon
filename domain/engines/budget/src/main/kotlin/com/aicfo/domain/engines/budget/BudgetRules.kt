@@ -132,7 +132,7 @@ data class BudgetRules(
          * mirror in the repo restates it whenever any rule is added; this constant says "copied from
          * that revision", not "these thresholds changed then".
          */
-        const val RULEBOOK_VERSION = "1.27.0" // RULE-RECUR-DETECT 1.2 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.28.0" // ADR-0094 raised it; no row mirrored here changed.
     }
 }
 

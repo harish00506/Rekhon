@@ -30,3 +30,12 @@ data class MonthlyLedger(
     val nature: NatureBreakdown,
     val income: Money,
 )
+
+/**
+ * The middle month, or the lower of the two middle ones.
+ * Why:    a typical month that really happened, not an average of two; the lower one keeps a target
+ *         from being rounded up. Shared by every repository that sizes a habit from several months.
+ * Result: one of the receiver's own amounts. Input: the receiver — not empty. Output: [Money].
+ * Changelog: 2026-12-28 — Merged from the emergency-fund and surplus repositories.
+ */
+internal fun List<Money>.lowerMedian(): Money = sorted()[(size - 1) / 2]

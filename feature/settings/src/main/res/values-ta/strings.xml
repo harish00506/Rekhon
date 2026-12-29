@@ -165,4 +165,11 @@
     <string name="settings_money_value_set">அமைக்கப்பட்டுள்ளது</string>
     <string name="settings_money_value_unset">இன்னும் அமைக்கவில்லை</string>
     <string name="settings_backup_value">உங்கள் கடவுச்சொற்றொடரால் பூட்டப்பட்டது</string>
+
+    <!-- ADR-0094: when the salary arrives. -->
+    <string name="settings_payday_title">உங்கள் சம்பளம் எப்போது வரும்?</string>
+    <string name="settings_payday_next">அடுத்த சம்பளம்: %1$s</string>
+    <string name="settings_payday_from">%1$s இலிருந்து மாதந்தோறும் வரும் தொகையின் அடிப்படையில்.</string>
+    <string name="settings_payday_needs_income">முதலில் மேலே உங்கள் மாத வருமானத்தைச் சேமிக்கவும்.</string>
+    <string name="settings_payday_failed">சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
 </resources>

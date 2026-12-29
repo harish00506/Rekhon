@@ -18,4 +18,9 @@
     <string name="cfo_date_confirm">ठीक है</string>
     <string name="cfo_date_clear">मिटाएँ</string>
     <string name="cfo_cancel">रद्द करें</string>
+    <!-- CfoPaydayPicker: settings and the chat ask the same question (ADR-0094). -->
+    <string name="cfo_payday_last_working_day">महीने का आख़िरी कामकाजी दिन</string>
+    <string name="cfo_payday_same_date">हर महीने एक ही तारीख़</string>
+    <string name="cfo_payday_day">महीने की तारीख़</string>
+    <string name="cfo_payday_holidays">यहाँ कामकाजी दिन सोमवार से शुक्रवार है। बैंक की छुट्टियाँ नहीं गिनी जातीं, इसलिए कुछ महीनों में एक दिन का फ़र्क हो सकता है।</string>
 </resources>

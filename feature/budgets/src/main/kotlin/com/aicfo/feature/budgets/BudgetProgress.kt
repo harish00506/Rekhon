@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoTone
 import com.aicfo.core.designsystem.component.maskedAmount
+import com.aicfo.core.designsystem.component.proportionOf
 import com.aicfo.data.repository.CategoryBudget
 import com.aicfo.domain.engines.budget.BudgetAlertBand
 import com.aicfo.domain.engines.budget.BudgetStatus
@@ -38,19 +39,13 @@ internal fun BudgetProgress(
 
 /**
  * How full a budget's progress track is drawn.
- * Why:    a drawing proportion, not a figure the user reads — the percentages and amounts on the
- *         card all come from the engine (P-03). Computed on `Long` paise; only the final ratio is a
- *         float, because that is what a layout weight is.
+ * Why:    names what a budget is measured against: its amount and what it carried over.
  * Result: spent ÷ (budgeted + carried over), clamped to 0..1; a budget of nothing is drawn full
  *         once anything is spent and empty otherwise.
  * Input:  the receiver. Output: [Float].
  * Changelog: 2026-11-25 — Created.
  */
-internal fun BudgetStatus.fillFraction(): Float {
-    val availableMinor = budgeted.minor + carriedOver.minor
-    if (availableMinor <= 0L) return if (spent.minor > 0L) 1f else 0f
-    return (spent.minor.toDouble() / availableMinor).toFloat().coerceIn(0f, 1f)
-}
+internal fun BudgetStatus.fillFraction(): Float = proportionOf(spent, budgeted + carriedOver)
 
 /**
  * The colour meaning of a crossed band.

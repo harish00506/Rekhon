@@ -6,6 +6,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.data.repository.ChatCardRepository
 import com.aicfo.data.repository.ChatRepository
 import com.aicfo.data.repository.ForgottenChat
 import com.aicfo.domain.engines.chat.ChatIntent
@@ -32,16 +33,21 @@ import javax.inject.Inject
  * Changelog: 2026-09-26 — Created for issue 10.5.
  *            2026-12-24 — A cleared conversation can be put back until the next question.
  *            2026-12-27 — Says which turn is the new answer, and when an ask failed.
+ *            2026-12-28 — Cards and a link under each answer, run by [ChatCardDesk] (ADR-0094).
  *
- * Input:  [repository]. Output: the view model.
+ * Input:  [repository]; [cards] — builds, recalculates and saves the cards. Output: the view model.
  */
 @HiltViewModel
 class ChatViewModel
     @Inject
     constructor(
         private val repository: ChatRepository,
+        cards: ChatCardRepository,
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(ChatUiState())
+
+        /** The cards under the answers. */
+        private val desk = ChatCardDesk(cards, _uiState, viewModelScope)
 
         /** The conversation just deleted. Only here, never on disk; gone with the next question or this screen. */
         private var forgotten: ForgottenChat? = null
@@ -63,6 +69,8 @@ class ChatViewModel
                 is ChatEvent.Typed -> _uiState.update { it.copy(typed = event.text) }
                 ChatEvent.Ask -> ask(_uiState.value.typed)
                 is ChatEvent.AskChip -> ask(CHIP_QUESTIONS.getValue(event.intent))
+                is ChatEvent.MoveCard -> desk.move(event.key, event.change)
+                is ChatEvent.SaveCard -> desk.save(event.key)
                 ChatEvent.Clear -> clear()
                 ChatEvent.UndoClear -> undoClear()
             }
@@ -82,6 +90,7 @@ class ChatViewModel
             }
             viewModelScope.launch {
                 val result = repository.ask(question)
+                if (result is Ok) desk.open(result.value)
                 _uiState.update { state ->
                     state.copy(
                         isAsking = false,
@@ -111,6 +120,7 @@ class ChatViewModel
             viewModelScope.launch {
                 val result = repository.clear()
                 forgotten = (result as? Ok)?.value
+                if (forgotten != null) desk.clear()
                 _uiState.update {
                     it.copy(
                         errorCode = (result as? Err)?.error?.code,
@@ -162,6 +172,9 @@ class ChatViewModel
                     ChatIntent.DEBT to "should i prepay the loan or invest instead?",
                     ChatIntent.BUYLIST to "what is on my buy list?",
                     ChatIntent.VEHICLE to "when is the car service due?",
+                    ChatIntent.EMERGENCY_FUND to "is my emergency fund enough?",
+                    ChatIntent.SUBSCRIPTIONS to "what do my subscriptions cost?",
+                    ChatIntent.PAYDAY to "when is my next payday?",
                 )
         }
     }

@@ -151,9 +151,9 @@ class StreamRepositoryTest {
             expense("rent-7", "2026-07-03", -28_000_00L, RENT, merchant = "Landlord ")
             expense("rent-8", "2026-08-03", -28_000_00L, RENT, merchant = "landlord")
             expense("repairs", "2026-08-20", -1_500_00L, RENT, merchant = "Plumber")
-            database.recurringRuleDao().upsertAll(
-                listOf(rule("detected", category = null, confirmed = true, name = "Landlord")),
-            )
+            val landlord =
+                rule("detected", category = null, confirmed = true, amountMinor = -28_000_00L, name = "Landlord")
+            database.recurringRuleDao().upsertAll(listOf(landlord))
 
             val streams = latest().streams.associateBy { it.streamKey }
 
@@ -167,6 +167,60 @@ class StreamRepositoryTest {
                 streams.getValue(RENT).typicalMonthly,
             )
             assertEquals(StreamBasis.COLD_START_PRIOR, streams.getValue(RENT).basis)
+        }
+
+    /** Output: groceries stay groceries at the shop that also bills a yearly plan (review C-D4). */
+    @Test
+    fun `only the bill's own payments are its stream`() =
+        runTest(dispatcher) {
+            seedBasics()
+            (3..8).forEach { month ->
+                expense("food-$month", "2026-%02d-08".format(month), -8_000_00L, GROCERIES, merchant = "Amazon")
+            }
+            expense("prime", "2026-07-10", -1_499_00L, DINING, merchant = "Amazon")
+            val prime = rule("prime", category = null, confirmed = true, amountMinor = -1_499_00L, name = "Amazon")
+            database.recurringRuleDao().upsertAll(listOf(prime.copy(cadence = "yearly")))
+
+            val streams = latest().streams.associateBy { it.streamKey }
+
+            assertEquals(setOf(GROCERIES, "${StreamRepository.RECURRING_PREFIX}amazon"), streams.keys)
+            assertEquals(Money(8_000_00L), streams.getValue(GROCERIES).typicalMonthly)
+        }
+
+    /** Output: only the stopped price leaves; other spending at that payee is still a stream (ADR-0094). */
+    @Test
+    fun `a stopped bill's payments are no longer a stream`() =
+        runTest(dispatcher) {
+            seedBasics()
+            (3..8).forEach { month ->
+                expense("plan-$month", "2026-%02d-05".format(month), -999_00L, DINING, merchant = "Airtel")
+            }
+            expense("roaming", "2026-08-20", -200_00L, DINING, merchant = "Airtel")
+            database.recurringRuleDao().upsertAll(listOf(airtel()))
+            database.recurringRuleDao().softDelete("airtel", NOW)
+
+            val stream = latest().streams.single()
+
+            assertEquals(DINING, stream.streamKey)
+            assertEquals(Money(200_00L), stream.typicalMonthly)
+        }
+
+    /** Output: undoing the stop gives back exactly the profile there was. */
+    @Test
+    fun `restoring a stopped bill restores its stream exactly`() =
+        runTest(dispatcher) {
+            seedBasics()
+            (3..8).forEach { month ->
+                expense("plan-$month", "2026-%02d-05".format(month), -999_00L, DINING, merchant = "Airtel")
+            }
+            database.recurringRuleDao().upsertAll(listOf(airtel()))
+            val before = latest()
+
+            database.recurringRuleDao().softDelete("airtel", NOW)
+            assertTrue(latest().streams.isEmpty())
+            database.recurringRuleDao().restore(PROFILE, "airtel")
+
+            assertEquals(before, latest())
         }
 
     @Test
@@ -295,6 +349,9 @@ class StreamRepositoryTest {
             deletedAtUtcMillis = deletedAt,
         ),
     )
+
+    /** A confirmed ₹999 monthly bill. Output: the row. */
+    private fun airtel() = rule("airtel", category = null, confirmed = true, amountMinor = -999_00L, name = "Airtel")
 
     private fun split(
         id: String,

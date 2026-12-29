@@ -44,9 +44,6 @@ import com.aicfo.core.designsystem.component.CfoWorking
 import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.data.repository.ChatTurn
-import com.aicfo.domain.engines.chat.ChatIntent
-import com.aicfo.domain.engines.chat.RefusalReason
-import com.aicfo.domain.engines.chat.ReplyAuthor
 
 /**
  * §19's assistant, on screen (issue 10.5; P-02, P-03, P-07).
@@ -61,22 +58,26 @@ import com.aicfo.domain.engines.chat.ReplyAuthor
  * Changelog: 2026-09-26 — Created for issue 10.5.
  *            2026-12-27 — Shows that it is working, says when an ask failed, and announces both and
  *            the answer; the question box stays above the keyboard.
+ *            2026-12-28 — Interactive cards and a way to the full screen under an answer (ADR-0094).
  *
- * Input:  [onDone]; [modifier]; [viewModel] — injected. Output: the screen.
+ * Input:  [onDone]; [onOpen] — goes to the screen behind an answer; [modifier]; [viewModel] — injected.
+ * Output: the screen.
  */
 @Composable
 fun ChatScreen(
     onDone: () -> Unit,
+    onOpen: (ChatLink) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ChatViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    ChatContent(uiState, viewModel::onEvent, onDone, modifier)
+    ChatContent(uiState, viewModel::onEvent, onDone, modifier, onOpen)
 }
 
 /**
  * The screen as a function of its state (ARC-004).
- * Result: the rendered screen. Input: [uiState]; [onEvent]; [onDone]; [modifier]. Output: none.
+ * Result: the rendered screen. Input: [uiState]; [onEvent]; [onDone]; [modifier]; [onOpen].
+ * Output: none.
  */
 @Composable
 internal fun ChatContent(
@@ -84,6 +85,7 @@ internal fun ChatContent(
     onEvent: (ChatEvent) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpen: (ChatLink) -> Unit = {},
 ) {
     Column(
         // Edge-to-edge, so the keyboard covers a field unless its inset is taken before the scroll.
@@ -116,15 +118,30 @@ internal fun ChatContent(
         if (uiState.turns.isEmpty() && !uiState.isAsking && !uiState.hasAskFailed) {
             Text(stringResource(R.string.chat_empty), style = MaterialTheme.typography.bodyMedium)
         }
-        uiState.turns.forEach { turn ->
-            val isNew = turn.id == uiState.answeredId
-            ScrollHereWhen(trigger = isNew, active = isNew) { TurnCard(turn, isNew) }
-        }
-        if (uiState.isAsking) ScrollHereWhen(trigger = Unit) { ThinkingBubble() }
-        if (uiState.hasAskFailed) ScrollHereWhen(trigger = Unit) { AskFailedBubble() }
+        Conversation(uiState, onEvent, onOpen)
         SuggestedQuestions(uiState, onEvent)
         AskBox(uiState, onEvent)
     }
+}
+
+/**
+ * Every exchange with what goes under it, then what is happening to the last question.
+ * Result: laid out by the caller's column. Input: [uiState]; [onEvent]; [onOpen]. Output: none.
+ * Changelog: 2026-12-28 — Split out of [ChatContent].
+ */
+@Composable
+private fun Conversation(
+    uiState: ChatUiState,
+    onEvent: (ChatEvent) -> Unit,
+    onOpen: (ChatLink) -> Unit,
+) {
+    uiState.turns.forEach { turn ->
+        val isNew = turn.id == uiState.answeredId
+        ScrollHereWhen(trigger = isNew, active = isNew) { TurnCard(turn, isNew) }
+        uiState.extras[turn.id]?.let { TurnExtrasView(turn.id, it, onEvent, onOpen) }
+    }
+    if (uiState.isAsking) ScrollHereWhen(trigger = Unit) { ThinkingBubble() }
+    if (uiState.hasAskFailed) ScrollHereWhen(trigger = Unit) { AskFailedBubble() }
 }
 
 /**
@@ -285,49 +302,3 @@ private fun ReplyEvidence(turn: ChatTurn) {
         )
     }
 }
-
-/**
- * Result: the string resource for a refusal — §21.6 keeps the words here, not in an engine.
- * Why:    a `when`, so a new refusal reason fails to compile until it has words a user can read.
- * Input:  [reason]. Output: a resource id.
- */
-internal fun refusalLabel(reason: RefusalReason): Int =
-    when (reason) {
-        RefusalReason.OUT_OF_SCOPE -> R.string.chat_refusal_out_of_scope
-        RefusalReason.NOT_UNDERSTOOD -> R.string.chat_refusal_not_understood
-        RefusalReason.NEEDS_PRICE -> R.string.chat_refusal_needs_price
-        RefusalReason.NO_DATA -> R.string.chat_refusal_no_data
-        RefusalReason.NO_MODEL -> R.string.chat_refusal_no_model
-        RefusalReason.GUARDRAIL_BLOCKED -> R.string.chat_refusal_guardrail
-    }
-
-/**
- * Result: the line naming who worded an answer (P-02, CHT-005). Input: [author]. Output: a resource id.
- * Why:    a cloud failure falls back silently, so without this line nobody can tell Sarvam from the
- *         template. Changelog: 2026-12-22 — Created for ADR-0089.
- */
-internal fun authorLabel(author: ReplyAuthor): Int =
-    when (author) {
-        ReplyAuthor.TEMPLATE -> R.string.chat_worded_on_phone
-        ReplyAuthor.ON_DEVICE_MODEL -> R.string.chat_worded_by_phone_model
-        ReplyAuthor.CLOUD_MODEL -> R.string.chat_worded_by_sarvam
-    }
-
-/**
- * Result: the words on a chip. Input: [intent]. Output: a resource id.
- * Why:    a `when` again — an intent added to the registry cannot ship without a question a person
- *         would actually type.
- */
-internal fun chipLabel(intent: ChatIntent): Int =
-    when (intent) {
-        ChatIntent.SPEND -> R.string.chat_chip_spend
-        ChatIntent.BALANCE -> R.string.chat_chip_balance
-        ChatIntent.FORECAST -> R.string.chat_chip_forecast
-        ChatIntent.BUDGET -> R.string.chat_chip_budget
-        ChatIntent.GOALS -> R.string.chat_chip_goals
-        ChatIntent.AFFORD -> R.string.chat_chip_afford
-        ChatIntent.HEALTH -> R.string.chat_chip_health
-        ChatIntent.DEBT -> R.string.chat_chip_debt
-        ChatIntent.BUYLIST -> R.string.chat_chip_buylist
-        ChatIntent.VEHICLE -> R.string.chat_chip_vehicle
-    }

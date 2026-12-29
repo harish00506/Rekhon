@@ -41,28 +41,35 @@ fun SettingsPageScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     BackupFileHost(status = uiState.backup.status, onEvent = viewModel::onEvent) { onPickBackup ->
-        SettingsPageContent(page, uiState, viewModel::onEvent, onDone, onPickBackup)
+        SettingsPageContent(page, uiState, viewModel::onEvent, onDone, onPickBackup, paydayCard = { PaydayCard() })
     }
 }
 
 /**
  * The page, separated from Hilt so a test can drive it from a literal state.
  * Result: the page's cards under its title. Input: [page]; [uiState]; [onEvent]; [onDone];
- * [onPickBackup] — opens the system file picker. Output: none.
+ * [onPickBackup] — opens the system file picker; [paydayCard] — the connected payday card, a slot so
+ * a test needs no Hilt. Output: none.
  * Changelog: 2026-12-25 — Created.
+ *            2026-12-28 — The payday card on the monthly-money page (ADR-0094).
  */
 @Composable
+@Suppress("LongParameterList") // the state, its events and one slot per system dialog or connected card
 internal fun SettingsPageContent(
     page: SettingsPage,
     uiState: SettingsUiState,
     onEvent: (SettingsEvent) -> Unit,
     onDone: () -> Unit,
     onPickBackup: () -> Unit = {},
+    paydayCard: @Composable () -> Unit = {},
 ) {
     SettingsScaffold(stringResource(page.titleRes), uiState.errorCode, onEvent, onDone) {
         when (page) {
             SettingsPage.APP_LOCK -> AppLockSection(uiState = uiState, onEvent = onEvent)
-            SettingsPage.MONTHLY_MONEY -> MoneySection(uiState = uiState, onEvent = onEvent)
+            SettingsPage.MONTHLY_MONEY -> {
+                MoneySection(uiState = uiState, onEvent = onEvent)
+                paydayCard()
+            }
             SettingsPage.APPEARANCE -> AppearanceSection(state = uiState.appearance, onEvent = onEvent)
             SettingsPage.LANGUAGE -> LanguageSection(uiState = uiState, onEvent = onEvent)
             SettingsPage.BACKUP -> {

@@ -15,7 +15,6 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
-import com.aicfo.core.database.dao.MerchantNatureOverrideRow
 import com.aicfo.core.database.dao.NatureCandidateRow
 import com.aicfo.core.database.dao.TransactionWithSplits
 import com.aicfo.core.database.entity.AccountEntity
@@ -24,7 +23,6 @@ import com.aicfo.core.database.entity.TagEntity
 import com.aicfo.core.database.entity.TransactionEntity
 import com.aicfo.core.database.entity.TransactionSplitEntity
 import com.aicfo.core.database.entity.TransactionTagEntity
-import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EngineProvenance
@@ -40,7 +38,6 @@ import com.aicfo.domain.engines.classification.ClassificationInput
 import com.aicfo.domain.engines.classification.MerchantHistoryRow
 import com.aicfo.domain.engines.classification.normaliseMerchant
 import com.aicfo.domain.engines.nature.NatureBreakdown
-import com.aicfo.domain.engines.nature.NatureContribution
 import com.aicfo.domain.engines.nature.NatureEngine
 import com.aicfo.domain.engines.nature.NatureHistoryRow
 import com.aicfo.domain.engines.nature.NatureInput
@@ -763,6 +760,9 @@ internal class RoomTransactionRepository(
     private val classifier: ClassificationEngine,
     private val natureEngine: NatureEngine,
 ) : TransactionRepository {
+    /** Classifies ledger rows; shared with the emergency fund, so both agree on what a need is. */
+    private val ledgerNature = LedgerNature(database, natureEngine, clock)
+
     override fun observeFiltered(filter: TransactionFilter): Flow<PagingData<FilteredTransaction>> =
         // flatMapLatest, not map: entering or leaving the demo must *switch* which query is being
         // observed, cancelling the previous one. A `map` would leave the old profile's Flow running
@@ -1010,36 +1010,7 @@ internal class RoomTransactionRepository(
     private suspend fun breakdownOf(
         profileId: String,
         rows: List<NatureCandidateRow>,
-    ): NatureBreakdown = natureBreakdown(contributionsOf(rows, overridesFor(profileId)))
-
-    /**
-     * The profile's merchant overrides, keyed by normalised merchant (issue 4.3).
-     * Why:    extracted from `breakdownOf` for issue 7.2, which folds several months at once. Left
-     *         inline it would be one override query per month on every emission, to produce the same
-     *         map each time.
-     * Result: the map. Input: [profileId]. Output: overrides by merchant.
-     * Changelog: 2026-09-02 — Extracted for issue 7.2.
-     */
-    private suspend fun overridesFor(profileId: String): Map<String, List<MerchantNatureOverrideRow>> =
-        database.transactionDao().natureOverridesByMerchant(profileId)
-            .groupBy({ it.merchant.orEmpty() }) { it }
-
-    /**
-     * Classifies rows against already-fetched overrides (issue 4.3).
-     * Result: one contribution per row whose type and nature both resolve; others are dropped rather
-     *         than guessed at, the rule every mapper in this module follows.
-     * Input:  [rows]; [overrides]. Output: the contributions.
-     * Changelog: 2026-09-02 — Extracted for issue 7.2.
-     */
-    private fun contributionsOf(
-        rows: List<NatureCandidateRow>,
-        overrides: Map<String, List<MerchantNatureOverrideRow>>,
-    ): List<NatureContribution> =
-        rows.mapNotNull { row ->
-            val type = TransactionType.fromStored(row.type) ?: return@mapNotNull null
-            val nature = row.resolvedNature(overrides) ?: return@mapNotNull null
-            NatureContribution(type = type, amount = Money(row.amountMinor), nature = nature)
-        }
+    ): NatureBreakdown = natureBreakdown(ledgerNature.contributionsOf(rows, ledgerNature.overridesFor(profileId)))
 
     /**
      * Folds a multi-month window into one entry per month (issue 7.2).
@@ -1058,13 +1029,13 @@ internal class RoomTransactionRepository(
         profileId: String,
         rows: List<NatureCandidateRow>,
     ): List<MonthlyLedger> {
-        val overrides = overridesFor(profileId)
+        val overrides = ledgerNature.overridesFor(profileId)
         return rows.groupBy { it.bookedOnIsoDate.take(MonthWindow.ISO_MONTH_LENGTH) }
             .toSortedMap()
             .map { (monthKey, monthRows) ->
                 MonthlyLedger(
                     monthKey = monthKey,
-                    nature = natureBreakdown(contributionsOf(monthRows, overrides)),
+                    nature = natureBreakdown(ledgerNature.contributionsOf(monthRows, overrides)),
                     income = monthRows.incomeTotal(),
                 )
             }
@@ -1083,34 +1054,6 @@ internal class RoomTransactionRepository(
                 // mis-signed row would otherwise subtract from the month and read as a pay cut.
                 running + Money(kotlin.math.abs(row.amountMinor))
             }
-
-    /**
-     * The nature of one row inside the monthly fold.
-     * Why:    the same precedence [natureOf] applies — a stored override first, the decision order
-     *         otherwise — expressed once so the dashboard's totals and the detail sheet's label can
-     *         never disagree about a transaction.
-     * Result: the nature, or `null` when the row's type is one this build does not recognise, which
-     *         is dropped rather than guessed at (the rule every mapper in this module follows).
-     * Input:  the receiver; [overrides] — the profile's merchant overrides, by normalised merchant.
-     * Output: `CategoryNature?`.
-     * Changelog: 2026-08-10 — Created for issue 4.3.
-     */
-    private fun NatureCandidateRow.resolvedNature(
-        overrides: Map<String, List<MerchantNatureOverrideRow>>,
-    ): CategoryNature? {
-        val stored = overrideNature?.let { CategoryNature.fromStored(it) }
-        val input =
-            if (stored != null) {
-                null
-            } else {
-                natureInputOf(
-                    row = this,
-                    history = overrides[normaliseMerchant(merchant.orEmpty())].orEmpty().toHistory(),
-                    median = null,
-                )
-            }
-        return stored ?: input?.let { (natureEngine.classify(it) as? Ok)?.value?.nature }
-    }
 
     /**
      * Assembles the engine's input for one transaction, fetching what only this class may fetch.
@@ -1141,35 +1084,7 @@ internal class RoomTransactionRepository(
                     ?.takeIf { stats.sampleSize >= NatureRules().minHistoryForMedian }
                     ?.let { Money(it) }
             }
-        return natureInputOf(row = row, history = history, median = median)
-    }
-
-    /**
-     * Builds a [NatureInput] from a row and the two things a query had to supply.
-     * Why:    the one place the stored strings become typed values, so an unrecognised account type
-     *         or transaction type is dropped in a single place rather than defaulting differently in
-     *         two — an old build reading a newer database classifies fewer rows, never wrong ones.
-     * Result: the input, or `null` when the row cannot be typed.
-     * Input:  [row]; [history]; [median]. Output: `NatureInput?`.
-     * Changelog: 2026-08-10 — Created for issue 4.3.
-     */
-    private fun natureInputOf(
-        row: NatureCandidateRow,
-        history: List<NatureHistoryRow>,
-        median: Money?,
-    ): NatureInput? {
-        val accountType = AccountType.fromStored(row.accountType) ?: return null
-        val type = TransactionType.fromStored(row.type) ?: return null
-        return NatureInput(
-            accountType = accountType,
-            type = type,
-            amount = Money(row.amountMinor),
-            nowUtcMillis = clock.nowUtcMillis(),
-            counterpartAccountType = row.counterpartAccountType?.let { AccountType.fromStored(it) },
-            merchantHistory = history,
-            categoryNature = row.categoryNature?.let { CategoryNature.fromStored(it) },
-            categoryMedian = median,
-        )
+        return ledgerNature.natureInputOf(row = row, history = history, median = median)
     }
 
     /**

@@ -16,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * What the shipped verbaliser must get right (issue 10.5; §19, P-03, P-04).
@@ -102,6 +103,56 @@ class TemplateLlmEngineTest {
 
             assertTrue("$intent has no sentence at all", text.isNotBlank())
         }
+    }
+
+    @Test
+    fun `the emergency fund, the subscriptions and the payday have their own sentences`() {
+        val fund =
+            draft(
+                ChatIntent.EMERGENCY_FUND,
+                ToolFigure("monthlyCover", FigureKind.AMOUNT, amount = Money(41_999_00L)),
+                ToolFigure("months", FigureKind.COUNT, number = 6),
+                ToolFigure("target", FigureKind.AMOUNT, amount = Money(2_51_994_00L)),
+                ToolFigure("ready", FigureKind.AMOUNT, amount = Money(1_00_000_00L)),
+            )
+        assertEquals(
+            "One month of cover is ₹41,999.00. Held for 6 months that is ₹2,51,994.00, " +
+                "and you have ₹1,00,000.00 ready.",
+            engine.verbalise(fund).expectOk(),
+        )
+        val payday = draft(ChatIntent.PAYDAY, ToolFigure("payday", FigureKind.DATE, isoDate = "2026-12-31"))
+        assertEquals("Your next payday is 31 Dec 2026.", engine.verbalise(payday).expectOk())
+        assertEquals(
+            "I do not know when your salary arrives yet. Once you choose the day, the forecast will use it.",
+            engine.verbalise(draft(ChatIntent.PAYDAY)).expectOk(),
+        )
+    }
+
+    @Test
+    fun `bills that wait to be confirmed are named, and a confirmed total still comes first`() {
+        fun waiting(count: Int) = ToolFigure("unconfirmed", FigureKind.COUNT, number = count)
+
+        fun said(vararg figures: ToolFigure) = engine.verbalise(draft(ChatIntent.SUBSCRIPTIONS, *figures)).expectOk()
+
+        assertEquals("I found 3 payments that look recurring. Confirm them and I can add them up.", said(waiting(3)))
+        assertEquals("I found 1 payment that looks recurring. Confirm it and I can add it up.", said(waiting(1)))
+        assertEquals(
+            "You have 2 recurring bills, about ₹2,259.35 a month or ₹27,112.20 a year.",
+            said(
+                ToolFigure("count", FigureKind.COUNT, number = 2),
+                ToolFigure("monthly", FigureKind.AMOUNT, amount = Money(2_259_35L)),
+                ToolFigure("yearly", FigureKind.AMOUNT, amount = Money(27_112_20L)),
+            ),
+        )
+    }
+
+    /** Input: a payday in Hindi. Output: the stored date, because AI-GRD reads English month names only. */
+    @Test
+    @Config(qualifiers = "hi")
+    fun `another language keeps a date the guardrail can read`() {
+        val payday = draft(ChatIntent.PAYDAY, ToolFigure("payday", FigureKind.DATE, isoDate = "2026-12-31"))
+
+        assertTrue("2026-12-31" in engine.verbalise(payday).expectOk())
     }
 
     @Test

@@ -66,6 +66,7 @@
     <string name="transactions_recurring_next_due">ಮುಂದಿನದು %1$s ರಂದು</string>
     <string name="transactions_cadence_weekly">ವಾರಕ್ಕೊಮ್ಮೆ</string>
     <string name="transactions_cadence_monthly">ತಿಂಗಳಿಗೊಮ್ಮೆ</string>
+    <string name="transactions_cadence_last_working_day">ತಿಂಗಳ ಕೊನೆಯ ಕೆಲಸದ ದಿನ</string>
     <string name="transactions_cadence_yearly">ವರ್ಷಕ್ಕೊಮ್ಮೆ</string>
     <string name="transactions_detail_title">ವಹಿವಾಟು</string>
     <string name="transactions_detail_amount">ಮೊತ್ತ</string>

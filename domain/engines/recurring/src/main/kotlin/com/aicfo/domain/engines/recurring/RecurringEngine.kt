@@ -134,7 +134,7 @@ data class RecurringSeries(
      */
     val label: String get() = plan?.let { "$merchant$PLAN_SEPARATOR$it" } ?: merchant
 
-    /** The stored cadence code: `weekly`, `monthly`, `yearly` or `every_<n>_days` (see [CadenceCode]). */
+    /** The stored cadence code, such as `monthly` or `every_28_days` (see [CadenceCode]). */
     val cadenceCode: String get() = CadenceCode.encode(cadence, everyDays)
 }
 
@@ -155,7 +155,7 @@ object CadenceCode {
 
     /**
      * The code for a cadence. Input: [cadence]; [everyDays] — required for [Cadence.EVERY_N_DAYS].
-     * Output: `weekly`, `monthly`, `yearly` or `every_<n>_days`.
+     * Output: the lower-cased name (`monthly`, `monthly_last_working_day`…) or `every_<n>_days`.
      */
     fun encode(
         cadence: Cadence,

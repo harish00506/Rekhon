@@ -86,7 +86,8 @@ interface DemoModeRepository {
      *         for the opposite reason. Both orders lose something if the second step fails, and the
      *         choice is between orphan rows nothing reads and an app still showing fabricated money
      *         with no banner over it. The first is recoverable; the second is a lie.
-     * What:   clears the flag, then hard-deletes the demo profile's rows in one transaction.
+     * What:   clears the flag, and with it the emergency-fund choice made in the demo (ADR-0094), then
+     *         hard-deletes the demo profile's rows in one transaction.
      * Result: `Ok(Unit)` with nothing left behind, or `Err(Storage)`. Safe to call when the demo was
      *         never entered — the deletes simply match nothing.
      * Input:  none. Output: `Result<Unit, AppError>`.

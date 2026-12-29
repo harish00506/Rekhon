@@ -27,13 +27,14 @@
     <string name="emf_coach_surplus">ज़्यादा रकम यूँ पड़े रहने के बजाय किसी लक्ष्य में लग सकती है।</string>
     <string name="emf_coach_funded">इसके आगे जो बचत हो, वह आपके लक्ष्यों में जा सकती है।</string>
     <string name="emf_coach_building">हर महीने जो बचता है उसे जोड़ना आम तौर पर अगला कदम होता है।</string>
-    <string name="emf_coach_unknown">कुछ महीनों का खर्च दर्ज करें, या सेटअप में अपनी मासिक ज़रूरतें बताएँ, तो ऐप इसका आकार निकाल सकेगा।</string>
+    <string name="emf_coach_unknown">कुछ महीनों का खर्च दर्ज करें, या सेटिंग्स में अपनी मासिक आय भरें, तो ऐप इसका आकार निकाल सकेगा।</string>
     <string name="emf_coach_urgent">फ़िलहाल ग़ैर-ज़रूरी लक्ष्यों को रोक रखना आम तौर पर ठीक रहता है।</string>
     <string name="emf_evidence_show">हिसाब दिखाएँ</string>
     <string name="emf_evidence_hide">हिसाब छिपाएँ</string>
     <string name="emf_evidence_essentials">एक महीने के ज़रूरी खर्च: %1$s</string>
+    <string name="emf_evidence_cover">आप जो कुछ गिनते हैं, उस सबके साथ एक महीने का खर्च: %1$s</string>
     <string name="emf_basis_observed">ज़रूरतों पर आपके असली खर्च का बीच वाला महीना</string>
-    <string name="emf_basis_declared">सेटअप में आपकी बताई मासिक ज़रूरतें</string>
+    <string name="emf_basis_declared">आपकी भरी आय से लगाया गया अनुमान</string>
     <string name="emf_basis_none">अभी पता नहीं</string>
     <plurals name="emf_evidence_multiplier">
         <item quantity="one">%1$d महीने के लिए रखा गया: शुरुआत 6 से, %2$s</item>
@@ -48,14 +49,45 @@
     <string name="emf_evidence_liquid">आज खर्च योग्य माना गया: %1$s</string>
     <string name="emf_evidence_liquid_none">अभी कोई बचत या नकद खाता नहीं</string>
     <string name="emf_evidence_liquid_note">फ़िलहाल सिर्फ़ बचत और नकद गिने जाते हैं। जमा और निवेश शामिल नहीं हैं, इसलिए आपका असली कवर इससे लंबा हो सकता है।</string>
-    <string name="emf_rule">नियम RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0</string>
+    <string name="emf_rule">नियम RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0, RULE-EMF-COVER v1.0</string>
     <string name="emf_disclaimer">ये आँकड़े आपके दर्ज किए हुए से निकाले गए हैं। ये मार्गदर्शन हैं, किसी खास उत्पाद की सलाह नहीं।</string>
     <string name="emf_ready_pct">%1$d%%</string>
     <string name="emf_ready">तैयार</string>
     <string name="emf_ring_description">आपात निधि अपने लक्ष्य का %1$d%%</string>
-    <string name="emf_monthly_need">मासिक ज़रूरत</string>
+    <string name="emf_monthly_need">एक महीने का खर्च</string>
     <string name="emf_current_runway">अभी कितना चलेगा</string>
     <string name="emf_unknown_value">अभी पता नहीं</string>
     <string name="emf_kept_in">यह बचत कहाँ रखी है</string>
     <string name="emf_kept_in_row">तुरंत मिलने वाली राशि में गिना जाता है</string>
+    <!-- What a month of cover is made of (ADR-0094). -->
+    <string name="emf_cover_title">एक महीने में क्या शामिल है</string>
+    <string name="emf_cover_needs_besides_bills">बिलों के अलावा ज़रूरतें</string>
+    <string name="emf_cover_needs">ज़रूरतें</string>
+    <string name="emf_cover_subscriptions">सब्सक्रिप्शन और बिल</string>
+    <string name="emf_cover_wants">इच्छाएँ</string>
+    <string name="emf_cover_investments">निवेश</string>
+    <string name="emf_cover_switch">%1$s, %2$s महीना</string>
+    <string name="emf_cover_not_measured">%1$s: अभी पता नहीं। इसके लिए कुछ पूरे महीनों का रिकॉर्ड चाहिए।</string>
+    <string name="emf_cover_inside_needs">अभी ज़रूरतों का अनुमान आपकी आय से लगाया गया है। आपके बिल, %1$s महीना, तीन पूरे महीनों का रिकॉर्ड होने तक ऊपर से नहीं जोड़े जाते।</string>
+    <string name="emf_cover_bills">हर बिल देखें</string>
+    <string name="emf_cover_bill_cost">%1$s महीना, %2$s साल</string>
+    <string name="emf_cover_spread">जो बिल मासिक नहीं है, जैसे 84 दिन का रिचार्ज, उसे साल भर में बराबर बाँटा जाता है।</string>
+    <string name="emf_cover_no_bills">अभी कोई नियमित बिल पक्का नहीं किया गया है। जब कोई भुगतान दोहराया जाए, तो उसे लेन-देन में पक्का कर सकते हैं।</string>
+    <string name="emf_bill_stop">अब इसका भुगतान नहीं होता</string>
+    <string name="emf_bill_stop_description">%1$s, %2$s महीना, का भुगतान अब नहीं</string>
+    <string name="emf_stopped_bills">बंद किए गए बिल</string>
+    <string name="emf_bill_stopped">%1$s, हर बार %2$s, %3$s को बंद किया।</string>
+    <string name="emf_bill_resume">इसे फिर गिनें</string>
+    <string name="emf_bill_resume_description">%1$s, हर बार %2$s, को फिर गिनें</string>
+    <string name="emf_bill_failed">वह बिल बदला नहीं जा सका। फिर कोशिश करें।</string>
+    <plurals name="emf_bills_waiting">
+        <item quantity="one">%1$d भुगतान नियमित लगता है और अभी गिना नहीं गया है। उसे लेन-देन में पक्का करें।</item>
+        <item quantity="other">%1$d भुगतान नियमित लगते हैं और अभी गिने नहीं गए हैं। उन्हें लेन-देन में पक्का करें।</item>
+    </plurals>
+    <!-- While needs are only an estimate, confirming a bill adds nothing yet, so this says when it will. -->
+    <plurals name="emf_bills_waiting_later">
+        <item quantity="one">%1$d भुगतान नियमित लगता है। लेन-देन में पक्का करने पर वह तीन पूरे महीनों का रिकॉर्ड होने के बाद गिना जाएगा।</item>
+        <item quantity="other">%1$d भुगतान नियमित लगते हैं। लेन-देन में पक्का करने पर वे तीन पूरे महीनों का रिकॉर्ड होने के बाद गिने जाएँगे।</item>
+    </plurals>
+    <string name="emf_open_transactions">लेन-देन खोलें</string>
 </resources>

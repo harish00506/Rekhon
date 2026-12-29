@@ -45,5 +45,16 @@ internal fun Money.within(
     return deviation <= Math.multiplyExact(abs(reference.minor), tolerancePct.toLong())
 }
 
+/**
+ * Whether the receiver reaches a share of another amount.
+ * Why:    multiplied in `Long` rather than divided, so nothing is rounded (MNY-001).
+ * Result: `true` from [pct] percent of [reference] upwards. Input: the receiver; [pct]; [reference].
+ * Output: [Boolean]. Changelog: 2026-12-29 — Created for the salary match (ADR-0094).
+ */
+internal fun Money.isAtLeast(
+    pct: Int,
+    reference: Money,
+): Boolean = Math.multiplyExact(minor, PCT_TOTAL) >= Math.multiplyExact(reference.minor, pct.toLong())
+
 /** The whole of an amount, as the multiplier that turns a percent band into a comparison. */
 private const val PCT_TOTAL = 100L

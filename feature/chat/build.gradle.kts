@@ -23,6 +23,7 @@ tasks.withType<Test>()
     .matching { it.name.contains("Release") }
     .configureEach {
         exclude("**/ChatScreenTest.class")
+        exclude("**/ChatCardsTest.class")
     }
 
 dependencies {

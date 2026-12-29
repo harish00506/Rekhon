@@ -156,12 +156,12 @@ internal class RoomGoalRepository(
                 combine(
                     database.goalDao().observeForProfile(profileId),
                     database.goalDao().observeEvidenced(profileId, clock.today().toString()),
-                    database.recurringRuleDao().observeIncomeDueDate(profileId),
-                ) { rows, evidence, incomeDue ->
+                    database.recurringRuleDao().observeForProfile(profileId),
+                ) { rows, evidence, recurring ->
                     project(
                         rows = rows,
                         evidenceByGoalId = evidence.associate { it.goalId to it.amountMinor },
-                        anchorDay = anchorDay(incomeDue),
+                        anchorDay = recurring.paydayAnchor(clock.today()),
                     )
                 }
             }.flowOn(dispatchers.io)
@@ -303,19 +303,4 @@ internal class RoomGoalRepository(
             )
         return (plan as? Ok)?.value?.goals.orEmpty()
     }
-
-    /**
-     * Turns the income rule due date into the salary-credit day RULE-PAY-FIRST anchors on.
-     *
-     * Why:    the whole content of that rule is *which day of the month*, and the profile already
-     *         answered it at onboarding — quick setup (issue 2.3) writes an `income` recurring rule
-     *         whose due date carries the day. Reading it beats asking again.
-     * What:   `LocalDate.parse(...).dayOfMonth`.
-     * Result: the day, or **null** when there is no income rule or its stored date will not parse.
-     *         Null is silence: the screen says nothing and the plan cites nothing, rather than the
-     *         app inventing a payday (P-03).
-     * Input:  [incomeDueIsoDate] — from `RecurringRuleDao.observeIncomeDueDate`. Output: `Int?`.
-     */
-    private fun anchorDay(incomeDueIsoDate: String?): Int? =
-        incomeDueIsoDate?.let { iso -> runCatching { LocalDate.parse(iso).dayOfMonth }.getOrNull() }
 }

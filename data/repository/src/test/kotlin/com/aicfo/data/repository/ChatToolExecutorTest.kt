@@ -8,12 +8,20 @@ import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
+import com.aicfo.core.model.Payday
 import com.aicfo.core.model.RuleCitation
 import com.aicfo.domain.engines.budget.BudgetStatus
 import com.aicfo.domain.engines.chat.ToolCall
 import com.aicfo.domain.engines.chat.ToolName
 import com.aicfo.domain.engines.chat.ToolResult
 import com.aicfo.domain.engines.chat.ToolVerdict
+import com.aicfo.domain.engines.emergencyfund.BillCycle
+import com.aicfo.domain.engines.emergencyfund.CoverBill
+import com.aicfo.domain.engines.emergencyfund.EmergencyCover
+import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngineFactory
+import com.aicfo.domain.engines.emergencyfund.EmergencyFundInput
+import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
+import com.aicfo.domain.engines.emergencyfund.EssentialsBasis
 import com.aicfo.domain.engines.purchase.Alternatives
 import com.aicfo.domain.engines.purchase.GateId
 import com.aicfo.domain.engines.purchase.GateOutcome
@@ -36,6 +44,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Proxy
+import java.time.LocalDate
 
 /**
  * The three tools the registry routed and nothing answered (ADR-0089; §19.2, CHT-001).
@@ -50,6 +59,9 @@ class ChatToolExecutorTest {
     private var budgetRows: List<CategoryBudget> = emptyList()
     private var debts: DebtOverview = DebtOverview.EMPTY
     private var safeToSpend: SafeToSpend? = null
+    private var fund: EmergencyFundPlan = fundOf(needs = null)
+    private var payday = PaydayStatus()
+    private val bills = FakeBills()
 
     @Test
     fun `an affordable purchase returns the verdict, the price and what is left`() =
@@ -168,6 +180,61 @@ class ChatToolExecutorTest {
     fun `before there is a safe-to-spend figure, spending fails honestly`() =
         runTest { assertTrue(run(ToolCall(ToolName.QUERY_SPEND)).failed) }
 
+    @Test
+    fun `the emergency fund answer is the engine's month, months, target and ready cash`() =
+        runTest {
+            assertTrue("an unknown month is a failure, not a zero", run(ToolCall(ToolName.GET_EMERGENCY_FUND)).failed)
+
+            fund = fundOf(needs = Money(40_000_00L))
+            val result = run(ToolCall(ToolName.GET_EMERGENCY_FUND))
+
+            assertEquals(
+                listOf("monthlyCover" to 41_999_00L, "target" to 2_51_994_00L, "ready" to 1_00_000_00L),
+                result.amounts(),
+            )
+            assertEquals(6, result.figures.single { it.key == "months" }.number)
+            assertTrue("RULE-EMF-COVER" in result.citations)
+        }
+
+    @Test
+    fun `the subscriptions answer counts the bills and adds them up`() =
+        runTest {
+            fund = fundOf(needs = Money(40_000_00L))
+            val result = run(ToolCall(ToolName.GET_SUBSCRIPTIONS))
+
+            assertEquals(1, result.figures.first().number)
+            assertEquals(listOf("monthly" to 1_999_00L, "yearly" to 23_988_00L), result.amounts())
+
+            fund = fundOf(needs = Money(40_000_00L), bills = emptyList())
+            assertTrue(run(ToolCall(ToolName.GET_SUBSCRIPTIONS)).failed)
+        }
+
+    @Test
+    fun `bills nobody confirmed are counted out loud, not reported as nothing recorded`() =
+        runTest {
+            fund = fundOf(needs = Money(40_000_00L), bills = emptyList())
+            bills.unconfirmed.value = 3
+
+            val waiting = run(ToolCall(ToolName.GET_SUBSCRIPTIONS))
+
+            assertFalse(waiting.failed)
+            assertEquals(listOf("unconfirmed" to 3), waiting.figures.map { it.key to it.number })
+            assertEquals(listOf("RULE-RECUR-DETECT"), waiting.citations)
+        }
+
+    @Test
+    fun `a salary with no payday yet is an answer with no figure, and no salary is a failure`() =
+        runTest {
+            assertTrue(run(ToolCall(ToolName.GET_PAYDAY)).failed)
+
+            payday = PaydayStatus(hasSalary = true)
+            assertFalse(run(ToolCall(ToolName.GET_PAYDAY)).failed)
+            assertTrue(run(ToolCall(ToolName.GET_PAYDAY)).figures.isEmpty())
+
+            payday = PaydayStatus(hasSalary = true, payday = Payday.LastWorkingDay, nextIsoDate = "2026-12-31")
+            assertEquals("2026-12-31", run(ToolCall(ToolName.GET_PAYDAY)).figures.single().isoDate)
+        }
+
     // --- fixtures ---------------------------------------------------------------------------------
 
     private suspend fun run(call: ToolCall): ToolResult =
@@ -181,7 +248,25 @@ class ChatToolExecutorTest {
             advisor = advisor,
             budgets = answering("observeBudgets") { flowOf(budgetRows) },
             simulators = answering("observeOverview") { flowOf(debts) },
+            emergencyFund = answering("observeEmergencyFund") { flowOf(fund) },
+            payday = answering("observePayday") { flowOf(payday) },
+            bills = bills,
         ).run(call)
+
+    /** Result: a fund from the real engine. Input: [needs] — besides the bills; [bills]. */
+    private fun fundOf(
+        needs: Money?,
+        bills: List<CoverBill> = listOf(CoverBill("Claude", Money(1_999_00L), BillCycle.Months(1))),
+    ): EmergencyFundPlan =
+        EmergencyFundEngineFactory.create().assess(
+            EmergencyFundInput(
+                monthlyEssentials = needs,
+                essentialsBasis = if (needs == null) EssentialsBasis.NONE else EssentialsBasis.OBSERVED_MEDIAN,
+                liquidFunds = Money(1_00_000_00L),
+                cover = EmergencyCover(needsBesidesBills = needs, bills = bills),
+                today = LocalDate.parse("2026-12-28"),
+            ),
+        ).expectOk()
 
     private fun purchase(paise: String) =
         ToolCall(ToolName.PURCHASE_CHECK, mapOf(ToolCall.ITEM to "phone", ToolCall.PRICE to paise))
@@ -257,8 +342,17 @@ class ChatToolExecutorTest {
             return reply
         }
 
+        override suspend fun preview(request: PurchaseRequest): Result<PurchaseVerdictCard, AppError> = advise(request)
+
         override fun observeRecent(limit: Int): Flow<List<KeptVerdict>> = emptyFlow()
 
         override suspend fun find(id: String): Result<PurchaseVerdictCard?, AppError> = Ok(null)
     }
 }
+
+/** Result: the value, or a failed test naming the error. Input: the receiver. Output: the value. */
+private fun <T> Result<T, AppError>.expectOk(): T =
+    when (this) {
+        is Ok -> value
+        is Err -> throw AssertionError("expected Ok, was $error")
+    }

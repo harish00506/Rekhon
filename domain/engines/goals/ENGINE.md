@@ -49,7 +49,7 @@ interface GoalEngine {
 | `today` | the day to reckon from, **already resolved in the profile's time zone by the caller**. A `LocalDate`, because every question here is a calendar one and TIM-001 forbids this module reading a clock. |
 | `nowUtcMillis` | the caller's instant. Stamped onto the provenance and **never read as a clock**. |
 | `rules` | the thresholds. Injected, so a test can move a band and assert the engine moves with it. |
-| `contributionAnchorDay` | the day of the month the user's income lands, 1–31, or **null** when the app does not know (`RULE-PAY-FIRST`). An **input, not a `GoalRules` field**: the row's `params_json` is `{"anchor": "salary_credit_day"}` — a source name, not a threshold — so this module mirrors nothing from it. `GoalRepository` resolves it from the quick-setup income rule's due date. Null means silence rather than an invented payday (P-03). |
+| `contributionAnchorDay` | the day of the month the user's income lands, 1–31, or **null** when the app does not know (`RULE-PAY-FIRST`). An **input, not a `GoalRules` field**: the row's `params_json` is `{"anchor": "salary_credit_day"}` — a source name, not a threshold — so this module mirrors nothing from it. `GoalRepository` resolves it from the same salary rule Settings shows (`PaydayRules`, ADR-0094); the date quick setup assumed is not used until the user or their transactions confirm a payday. Null means silence rather than an invented payday (P-03). |
 
 ### Output
 
@@ -177,8 +177,8 @@ grow, while leaving the companion's citations free to.
 nothing reading it — the third such row, after `RULE-HORIZON` (7.1) and `RULE-EMERG-FIRST` (7.3).
 Its whole content is *which day*, and its `params_json` is `{"anchor": "salary_credit_day"}`: the
 **name of where to look**, not a number. So this module holds its citation and nothing else, and the
-day arrives as `GoalPlanInput.contributionAnchorDay`, resolved by the repository from the quick-setup
-income rule the profile already has. `rules-kb.json` `_meta.version` stayed at **1.15.0**.
+day arrives as `GoalPlanInput.contributionAnchorDay`, resolved by the repository from the salary
+rule Settings shows too (ADR-0094). `rules-kb.json` `_meta.version` stayed at **1.15.0**.
 
 The citation is attached **only when the day is known**. Unlike `RULE-EMERG-FIRST` — a gate,
 evaluated every time, both of whose outcomes are outcomes — an anchor the app does not have produces

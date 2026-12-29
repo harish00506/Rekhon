@@ -66,6 +66,7 @@
     <string name="transactions_recurring_next_due">अगला %1$s को</string>
     <string name="transactions_cadence_weekly">हर हफ़्ते</string>
     <string name="transactions_cadence_monthly">हर महीने</string>
+    <string name="transactions_cadence_last_working_day">महीने का आख़िरी कामकाजी दिन</string>
     <string name="transactions_cadence_yearly">हर साल</string>
     <string name="transactions_detail_title">लेन-देन</string>
     <string name="transactions_detail_amount">राशि</string>

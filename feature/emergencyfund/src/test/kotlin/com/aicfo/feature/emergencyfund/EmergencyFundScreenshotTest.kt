@@ -86,6 +86,14 @@ class EmergencyFundScreenshotTest {
         }
     }
 
+    /** Input: a month with bills, wants and investments. Output: the switches and their amounts, light. */
+    @Test
+    fun coverParts_light() {
+        val plan = FakeEmergencyFundRepository.plan(cover = FakeEmergencyFundRepository.COVER)
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = TALL_SCREEN))
+        paparazzi.snapshot { Screen(state(plan), darkTheme = false) }
+    }
+
     /** Result: a loaded state around [plan]. Input: [plan]; [evidenceOpen]. Output: the state. */
     private fun state(
         plan: EmergencyFundPlan,
@@ -105,7 +113,7 @@ class EmergencyFundScreenshotTest {
     ) {
         CfoTheme(darkTheme = darkTheme) {
             Surface {
-                EmergencyFundContent(uiState = uiState, onEvent = {}, onDone = {})
+                EmergencyFundContent(uiState = uiState, onEvent = {}, onDone = {}, onOpenTransactions = {})
             }
         }
     }
@@ -113,5 +121,8 @@ class EmergencyFundScreenshotTest {
     private companion object {
         /** 200%, the large-font case §21.5 asks for. */
         const val LARGE_FONT_SCALE = 2.0f
+
+        /** Tall enough that the parts card, which sits below the fold, is in the picture. */
+        const val TALL_SCREEN = 3_600
     }
 }

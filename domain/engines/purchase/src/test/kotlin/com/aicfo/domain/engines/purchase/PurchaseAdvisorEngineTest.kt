@@ -127,6 +127,19 @@ class PurchaseAdvisorEngineTest {
     // --- gate 3, obligations ----------------------------------------------------------------------
 
     @Test
+    fun `an instalment is judged on needs, whatever the emergency fund covers`() {
+        // The ₹30,000 loan EMI is an obligation and a bill the fund covers: 42,000 + 30,000.
+        val covered = household.copy(monthlyEssentials = Money(72_000_00L))
+        val card =
+            PurchaseAdvisorEngineFactory.create()
+                .advise(input(method = PaymentMethod.EMI, monthlyEmi = Money(5_000_00L), signals = covered))
+        val gate = ((card as Ok).value).gates.first { it.gate == GateId.AFFORDABILITY }
+
+        assertEquals(Money(28_000_00L), gate.figures.first { it.key == "monthlySurplusBefore" }.amount)
+        assertEquals(GateOutcome.PASS, gate.outcome)
+    }
+
+    @Test
     fun `an EMI that takes obligations past forty percent warns, and past fifty refuses`() {
         // RULE-EMI-40, on income of ₹1,00,000 with ₹30,000 of obligations already.
         val warn = advise(price = 1_20_000_00L, method = PaymentMethod.EMI, monthlyEmi = Money(12_000_00L))
@@ -350,6 +363,7 @@ class PurchaseAdvisorEngineTest {
             liquidFunds = Money(1_00_000_00L),
             emergencyFloor = Money(50_000_00L),
             monthlyEssentials = Money(42_000_00L),
+            monthlyNeeds = Money(42_000_00L),
             safeToSpend = Money(25_000_00L),
             forecastLowest = Money(90_000_00L),
             forecastBuffer = Money(5_000_00L),

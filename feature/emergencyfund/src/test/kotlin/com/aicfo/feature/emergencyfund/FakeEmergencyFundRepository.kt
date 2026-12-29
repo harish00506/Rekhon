@@ -1,11 +1,20 @@
 package com.aicfo.feature.emergencyfund
 
+import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
+import com.aicfo.core.common.Result
+import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.EmergencyFundRepository
+import com.aicfo.domain.engines.emergencyfund.BillCycle
+import com.aicfo.domain.engines.emergencyfund.CoverBill
+import com.aicfo.domain.engines.emergencyfund.EmergencyCover
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngineFactory
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundInput
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
+import com.aicfo.domain.engines.emergencyfund.EmergencyWhatIf
+import com.aicfo.domain.engines.emergencyfund.EmergencyWhatIfInput
 import com.aicfo.domain.engines.emergencyfund.EssentialsBasis
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -34,6 +43,25 @@ internal class FakeEmergencyFundRepository : EmergencyFundRepository {
 
     override fun observeEmergencyFund(): Flow<EmergencyFundPlan> = plans
 
+    /** Every choice the screen asked to save, in order. */
+    val saved = mutableListOf<EmergencyCoverChoice>()
+
+    /** When set, a save fails with it. */
+    var saveFailure: AppError? = null
+
+    override suspend fun saveChoice(choice: EmergencyCoverChoice): Result<Unit, AppError> {
+        saved += choice
+        return saveFailure?.let { Err(it) } ?: Ok(Unit)
+    }
+
+    override fun tryOut(
+        plan: EmergencyFundPlan,
+        choice: EmergencyCoverChoice,
+        months: Int,
+        setAsideSteps: Int,
+    ): Result<EmergencyWhatIf, AppError> =
+        EmergencyFundEngineFactory.create().tryOut(EmergencyWhatIfInput(plan, choice, months, setAsideSteps, TODAY))
+
     /** Result: pushes one assessment to every collector. Input: [plan]. Output: none. */
     suspend fun emit(plan: EmergencyFundPlan) {
         plans.emit(plan)
@@ -46,6 +74,20 @@ internal class FakeEmergencyFundRepository : EmergencyFundRepository {
         /** Three identical months: a cv of exactly zero, so no bump and M is the base six months. */
         val STEADY = listOf(Money(50_000_00L), Money(50_000_00L), Money(50_000_00L))
 
+        /** ₹40,000 of needs with a ₹1,999 plan inside it, an 84-day recharge, wants and a SIP. */
+        val COVER =
+            EmergencyCover(
+                needsBesidesBills = Money(38_001_00L),
+                bills =
+                    listOf(
+                        CoverBill("Claude", Money(1_999_00L), BillCycle.Months(1)),
+                        CoverBill("Jio · 84 days", Money(719_00L), BillCycle.Days(84)),
+                    ),
+                wants = Money(9_000_00L),
+                wantsBesidesBills = Money(9_000_00L),
+                investments = Money(10_000_00L),
+            )
+
         /**
          * Builds an assessment **through the real engine**.
          *
@@ -54,6 +96,7 @@ internal class FakeEmergencyFundRepository : EmergencyFundRepository {
          * Result: the plan. Input: [essentials] — a month's essentials, or null for the unknown
          *   case; [liquid]; [incomes]; [basis]; [accountNames]. Output: [EmergencyFundPlan].
          */
+        @Suppress("LongParameterList") // every one defaulted: a test names only what it is about
         fun plan(
             essentials: Money? = Money(40_000_00L),
             liquid: Money = Money(1_00_000_00L),
@@ -61,6 +104,7 @@ internal class FakeEmergencyFundRepository : EmergencyFundRepository {
             basis: EssentialsBasis =
                 if (essentials == null) EssentialsBasis.NONE else EssentialsBasis.OBSERVED_MEDIAN,
             accountNames: List<String> = listOf("HDFC Savings"),
+            cover: EmergencyCover? = null,
         ): EmergencyFundPlan =
             (
                 EmergencyFundEngineFactory.create().assess(
@@ -71,6 +115,7 @@ internal class FakeEmergencyFundRepository : EmergencyFundRepository {
                         liquidFunds = liquid,
                         liquidAccountNames = accountNames,
                         essentialCategoryNames = listOf("NEED"),
+                        cover = cover,
                         today = TODAY,
                     ),
                 ) as Ok

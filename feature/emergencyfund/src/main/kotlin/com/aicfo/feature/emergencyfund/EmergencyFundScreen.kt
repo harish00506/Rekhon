@@ -39,22 +39,30 @@ import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
  * What: the runway headline, the coach line, the money, and the working behind all of it.
  * Result: the composition.
  * Changelog: 2026-09-02 — Created for issue 7.2.
+ *            2026-12-29 — [onOpenTransactions], where a waiting bill is confirmed (ADR-0094).
+ * Input:  [onDone]; [onOpenTransactions]; [viewModel] — supplied by Hilt. Output: none.
  */
 @Composable
 fun EmergencyFundScreen(
     onDone: () -> Unit,
+    onOpenTransactions: () -> Unit,
     viewModel: EmergencyFundViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    EmergencyFundContent(uiState = uiState, onEvent = viewModel::onEvent, onDone = onDone)
+    EmergencyFundContent(
+        uiState = uiState,
+        onEvent = viewModel::onEvent,
+        onDone = onDone,
+        onOpenTransactions = onOpenTransactions,
+    )
 }
 
 /**
  * The screen's body, with no ViewModel in sight.
  * Why:    separated so a test can drive every state directly — the reason every screen here splits
  *         this way (ARC-004).
- * Result: the composition. Input: [uiState]; [onEvent]; [onDone]. Output: none.
+ * Result: the composition. Input: [uiState]; [onEvent]; [onDone]; [onOpenTransactions]. Output: none.
  * Changelog: 2026-09-02 — Created for issue 7.2.
  *            2026-12-27 — The disclaimer is the shared muted footnote.
  */
@@ -63,6 +71,7 @@ internal fun EmergencyFundContent(
     uiState: EmergencyFundUiState,
     onEvent: (EmergencyFundEvent) -> Unit,
     onDone: () -> Unit,
+    onOpenTransactions: () -> Unit,
 ) {
     // A plain scrolling Column rather than a LazyColumn, the reason `GoalsScreen` gives: the
     // disclaimer sits below everything and must be reachable, so the whole screen scrolls as one.
@@ -86,6 +95,7 @@ internal fun EmergencyFundContent(
             FundHero(plan = plan)
             FundStats(plan = plan)
             FundCard(plan = plan)
+            CoverCard(plan = plan, uiState = uiState, onEvent = onEvent, onOpenTransactions = onOpenTransactions)
             KeptIn(plan = plan)
             EvidenceSection(plan = plan, isOpen = uiState.isEvidenceOpen, onEvent = onEvent)
         }
@@ -165,58 +175,6 @@ private fun TopUpLine(plan: EmergencyFundPlan) {
 }
 
 /**
- * §10.1's "every number links to its evidence", as a drawer.
- *
- * Why:    collapsed by default so the headline leads, but present on every state — including
- *         `UNKNOWN`, where **the evidence is the whole answer**: the user needs to know what is
- *         missing, not merely that something is.
- * Result: the composition. Input: [plan]; [isOpen]; [onEvent]. Output: none.
- */
-@Composable
-private fun EvidenceSection(
-    plan: EmergencyFundPlan,
-    isOpen: Boolean,
-    onEvent: (EmergencyFundEvent) -> Unit,
-) {
-    CfoSecondaryButton(
-        text = stringResource(if (isOpen) R.string.emf_evidence_hide else R.string.emf_evidence_show),
-        onClick = { onEvent(EmergencyFundEvent.ToggleEvidence) },
-    )
-    if (!isOpen) return
-    CfoCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            Text(
-                text = stringResource(R.string.emf_evidence_essentials, plan.essentialsText()),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                text =
-                    pluralStringResource(
-                        R.plurals.emf_evidence_multiplier,
-                        plan.multiplierMonths,
-                        plan.multiplierMonths,
-                        plan.multiplierReason(),
-                    ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(text = plan.essentialsCountedText(), style = MaterialTheme.typography.bodyMedium)
-            Text(text = plan.liquidText(), style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = stringResource(R.string.emf_evidence_liquid_note),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            // The rules moved here from the card above: they are part of the working, and the card
-            // read as small print without them (UI audit 2026-12-03: "text heavy").
-            Text(
-                text = stringResource(R.string.emf_rule),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-/**
  * The runway as words.
  *
  * Why:    `runwayMonthsBps` is basis points of a month (MNY-002 admits no floating point), and
@@ -232,76 +190,8 @@ internal fun EmergencyFundPlan.runwayText(): String {
     return stringResource(R.string.emf_runway, "$whole.$tenths")
 }
 
-/**
- * Result: the essentials figure and where it came from. Input: the receiver. Output: [String].
- * Changelog: 2026-12-03 — UI audit: the figure is masked under "Hide amounts".
- */
-@Composable
-private fun EmergencyFundPlan.essentialsText(): String {
-    val basis = stringResource(EmergencyFundLabels.essentialsBasis(essentialsBasis))
-    val amount = monthlyEssentials?.let { maskedAmount(it) }
-    return if (amount == null) basis else "$amount — $basis"
-}
-
-/**
- * Why M came out as it did.
- *
- * Why:    §10.1's multiplier is the least obvious number on the screen, and a bare "held for 7
- *         months" invites the reasonable question "why seven?". Naming the volatility bump — or
- *         saying plainly that nothing was added, and whether that is because the income is steady or
- *         because there is too little of it to tell — is the difference between a figure and an
- *         explanation (P-02).
- * Result: the clause after "6 to start with". Input: the receiver. Output: [String].
- */
-@Composable
-private fun EmergencyFundPlan.multiplierReason(): String {
-    val bump = multiplierMonths - BASE_MONTHS
-    val reason =
-        when {
-            incomeCvBps == null -> stringResource(R.string.emf_multiplier_unmeasured)
-            bump <= 0 -> stringResource(R.string.emf_multiplier_steady)
-            else -> stringResource(R.string.emf_multiplier_bumped, bump)
-        }
-    return if (multiplierWasClamped) {
-        "$reason, ${stringResource(R.string.emf_multiplier_clamped)}"
-    } else {
-        reason
-    }
-}
-
-/**
- * What counted as essential, in the user's words rather than the domain's.
- *
- * Why:    the evidence list carries §8.3's `NEED` **nature**, not category names, and rendering it
- *         raw put **"Counted as essential: NEED"** on the screen — a domain token the user has met
- *         nowhere else in the app. Found by running it; no assertion about a figure could have.
- * Result: the sentence. Input: the receiver. Output: [String].
- */
-@Composable
-private fun EmergencyFundPlan.essentialsCountedText(): String {
-    // `map`, not `joinToString`: `map` is inline, so `stringResource` is still called from a
-    // composable scope. `joinToString`'s transform is not, and will not compile.
-    val named =
-        essentialCategoryNames.map { name ->
-            EmergencyFundLabels.essentialCategory(name)?.let { stringResource(it) } ?: name
-        }
-    return stringResource(R.string.emf_evidence_categories, named.joinToString())
-}
-
-/** Result: which accounts counted, or that none did. Input: the receiver. Output: [String]. */
-@Composable
-private fun EmergencyFundPlan.liquidText(): String =
-    if (liquidAccountNames.isEmpty()) {
-        stringResource(R.string.emf_evidence_liquid, stringResource(R.string.emf_evidence_liquid_none))
-    } else {
-        stringResource(R.string.emf_evidence_liquid, liquidAccountNames.joinToString())
-    }
-
 /** 10 000 bps is one month, the scale `EmergencyFundPlan.runwayMonthsBps` uses (MNY-002). */
 private const val BPS_PER_MONTH = 10_000
 
 /** A tenth of a month, so the runway renders to one decimal place without floating point. */
 private const val TENTH_OF_A_MONTH_BPS = 1_000
-
-/** `RULE-EMF-MULT.base_months`, so the drawer can name the bump rather than only the total. */
-private const val BASE_MONTHS = 6

@@ -6,6 +6,7 @@ import com.aicfo.core.common.FakeClock
 import com.aicfo.core.common.TestDispatchers
 import com.aicfo.core.common.getOrNull
 import com.aicfo.core.datastore.proto.CfoSettingsProto
+import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -367,6 +368,53 @@ class SettingsStoreTest {
             val settings = store.observe().first().getOrNull()!!
             assertEquals("1.1", settings.smsScanEngineVersion)
             assertEquals(42L, settings.smsScanCursorId)
+        }
+
+    /**
+     * Input:  nothing written, then a choice that differs from the default in every part.
+     * Output: a fresh install reads as the rule's defaults, and the choice comes back whole (ADR-0094).
+     */
+    @Test
+    fun `what the emergency fund covers starts at the rule's defaults and round-trips`() =
+        scope.runTest {
+            open()
+            assertEquals(EmergencyCoverChoice(), store.observe().first().getOrNull()!!.emergencyCover)
+
+            val choice = EmergencyCoverChoice(subscriptions = false, wants = true, investments = true)
+            assertWritten(store.setEmergencyCover(choice))
+
+            assertEquals(choice, store.observe().first().getOrNull()!!.emergencyCover)
+        }
+
+    /** Output: the demo starts from the defaults, keeps its own choice, and leaves the user's as it was. */
+    @Test
+    fun `an emergency-fund choice made in the demo stays in the demo`() =
+        scope.runTest {
+            open()
+            val own = EmergencyCoverChoice(subscriptions = false, investments = true)
+            assertWritten(store.setEmergencyCover(own))
+
+            assertWritten(store.setDemoModeActive(true))
+            assertEquals(EmergencyCoverChoice(), store.observe().first().getOrNull()!!.emergencyCover)
+            assertWritten(store.setEmergencyCover(EmergencyCoverChoice(wants = true)))
+            assertEquals(EmergencyCoverChoice(wants = true), store.observe().first().getOrNull()!!.emergencyCover)
+
+            assertWritten(store.setDemoModeActive(false))
+            assertEquals(own, store.observe().first().getOrNull()!!.emergencyCover)
+        }
+
+    /** Output: a second demo does not open on what was tried in the first. */
+    @Test
+    fun `a demo's emergency-fund choice is gone after it ends`() =
+        scope.runTest {
+            open()
+            assertWritten(store.setDemoModeActive(true))
+            assertWritten(store.setEmergencyCover(EmergencyCoverChoice(wants = true)))
+            assertWritten(store.setDemoModeActive(false))
+
+            assertWritten(store.setDemoModeActive(true))
+
+            assertEquals(EmergencyCoverChoice(), store.observe().first().getOrNull()!!.emergencyCover)
         }
 
     /**

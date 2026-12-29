@@ -1,19 +1,27 @@
 package com.aicfo.data.repository
 
+import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.Ok
+import com.aicfo.core.common.Result
+import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.model.Account
+import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
+import com.aicfo.domain.engines.emergencyfund.EmergencyCover
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngine
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundInput
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundRules
+import com.aicfo.domain.engines.emergencyfund.EmergencyWhatIf
+import com.aicfo.domain.engines.emergencyfund.EmergencyWhatIfInput
 import com.aicfo.domain.engines.emergencyfund.EssentialsBasis
 import com.aicfo.domain.engines.quicksetup.BudgetEnvelope
 import com.aicfo.domain.engines.quicksetup.BudgetNature
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -33,7 +41,7 @@ import kotlinx.coroutines.flow.map
  * database would outlive the spending that produced it, and would go stale simply because a month
  * closed — the one input the user never edits.
  */
-fun interface EmergencyFundRepository {
+interface EmergencyFundRepository {
     /**
      * Watches the active profile's emergency-fund assessment.
      * Why:    every term of it moves on its own schedule — a transaction changes the essentials, a
@@ -45,7 +53,45 @@ fun interface EmergencyFundRepository {
      * Input:  none — the active profile. Output: `Flow<EmergencyFundPlan>`.
      */
     fun observeEmergencyFund(): Flow<EmergencyFundPlan>
+
+    /**
+     * Stores which optional parts of a month the fund covers (ADR-0094).
+     * Why:    the health score, the goals and the purchase advisor read the same fund, so the choice
+     *         is saved in one place and all of them move together.
+     *         While the demo is on, the settings store keeps it as the demo's own (ADR-0006).
+     * Result: `Ok` and [observeEmergencyFund] re-emits; `Err(Storage)` with nothing changed.
+     * Input:  [choice]. Output: `Result<Unit, AppError>`. Changelog: 2026-12-28 — Created.
+     */
+    suspend fun saveChoice(choice: EmergencyCoverChoice): Result<Unit, AppError>
+
+    /**
+     * Answers a what-if without saving anything (ADR-0094; P-07).
+     * Result: the engine's own answer. Input: [plan] — the fund as observed; [choice]; [months] — how
+     *         many to hold; [setAsideSteps] — how far along the monthly slider.
+     * Output: `Result<EmergencyWhatIf, AppError>`. Changelog: 2026-12-28 — Created.
+     */
+    fun tryOut(
+        plan: EmergencyFundPlan,
+        choice: EmergencyCoverChoice,
+        months: Int,
+        setAsideSteps: Int,
+    ): Result<EmergencyWhatIf, AppError>
 }
+
+/**
+ * What the emergency fund is worked out from (ADR-0094).
+ * Why:  five sources that always travel together; bundled so the repository's constructor stays
+ *       readable. Input: [ledger] — closed months, classified; [cover] — the bills and the months
+ *       without them; [accounts]; [envelopes] — the setup budget; [settings] — holds the choice.
+ * Output: immutable. Changelog: 2026-12-28 — Created.
+ */
+internal data class EmergencyFundSources(
+    val ledger: Flow<List<MonthlyLedger>>,
+    val cover: Flow<CoverLedger>,
+    val accounts: Flow<List<Account>>,
+    val envelopes: Flow<List<BudgetEnvelope>>,
+    val settings: SettingsStore,
+)
 
 /**
  * The Room-backed [EmergencyFundRepository] (issue 7.2).
@@ -55,20 +101,14 @@ fun interface EmergencyFundRepository {
  * Result: an [EmergencyFundPlan] per emission.
  * Changelog: 2026-09-02 — Created for issue 7.2.
  *
- * **Three flows, not six**, so `combine`'s typed overloads are enough and no term can be transposed
- * — the trap `SafeToSpendRepository` had to nest around when it reached a sixth source.
+ *            2026-12-28 — Bills, wants and investments join needs, by the user's choice (ADR-0094).
+ *            2026-12-29 — A stopped bill's payments leave needs and wants with bills on or off.
  *
- * **[rules] is the seventh constructor parameter and detekt's ceiling is seven**, which is why the
- * suppression is here rather than the parameter being dropped. It has to be injectable: the
- * repository reads `essentials_lookback_months` from it to size the history window, so a test that
- * moves that threshold must move the query too, and this is also the seam the runtime rules loader
- * will use.
+ * **Five flows**, which is as many as `combine` has a typed overload for, so no term can be
+ * transposed — the trap `SafeToSpendRepository` had to nest around when it reached a sixth source.
  */
-@Suppress("LongParameterList") // Seven, and the seventh is the rules seam — see the note above.
 internal class RoomEmergencyFundRepository(
-    private val transactions: TransactionRepository,
-    private val accounts: AccountRepository,
-    private val quickSetup: QuickSetupRepository,
+    private val sources: EmergencyFundSources,
     private val engine: EmergencyFundEngine,
     private val clock: Clock,
     private val dispatchers: DispatcherProvider,
@@ -76,14 +116,17 @@ internal class RoomEmergencyFundRepository(
 ) : EmergencyFundRepository {
     override fun observeEmergencyFund(): Flow<EmergencyFundPlan> =
         combine(
-            transactions.observeMonthlyLedger(rules.essentialsLookbackMonths),
-            accounts.observeAccounts(),
-            quickSetup.observeLatestEnvelopes(),
-        ) { history, allAccounts, envelopes ->
+            sources.ledger,
+            sources.cover,
+            sources.accounts,
+            sources.envelopes,
+            choice(),
+        ) { history, cover, allAccounts, envelopes, choice ->
             // Read once per emission (TIM-001). The engine reads no clock of its own.
             val today = clock.today()
             val liquid = allAccounts.liquid()
-            val essentials = essentialsFrom(history, envelopes)
+            val lived = livedMonths(history, cover)
+            val essentials = essentialsFrom(lived, envelopes)
             val result =
                 engine.assess(
                     EmergencyFundInput(
@@ -93,6 +136,8 @@ internal class RoomEmergencyFundRepository(
                         liquidFunds = liquid.fold(Money.ZERO) { running, account -> running + account.balance },
                         liquidAccountNames = liquid.map { it.name },
                         essentialCategoryNames = ESSENTIAL_NATURE_LABEL,
+                        cover = coverFrom(lived, cover, essentials.basis),
+                        choice = choice,
                         today = today,
                         nowUtcMillis = clock.nowUtcMillis(),
                         rules = rules,
@@ -103,6 +148,66 @@ internal class RoomEmergencyFundRepository(
             // engine's own null-essentials branch exists to say.
             (result as? Ok)?.value ?: unknownFor(today)
         }.flowOn(dispatchers.io)
+
+    override suspend fun saveChoice(choice: EmergencyCoverChoice): Result<Unit, AppError> =
+        sources.settings.setEmergencyCover(choice)
+
+    override fun tryOut(
+        plan: EmergencyFundPlan,
+        choice: EmergencyCoverChoice,
+        months: Int,
+        setAsideSteps: Int,
+    ): Result<EmergencyWhatIf, AppError> =
+        engine.tryOut(EmergencyWhatIfInput(plan, choice, months, setAsideSteps, clock.today()))
+
+    /** The stored choice, or the rule's defaults while settings cannot be read. Output: a flow. */
+    private fun choice(): Flow<EmergencyCoverChoice> =
+        sources.settings.observe()
+            .map { (it as? Ok)?.value?.emergencyCover ?: EmergencyCoverChoice() }
+            .distinctUntilChanged()
+
+    /**
+     * The closed months somebody recorded needs in, without the bills that have ended.
+     * Why:    a month with no needs is a month nobody recorded. That is decided on what was really paid,
+     *         so stopping a bill never makes a recorded month look empty; then the ended bill's payments
+     *         leave needs and wants, whether or not bills are counted (ADR-0094).
+     * Result: the months. Input: [history]; [cover]. Output: `List<MonthlyLedger>`.
+     * Changelog: 2026-12-29 — Created.
+     */
+    private fun livedMonths(
+        history: List<MonthlyLedger>,
+        cover: CoverLedger,
+    ): List<MonthlyLedger> =
+        history
+            .filter { it.nature.needs > Money.ZERO }
+            .map { month -> month.copy(nature = cover.withoutEnded[month.monthKey] ?: month.nature) }
+
+    /**
+     * The typical month beyond needs: bills, wants and investments (ADR-0094).
+     * Why:    wants and investments keep their zero months, unlike needs. A month with no needs is a
+     *         month nobody recorded; a month with no investment is a real answer, and dropping it would
+     *         turn one investment into a monthly habit.
+     * Result: the measurements; nothing beyond the bills while there is too little history.
+     * Input:  [lived] — see [livedMonths]; [cover]; [basis] — an estimate from income cannot be told apart
+     *         from the bills inside it, so the bills are listed but not added on top.
+     *         Output: [EmergencyCover].
+     * Changelog: 2026-12-28 — Created.
+     */
+    private fun coverFrom(
+        lived: List<MonthlyLedger>,
+        cover: CoverLedger,
+        basis: EssentialsBasis,
+    ): EmergencyCover {
+        if (basis != EssentialsBasis.OBSERVED_MEDIAN) return EmergencyCover(bills = cover.bills)
+        val besides = lived.mapNotNull { cover.besidesBills[it.monthKey] }.ifEmpty { lived.map { it.nature } }
+        return EmergencyCover(
+            needsBesidesBills = besides.map { it.needs }.lowerMedian(),
+            bills = cover.bills,
+            wants = lived.map { it.nature.wants }.lowerMedian(),
+            wantsBesidesBills = besides.map { it.wants }.lowerMedian(),
+            investments = lived.map { it.nature.invested }.lowerMedian(),
+        )
+    }
 
     /**
      * What a month of essential living costs, and where that figure came from.
@@ -119,16 +224,18 @@ internal class RoomEmergencyFundRepository(
      *         day-one user still deserves a target.
      * Result: the amount and its [EssentialsBasis]. **`null` with `NONE` when neither is available**
      *         — never a zero, which would read as "you spend nothing" and size a target of ₹0.
-     * Input:  [history] — the closed months; [envelopes] — the onboarding envelopes.
+     *         A median of zero is not an answer either: it is what is left when the only need on
+     *         record was a bill that has ended (2026-12-29).
+     * Input:  [lived] — the closed months with needs; [envelopes] — the onboarding envelopes.
      * Output: [Essentials].
      */
     private fun essentialsFrom(
-        history: List<MonthlyLedger>,
+        lived: List<MonthlyLedger>,
         envelopes: List<BudgetEnvelope>,
     ): Essentials {
-        val observed = history.map { it.nature.needs }.filter { it > Money.ZERO }
-        if (observed.size >= rules.minMonthsObserved) {
-            return Essentials(observed.median(), EssentialsBasis.OBSERVED_MEDIAN)
+        val observed = lived.map { it.nature.needs }.takeIf { it.size >= rules.minMonthsObserved }?.lowerMedian()
+        if (observed != null && observed > Money.ZERO) {
+            return Essentials(observed, EssentialsBasis.OBSERVED_MEDIAN)
         }
         val declared = envelopes.firstOrNull { it.nature == BudgetNature.NEED }?.amount
         return if (declared != null && declared > Money.ZERO) {
@@ -157,17 +264,6 @@ internal class RoomEmergencyFundRepository(
      */
     private fun List<Account>.liquid(): List<Account> =
         filter { it.type in LIQUID_TYPES && it.includeInNetWorth && it.balance > Money.ZERO }
-
-    /**
-     * The median of a month's-worth of amounts.
-     * Why:    §10.1's own word for the semi-fixed term, and the statistic that survives one unusual
-     *         month. Written here rather than taken from a library because `:data:repository` has no
-     *         statistics dependency and this is four lines.
-     * Result: the middle value, or the **lower** of the two middles for an even count — the
-     *         conservative choice, and one that needs no division and so cannot lose a paise.
-     * Input:  the receiver — a non-empty list. Output: [Money].
-     */
-    private fun List<Money>.median(): Money = sorted()[(size - 1) / 2]
 
     /**
      * The assessment for a profile whose figures could not be resolved.

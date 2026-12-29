@@ -8,7 +8,9 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.datastore.proto.CfoSettingsProto
+import com.aicfo.core.datastore.proto.DemoEmergencyCoverProto
 import com.aicfo.core.datastore.proto.ThemePreferenceProto
+import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -165,6 +167,15 @@ interface SettingsStore {
      * Output: `Result<Unit, AppError>`.
      */
     suspend fun setSmsScanEngineVersion(version: String): Result<Unit, AppError> = Ok(Unit)
+
+    /**
+     * Records which optional parts the emergency fund covers (ADR-0094).
+     * Why:    while the demo is on this is the demo's own choice, held apart from the user's and gone
+     *         when the demo ends (ADR-0006).
+     * Result: `Ok(Unit)` or `Err(Storage)`. Input: [choice]. Output: `Result`.
+     * Changelog: 2026-12-28 — Created. 2026-12-29 — A choice made in the demo no longer changes the real one.
+     */
+    suspend fun setEmergencyCover(choice: EmergencyCoverChoice): Result<Unit, AppError> = Ok(Unit)
 }
 
 /**
@@ -252,13 +263,26 @@ internal class DataStoreSettingsStore(
         }
 
     override suspend fun setDemoModeActive(active: Boolean): Result<Unit, AppError> =
-        dataStore.update(dispatchers) { it.setDemoModeActive(active) }
+        // Cleared both ways: each demo starts from the rule's defaults and leaves no choice behind.
+        dataStore.update(dispatchers) { it.setDemoModeActive(active).clearDemoEmergencyCover() }
 
     override suspend fun setSmsScanCursor(smsId: Long): Result<Unit, AppError> =
         dataStore.update(dispatchers) { it.setSmsScanCursorId(smsId) }
 
     override suspend fun setSmsScanEngineVersion(version: String): Result<Unit, AppError> =
         dataStore.update(dispatchers) { it.setSmsScanEngineVersion(version) }
+
+    override suspend fun setEmergencyCover(choice: EmergencyCoverChoice): Result<Unit, AppError> =
+        dataStore.update(dispatchers) {
+            // Read inside the update, so the flag and the choice cannot disagree.
+            if (it.demoModeActive) {
+                it.setDemoEmergencyCover(choice.toDemoProto())
+            } else {
+                it.setEmergencyCoverSkipsSubscriptions(!choice.subscriptions)
+                    .setEmergencyCoverCountsWants(choice.wants)
+                    .setEmergencyCoverCountsInvestments(choice.investments)
+            }
+        }
 }
 
 /**
@@ -315,6 +339,7 @@ internal fun CfoSettingsProto.toSnapshot(): SettingsSnapshot =
         // LanguageSetting.ofTag.
         language = LanguageSetting.ofTag(languageTag.takeIf { it.isNotEmpty() }),
         accentHex = accentHex.takeIf { it.isNotEmpty() },
+        emergencyCover = emergencyCoverChoice(),
         quickSetup =
             QuickSetupSeeds(
                 monthlyIncome = quickSetupMonthlyIncomeMinor.toSeed(),
@@ -322,6 +347,35 @@ internal fun CfoSettingsProto.toSnapshot(): SettingsSnapshot =
                 typicalSavings = quickSetupTypicalSavingsMinor.toSeed(),
             ),
     )
+
+/**
+ * What the emergency fund covers for whoever is on screen (ADR-0094).
+ * Result: the demo's own choice while the demo is on, the user's otherwise; the rule's defaults when
+ *         nothing was chosen. Input: the receiver. Output: [EmergencyCoverChoice].
+ * Changelog: 2026-12-29 — Created, when the demo got a choice of its own.
+ */
+private fun CfoSettingsProto.emergencyCoverChoice(): EmergencyCoverChoice =
+    if (demoModeActive) {
+        EmergencyCoverChoice(
+            subscriptions = !demoEmergencyCover.skipsSubscriptions,
+            wants = demoEmergencyCover.countsWants,
+            investments = demoEmergencyCover.countsInvestments,
+        )
+    } else {
+        EmergencyCoverChoice(
+            subscriptions = !emergencyCoverSkipsSubscriptions,
+            wants = emergencyCoverCountsWants,
+            investments = emergencyCoverCountsInvestments,
+        )
+    }
+
+/** Result: the choice as the demo's stored message. Input: the receiver. Changelog: 2026-12-29 — Created. */
+private fun EmergencyCoverChoice.toDemoProto(): DemoEmergencyCoverProto =
+    DemoEmergencyCoverProto.newBuilder()
+        .setSkipsSubscriptions(!subscriptions)
+        .setCountsWants(wants)
+        .setCountsInvestments(investments)
+        .build()
 
 /**
  * Reads a stored quick-setup amount.

@@ -16,6 +16,7 @@ import com.aicfo.core.model.RuleCitation
 import com.aicfo.domain.engines.quicksetup.BudgetEnvelope
 import com.aicfo.domain.engines.quicksetup.BudgetNature
 import com.aicfo.domain.engines.quicksetup.QuickSetupPlan
+import com.aicfo.domain.engines.quicksetup.RecurringKind
 import com.aicfo.domain.engines.quicksetup.RecurringSeed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -214,8 +215,9 @@ internal class RoomQuickSetupRepository(
                 database.budgetDao().upsertAll(
                     plan.envelopes.map { it.toEntity(profile.id, plan.periodStartIsoDate, now) },
                 )
+                val salary = database.recurringRuleDao().find(recurringId(profile.id, INCOME_KIND))
                 database.recurringRuleDao().upsertAll(
-                    plan.recurring.map { it.toEntity(profile.id, now) },
+                    plan.recurring.map { it.toEntity(profile.id, now).keepingPaydayOf(salary) },
                 )
             }
         }
@@ -253,6 +255,25 @@ internal class RoomQuickSetupRepository(
             .map { rows -> rows.mapNotNull { it.toEnvelope() }.sortedBy { it.nature.ordinal } }
             .flowOn(dispatchers.io)
 }
+
+/**
+ * Keeps the payday the user chose when the amounts are saved again (ADR-0094).
+ * Why:    REPLACE rewrites the whole row, and the seed always says "the 1st", so editing the monthly
+ *         income in Settings would have silently undone "last working day".
+ * Result: the receiver with [stored]'s cadence and due date, when [stored] is a confirmed salary and
+ *         this is the same rule; otherwise the receiver.
+ * Input:  the receiver; [stored] — the salary rule before this save, or `null`. Output: the row.
+ * Changelog: 2026-12-28 — Created for ADR-0094.
+ */
+private fun RecurringRuleEntity.keepingPaydayOf(stored: RecurringRuleEntity?): RecurringRuleEntity =
+    if (stored?.id == id && stored.isConfirmed) {
+        copy(cadence = stored.cadence, nextDueIsoDate = stored.nextDueIsoDate, isConfirmed = true)
+    } else {
+        this
+    }
+
+/** `recurring_rule.seed_kind` for the salary quick setup writes. */
+private val INCOME_KIND = RecurringKind.INCOME.storedValue
 
 /** Written on every row this repository creates, so a later screen can tell it apart from a user's own. */
 internal const val SOURCE_QUICK_SETUP = "quick_setup"

@@ -79,10 +79,10 @@ data class LlmRouting(
         val BUNDLED: LlmRouting =
             LlmRouting(
                 ruleId = "RULE-CHT-ROUTE",
-                version = "1.1",
+                version = "1.2",
                 minFiguresForModel = 2,
                 modelLanguages = setOf("hi", "kn", "ta"),
-                templateOnlyIntents = setOf("AFFORD"),
+                templateOnlyIntents = setOf("AFFORD", "EMERGENCY_FUND", "SUBSCRIPTIONS"),
                 cloudModel = "sarvam-105b-conversations",
                 cloudMaxTokens = 200,
                 cloudTemperatureTenths = 2,

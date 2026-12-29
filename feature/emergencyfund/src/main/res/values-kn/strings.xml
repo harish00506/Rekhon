@@ -27,13 +27,14 @@
     <string name="emf_coach_surplus">ಹೆಚ್ಚುವರಿ ಹಣ ಸುಮ್ಮನೆ ಬಿದ್ದಿರುವ ಬದಲು ಯಾವುದಾದರೂ ಗುರಿಗೆ ಬಳಸಬಹುದು.</string>
     <string name="emf_coach_funded">ಇದಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಉಳಿತಾಯ ನಿಮ್ಮ ಗುರಿಗಳತ್ತ ಹೋಗಬಹುದು.</string>
     <string name="emf_coach_building">ಪ್ರತಿ ತಿಂಗಳು ಉಳಿಯುವುದನ್ನು ಸೇರಿಸುವುದು ಸಾಮಾನ್ಯವಾಗಿ ಮುಂದಿನ ಹೆಜ್ಜೆ.</string>
-    <string name="emf_coach_unknown">ಕೆಲವು ತಿಂಗಳ ಖರ್ಚನ್ನು ದಾಖಲಿಸಿ, ಅಥವಾ ಸೆಟಪ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಮಾಸಿಕ ಅಗತ್ಯಗಳನ್ನು ನಮೂದಿಸಿ; ಆಗ ಆ್ಯಪ್ ಇದರ ಗಾತ್ರವನ್ನು ಲೆಕ್ಕ ಹಾಕಬಲ್ಲದು.</string>
+    <string name="emf_coach_unknown">ಕೆಲವು ತಿಂಗಳ ಖರ್ಚನ್ನು ದಾಖಲಿಸಿ, ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮ ಮಾಸಿಕ ಆದಾಯವನ್ನು ನಮೂದಿಸಿ; ಆಗ ಆ್ಯಪ್ ಇದರ ಗಾತ್ರವನ್ನು ಲೆಕ್ಕ ಹಾಕಬಲ್ಲದು.</string>
     <string name="emf_coach_urgent">ಸದ್ಯಕ್ಕೆ ಅನಗತ್ಯ ಗುರಿಗಳನ್ನು ನಿಲ್ಲಿಸುವುದು ಸಾಮಾನ್ಯವಾಗಿ ಒಳ್ಳೆಯದು.</string>
     <string name="emf_evidence_show">ಲೆಕ್ಕ ತೋರಿಸಿ</string>
     <string name="emf_evidence_hide">ಲೆಕ್ಕ ಮರೆಮಾಡಿ</string>
     <string name="emf_evidence_essentials">ಒಂದು ತಿಂಗಳ ಅಗತ್ಯ ಖರ್ಚು: %1$s</string>
+    <string name="emf_evidence_cover">ನೀವು ಎಣಿಸುವ ಎಲ್ಲವೂ ಸೇರಿ ಒಂದು ತಿಂಗಳ ಖರ್ಚು: %1$s</string>
     <string name="emf_basis_observed">ಅಗತ್ಯಗಳಿಗೆ ನೀವು ನಿಜವಾಗಿ ಖರ್ಚು ಮಾಡಿದ ತಿಂಗಳುಗಳ ಮಧ್ಯದ ತಿಂಗಳು</string>
-    <string name="emf_basis_declared">ಸೆಟಪ್‌ನಲ್ಲಿ ನೀವು ನಮೂದಿಸಿದ ಮಾಸಿಕ ಅಗತ್ಯಗಳು</string>
+    <string name="emf_basis_declared">ನೀವು ನಮೂದಿಸಿದ ಆದಾಯದಿಂದ ಮಾಡಿದ ಅಂದಾಜು</string>
     <string name="emf_basis_none">ಇನ್ನೂ ಗೊತ್ತಿಲ್ಲ</string>
     <plurals name="emf_evidence_multiplier">
         <item quantity="one">%1$d ತಿಂಗಳಿಗೆ ಇಡಲಾಗಿದೆ: ಆರಂಭ 6 ರಿಂದ, %2$s</item>
@@ -48,14 +49,45 @@
     <string name="emf_evidence_liquid">ಇಂದು ಖರ್ಚು ಮಾಡಬಹುದಾದದ್ದು ಎಂದು ಎಣಿಸಲಾಗಿದೆ: %1$s</string>
     <string name="emf_evidence_liquid_none">ಇನ್ನೂ ಉಳಿತಾಯ ಅಥವಾ ನಗದು ಖಾತೆ ಇಲ್ಲ</string>
     <string name="emf_evidence_liquid_note">ಸದ್ಯಕ್ಕೆ ಉಳಿತಾಯ ಮತ್ತು ನಗದು ಮಾತ್ರ ಎಣಿಕೆಗೆ ಬರುತ್ತವೆ. ಠೇವಣಿ ಮತ್ತು ಹೂಡಿಕೆಗಳು ಸೇರಿಲ್ಲ, ಹಾಗಾಗಿ ನಿಮ್ಮ ನಿಜವಾದ ರಕ್ಷಣೆ ಇದಕ್ಕಿಂತ ಹೆಚ್ಚು ಇರಬಹುದು.</string>
-    <string name="emf_rule">ನಿಯಮಗಳು RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0</string>
+    <string name="emf_rule">ನಿಯಮಗಳು RULE-EMF-MULT v1.0, RULE-EMF-COACH v1.0, RULE-EMF-COVER v1.0</string>
     <string name="emf_disclaimer">ಈ ಅಂಕಿಗಳು ನೀವು ದಾಖಲಿಸಿದ್ದರಿಂದಲೇ ಲೆಕ್ಕ ಹಾಕಲಾಗಿವೆ. ಇವು ಮಾರ್ಗದರ್ಶನ, ಯಾವುದೇ ನಿರ್ದಿಷ್ಟ ಉತ್ಪನ್ನದ ಸಲಹೆ ಅಲ್ಲ.</string>
     <string name="emf_ready_pct">%1$d%%</string>
     <string name="emf_ready">ಸಿದ್ಧ</string>
     <string name="emf_ring_description">ತುರ್ತು ನಿಧಿ ಗುರಿಯ %1$d%%</string>
-    <string name="emf_monthly_need">ತಿಂಗಳ ಅಗತ್ಯ</string>
+    <string name="emf_monthly_need">ಒಂದು ತಿಂಗಳ ಖರ್ಚು</string>
     <string name="emf_current_runway">ಈಗಿನ ಸಾಕಾಗುವ ಅವಧಿ</string>
     <string name="emf_unknown_value">ಇನ್ನೂ ತಿಳಿದಿಲ್ಲ</string>
     <string name="emf_kept_in">ಈ ಉಳಿತಾಯ ಎಲ್ಲಿದೆ</string>
     <string name="emf_kept_in_row">ತಕ್ಷಣ ಸಿಗುವ ಹಣವಾಗಿ ಎಣಿಸಲಾಗುತ್ತದೆ</string>
+    <!-- What a month of cover is made of (ADR-0094). -->
+    <string name="emf_cover_title">ಒಂದು ತಿಂಗಳಲ್ಲಿ ಏನೇನು ಸೇರಿದೆ</string>
+    <string name="emf_cover_needs_besides_bills">ಬಿಲ್‌ಗಳ ಹೊರತಾದ ಅಗತ್ಯಗಳು</string>
+    <string name="emf_cover_needs">ಅಗತ್ಯಗಳು</string>
+    <string name="emf_cover_subscriptions">ಚಂದಾದಾರಿಕೆಗಳು ಮತ್ತು ಬಿಲ್‌ಗಳು</string>
+    <string name="emf_cover_wants">ಬಯಕೆಗಳು</string>
+    <string name="emf_cover_investments">ಹೂಡಿಕೆಗಳು</string>
+    <string name="emf_cover_switch">%1$s, ತಿಂಗಳಿಗೆ %2$s</string>
+    <string name="emf_cover_not_measured">%1$s: ಇನ್ನೂ ತಿಳಿದಿಲ್ಲ. ಇದಕ್ಕೆ ಕೆಲವು ಪೂರ್ಣ ತಿಂಗಳುಗಳ ದಾಖಲೆ ಬೇಕು.</string>
+    <string name="emf_cover_inside_needs">ಸದ್ಯಕ್ಕೆ ಅಗತ್ಯಗಳನ್ನು ನಿಮ್ಮ ಆದಾಯದಿಂದ ಅಂದಾಜು ಮಾಡಲಾಗಿದೆ. ನಿಮ್ಮ ಬಿಲ್‌ಗಳನ್ನು, ತಿಂಗಳಿಗೆ %1$s, ಮೂರು ಪೂರ್ಣ ತಿಂಗಳುಗಳ ದಾಖಲೆ ಆಗುವವರೆಗೆ ಇದರ ಮೇಲೆ ಸೇರಿಸುವುದಿಲ್ಲ.</string>
+    <string name="emf_cover_bills">ಪ್ರತಿ ಬಿಲ್ ನೋಡಿ</string>
+    <string name="emf_cover_bill_cost">ತಿಂಗಳಿಗೆ %1$s, ವರ್ಷಕ್ಕೆ %2$s</string>
+    <string name="emf_cover_spread">84 ದಿನಗಳ ರೀಚಾರ್ಜ್‌ನಂತಹ ಮಾಸಿಕವಲ್ಲದ ಬಿಲ್ ಅನ್ನು ವರ್ಷಕ್ಕೆ ಸಮನಾಗಿ ಹಂಚಲಾಗುತ್ತದೆ.</string>
+    <string name="emf_cover_no_bills">ಇನ್ನೂ ಯಾವುದೇ ನಿಯಮಿತ ಬಿಲ್ ದೃಢಪಡಿಸಿಲ್ಲ. ಒಂದು ಪಾವತಿ ಮರುಕಳಿಸಿದಾಗ, ಅದನ್ನು ವಹಿವಾಟುಗಳಲ್ಲಿ ದೃಢಪಡಿಸಬಹುದು.</string>
+    <string name="emf_bill_stop">ಇದಕ್ಕೆ ಈಗ ಪಾವತಿಸುತ್ತಿಲ್ಲ</string>
+    <string name="emf_bill_stop_description">%1$s, ತಿಂಗಳಿಗೆ %2$s, ಈಗ ಪಾವತಿಸುತ್ತಿಲ್ಲ</string>
+    <string name="emf_stopped_bills">ನಿಲ್ಲಿಸಿದ ಬಿಲ್‌ಗಳು</string>
+    <string name="emf_bill_stopped">%1$s, ಪ್ರತಿ ಬಾರಿ %2$s, %3$s ರಂದು ನಿಲ್ಲಿಸಲಾಗಿದೆ.</string>
+    <string name="emf_bill_resume">ಮತ್ತೆ ಲೆಕ್ಕಕ್ಕೆ ಸೇರಿಸಿ</string>
+    <string name="emf_bill_resume_description">%1$s, ಪ್ರತಿ ಬಾರಿ %2$s, ಮತ್ತೆ ಲೆಕ್ಕಕ್ಕೆ ಸೇರಿಸಿ</string>
+    <string name="emf_bill_failed">ಆ ಬಿಲ್ ಅನ್ನು ಬದಲಾಯಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <plurals name="emf_bills_waiting">
+        <item quantity="one">%1$d ಪಾವತಿ ನಿಯಮಿತವಾಗಿ ಕಾಣುತ್ತದೆ, ಇನ್ನೂ ಲೆಕ್ಕಕ್ಕೆ ಬಂದಿಲ್ಲ. ಅದನ್ನು ವಹಿವಾಟುಗಳಲ್ಲಿ ದೃಢಪಡಿಸಿ.</item>
+        <item quantity="other">%1$d ಪಾವತಿಗಳು ನಿಯಮಿತವಾಗಿ ಕಾಣುತ್ತವೆ, ಇನ್ನೂ ಲೆಕ್ಕಕ್ಕೆ ಬಂದಿಲ್ಲ. ಅವುಗಳನ್ನು ವಹಿವಾಟುಗಳಲ್ಲಿ ದೃಢಪಡಿಸಿ.</item>
+    </plurals>
+    <!-- While needs are only an estimate, confirming a bill adds nothing yet, so this says when it will. -->
+    <plurals name="emf_bills_waiting_later">
+        <item quantity="one">%1$d ಪಾವತಿ ನಿಯಮಿತವಾಗಿ ಕಾಣುತ್ತದೆ. ವಹಿವಾಟುಗಳಲ್ಲಿ ದೃಢಪಡಿಸಿದರೆ, ಮೂರು ಪೂರ್ಣ ತಿಂಗಳುಗಳ ದಾಖಲೆ ಆದ ಮೇಲೆ ಅದು ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತದೆ.</item>
+        <item quantity="other">%1$d ಪಾವತಿಗಳು ನಿಯಮಿತವಾಗಿ ಕಾಣುತ್ತವೆ. ವಹಿವಾಟುಗಳಲ್ಲಿ ದೃಢಪಡಿಸಿದರೆ, ಮೂರು ಪೂರ್ಣ ತಿಂಗಳುಗಳ ದಾಖಲೆ ಆದ ಮೇಲೆ ಅವು ಲೆಕ್ಕಕ್ಕೆ ಬರುತ್ತವೆ.</item>
+    </plurals>
+    <string name="emf_open_transactions">ವಹಿವಾಟುಗಳನ್ನು ತೆರೆಯಿರಿ</string>
 </resources>

@@ -38,3 +38,16 @@ fun Money.sameTierAs(
     reference: Money,
     rules: RecurringRules = RecurringRules(),
 ): Boolean = within(reference, rules.amountTolerancePct)
+
+/**
+ * Whether a monthly credit is the salary the user typed at setup, seen in their transactions (ADR-0094).
+ * Why:    a tenant's rent or a pension is a monthly credit too. Treating it as the salary hid the real
+ *         one from the forecast and moved the rent to payday.
+ * Result: `true` when the receiver is at least `salary_match.min_pct_of_declared` of [declared], with no
+ *         upper limit: a raise is still the salary.
+ * Input:  the receiver; [declared]; [rules]. Output: [Boolean]. Changelog: 2026-12-29 — Created.
+ */
+fun Money.isSameSalaryAs(
+    declared: Money,
+    rules: RecurringRules = RecurringRules(),
+): Boolean = isAtLeast(rules.salaryMinPctOfDeclared, declared)

@@ -10,9 +10,11 @@ object ChatToolsFactory {
     /**
      * The tools chat may run (issue 10.5; §19.2).
      * Result: a [ChatToolExecutor] over the repositories the app already has.
-     * Input:  the nine repositories it reads. Output: the executor.
+     * Input:  the repositories it reads. Output: the executor.
      * Changelog: 2026-09-26 — Created for issue 10.5.
      *            2026-12-22 — ADR-0089: the advisor, the budgets and the debt simulators.
+     *            2026-12-28 — ADR-0094: the emergency fund and the payday.
+     *            2026-12-29 — The bills waiting to be confirmed.
      */
     @Suppress("LongParameterList") // one per tool served; the length is the registry's
     fun create(
@@ -25,6 +27,9 @@ object ChatToolsFactory {
         advisor: PurchaseAdvisorRepository,
         budgets: BudgetRepository,
         simulators: SimulatorRepository,
+        emergencyFund: EmergencyFundRepository,
+        payday: PaydayRepository,
+        bills: BillRepository,
     ): ChatToolExecutor =
         RepositoryChatToolExecutor(
             safeToSpend = safeToSpend,
@@ -36,5 +41,8 @@ object ChatToolsFactory {
             advisor = advisor,
             budgets = budgets,
             simulators = simulators,
+            emergencyFund = emergencyFund,
+            payday = payday,
+            bills = bills,
         )
 }

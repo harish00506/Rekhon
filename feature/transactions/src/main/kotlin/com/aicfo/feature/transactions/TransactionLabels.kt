@@ -151,6 +151,7 @@ internal object TransactionLabels {
      * Result: a string resource id, always. Input: [cadence]. Output: `@StringRes Int`.
      * Changelog: 2026-08-05 — Created for issue 3.7 (FR-TXN-006).
      *            2026-12-20 — The 28-day recharge cycle; then any N-day cycle.
+     *            2026-12-28 — The last working day of the month.
      */
     @StringRes
     fun cadenceName(cadence: Cadence): Int =
@@ -159,5 +160,6 @@ internal object TransactionLabels {
             Cadence.MONTHLY -> R.string.transactions_cadence_monthly
             Cadence.YEARLY -> R.string.transactions_cadence_yearly
             Cadence.EVERY_N_DAYS -> R.string.transactions_cadence_fixed_cycle
+            Cadence.MONTHLY_LAST_WORKING_DAY -> R.string.transactions_cadence_last_working_day
         }
 }

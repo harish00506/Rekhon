@@ -110,12 +110,7 @@ internal class RoomForecastRepository(
     override fun observeForecast(): Flow<Result<CashFlowForecast, AppError>> =
         activeProfileId.flatMapLatest { profileId ->
             val today = clock.today()
-            val ledger =
-                database.transactionDao().observeNatureCandidates(
-                    profileId,
-                    today.minusDays(rules.lookbackDays.toLong()).toString(),
-                    today.plusDays(rules.horizonDays.toLong()).toString(),
-                )
+            val ledger = ledgerOf(profileId, today)
             val context =
                 combine(
                     accounts.observeAccounts(),
@@ -145,6 +140,26 @@ internal class RoomForecastRepository(
         }
 
     /**
+     * The ledger from the lookback's start to the horizon's end.
+     * Why:    payments of a bill the user stopped are over, so they are not everyday spending to come.
+     *         A payment dated after the stop is still theirs and stays.
+     * Result: re-emitted when the ledger or the stopped bills change. Input: [profileId]; [today].
+     * Output: `Flow<List<NatureCandidateRow>>`. Changelog: 2026-12-29 — Created (ADR-0094).
+     */
+    private fun ledgerOf(
+        profileId: String,
+        today: LocalDate,
+    ): Flow<List<NatureCandidateRow>> =
+        combine(
+            database.transactionDao().observeNatureCandidates(
+                profileId,
+                today.minusDays(rules.lookbackDays.toLong()).toString(),
+                today.plusDays(rules.horizonDays.toLong()).toString(),
+            ),
+            database.recurringRuleDao().observeStopped(profileId),
+        ) { rows, stopped -> rows.withoutStopped(stopped.mapNotNull { it.endedBill(clock) }) }
+
+    /**
      * One forecast from one consistent read: AI-SEAS first, then AI-FCT with its result (issue 9.3).
      * Why:    the seasonal factor is weighted by the **same** everyday rows the forecast predicts
      *         from, so the two engines cannot disagree about what "everyday" means.
@@ -162,7 +177,7 @@ internal class RoomForecastRepository(
         applied: ForecastRules,
     ): Result<CashFlowForecast, AppError> {
         val liquid = rows.filter(::movesLiquidMoney)
-        val everyday = everydayRows(liquid, today, Obligations.of(ctx.recurring), fixedStreams(ctx.streams).keys)
+        val everyday = everydayRows(liquid, today, ctx.recurring, fixedStreams(ctx.streams).keys)
         val input = inputOf(today, ctx, liquid, everyday)
         val withPredicted = input.copy(oneOffs = input.oneOffs + predicted, rules = applied)
         return when (val seasonal = seasonality.index(seasonalityInput(today, ctx, everyday, history))) {
@@ -235,7 +250,7 @@ internal class RoomForecastRepository(
         val live =
             ctx.recurring.filter {
                 it.isConfirmed && it.dismissedAtUtcMillis == null && it.deletedAtUtcMillis == null
-            }
+            }.withOneSalary() // ADR-0094: one salary, declared and detected, is projected once.
         val fixed = fixedStreams(ctx.streams)
         val future = liquid.filter { LocalDate.parse(it.bookedOnIsoDate) > today }
         return ForecastInput(
@@ -264,36 +279,25 @@ internal class RoomForecastRepository(
 
     /**
      * The everyday outflows of the lookback, with the scheduled ones taken out.
-     * Why:    a payment to a confirmed recurring merchant, or in a category AI-CLS scored FIXED, is
+     * Why:    a payment that paid a confirmed recurring bill, or one in a category AI-CLS scored FIXED, is
      *         projected as a scheduled item; leaving it in the everyday pool as well would count it
-     *         twice — once on its day and once smeared across every day. Income is not spend, and
-     *         today is not over, so both are out.
+     *         twice — once on its day and once smeared across every day. Other payments to that payee
+     *         stay: they are not in the bill. Income is not spend, and today is not over, so both are out.
      *         Issue 9.3 made this return rows rather than per-day sums, so AI-SEAS can weight the same
      *         pool by category.
-     * Result: the everyday rows. Input: [rows] — liquid-money rows; [today]; [obligations];
-     *         [fixedCategories]. Output: `List<NatureCandidateRow>`.
+     * Result: the everyday rows. Input: [rows] — liquid-money rows; [today]; [recurring] — the
+     *         profile's rules; [fixedCategories]. Output: `List<NatureCandidateRow>`.
+     * Changelog: 2026-12-29 — Matches the bill's own payments, not everything paid to its payee.
      */
     private fun everydayRows(
         rows: List<NatureCandidateRow>,
         today: LocalDate,
-        obligations: Obligations,
+        recurring: List<RecurringRuleEntity>,
         fixedCategories: Set<String>,
-    ): List<NatureCandidateRow> =
-        rows
-            .filter { it.amountMinor < 0L && LocalDate.parse(it.bookedOnIsoDate) < today }
-            .filter { obligations.merchantKeyOf(it.merchant) == null && it.categoryId !in fixedCategories }
-
-    /**
-     * Whether a row moves money into or out of the liquid balance.
-     * Why:    only rows on a bank or cash account touch it, and a transfer between two of them moves
-     *         nothing — withdrawing cash is not spending it. A transfer to a card or an investment
-     *         does leave (ADR-0043).
-     * Result: `true` when the row counts. Input: [row]. Output: [Boolean].
-     */
-    private fun movesLiquidMoney(row: NatureCandidateRow): Boolean {
-        val liquid = LIQUID_ACCOUNT_TYPES.map { it.storedValue }
-        val internal = row.type == TRANSFER && row.counterpartAccountType in liquid
-        return row.accountType in liquid && !internal
+    ): List<NatureCandidateRow> {
+        val past = rows.filter { it.amountMinor < 0L && LocalDate.parse(it.bookedOnIsoDate) < today }
+        val billed = past.billTransactions(recurring.mapNotNull { it.billCharge() })
+        return past.filter { it.transactionId !in billed && it.categoryId !in fixedCategories }
     }
 
     /**
@@ -372,10 +376,22 @@ internal class RoomForecastRepository(
         val categoryNames: Map<String, String>,
         val firstDate: String?,
     )
+}
 
-    private companion object {
-        const val TRANSFER = "transfer"
-    }
+/** The stored type of a transfer row. */
+private const val TRANSFER = "transfer"
+
+/**
+ * Whether a row moves money into or out of the liquid balance.
+ * Why:    only rows on a bank or cash account touch it, and a transfer between two of them moves
+ *         nothing — withdrawing cash is not spending it. A transfer to a card or an investment
+ *         does leave (ADR-0043).
+ * Result: `true` when the row counts. Input: [row]. Output: [Boolean].
+ */
+private fun movesLiquidMoney(row: NatureCandidateRow): Boolean {
+    val liquid = LIQUID_ACCOUNT_TYPES.map { it.storedValue }
+    val internal = row.type == TRANSFER && row.counterpartAccountType in liquid
+    return row.accountType in liquid && !internal
 }
 
 /**

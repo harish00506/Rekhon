@@ -349,7 +349,8 @@ SettingsSnapshot.displayCurrency            INR while the demo is on, else the p
 │     └─ rules.forCurrency(…)               rupee reference amounts apply to rupees only
 ├─ alert and insight workers → notifier.notify(…, currency) → GuardrailEvidence(currency = …)
 └─ WidgetRefreshWorker → CfoWidget.writeFigures(…, currency)           stored beside the figures
-ArchiveRepository.import → SettingsStore.setCurrencyCode(restored profile's)
+ArchiveRepository.import → restoreFrom: SettingsStore.setCurrencyCode(restored profile's)
+                         → SettingsStore.setEmergencyCover(archive.emergencyCover)   absent → unchanged (ADR-0094)
 ```
 
 During onboarding nothing is stored yet, so `OnboardingScreen` provides the currency being chosen.
@@ -378,6 +379,7 @@ DashboardEvent.ExportRequested
         ├─ .withHousehold(dao, profileId)            household scoped THROUGH profile.household_id
         │                                            — it has no profile_id (13.1, ADR-0069)
         │   + appliances · applianceServices · applianceConsumables   (13.2, schema 31)
+        ├─ .withSettings(record, profileId)          consents (never imported) · emergencyCover (null in the demo)
         └─ Json.encodeToString(CfoArchive(...))      entities ARE the format (ADR-0023)
     ⇣  ArchiveUiState.ReadyToWrite(json)
 ArchiveHost (STATEFUL half — owns the Uri)
@@ -401,6 +403,7 @@ ArchiveHost └─ OpenDocument(["application/json"]) → context.readText(uri)
                                                      being the one row above the profile (13.1)
                                  restoreAppliances() the three 13.2 tables, after the accounts
                            }
+                        └─ restoreFrom(archive)      currency, then the emergency-fund choice (settings store)
     ⇣  ArchiveUiState.Imported(rows, exportedAt)
 ```
 
@@ -484,7 +487,7 @@ DashboardViewModel.observeStreams()
          recurringRuleDao().observeForProfile()      confirmed, live, outflow → Obligations.of()
        ) { rows, rules ->
          streams = expense rows (amount < 0) grouped by:
-                   a confirmed rule's merchant → "recurring:<merchant>" (FIXED, CLS-STR-002)
+                   a confirmed bill's own payments → "recurring:<merchant>" (FIXED, CLS-STR-002)
                    else category id ("uncategorised" if none); a rule-named category → obligation
                    priorKey = "<profile>:category:<key>" → key, else null
          StreamEngine.classify(StreamInput)          domain/engines/stream — pure, exact BigDecimal
@@ -510,7 +513,7 @@ DashboardViewModel.observeForecast()
          categoryDao().observeForProfile()            names for FIXED streams / one-offs
          transactionDao().observeFirstBookedIsoDate() where "unknown" ends
          transactionDao().observeNatureCandidates(today−90 … today+90)
-           ├─ ≤ today: liquid outflows − liquid↔liquid transfers − scheduled rows → everyday rows
+           ├─ ≤ today: liquid outflows − liquid↔liquid transfers − bills' own payments → everyday rows
            └─ > today: liquid rows → one-offs (future-dated)
          transactionDao().observeMonthlyCategorySpend(36 closed months)       (issue 9.3)
        ) → forecastOf()
@@ -629,7 +632,7 @@ DashboardScreen "Can I afford this?" → CfoRoute.PurchaseAdvisor → AdvisorScr
 └─ AdvisorViewModel: rupees typed → paise (MNY-001), nothing else computed
    → PurchaseAdvisorRepository.advise(PurchaseRequest)            data/repository — ARC-005
        ├─ one read of every source (AI-ARC-001):
-       │    EmergencyFundRepository (liquid · target · essentials) · SafeToSpendRepository ·
+       │    EmergencyFundRepository (liquid · target · essentials · needs, alone, for the EMI gate) · SafeToSpendRepository ·
        │    ForecastRepository §2.08 · ledger + streams + instalments → HealthSignals.obligations ·
        │    GoalRepository (monthly contributions) · BudgetRepository (category remaining)
        ├─ PurchaseAdvisorEngine.advise()                    domain/engines/purchase — pure (AI-PA)
@@ -737,7 +740,8 @@ DashboardScreen → "Ask your CFO" → ChatScreen
      ├─ ChatEngine.plan()                domain/engines/chat — pure (AI-CHAT)
      │     out-of-scope keywords FIRST → refuse, read nothing        (CHT-002)
      │     else best keyword match → <= max_tools_per_turn calls     (CHT-ROUTE)
-     │       AFFORD is exclusive: only its own tool runs              (ADR-0089)
+     │       AFFORD, EMERGENCY_FUND, SUBSCRIPTIONS, PAYDAY are exclusive: only their own tool runs
+     │       the last three yield when one of their yields_to intents matched too (AFFORD, DEBT, …)
      │       PurchaseQuestion reads item + price (paise); no price → NEEDS_PRICE, read nothing
      ├─ ChatToolExecutor.run(call)       the complete list of what chat may see (§19.2)
      │     get_balance → AI-STS · query_spend → AI-STS's SPENT line
@@ -745,12 +749,14 @@ DashboardScreen → "Ask your CFO" → ChatScreen
      │     get_goals → AI-GOAL · get_health_score → AI-FHS (the scale too, same reason)
      │     review_buylist → AI-PA-INT · get_vehicle_status → AI-VEH
      │     purchase_check → PurchaseAdvisorRepository.advise() (AI-PA; the card is kept) + ToolVerdict
+     │     get_emergency_fund, get_subscriptions → EmergencyFundRepository · get_payday → PaydayRepository
+     │       no bill confirmed → BillRepository.observeUnconfirmedCount(), so the reply says what waits
      │     get_budget_status → BudgetRepository · simulate → SimulatorRepository.observeOverview()
      ├─ LlmEngine.verbalise(intent + results)              :ml:llm — ADR-0079, ADR-0088 pick the model
      │     ⇡ §19.4's context pack: no ledger, no merchant list, not even the question
      │   SelectingLlmEngine
      │     LlmRouting.route(draft, app language)  RULE-CHT-ROUTE, ai/chat/llm-routing.json
-     │       AFFORD → TEMPLATE, always            a verdict is never worded by a model (ADR-0089)
+     │       AFFORD, EMERGENCY_FUND, SUBSCRIPTIONS → TEMPLATE, always (ADR-0089, ADR-0094)
      │       1 figure, English/other → TEMPLATE   (no model is built or called)
      │       ≥ 2 figures, or hi/kn/ta → MODEL, tried in order, first accepted sentence wins:
      │     ├─ 1 · cloud, if CloudAssistGate.consented        (ADR-0088; P-01 consent, off by default)
@@ -783,6 +789,25 @@ DashboardScreen → "Ask your CFO" → ChatScreen
                                                           (issue 10.6: 28 frozen cases, 100% of
                                                            fabricated ones must be blocked)
   ⇣ the answer, who worded it (ReplyAuthor.of(modelId)), the rules behind its figures — or which refusal it was
+```
+
+**Cards under an answer (ADR-0094).** Built from the tools that ran, kept only while the screen is open.
+
+```
+ChatViewModel → ChatReply.calls
+├─ ChatLink.behind(tool) → "Open …" button → CfoNavHost.openFromChat      also on a refusal
+└─ ChatCardRepository.cardsFor(calls)          not on a refusal; a failed read loses its own card
+MoveCard(key, change) → ChatCardDesk
+├─ card.moved(change)                          the control moves at once
+└─ ChatCardRepository.answered(card)           the engine answers; a newer move beats an older answer
+     EmergencyFund → EmergencyFundRepository.tryOut · Bills → List<MonthlyBill>.totals()
+     Purchase → PurchaseAdvisorRepository.preview()   judged, never kept
+ChatCardRepository.observeSaved()              fund + unconfirmed bills · payday, while such a card is open
+├─ card.withSaved(saved) → answered(card)      what the user moved stays; the rest follows the store
+└─ a changed fund → answered(open purchases)   once it is quiet for 300 ms; the old verdict is hidden
+SaveCard(key) → ChatCardRepository.save        the only write, and only two cards have it
+     EmergencyFund → EmergencyFundRepository.saveChoice → SettingsStore.setEmergencyCover
+     PaydayPick → PaydayRepository.setPayday → recurring_rule (declared + confirmed salary)
 ```
 
 ### 2.18 · Is today unusual? — AI-MKT (issue 10.7)
@@ -1582,7 +1607,11 @@ engine version moved 1.0 → 1.1 and `AI-INV` in `engine-registry.yaml` with it.
 ```
 EmergencyFundScreen → EmergencyFundViewModel.uiState        :feature:emergencyfund
 └─ EmergencyFundRepository.observeEmergencyFund()           :data:repository (ARC-005)
-    └─ combine(                                             three flows, so combine stays TYPED
+    ├─ CoverLedgerSource → CoverLedger(bills, besidesBills, withoutEnded)  confirmed rules + their payments (ADR-0094)
+    │                 a bill's payments leave the month they were made in; a stopped bill's leave needs and
+    │                 wants up to the day of the stop, with bills switched on or off
+    ├─ SettingsStore → EmergencyCoverChoice                 which parts count; the demo's own while it is on
+    └─ combine(
         TransactionRepository.observeMonthlyLedger(6),      ← NEW read, issue 7.2
         AccountRepository.observeAccounts(),
         QuickSetupRepository.observeLatestEnvelopes(),
@@ -1602,18 +1631,25 @@ EmergencyFundScreen → EmergencyFundViewModel.uiState        :feature:emergency
             M               = (base_months + RULE-EMF-MULT.bumpFor(cv))
                                 .coerceIn(RULE-RUNWAY-M.clamp_months)
                               └─ with the shipped params the clamp NEVER fires (6+3 = 9 ∈ [3,12])
-            target          = essentials × M
+            cover           = needs + bills per month [+ wants] [+ investments]   RULE-EMF-COVER
+            target          = cover × M
             shortfall       = max(0, target − liquid)
             topUpMonthly    = shortfall.split(M).max()
                               └─ Money owns the division; the odd paise go to the earliest
                                  parts, so the LARGEST is the one quoted
-            runwayMonthsBps = liquid ÷ essentials × 10 000     10 000 bps = ONE MONTH
+            runwayMonthsBps = liquid ÷ cover × 10 000     10 000 bps = ONE MONTH
             status          = UNKNOWN → SURPLUS → FUNDED → BUILDING → URGENT
                               (order matters: unknown first, or a zero target makes an empty
                                fund read as funded; surplus before funded, because a surplus
                                is also funded and the specific verdict is the useful one)
-        └─ provenance.evidence = [ RULE-EMF-MULT, RULE-EMF-COACH ] + RULE-RUNWAY-M iff clamped
+        └─ provenance.evidence = [ RULE-EMF-MULT, RULE-EMF-COACH, RULE-EMF-COVER ] + RULE-RUNWAY-M iff clamped
             └─ init { require(evidence.isNotEmpty()) }   ← P-02, enforced in the type
+
+EmergencyFundViewModel also (ADR-0094)
+├─ BillRepository.observeUnconfirmedCount() → "N payments look recurring" → CfoRoute.Transactions
+├─ StopBill(bill) → BillRepository.stop(id)  → soft delete  → fund, forecast, streams, chat re-emit
+├─ BillRepository.observeStopped() → "Stopped bills", kept across visits, opened by a stop
+└─ ResumeBill(id) → BillRepository.resume(id) → restore     one change at a time, in the order tapped
 ```
 
 **`observeMonthlyLedger` is new, and it lives on `TransactionRepository` on purpose.** The nature of
@@ -2045,15 +2081,21 @@ TransactionRepository.create(draft)
 ```
 RecurringRepository.observeSuggestions
 ├─ observeRecurringCandidates  (+ recurring_plan)      ┐
-├─ observeDecidedRules         (name, amount)          ┘ combine
+├─ observeDecidedRules         (name, amount)          │ combine
+├─ observeStopped              ended bills             ┘   their payments up to the day of the stop go
 └─ RecurringEngine.detect
    ├─ group by payee → seriesGroups: tagged plans | price tiers (sign, 5% of the tier's first)
    ├─ CadenceClassifier: steady N-day (≥2 gaps, ±1 of the midpoint, 5..400, not ~same day each
    │                     month; 7 → WEEKLY, 365 → YEARLY) → else calendar on the median gap
    └─ RecurringSeries(label = payee | "payee · plan", everyDays, cadenceCode = every_<n>_days)
-   → filterNot { decided.any(series.isAnsweredBy(name, amount)) }
+   → filterNot { decided.any(series.isAnsweredBy(name, amount)) }      an ended bill is not an answer to later payments
 confirm/dismiss → recurring_rule(id = recurringRuleId(label, tier amount | none), cadence = code)
 ForecastRepository.commitmentOf → CadenceCode.decode → Commitment(EVERY_N_DAYS, everyDays) → plusDays(n·k)
+PaydaySection | chat payday card → PaydayRepository.setPayday → cadence monthly | monthly_last_working_day (ADR-0094)
+   └─ settings: the slider hands over one day per drag; PaydayViewModel writes one at a time, newest last
+List<RecurringRuleEntity>.salary()               the one selector: Settings, forecast (withOneSalary), goals (paydayAnchor)
+   └─ detected credit → PaydayStatus.salaryFrom → "Based on your monthly credit from …" (P-02)
+BillRepository.stop → observeStopped → withoutStopped: payments up to the stop leave the forecast and the streams
 MerchantEditRepository.apply(plan) → tagPlan(payee, exact amount) → tier rule → "payee · plan"
 TransactionRepository.create → learnedEditFor → planFor(payee, amount) → recurring_plan
 ```

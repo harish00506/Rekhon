@@ -131,6 +131,30 @@ class RecurringPlansRepositoryTest {
             assertEquals(listOf(-719_00L), recurring.observeSuggestions().first().map { it.medianAmount.minor })
         }
 
+    /** A stopped plan is not proposed again at its price, and is at a new one (ADR-0094). */
+    @Test
+    fun `a stopped plan comes back only at a new price`() =
+        runTest {
+            insertTiers()
+            edits.apply(MerchantEdit("t:s0", "Jio", plan = "Unlimited 28d")).ok()
+            recurring.confirm(recurring.observeSuggestions().first().first { it.plan != null }).ok()
+            val id = recurringRuleId(PROFILE, "Jio · Unlimited 28d")
+
+            database.recurringRuleDao().softDelete(id, clock.nowUtcMillis())
+            assertEquals(emptyList<String?>(), recurring.observeSuggestions().first().mapNotNull { it.plan })
+
+            clock.setTo(Instant.parse("2027-01-25T06:30:00Z").toEpochMilli())
+            listOf("2026-11-24", "2026-12-22", "2027-01-19").forEachIndexed { i, day ->
+                insert("t:n$i", -349_00L, day)
+                val row = checkNotNull(database.transactionDao().findById("t:n$i"))
+                database.transactionDao().upsert(row.copy(recurringPlan = "Unlimited 28d"))
+            }
+
+            val offered = recurring.observeSuggestions().first().single { it.plan != null }
+            assertEquals(Money(-349_00L), offered.medianAmount)
+            assertEquals("2027-02-16", offered.nextDueIsoDate)
+        }
+
     /** Renaming the payee keeps the plan in the rule's name. */
     @Test
     fun `a rename keeps the plan`() =

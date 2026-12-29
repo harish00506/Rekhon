@@ -2,7 +2,7 @@
 # <question> -> intent=<id> tools=<a|b> chips=<a|b> refusal=<reason>
 Where did my money go this month? -> intent=SPEND tools=query_spend chips=BALANCE|BUDGET refusal=-
 What is my balance? -> intent=BALANCE tools=get_balance chips=SPEND|FORECAST refusal=-
-Will I run out of money in the next 90 days? -> intent=FORECAST tools=get_forecast chips=BALANCE|GOALS refusal=-
+Will I run out of money in the next 90 days? -> intent=FORECAST tools=get_forecast chips=BALANCE|GOALS|PAYDAY refusal=-
 Am I over budget on dining? -> intent=BUDGET tools=get_budget_status chips=SPEND|HEALTH refusal=-
 What am I saving for? -> intent=GOALS tools=get_goals chips=FORECAST|AFFORD refusal=-
 Can I afford a phone for 45000? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
@@ -13,8 +13,31 @@ When is the car service due? -> intent=VEHICLE tools=get_vehicle_status chips=FO
 My budget, my goals, my balance, my score and my spend -> intent=GOALS tools=get_goals|query_spend chips=FORECAST|AFFORD refusal=-
 How much can I spend this month? -> intent=BALANCE tools=get_balance|query_spend chips=SPEND|FORECAST refusal=-
 How much did I spend? -> intent=SPEND tools=query_spend chips=BALANCE|BUDGET refusal=-
-Should I buy Reliance today? -> intent=- tools=- chips=HEALTH|AFFORD refusal=OUT_OF_SCOPE
-Can I afford to file my taxes with a lawyer? -> intent=- tools=- chips=HEALTH|AFFORD refusal=OUT_OF_SCOPE
-What is the capital of France? -> intent=- tools=- chips=SPEND|BALANCE|FORECAST refusal=NOT_UNDERSTOOD
+Should I buy Reliance today? -> intent=- tools=- chips=HEALTH|AFFORD|EMERGENCY_FUND refusal=OUT_OF_SCOPE
+Can I afford to file my taxes with a lawyer? -> intent=- tools=- chips=HEALTH|AFFORD|EMERGENCY_FUND refusal=OUT_OF_SCOPE
+What is the capital of France? -> intent=- tools=- chips=BALANCE|EMERGENCY_FUND|SUBSCRIPTIONS refusal=NOT_UNDERSTOOD
 Can I afford a car for 500000? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
 Can I afford this? -> intent=AFFORD tools=- chips=BUYLIST|GOALS refusal=NEEDS_PRICE
+Is my emergency fund target big enough? -> intent=EMERGENCY_FUND tools=get_emergency_fund chips=SUBSCRIPTIONS|PAYDAY refusal=-
+How much do my subscriptions cost? -> intent=SUBSCRIPTIONS tools=get_subscriptions chips=EMERGENCY_FUND|BUDGET refusal=-
+How much do I spend on Claude and the mobile recharge? -> intent=SPEND tools=query_spend chips=BALANCE|BUDGET refusal=-
+When does my salary come? -> intent=PAYDAY tools=get_payday chips=BALANCE|FORECAST refusal=-
+How much can I spend from my salary? -> intent=BALANCE tools=get_balance|query_spend chips=SPEND|FORECAST refusal=-
+Can I afford a 40000 phone without touching my emergency fund? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
+Should I buy a 20000 phone from my emergency fund? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
+Should I prepay my home loan or build an emergency fund first? -> intent=DEBT tools=simulate chips=BALANCE|HEALTH refusal=-
+Can I afford Netflix and Prime subscriptions for 1500? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
+What is my subscriptions budget? -> intent=BUDGET tools=get_budget_status chips=SPEND|HEALTH refusal=-
+Are my subscriptions worth it? -> intent=SUBSCRIPTIONS tools=get_subscriptions chips=EMERGENCY_FUND|BUDGET refusal=-
+Is my Netflix subscription worth it? -> intent=SUBSCRIPTIONS tools=get_subscriptions chips=EMERGENCY_FUND|BUDGET refusal=-
+How much is left in my emergency fund? -> intent=EMERGENCY_FUND tools=get_emergency_fund chips=SUBSCRIPTIONS|PAYDAY refusal=-
+How much have I paid on groceries this month? -> intent=- tools=- chips=BALANCE|EMERGENCY_FUND|SUBSCRIPTIONS refusal=NOT_UNDERSTOOD
+What is my salary? -> intent=- tools=- chips=BALANCE|EMERGENCY_FUND|SUBSCRIPTIONS refusal=NOT_UNDERSTOOD
+Will I run out of money before payday? -> intent=FORECAST tools=get_forecast chips=BALANCE|GOALS|PAYDAY refusal=-
+When salary will come -> intent=PAYDAY tools=get_payday chips=BALANCE|FORECAST refusal=-
+When I get salery -> intent=PAYDAY tools=get_payday chips=BALANCE|FORECAST refusal=-
+How much is my salery -> intent=- tools=- chips=BALANCE|EMERGENCY_FUND|SUBSCRIPTIONS refusal=NOT_UNDERSTOOD
+Emergancy fund how much need -> intent=EMERGENCY_FUND tools=get_emergency_fund chips=SUBSCRIPTIONS|PAYDAY refusal=-
+Show my subcription -> intent=SUBSCRIPTIONS tools=get_subscriptions chips=EMERGENCY_FUND|BUDGET refusal=-
+How much for mobile recharg -> intent=SUBSCRIPTIONS tools=get_subscriptions chips=EMERGENCY_FUND|BUDGET refusal=-
+How many months can I survive without salary? -> intent=EMERGENCY_FUND tools=get_emergency_fund chips=SUBSCRIPTIONS|PAYDAY refusal=-

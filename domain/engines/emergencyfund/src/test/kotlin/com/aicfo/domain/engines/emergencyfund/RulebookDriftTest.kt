@@ -1,5 +1,6 @@
 package com.aicfo.domain.engines.emergencyfund
 
+import com.aicfo.core.model.EmergencyCoverChoice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -89,6 +90,24 @@ class RulebookDriftTest {
         )
     }
 
+    /** Input: RULE-EMF-COVER's params. Output: asserts the default parts, the year and the slider. */
+    @Test
+    fun `the parts of a month match RULE-EMF-COVER`() {
+        val rules = EmergencyFundRules()
+        val row = ruleBlock("RULE-EMF-COVER")
+        val defaults = EmergencyCoverChoice()
+
+        assertTrue("\"counts_subscriptions\": ${defaults.subscriptions}" in row)
+        assertTrue("\"counts_wants\": ${defaults.wants}" in row)
+        assertTrue("\"counts_investments\": ${defaults.investments}" in row)
+        assertEquals(rules.daysPerYear, row.intParam("days_per_year"))
+        assertEquals(rules.monthsPerYear, row.intParam("months_per_year"))
+        assertEquals(rules.whatIfSteps, row.intParam("what_if_steps"))
+        assertEquals(rules.whatIfFastestMonths, row.intParam("what_if_fastest_months"))
+        assertEquals(rules.whatIfRoundToMinor, row.intParam("what_if_round_to_minor").toLong())
+        assertEquals(EmergencyFundRules.COVER.ruleVersion, row.version())
+    }
+
     /**
      * Input:  RULE-RUNWAY-M's params.
      * Output: asserts the clamp this engine applies is the clamp the row states.
@@ -116,8 +135,8 @@ class RulebookDriftTest {
 
     /** Input: both rows. Output: asserts each is enabled and still claims this engine. */
     @Test
-    fun `both rows are enabled and still name this engine as their consumer`() {
-        listOf("RULE-EMF-MULT", "RULE-EMF-COACH").forEach { ruleId ->
+    fun `every row is enabled and still names this engine as its consumer`() {
+        listOf("RULE-EMF-MULT", "RULE-EMF-COACH", "RULE-EMF-COVER").forEach { ruleId ->
             val row = ruleBlock(ruleId)
             assertTrue("$ruleId is disabled — the engine cites a rule that is switched off", "\"enabled\": true" in row)
             assertTrue("$ruleId no longer names AI-EMF in consumed_by, so the citation is stale", "AI-EMF" in row)

@@ -17,6 +17,7 @@ import java.io.File
  *       keywords and chips, the routing numbers, and the out-of-scope triggers.
  * Result: the two cannot silently disagree.
  * Changelog: 2026-09-26 — Created for issue 10.5.
+ *            2026-12-29 — `yields_to`, `keeps` and `opening_chips`.
  *
  * The JSON is read with small regular expressions rather than a parser, for the reason the other
  * drift tests give: a JSON dependency in a pure-Kotlin engine's test source set, to check a list of
@@ -78,6 +79,9 @@ class ChatRegistryDriftTest {
             assertEquals("${route.intent} keywords", route.keywords, listIn(block, "keywords"))
             assertEquals("${route.intent} chips", route.chips.map { it.name }, listIn(block, "chips"))
             assertEquals("${route.intent} exclusive", route.exclusive, "\"exclusive\": true" in block)
+            val yieldsTo = route.yieldsTo.map { it.name }
+            assertEquals("${route.intent} yields_to", yieldsTo, optionalListIn(block, "yields_to"))
+            assertEquals("${route.intent} keeps", route.keeps, optionalListIn(block, "keeps"))
         }
     }
 
@@ -96,6 +100,7 @@ class ChatRegistryDriftTest {
         assertEquals(numberIn(block, "min_keyword_hits"), mirror.routing.minKeywordHits)
         assertEquals(numberIn(block, "max_tools_per_turn"), mirror.routing.maxToolsPerTurn)
         assertEquals(numberIn(block, "max_chips"), mirror.routing.maxChips)
+        assertEquals(mirror.routing.openingChips.map { it.name }, listIn(block, "opening_chips"))
     }
 
     @Test
@@ -156,6 +161,12 @@ class ChatRegistryDriftTest {
             ?.map { it.trim().trim('"') }
             ?.filter { it.isNotEmpty() }
             ?: throw AssertionError("no \"$key\" list in the block")
+
+    /** Result: a list most intents leave out; empty when it is absent. Input: [block]; [key]. Output: the items. */
+    private fun optionalListIn(
+        block: String,
+        key: String,
+    ): List<String> = if ("\"$key\"" in block) listIn(block, key) else emptyList()
 
     /** Result: a number under [key] inside [block]. Input: [block]; [key]. Output: [Int]. */
     private fun numberIn(

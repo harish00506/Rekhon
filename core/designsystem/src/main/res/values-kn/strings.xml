@@ -18,4 +18,9 @@
     <string name="cfo_date_confirm">ಸರಿ</string>
     <string name="cfo_date_clear">ಅಳಿಸಿ</string>
     <string name="cfo_cancel">ರದ್ದುಮಾಡಿ</string>
+    <!-- CfoPaydayPicker: settings and the chat ask the same question (ADR-0094). -->
+    <string name="cfo_payday_last_working_day">ತಿಂಗಳ ಕೊನೆಯ ಕೆಲಸದ ದಿನ</string>
+    <string name="cfo_payday_same_date">ಪ್ರತಿ ತಿಂಗಳು ಒಂದೇ ದಿನಾಂಕ</string>
+    <string name="cfo_payday_day">ತಿಂಗಳ ದಿನಾಂಕ</string>
+    <string name="cfo_payday_holidays">ಇಲ್ಲಿ ಕೆಲಸದ ದಿನ ಎಂದರೆ ಸೋಮವಾರದಿಂದ ಶುಕ್ರವಾರ. ಬ್ಯಾಂಕ್ ರಜೆಗಳನ್ನು ಲೆಕ್ಕಿಸುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಕೆಲವು ತಿಂಗಳು ಒಂದು ದಿನ ವ್ಯತ್ಯಾಸವಾಗಬಹುದು.</string>
 </resources>

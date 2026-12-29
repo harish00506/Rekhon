@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.Money
 
 /**
  * A rounded progress track — budget spent, goal saved, cushion filled (Rekhon redesign).
@@ -77,4 +78,22 @@ private fun fillColor(tone: CfoTone): Color =
         CfoTone.ACCENT -> MaterialTheme.colorScheme.primary
         CfoTone.WARNING -> CfoTheme.extendedColors.warning
         CfoTone.NEGATIVE -> CfoTheme.extendedColors.negative
+    }
+
+/**
+ * How full a [CfoProgressBar] is drawn for [part] of [whole].
+ * Why:    a drawing proportion, not a figure the user reads (P-03). Taken from `Long` paise; only the
+ *         ratio is a float, because that is what a layout weight is.
+ * Result: held to 0..1; nothing at all to compare with is drawn full once anything is spent.
+ * Input:  [part]; [whole]. Output: [Float].
+ * Changelog: 2026-12-28 — Moved from the budgets feature, now that chat draws budgets too (ADR-0094).
+ */
+fun proportionOf(
+    part: Money,
+    whole: Money,
+): Float =
+    if (whole.minor <= 0L) {
+        if (part.minor > 0L) 1f else 0f
+    } else {
+        (part.minor.toDouble() / whole.minor).toFloat().coerceIn(0f, 1f)
     }

@@ -33,4 +33,9 @@
     <string name="cfo_date_confirm">OK</string>
     <string name="cfo_date_clear">Clear</string>
     <string name="cfo_cancel">Cancel</string>
+    <!-- CfoPaydayPicker: settings and the chat ask the same question (ADR-0094). -->
+    <string name="cfo_payday_last_working_day">Last working day of the month</string>
+    <string name="cfo_payday_same_date">The same date every month</string>
+    <string name="cfo_payday_day">Day of the month</string>
+    <string name="cfo_payday_holidays">A working day here is Monday to Friday. Bank holidays are not counted, so some months may be a day out.</string>
 </resources>

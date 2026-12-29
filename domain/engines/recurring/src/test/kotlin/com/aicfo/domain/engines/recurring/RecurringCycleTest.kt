@@ -142,6 +142,77 @@ class RecurringCycleTest {
         assertThrows(IllegalArgumentException::class.java) { CadenceCode.encode(Cadence.EVERY_N_DAYS, null) }
     }
 
+    /** A salary on the last working day is named as one, and the next payday is the real one. */
+    @Test
+    fun `a salary on each month's last working day is projected to the next one`() {
+        // 31 Oct 2026 is a Saturday, so October paid on the 30th.
+        val series = detectOne(recharges("2026-09-30", "2026-10-30", "2026-11-30", "2026-12-31"))
+
+        assertEquals(Cadence.MONTHLY_LAST_WORKING_DAY, series.cadence)
+        assertEquals("monthly_last_working_day", series.cadenceCode)
+        assertEquals("31 January 2027 is a Sunday", "2027-01-29", series.nextDueIsoDate)
+        assertEquals(FULL_CONFIDENCE, series.provenance.confidenceBps)
+    }
+
+    /** A bill on the 30th that happens to fall on month ends has not shown it follows them. */
+    @Test
+    fun `the same day every month stays monthly`() {
+        assertEquals(Cadence.MONTHLY, detectOne(recharges("2026-09-30", "2026-10-30", "2026-11-30")).cadence)
+    }
+
+    /** Two months are not enough, and one payment off the last working day breaks the pattern. */
+    @Test
+    fun `too few months or one early payment is not a last-working-day series`() {
+        assertEquals(Cadence.MONTHLY, detectOne(recharges("2026-11-30", "2026-12-31")).cadence)
+        assertEquals(Cadence.MONTHLY, detectOne(recharges("2026-10-30", "2026-11-27", "2026-12-31")).cadence)
+        assertThrows(IllegalArgumentException::class.java) { RecurringRules(monthEndMinOccurrences = 1) }
+    }
+
+    /** One early salary long ago does not block the months since (review finding A6). */
+    @Test
+    fun `an early payment before the latest three months does not block the pattern`() {
+        // 31 August was the last working day; that month was paid on the 28th.
+        val dates = arrayOf("2026-08-28", "2026-10-30", "2026-11-30", "2026-12-31")
+
+        val series = detectOne(recharges(*dates))
+
+        assertEquals(Cadence.MONTHLY_LAST_WORKING_DAY, series.cadence)
+        assertEquals("2027-01-29", series.nextDueIsoDate)
+    }
+
+    /** A second payment inside the run means something else is going on. */
+    @Test
+    fun `another payment inside the latest months refuses the pattern`() {
+        val dates = arrayOf("2026-10-30", "2026-11-13", "2026-11-30", "2026-12-31")
+        val result = engine.detect(RecurringInput(recharges(*dates), RecurringRules(), NOW)).expectOk()
+
+        assertEquals(emptyList<RecurringSeries>(), result)
+    }
+
+    /** The salary the user typed is matched loosely; a tenant's rent is not a salary. */
+    @Test
+    fun `a monthly credit of at least half the declared salary is that salary`() {
+        val declared = Money(80_000_00L)
+
+        assertEquals(true, Money(81_000_00L).isSameSalaryAs(declared))
+        assertEquals("a 30% raise", true, Money(1_04_000_00L).isSameSalaryAs(declared))
+        assertEquals("72% of gross", true, Money(57_600_00L).isSameSalaryAs(declared))
+        assertEquals(true, Money(40_000_00L).isSameSalaryAs(declared))
+        assertEquals(false, Money(39_999_99L).isSameSalaryAs(declared))
+        assertEquals(false, Money(10_000_00L).isSameSalaryAs(declared))
+        assertThrows(IllegalArgumentException::class.java) { RecurringRules(salaryMinPctOfDeclared = 0) }
+        assertThrows(IllegalArgumentException::class.java) { RecurringRules(salaryMinPctOfDeclared = 101) }
+    }
+
+    /** The new code round-trips like the others. */
+    @Test
+    fun `the last-working-day code round-trips`() {
+        assertEquals(
+            Cadence.MONTHLY_LAST_WORKING_DAY to null,
+            CadenceCode.decode(CadenceCode.encode(Cadence.MONTHLY_LAST_WORKING_DAY, null)),
+        )
+    }
+
     // --- fixtures ------------------------------------------------------------------------------
 
     /** Result: one ₹299 recharge per date, ids in date order. Input: ISO dates. Output: candidates. */

@@ -1,4 +1,4 @@
-package com.aicfo.feature.settings
+package com.aicfo.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -22,9 +22,10 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  * Changelog: 2026-08-29 — Created for FR-SET-001.
  *            2026-12-04 — The label wraps instead of pushing the switch off screen.
  *            2026-12-25 — Tapping the label works too.
+ *            2026-12-28 — Moved from settings to the design system: chat and the emergency fund use it.
  */
 @Composable
-internal fun ToggleRow(
+fun CfoToggleRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,

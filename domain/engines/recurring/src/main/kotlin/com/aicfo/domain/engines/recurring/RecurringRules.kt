@@ -19,6 +19,8 @@ import com.aicfo.core.model.RuleCitation
  *            ([fixedCycleToleranceDays], [fixedCycleMinGaps], [fixedCycleMinDays],
  *            [fixedCycleMaxDays]); a payee's amounts are split into price tiers by
  *            [amountTolerancePct] before a series is looked for.
+ *            2026-12-28 — Rule 1.3: [monthEndMinOccurrences], for the last working day of the month.
+ *            2026-12-29 — [salaryMinPctOfDeclared], still rule 1.3, which had not shipped.
  *
  * **Injected rather than read, so a test can move a threshold** and assert the engine moves with
  * it — which is also the seam the real loader will use when it lands, with no change to the engine.
@@ -30,7 +32,11 @@ import com.aicfo.core.model.RuleCitation
  *         may sit from the series' own steady gap (prepaid recharges: 28, 56, 84 days…);
  *         [fixedCycleMinGaps] — gaps needed before a steady gap is believed (one gap is also what a
  *         monthly bill that came a day early looks like); [fixedCycleMinDays] /
- *         [fixedCycleMaxDays] — the range of steady gaps that count as a cycle.
+ *         [fixedCycleMaxDays] — the range of steady gaps that count as a cycle;
+ *         [monthEndMinOccurrences] — how many latest months in a row must land on the last working day;
+ *         [salaryMinPctOfDeclared] — how much of the salary the user typed a monthly credit must reach to
+ *         be that salary. No upper limit: people type gross pay and get net, and pay rises. Counting one
+ *         salary twice is the worse mistake.
  * Output: an immutable value.
  */
 data class RecurringRules(
@@ -52,6 +58,10 @@ data class RecurringRules(
     val fixedCycleMinDays: Int = 5,
     /** RULE-RECUR-DETECT `fixed_cycle.max_days`. */
     val fixedCycleMaxDays: Int = 400,
+    /** RULE-RECUR-DETECT `month_end.min_occurrences`. */
+    val monthEndMinOccurrences: Int = 3,
+    /** RULE-RECUR-DETECT `salary_match.min_pct_of_declared`. */
+    val salaryMinPctOfDeclared: Int = 50,
 ) {
     init {
         // FR-TXN-006 says "≥ 2 similar transactions", and one transaction is not a series under any
@@ -61,6 +71,9 @@ data class RecurringRules(
         }
         require(amountTolerancePct in 0..PCT_TOTAL) {
             "amountTolerancePct is a whole percent in 0..$PCT_TOTAL, was $amountTolerancePct"
+        }
+        require(salaryMinPctOfDeclared in 1..PCT_TOTAL) {
+            "salaryMinPctOfDeclared is a whole percent up to $PCT_TOTAL, was $salaryMinPctOfDeclared"
         }
         // Checked as a group: a tolerance wide enough to swallow its own period would classify a
         // gap of zero days as that cadence, which is how a detector starts proposing nonsense.
@@ -74,6 +87,9 @@ data class RecurringRules(
         require(fixedCycleToleranceDays in 0 until fixedCycleMinDays) {
             "fixedCycleToleranceDays must be under fixedCycleMinDays ($fixedCycleMinDays), was $fixedCycleToleranceDays"
         }
+        require(monthEndMinOccurrences >= MIN_SERIES_LENGTH) {
+            "monthEndMinOccurrences must be at least $MIN_SERIES_LENGTH, was $monthEndMinOccurrences"
+        }
         require(fixedCycleMinDays <= fixedCycleMaxDays) {
             "fixedCycleMinDays ($fixedCycleMinDays) must not exceed fixedCycleMaxDays ($fixedCycleMaxDays)"
         }
@@ -86,18 +102,19 @@ data class RecurringRules(
      * Result: whole days. Input: [cadence]. Output: [Int].
      * Changelog: 2026-08-05 — Created for issue 3.7.
      *            2026-12-20 — The fixed N-day cycle.
+     *            2026-12-28 — The last working day, which shares the monthly tolerance.
      */
     fun toleranceDaysFor(cadence: Cadence): Int =
         when (cadence) {
             Cadence.WEEKLY -> weeklyToleranceDays
-            Cadence.MONTHLY -> monthlyToleranceDays
+            Cadence.MONTHLY, Cadence.MONTHLY_LAST_WORKING_DAY -> monthlyToleranceDays
             Cadence.YEARLY -> yearlyToleranceDays
             Cadence.EVERY_N_DAYS -> fixedCycleToleranceDays
         }
 
     companion object {
         /** The rule every proposal cites as its evidence (P-02, AI-ARC-006). */
-        val SERIES_MATCH = RuleCitation("RULE-RECUR-DETECT", "1.2")
+        val SERIES_MATCH = RuleCitation("RULE-RECUR-DETECT", "1.3")
 
         /** The cadences with a nominal period, matched on the median gap. */
         val CALENDAR: List<Cadence> = listOf(Cadence.WEEKLY, Cadence.MONTHLY, Cadence.YEARLY)
@@ -117,6 +134,7 @@ data class RecurringRules(
  *            2026-12-20 — `EVERY_28_DAYS`, the prepaid recharge cycle.
  *            2026-12-20 — Replaced by [EVERY_N_DAYS]: Jio, Airtel and Vi sell 28-, 56-, 84- and
  *            longer plans, and one fixed number covered only the first.
+ *            2026-12-28 — [MONTHLY_LAST_WORKING_DAY] (ADR-0094).
  *
  * Input:  [periodDays] — the nominal gap in days. Monthly is 30 and yearly 365 on purpose: these
  *         are *match* targets compared against a tolerance, not calendar arithmetic. **0 for
@@ -130,6 +148,9 @@ enum class Cadence(val periodDays: Int) {
 
     /** A steady cycle of `RecurringSeries.everyDays` days — a prepaid plan's validity. */
     EVERY_N_DAYS(0),
+
+    /** The last Monday-to-Friday day of each month — how many salaries are paid (ADR-0094). */
+    MONTHLY_LAST_WORKING_DAY(DAYS_IN_NOMINAL_MONTH),
 }
 
 /** The whole of an amount, as the percent a tolerance is bounded by. */

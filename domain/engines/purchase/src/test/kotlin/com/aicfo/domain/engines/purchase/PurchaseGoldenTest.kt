@@ -72,6 +72,7 @@ class PurchaseGoldenTest {
                 liquidFunds = Money(1_00_000_00L),
                 emergencyFloor = Money(50_000_00L),
                 monthlyEssentials = Money(42_000_00L),
+                monthlyNeeds = Money(42_000_00L),
                 safeToSpend = Money(25_000_00L),
                 forecastLowest = Money(90_000_00L),
                 forecastBuffer = Money(5_000_00L),

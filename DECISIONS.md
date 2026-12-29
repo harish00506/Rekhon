@@ -154,6 +154,7 @@ Newest last. "Why" is one line; the ADR holds the argument.
 | — | 2026-12-25 | **Red is kept for problems, and a ledger row shows its category**, over red on every expense and one shop icon on every row; budget actions move into a ⋮ menu, account balances sit under the name; [session](docs/sessions/2026-12-25-calmer-lists.md) |
 | — | 2026-12-25 | **Settings is a list that shows each value and opens a page**, over one page holding every form (four screens long); permissions are given and withdrawn in one place, except the backup one, which sits on the backup page; [session](docs/sessions/2026-12-25-settings-list.md) |
 | P-06 | 2026-12-26 | **A profile is in rupees or in dollars**, chosen at setup and never converted, over a Settings switch (it would relabel stored amounts); rupee reference amounts are not reused in dollars; [ADR-0093](docs/adr/0093-a-profile-is-in-rupees-or-dollars.md), [session](docs/sessions/2026-12-26-dollars-in-the-app.md) |
+| §10.1, §19 | 2026-12-28 | **Chat answers with cards, the emergency fund counts confirmed bills, and payday can be the last working day**; the app picks a card, never the model, and only a save button saves; [ADR-0094](docs/adr/0094-chat-answers-with-cards-the-fund-counts-bills-and-payday-can-be-the-last-working-day.md), [session](docs/sessions/2026-12-28-chat-cards-cover-and-payday.md), [review fixes](docs/sessions/2026-12-29-adr-0094-review-fixes.md) |
 ---
 
 ## Library decisions

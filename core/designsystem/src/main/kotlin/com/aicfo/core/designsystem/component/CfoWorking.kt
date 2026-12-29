@@ -27,19 +27,21 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  *       done it since ADR-0085. Nothing is removed, only collapsed.
  * What: a text link reading "How is this worked out?" that reveals [content] beneath it and
  *       becomes "Hide the working".
- * Result: closed on first render; the open state survives rotation.
+ * Result: closed on first render unless [startsOpen]; the open state survives rotation.
  * Changelog: 2026-12-03 — Created for the UI audit.
  *            2026-12-24 — [label] for a fold that holds something other than the working; the
  *            link draws at its text's height and keeps a 48dp touch target.
- * Input:  [label] — the closed fold's words, "How is this worked out?" when `null`;
+ *            2026-12-29 — [startsOpen], for a fold the user's own tap has just filled.
+ * Input:  [label] — the closed fold's words, "How is this worked out?" when `null`; [startsOpen];
  *         [content] — the working: notes, components, rule citations. Output: the rendered fold.
  */
 @Composable
 fun CfoWorking(
     label: String? = null,
+    startsOpen: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(startsOpen) }
     // Text, not a TextButton: a button reserves 48dp of empty height, which made a folded rule take
     // more room than the rule it hid. Compose still answers touches in a 48dp area around it (ACC-*).
     Text(

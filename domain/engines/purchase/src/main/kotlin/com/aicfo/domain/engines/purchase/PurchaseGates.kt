@@ -71,7 +71,7 @@ internal class PurchaseGates {
     fun instalmentAffordability(input: PurchaseInput): GateResult {
         val signals = input.signals
         val instalment = input.request.monthlyEmi ?: Money.ZERO
-        val surplusBefore = signals.monthlyIncome - signals.monthlyObligations - signals.monthlyEssentials
+        val surplusBefore = signals.monthlyIncome - signals.monthlyObligations - signals.monthlyNeeds
         val surplusAfter = surplusBefore - instalment
         return GateResult(
             gate = GateId.AFFORDABILITY,

@@ -29,5 +29,20 @@
         <item quantity="other">ನಿಮ್ಮ ಖರೀದಿ ಪಟ್ಟಿಯಲ್ಲಿ %1$d ವಸ್ತುಗಳಿವೆ.</item>
     </plurals>
     <string name="llm_vehicle">ಮುಂದಿನ ಸರ್ವಿಸ್‌ವರೆಗೆ ನಿಮ್ಮ ವಾಹನದ ವೆಚ್ಚ %1$s, ಅದು %2$s ರಂದು ಬರಲಿದೆ.</string>
+    <!-- ADR-0094: the emergency fund, the subscriptions and the payday. -->
+    <plurals name="llm_emergency_fund">
+        <item quantity="one">ಒಂದು ತಿಂಗಳ ಖರ್ಚು %1$s. %2$d ತಿಂಗಳಿಗೆ ಅದು %3$s ಆಗುತ್ತದೆ, ನಿಮ್ಮ ಬಳಿ %4$s ಸಿದ್ಧವಿದೆ.</item>
+        <item quantity="other">ಒಂದು ತಿಂಗಳ ಖರ್ಚು %1$s. %2$d ತಿಂಗಳುಗಳಿಗೆ ಅದು %3$s ಆಗುತ್ತದೆ, ನಿಮ್ಮ ಬಳಿ %4$s ಸಿದ್ಧವಿದೆ.</item>
+    </plurals>
+    <plurals name="llm_subscriptions">
+        <item quantity="one">ನಿಮಗೆ %1$d ನಿಯಮಿತ ಬಿಲ್ ಇದೆ, ಸುಮಾರು ತಿಂಗಳಿಗೆ %2$s ಅಥವಾ ವರ್ಷಕ್ಕೆ %3$s.</item>
+        <item quantity="other">ನಿಮಗೆ %1$d ನಿಯಮಿತ ಬಿಲ್‌ಗಳಿವೆ, ಸುಮಾರು ತಿಂಗಳಿಗೆ %2$s ಅಥವಾ ವರ್ಷಕ್ಕೆ %3$s.</item>
+    </plurals>
+    <plurals name="llm_subscriptions_unconfirmed">
+        <item quantity="one">ನಿಯಮಿತವಾಗಿ ಕಾಣುವ %1$d ಪಾವತಿ ಸಿಕ್ಕಿದೆ. ಅದನ್ನು ದೃಢೀಕರಿಸಿದರೆ ನಾನು ಅದನ್ನು ಕೂಡಿಸಬಲ್ಲೆ.</item>
+        <item quantity="other">ನಿಯಮಿತವಾಗಿ ಕಾಣುವ %1$d ಪಾವತಿಗಳು ಸಿಕ್ಕಿವೆ. ಅವುಗಳನ್ನು ದೃಢೀಕರಿಸಿದರೆ ನಾನು ಅವುಗಳನ್ನು ಕೂಡಿಸಬಲ್ಲೆ.</item>
+    </plurals>
+    <string name="llm_payday">ನಿಮ್ಮ ಮುಂದಿನ ಸಂಬಳ %1$s ರಂದು.</string>
+    <string name="llm_payday_unset">ನಿಮ್ಮ ಸಂಬಳ ಯಾವಾಗ ಬರುತ್ತದೆ ಎಂದು ನನಗೆ ಇನ್ನೂ ತಿಳಿದಿಲ್ಲ. ನೀವು ದಿನವನ್ನು ಆರಿಸಿದ ನಂತರ ಮುನ್ಸೂಚನೆ ಅದನ್ನು ಬಳಸುತ್ತದೆ.</string>
     <string name="llm_nothing">ಅದಕ್ಕೆ ಉತ್ತರಿಸಲು ನನಗೆ ಇನ್ನೂ ಏನೂ ಸಿಗಲಿಲ್ಲ.</string>
 </resources>

@@ -33,5 +33,20 @@
         <item quantity="other">You have %1$d things on your buy list.</item>
     </plurals>
     <string name="llm_vehicle">Your vehicle costs %1$s before the next service, due %2$s.</string>
+    <!-- ADR-0094: the emergency fund, the subscriptions and the payday. -->
+    <plurals name="llm_emergency_fund">
+        <item quantity="one">One month of cover is %1$s. Held for %2$d month that is %3$s, and you have %4$s ready.</item>
+        <item quantity="other">One month of cover is %1$s. Held for %2$d months that is %3$s, and you have %4$s ready.</item>
+    </plurals>
+    <plurals name="llm_subscriptions">
+        <item quantity="one">You have %1$d recurring bill, about %2$s a month or %3$s a year.</item>
+        <item quantity="other">You have %1$d recurring bills, about %2$s a month or %3$s a year.</item>
+    </plurals>
+    <plurals name="llm_subscriptions_unconfirmed">
+        <item quantity="one">I found %1$d payment that looks recurring. Confirm it and I can add it up.</item>
+        <item quantity="other">I found %1$d payments that look recurring. Confirm them and I can add them up.</item>
+    </plurals>
+    <string name="llm_payday">Your next payday is %1$s.</string>
+    <string name="llm_payday_unset">I do not know when your salary arrives yet. Once you choose the day, the forecast will use it.</string>
     <string name="llm_nothing">I could not find anything to answer that with yet.</string>
 </resources>

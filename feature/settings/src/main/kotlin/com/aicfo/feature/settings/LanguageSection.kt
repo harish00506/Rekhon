@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.datastore.LanguageSetting
 import com.aicfo.core.designsystem.component.CfoCard
+import com.aicfo.core.designsystem.component.CfoRadioRow
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -42,7 +43,7 @@ internal fun LanguageSection(
                 verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
             ) {
                 LanguageSetting.entries.forEach { language ->
-                    RadioRow(
+                    CfoRadioRow(
                         label = stringResource(languageLabel(language)),
                         selected = language == uiState.language,
                         onSelect = { onEvent(SettingsEvent.LanguageChosen(language)) },

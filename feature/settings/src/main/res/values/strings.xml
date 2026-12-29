@@ -210,4 +210,11 @@
     <string name="settings_money_value_set">Set</string>
     <string name="settings_money_value_unset">Not set yet</string>
     <string name="settings_backup_value">Locked with your passphrase</string>
+
+    <!-- ADR-0094: when the salary arrives. -->
+    <string name="settings_payday_title">When does your salary arrive?</string>
+    <string name="settings_payday_next">Next payday: %1$s</string>
+    <string name="settings_payday_from">Based on your monthly credit from %1$s.</string>
+    <string name="settings_payday_needs_income">Save your monthly income above first.</string>
+    <string name="settings_payday_failed">That did not save. Please try again.</string>
 </resources>

@@ -165,4 +165,11 @@
     <string name="settings_money_value_set">ಹೊಂದಿಸಲಾಗಿದೆ</string>
     <string name="settings_money_value_unset">ಇನ್ನೂ ಹೊಂದಿಸಿಲ್ಲ</string>
     <string name="settings_backup_value">ನಿಮ್ಮ ಪಾಸ್‌ಫ್ರೇಸ್‌ನಿಂದ ಬಂಧಿತ</string>
+
+    <!-- ADR-0094: when the salary arrives. -->
+    <string name="settings_payday_title">ನಿಮ್ಮ ಸಂಬಳ ಯಾವಾಗ ಬರುತ್ತದೆ?</string>
+    <string name="settings_payday_next">ಮುಂದಿನ ಸಂಬಳ: %1$s</string>
+    <string name="settings_payday_from">%1$s ಇಂದ ಪ್ರತಿ ತಿಂಗಳು ಬರುವ ಹಣದ ಆಧಾರದ ಮೇಲೆ.</string>
+    <string name="settings_payday_needs_income">ಮೊದಲು ಮೇಲೆ ನಿಮ್ಮ ಮಾಸಿಕ ಆದಾಯವನ್ನು ಉಳಿಸಿ.</string>
+    <string name="settings_payday_failed">ಉಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
 </resources>

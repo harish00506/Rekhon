@@ -50,6 +50,8 @@ class FakePurchaseAdvisorRepository : PurchaseAdvisorRepository {
         return failure?.let { Err(it) } ?: Ok(card)
     }
 
+    override suspend fun preview(request: PurchaseRequest): Result<PurchaseVerdictCard, AppError> = Ok(card)
+
     override fun observeRecent(limit: Int): Flow<List<KeptVerdict>> = history
 
     override suspend fun find(id: String): Result<PurchaseVerdictCard?, AppError> = failure?.let { Err(it) } ?: Ok(card)

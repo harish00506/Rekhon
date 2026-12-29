@@ -73,6 +73,8 @@ fun interface StreamRepository {
  * Why:    ARC-003 — one public interface, an internal implementation, assembled by the DI graph.
  * Result: the implementation injected into the dashboard.
  * Changelog: 2026-09-19 — Created for issue 9.1.
+ *            2026-12-29 — Payments of a stopped bill are left out, and a recurring stream holds only the
+ *            payments that paid the bill (ADR-0094).
  *
  * Input:  [database]; [engine] — AI-CLS Stage 2; [clock] — resolves the window in the profile zone
  *         (TIM-001); [dispatchers]; [activeProfileId] — the demo reads the demo (ADR-0006).
@@ -98,12 +100,16 @@ internal class RoomStreamRepository(
                     windowEnd.toString(),
                 ),
                 database.recurringRuleDao().observeForProfile(profileId),
-            ) { rows, rules ->
+                database.recurringRuleDao().observeStopped(profileId),
+            ) { rows, rules, stopped ->
+                val current = rows.withoutStopped(stopped.mapNotNull { it.endedBill(clock) })
+                val billed = current.billTransactions(rules.mapNotNull { it.billCharge() })
                 engine.classify(
                     StreamInput(
                         windowStart = windowStart,
                         windowEnd = windowEnd,
-                        streams = streamsOf(profileId, rows, Obligations.of(rules)),
+                        // A stopped bill's old payments would otherwise score FIXED and be projected.
+                        streams = streamsOf(profileId, current, billed, Obligations.of(rules)),
                         nowUtcMillis = clock.nowUtcMillis(),
                     ),
                 )
@@ -121,20 +127,26 @@ internal class RoomStreamRepository(
      *         — §8.2 says "*transactions* linked to … recurring rules", and the link is the merchant:
      *         the detector (issue 3.7) keys a rule by merchant and stores no category. The rest of
      *         that category stays a stream of its own and is scored on its own rows, so a plumber's
-     *         one-off bill is not made FIXED by sitting in the same category as the rent.
-     * Result: the streams. Input: [profileId]; [rows]; [obligations]. Output: `List<StreamHistory>`.
+     *         one-off bill is not made FIXED by sitting in the same category as the rent. Only the
+     *         payments that paid the bill: groceries at the shop that bills a yearly plan stay groceries.
+     * Result: the streams. Input: [profileId]; [rows]; [billed] — the transactions that paid a bill;
+     *         [obligations]. Output: `List<StreamHistory>`.
      * Changelog: 2026-09-19 — Created for issue 9.1; the same day, recurring merchants split out after
      *            the device run showed a detected rule carries no category (ADR-0042).
      */
     private fun streamsOf(
         profileId: String,
         rows: List<NatureCandidateRow>,
+        billed: Set<String>,
         obligations: Obligations,
     ): List<StreamHistory> =
         rows
             .filter { it.type == EXPENSE && it.amountMinor < 0L }
             .groupBy { row ->
-                obligations.merchantKeyOf(row.merchant) ?: row.categoryId ?: StreamRepository.UNCATEGORISED
+                val payee = merchantKey(row.merchant)?.takeIf { row.transactionId in billed }
+                payee?.let { StreamRepository.RECURRING_PREFIX + it }
+                    ?: row.categoryId
+                    ?: StreamRepository.UNCATEGORISED
             }
             .map { (key, streamRows) ->
                 val recurring = key.startsWith(StreamRepository.RECURRING_PREFIX)
@@ -174,47 +186,30 @@ internal class RoomStreamRepository(
  *
  * Why:  a recurring rule is the one obligation this app records, and it names its target in one of
  *       two ways. A rule the **detector** proposed and the user confirmed (issue 3.7) names a
- *       merchant and no category; a rule **quick setup** seeded (issue 2.3) names a category. Both
- *       are honoured. Unconfirmed proposals, dismissed and deleted rules, and income rules (a
- *       positive amount) are not obligations. Loan EMIs and insurance premia — §8.2's other two
- *       examples — have no such link in this schema yet (ADR-0042).
- * What: the categories and the normalised merchant names live, confirmed outflow rules name.
- * Result: what `RoomStreamRepository.streamsOf` groups and flags by.
+ *       merchant and no category; `billTransactions` finds its payments. A rule **quick setup** seeded
+ *       (issue 2.3) names a category, which is what this holds. Unconfirmed proposals, dismissed and
+ *       deleted rules, and income rules (a positive amount) are not obligations. Loan EMIs and
+ *       insurance premia — §8.2's other two examples — have no such link in this schema yet (ADR-0042).
+ * What: the categories live, confirmed outflow rules name.
+ * Result: what `RoomStreamRepository.streamsOf` flags by.
  * Changelog: 2026-09-19 — Created for issue 9.1.
+ *            2026-12-29 — Merchants left: a payee's name alone also caught its other payments.
  *
- * Input:  [categories] — category ids; [merchants] — trimmed, lower-cased merchant names.
- * Output: an immutable value.
+ * Input:  [categories] — category ids. Output: an immutable value.
  */
-internal data class Obligations(
-    val categories: Set<String>,
-    val merchants: Set<String>,
-) {
-    /**
-     * The stream key for a row paid to a confirmed recurring merchant.
-     * Result: `recurring:<merchant>`, or `null` when the merchant is not one. Input: [merchant].
-     * Output: `String?`.
-     */
-    fun merchantKeyOf(merchant: String?): String? =
-        merchant?.let(::normalise)?.takeIf { it in merchants }?.let { StreamRepository.RECURRING_PREFIX + it }
-
+internal data class Obligations(val categories: Set<String>) {
     companion object {
         /**
          * Reads the obligations out of the profile's recurring rules.
-         * Result: the live, confirmed, outflow rules' categories and merchants. Input: [rules].
-         * Output: [Obligations].
+         * Result: the live, confirmed, outflow rules' categories. Input: [rules]. Output: [Obligations].
          */
-        fun of(rules: List<RecurringRuleEntity>): Obligations {
-            val live =
+        fun of(rules: List<RecurringRuleEntity>): Obligations =
+            Obligations(
                 rules
                     .filter { it.isConfirmed && it.dismissedAtUtcMillis == null && it.deletedAtUtcMillis == null }
                     .filter { it.amountMinor < 0L }
-            return Obligations(
-                categories = live.mapNotNull { it.categoryId }.toSet(),
-                merchants = live.mapNotNull { it.name?.let(::normalise) }.filter { it.isNotEmpty() }.toSet(),
+                    .mapNotNull { it.categoryId }
+                    .toSet(),
             )
-        }
-
-        /** The recurring detector's own merchant key (issue 3.7): trimmed, lower-cased. */
-        private fun normalise(merchant: String): String = merchant.trim().lowercase()
     }
 }

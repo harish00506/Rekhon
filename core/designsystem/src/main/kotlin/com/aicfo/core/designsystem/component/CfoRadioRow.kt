@@ -1,4 +1,4 @@
-package com.aicfo.feature.settings
+package com.aicfo.core.designsystem.component
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,9 +22,10 @@ import com.aicfo.core.designsystem.theme.CfoDimens
  * Result: the composition. Input: [label]; [selected]; [onSelect]. Output: none.
  * Changelog: 2026-09-28 — Created for issue 10.8, as the language list's row.
  *            2026-12-27 — Shared with the light/dark choice, whose own rows were 32dp tall.
+ *            2026-12-28 — Moved from settings to the design system: chat and the emergency fund use it.
  */
 @Composable
-internal fun RadioRow(
+fun CfoRadioRow(
     label: String,
     selected: Boolean,
     onSelect: () -> Unit,

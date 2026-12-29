@@ -6,6 +6,7 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.AppCurrency
+import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.FigureKind
@@ -13,6 +14,7 @@ import com.aicfo.domain.engines.chat.LlmEngine
 import com.aicfo.domain.engines.chat.ToolFigure
 import com.aicfo.domain.engines.chat.ToolVerdict
 import com.aicfo.domain.engines.chat.VerbalisationDraft
+import java.util.Locale
 
 /**
  * The model every phone has (issue 10.5; §19, AI-ARC-007, P-03, P-04).
@@ -36,6 +38,8 @@ import com.aicfo.domain.engines.chat.VerbalisationDraft
  *            only one, and the doc above said "there is not one in this build".
  *            2026-12-22 — ADR-0089: affordability leads with the verdict; budget and debt sentences
  *            use the figures their tools now return.
+ *            2026-12-28 — ADR-0094: the emergency fund, the subscriptions and the payday.
+ *            2026-12-29 — Bills found but not confirmed have their own sentence.
  *
  * Input:  [context] — for the string resources only. Output: an [LlmEngine].
  */
@@ -57,13 +61,15 @@ class TemplateLlmEngine(
      */
     private fun sentenceFor(draft: VerbalisationDraft): Result<String, AppError> {
         val figures = draft.results.flatMap { it.figures }
-        val template = TEMPLATES[draft.intent] ?: return Ok(context.getString(R.string.llm_nothing))
-        val slots = template.slots.map { key -> figures.firstOrNull { it.key == key } }
-        return if (slots.any { it == null }) {
+        val template = TEMPLATES[draft.intent]?.fitting(figures)
+        val slots = template?.slots.orEmpty().map { key -> figures.firstOrNull { it.key == key } }
+        return if (template == null || slots.any { it == null }) {
             // A missing figure is not an excuse to write around it: the honest sentence is the one
             // that claims nothing (P-03). It carries no numbers, so it passes the guardrail as it
-            // should, and the screen shows it rather than a half-answer.
-            Ok(context.getString(R.string.llm_nothing))
+            // should, and the screen shows it rather than a half-answer. A tool that answered with no
+            // figure at all may have its own such sentence: a salary with no payday yet asks for one.
+            val claimsNothing = template?.whenEmpty?.takeIf { figures.isEmpty() } ?: R.string.llm_nothing
+            Ok(context.getString(claimsNothing))
         } else {
             formatted(template, slots.filterNotNull(), draft.currency)
         }
@@ -115,7 +121,7 @@ class TemplateLlmEngine(
                 when (figure.kind) {
                     FigureKind.AMOUNT -> figure.amount?.let { MoneyFormatter.format(it, currency) }
                     FigureKind.COUNT, FigureKind.PERCENT -> figure.number
-                    FigureKind.DATE -> figure.isoDate
+                    FigureKind.DATE -> figure.isoDate?.let(::dayInWords)
                 }
             }
         return if (arguments.any { it == null }) {
@@ -127,6 +133,18 @@ class TemplateLlmEngine(
             @Suppress("SpreadOperator")
             Ok(render(template, figures, arguments.toTypedArray<Any?>()))
         }
+    }
+
+    /**
+     * A date as the sentence says it.
+     * Why:    "1 Jan 2027" is how the card under the answer writes it. AI-GRD reads month names in
+     *         English only, so in another language a localised date would block the whole answer;
+     *         those sentences keep the stored form. Input: [isoDate]. Output: [String].
+     * Changelog: 2026-12-28 — Created for ADR-0094.
+     */
+    private fun dayInWords(isoDate: String): String {
+        val locale = context.resources.configuration.locales[0]
+        return if (locale.language == Locale.ENGLISH.language) DateFormatter.day(isoDate, locale) else isoDate
     }
 
     /**
@@ -154,14 +172,25 @@ class TemplateLlmEngine(
      * One intent's sentence and the figure keys that fill it.
      * Input:  [resource] — a string, or a plurals resource when [quantitySlot] is set;
      *         [slots] — the figure keys, in the order the sentence uses them;
-     *         [quantitySlot] — which slot counts things, for the plural.
-     * Output: an immutable value.
+     *         [quantitySlot] — which slot counts things, for the plural; [whenEmpty] — what to say when
+     *         the tool answered with no figure at all, or `null` to claim nothing (ADR-0094);
+     *         [otherwise] — the sentence for the tool's other answer, used when it fits and this does not.
+     * Output: an immutable value. Changelog: 2026-12-29 — [otherwise].
      */
     private data class Template(
         val resource: Int,
         val slots: List<String>,
         val quantitySlot: Int? = null,
-    )
+        val whenEmpty: Int? = null,
+        val otherwise: Template? = null,
+    ) {
+        /** Result: this sentence, or [otherwise] when only that one has its figures. Input: [figures]. */
+        fun fitting(figures: List<ToolFigure>): Template = otherwise?.takeIf { it.isFilledBy(figures) } ?: this
+
+        /** Input: [figures]. Output: whether every slot has a figure. */
+        private fun isFilledBy(figures: List<ToolFigure>): Boolean =
+            slots.all { slot -> figures.any { it.key == slot } }
+    }
 
     private companion object {
         /** What this engine calls itself in provenance, so a reply can say who wrote it (P-02). */
@@ -189,6 +218,22 @@ class TemplateLlmEngine(
                     ),
                 ChatIntent.BUYLIST to Template(R.plurals.llm_buylist, listOf("count"), quantitySlot = 0),
                 ChatIntent.VEHICLE to Template(R.string.llm_vehicle, listOf("cost", "dueOn")),
+                ChatIntent.EMERGENCY_FUND to
+                    Template(
+                        resource = R.plurals.llm_emergency_fund,
+                        slots = listOf("monthlyCover", "months", "target", "ready"),
+                        quantitySlot = 1,
+                    ),
+                ChatIntent.SUBSCRIPTIONS to
+                    Template(
+                        resource = R.plurals.llm_subscriptions,
+                        slots = listOf("count", "monthly", "yearly"),
+                        quantitySlot = 0,
+                        otherwise =
+                            Template(R.plurals.llm_subscriptions_unconfirmed, listOf("unconfirmed"), quantitySlot = 0),
+                    ),
+                ChatIntent.PAYDAY to
+                    Template(R.string.llm_payday, listOf("payday"), whenEmpty = R.string.llm_payday_unset),
             )
     }
 }

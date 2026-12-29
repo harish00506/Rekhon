@@ -27,6 +27,7 @@ import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.CfoToggleRow
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 
@@ -68,7 +69,7 @@ internal fun BackupSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             // P-01: the permission sits where it is needed, not on another screen.
-            ToggleRow(
+            CfoToggleRow(
                 label = stringResource(R.string.consent_cloud_backup),
                 checked = uiState.backupConsented,
                 onCheckedChange = { onEvent(SettingsEvent.ConsentToggled(ConsentFeature.CLOUD_BACKUP, it)) },

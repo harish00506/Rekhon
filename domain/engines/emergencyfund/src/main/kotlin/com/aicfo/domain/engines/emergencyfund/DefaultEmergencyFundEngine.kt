@@ -18,6 +18,8 @@ import com.aicfo.core.model.RuleCitation
  *         **nothing here constructs a `Double`**, including the standard deviation — see
  *         [integerSquareRoot].
  * Changelog: 2026-09-02 — Created for issue 7.2.
+ *            2026-12-28 — 1.1: a month of cover is needs plus the chosen parts (`RULE-EMF-COVER`,
+ *            ADR-0094), and [tryOut].
  */
 internal class DefaultEmergencyFundEngine : EmergencyFundEngine {
     /**
@@ -33,7 +35,9 @@ internal class DefaultEmergencyFundEngine : EmergencyFundEngine {
             val cvBps = coefficientOfVariationBps(input.monthlyIncomes, rules.minMonthsObserved)
             val months = rules.multiplierFor(cvBps)
             val wasClamped = months != rules.unclampedMultiplierFor(cvBps)
-            val essentials = input.monthlyEssentials
+            val cover = CoverMath(rules)
+            val lines = cover.lines(input.monthlyEssentials, input.cover, input.choice)
+            val essentials = cover.total(lines)
             val target = essentials?.times(months) ?: Money.ZERO
             val shortfall = maxOf(Money.ZERO, target - input.liquidFunds)
             val runwayBps = runwayMonthsBps(input.liquidFunds, essentials)
@@ -56,19 +60,36 @@ internal class DefaultEmergencyFundEngine : EmergencyFundEngine {
                 status = statusFor(runwayBps, input.liquidFunds, target, months, rules),
                 liquidAccountNames = input.liquidAccountNames,
                 essentialCategoryNames = input.essentialCategoryNames,
-                provenance =
-                    EngineProvenance(
-                        engineId = ENGINE_ID,
-                        engineVersion = ENGINE_VERSION,
-                        computedAtUtcMillis = input.nowUtcMillis,
-                        evidence = evidenceFor(wasClamped),
-                        inputWindow = input.today.toString(),
-                        // No confidenceBps: this is arithmetic, not an inference. How much history
-                        // it rests on is said by `essentialsBasis` and by a null `incomeCvBps`,
-                        // which are facts rather than a score.
-                    ),
+                provenance = provenanceFor(input, wasClamped),
+                lines = lines,
+                bills = cover.bills(input.cover?.bills.orEmpty()),
+                choice = input.choice,
+                needs = input.monthlyEssentials,
+                cover = input.cover,
             )
         }
+
+    /** Delegates to [CoverTrial]. Input: [input]. Output: `Result<EmergencyWhatIf, AppError>`. */
+    override fun tryOut(input: EmergencyWhatIfInput): Result<EmergencyWhatIf, AppError> =
+        runCatchingToResult { CoverTrial(EmergencyFundRules()).answer(input) }
+
+    /**
+     * Who worked this out, and from what (AI-ARC-003).
+     * Why:    no `confidenceBps`: this is arithmetic, not an inference. How much history it rests on is
+     *         said by `essentialsBasis` and by a null `incomeCvBps`, which are facts, not a score.
+     * Result: the provenance. Input: [input]; [wasClamped]. Output: [EngineProvenance].
+     * Changelog: 2026-12-28 — Split out of [assess].
+     */
+    private fun provenanceFor(
+        input: EmergencyFundInput,
+        wasClamped: Boolean,
+    ) = EngineProvenance(
+        engineId = ENGINE_ID,
+        engineVersion = ENGINE_VERSION,
+        computedAtUtcMillis = input.nowUtcMillis,
+        evidence = evidenceFor(wasClamped, input.cover != null),
+        inputWindow = input.today.toString(),
+    )
 
     /**
      * The rules this assessment actually applied.
@@ -78,12 +99,17 @@ internal class DefaultEmergencyFundEngine : EmergencyFundEngine {
      *         it survives every test, and it tells the user a threshold shaped their number when it
      *         did not (P-02).
      * Result: two citations, or three. Never empty — [EmergencyFundPlan]'s `init` refuses that.
-     * Input:  [wasClamped]. Output: the evidence list.
+     * Input:  [wasClamped]; [hasCover] — whether the parts beyond needs were measured.
+     * Output: the evidence list.
      */
-    private fun evidenceFor(wasClamped: Boolean): List<RuleCitation> =
+    private fun evidenceFor(
+        wasClamped: Boolean,
+        hasCover: Boolean,
+    ): List<RuleCitation> =
         buildList {
             add(EmergencyFundRules.MULTIPLIER)
             add(EmergencyFundRules.COACH)
+            if (hasCover) add(EmergencyFundRules.COVER)
             if (wasClamped) add(EmergencyFundRules.RUNWAY_CLAMP)
         }
 
@@ -234,6 +260,6 @@ internal class DefaultEmergencyFundEngine : EmergencyFundEngine {
         const val ENGINE_ID = "AI-EMF"
 
         /** Bumped whenever the formula changes, so a stored result stays reproducible (AI-ARC-006). */
-        const val ENGINE_VERSION = "1.0"
+        const val ENGINE_VERSION = "1.1"
     }
 }

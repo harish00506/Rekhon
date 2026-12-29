@@ -29,5 +29,20 @@
         <item quantity="other">உங்கள் வாங்கும் பட்டியலில் %1$d பொருட்கள் உள்ளன.</item>
     </plurals>
     <string name="llm_vehicle">அடுத்த சர்வீஸ் வரை உங்கள் வாகனச் செலவு %1$s, அது %2$s அன்று வர உள்ளது.</string>
+    <!-- ADR-0094: the emergency fund, the subscriptions and the payday. -->
+    <plurals name="llm_emergency_fund">
+        <item quantity="one">ஒரு மாதச் செலவு %1$s. %2$d மாதத்திற்கு அது %3$s ஆகும், உங்களிடம் %4$s தயாராக உள்ளது.</item>
+        <item quantity="other">ஒரு மாதச் செலவு %1$s. %2$d மாதங்களுக்கு அது %3$s ஆகும், உங்களிடம் %4$s தயாராக உள்ளது.</item>
+    </plurals>
+    <plurals name="llm_subscriptions">
+        <item quantity="one">உங்களுக்கு %1$d வழக்கமான பில் உள்ளது, சுமார் மாதம் %2$s அல்லது ஆண்டுக்கு %3$s.</item>
+        <item quantity="other">உங்களுக்கு %1$d வழக்கமான பில்கள் உள்ளன, சுமார் மாதம் %2$s அல்லது ஆண்டுக்கு %3$s.</item>
+    </plurals>
+    <plurals name="llm_subscriptions_unconfirmed">
+        <item quantity="one">வழக்கமானதாகத் தெரியும் %1$d கட்டணம் உள்ளது. அதை உறுதிசெய்தால், என்னால் கூட்டிச் சொல்ல முடியும்.</item>
+        <item quantity="other">வழக்கமானதாகத் தெரியும் %1$d கட்டணங்கள் உள்ளன. அவற்றை உறுதிசெய்தால், என்னால் கூட்டிச் சொல்ல முடியும்.</item>
+    </plurals>
+    <string name="llm_payday">உங்கள் அடுத்த சம்பளம் %1$s அன்று.</string>
+    <string name="llm_payday_unset">உங்கள் சம்பளம் எப்போது வரும் என்று எனக்கு இன்னும் தெரியாது. நீங்கள் நாளைத் தேர்ந்தெடுத்ததும், முன்னறிவிப்பு அதைப் பயன்படுத்தும்.</string>
     <string name="llm_nothing">அதற்குப் பதில் சொல்ல என்னிடம் இன்னும் எதுவும் இல்லை.</string>
 </resources>
