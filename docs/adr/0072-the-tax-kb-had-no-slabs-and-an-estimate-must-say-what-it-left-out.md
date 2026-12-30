@@ -7,11 +7,12 @@
   Result: a reader can see where the slab numbers came from and how they were corroborated, and why
           an estimate that omits surcharge has to say so out loud.
   Changelog: 2026-10-09 — Created.
+             2026-12-30 — Amended by ADR-0096.
 -->
 
 # ADR-0072 — The tax KB had no slabs, and an estimate must say what it left out
 
-**Status:** Accepted · **Date:** 2026-10-09 · **Issue:** 13.4 · **SRS:** §38.1, §38.2, TAX-001, TAX-002 · **Rules:** P-02, P-03, P-07, P-08, MNY-001, MNY-002, TIM-002
+**Status:** Accepted, amended by [ADR-0096](0096-two-tax-limits-the-knowledge-base-left-out.md) · **Date:** 2026-10-09 · **Issue:** 13.4 · **SRS:** §38.1, §38.2, TAX-001, TAX-002 · **Rules:** P-02, P-03, P-07, P-08, MNY-001, MNY-002, TIM-002
 
 ## Context
 

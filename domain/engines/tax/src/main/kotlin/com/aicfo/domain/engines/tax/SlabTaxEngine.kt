@@ -91,7 +91,7 @@ internal class SlabTaxEngine(
         val taxable = if (gross > allowed) gross - allowed else Money.ZERO
         val bands = TaxMath.walk(taxable, rules.slabs)
         val before = bands.fold(Money.ZERO) { running, band -> running + band.taxHere }
-        val rebate = if (taxable <= rules.rebateTaxableUpto) TaxMath.cappedAt(before, rules.rebateMax) else Money.ZERO
+        val rebate = TaxMath.rebate(before, taxable, rules)
         val afterRebate = before - rebate
         val cess = TaxMath.percentOf(afterRebate, knowledge.cessBps)
 
@@ -131,7 +131,7 @@ internal class SlabTaxEngine(
             TaxMath.cappedAt(d.section80C, rules.section80CCap) +
             TaxMath.cappedAt(d.section80CcdOneB, rules.section80CcdOneBCap) +
             TaxMath.cappedAt(d.section80D, rules.section80DCap) +
-            d.homeLoanInterest +
+            TaxMath.cappedAt(d.homeLoanInterest, rules.homeLoanInterestCap) +
             d.hraExempt
     }
 
@@ -155,10 +155,11 @@ internal class SlabTaxEngine(
     ): Money? =
         TaxMath.breakEvenDeductions(
             oldTaxAt = { extra ->
-                // Probed as home-loan interest, the one old-regime deduction the knowledge base
-                // does not cap — so the search is not pinned by a ceiling before it converges.
-                val claimed = input.deductions.homeLoanInterest
-                val probed = input.copy(deductions = input.deductions.copy(homeLoanInterest = claimed + extra))
+                // Probed as HRA, the one old-regime deduction the knowledge base does not cap — so
+                // the search is not pinned by a ceiling before it converges. It was home-loan
+                // interest until that got its own cap (ADR-0096).
+                val claimed = input.deductions.hraExempt
+                val probed = input.copy(deductions = input.deductions.copy(hraExempt = claimed + extra))
                 compute(Regime.OLD, probed, slabTaxedGains).totalTax
             },
             newTax = newTotal,
@@ -290,7 +291,7 @@ internal class SlabTaxEngine(
 
     private companion object {
         const val ENGINE_ID = "AI-TAX"
-        const val ENGINE_VERSION = "1.0"
+        const val ENGINE_VERSION = "1.1"
         const val CITE_SLABS = "TAX-KB.regimes"
         const val CITE_CAPITAL_GAINS = "TAX-KB.capital_gains"
         const val CITE_TAX_001 = "TAX-001"

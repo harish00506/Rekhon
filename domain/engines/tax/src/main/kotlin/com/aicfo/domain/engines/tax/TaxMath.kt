@@ -72,6 +72,26 @@ internal object TaxMath {
     ): Money = if (amount < cap) amount else cap
 
     /**
+     * The §87A rebate, with the relief just above its limit.
+     *
+     * Why:    without the relief, earning ₹10,000 past ₹12 lakh cost ₹61,500 of tax. The new regime
+     *         holds the tax, before cess, to the income above the limit; the old one does not
+     *         (ADR-0096). The relief ends by itself where the ordinary tax is the smaller of the two.
+     * Result: what is taken off the slab tax. Input: [before] — the tax from the slabs; [taxable];
+     *   [rules] — the regime's. Output: [Money], never more than [before].
+     * Changelog: 2026-12-30 — Created.
+     */
+    fun rebate(
+        before: Money,
+        taxable: Money,
+        rules: RegimeRules,
+    ): Money {
+        if (taxable <= rules.rebateTaxableUpto) return cappedAt(before, rules.rebateMax)
+        val above = taxable - rules.rebateTaxableUpto
+        return if (rules.rebateMarginalRelief && before > above) before - above else Money.ZERO
+    }
+
+    /**
      * Days from a date to the end of the Indian financial year it falls in.
      *
      * Why:    TAX-001's alerts are all about the 31st of March, and the Indian financial year does

@@ -12,6 +12,7 @@ What: one record per household — each regime's taxable income, tax before reba
       total; the winner and margin; and the capital-gains split.
 Result: `tax.txt`, which `TaxGoldenTest` compares field by field.
 Changelog: 2026-10-09 — Created for issue 13.4.
+           2026-12-30 — The home-loan interest cap and the relief above the rebate limit (ADR-0096).
 
 Run it from anywhere:  python3 tax_oracle.py > tax.txt
 
@@ -75,7 +76,7 @@ def regime(name, rules, gross, deductions, employer_nps):
             + min(deductions.get("c80", 0), rules["80C_cap_inr"] * P)
             + min(deductions.get("c80ccd1b", 0), rules["80CCD(1B)_nps_additional_inr"] * P)
             + min(deductions.get("c80d", 0), rules["80D_cap_inr"] * P)
-            + deductions.get("home_loan_interest", 0)
+            + min(deductions.get("home_loan_interest", 0), rules["home_loan_interest_cap_inr"] * P)
             + deductions.get("hra", 0)
         )
     else:
@@ -85,6 +86,10 @@ def regime(name, rules, gross, deductions, employer_nps):
     before, _ = walk(taxable, rules["slabs"])
     rebate = min(before, rules["rebate_87A_max_inr"] * P) if taxable <= rules["rebate_87A_taxable_income_upto_inr"] * P else 0
     after = before - rebate
+    if rules["rebate_87A_marginal_relief"]:
+        # Tax can never exceed the income above the limit; the rebate is whatever achieves that.
+        after = min(after, max(taxable - rules["rebate_87A_taxable_income_upto_inr"] * P, 0))
+        rebate = before - after
     cess = pct(after, CESS_BPS)
     return {
         "taxable": taxable,
@@ -187,10 +192,22 @@ SCENARIOS = [
     },
     {
         "name": "old_finally_wins",
-        "note": "the same 18L salary with 5L of home-loan interest on top — 7.25L of deductions "
+        "note": "the same 18L salary with 3L of exempt HRA on top — 7.25L of deductions "
                 "before the old regime beats the new. A genuine old-regime win, not the "
                 "zero-income tie",
         "salary": 18 * L, "today": "2026-06-15",
+        "deductions": {"c80": 150000 * P, "c80ccd1b": 50000 * P, "c80d": 25000 * P,
+                       "home_loan_interest": 200000 * P, "hra": 300000 * P},
+    },
+    {
+        "name": "just_above_the_rebate_limit",
+        "note": "12.85L salary, 10,000 past the limit — marginal relief holds the tax to 10,000",
+        "salary": 1285000 * P, "today": "2026-06-15",
+    },
+    {
+        "name": "home_loan_interest_over_the_cap",
+        "note": "20L salary, everything maxed and 5L of home-loan interest, of which 2L counts",
+        "salary": 20 * L, "today": "2026-06-15",
         "deductions": {"c80": 150000 * P, "c80ccd1b": 50000 * P, "c80d": 25000 * P,
                        "home_loan_interest": 500000 * P},
     },
@@ -273,6 +290,7 @@ if __name__ == "__main__":
         print(f"# d_80ccd1b={d.get('c80ccd1b', 0)}")
         print(f"# d_80d={d.get('c80d', 0)}")
         print(f"# d_home_loan={d.get('home_loan_interest', 0)}")
+        print(f"# d_hra={d.get('hra', 0)}")
         gains = "|".join(f"{g['asset']}:{g['gain']}:{g['months']}" for g in s.get("gains", []))
         print(f"# gains={gains or '-'}")
         for key, value in estimate(s).items():

@@ -13,6 +13,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=-
 # expect_old_taxable=55000000
 # expect_old_before_rebate=2250000
@@ -41,6 +42,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=-
 # expect_old_taxable=122500000
 # expect_old_before_rebate=18000000
@@ -69,6 +71,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=5000000
 # d_80d=2500000
 # d_home_loan=20000000
+# d_hra=0
 # gains=-
 # expect_old_taxable=132500000
 # expect_old_before_rebate=21000000
@@ -89,14 +92,15 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # expect_slab_taxed_gains=0
 # expect_exempt_gains=0
 
-=== old_finally_wins — the same 18L salary with 5L of home-loan interest on top — 7.25L of deductions before the old regime beats the new. A genuine old-regime win, not the zero-income tie
+=== old_finally_wins — the same 18L salary with 3L of exempt HRA on top — 7.25L of deductions before the old regime beats the new. A genuine old-regime win, not the zero-income tie
 # salary=180000000
 # employer_nps=0
 # today=2026-06-15
 # d_80c=15000000
 # d_80ccd1b=5000000
 # d_80d=2500000
-# d_home_loan=50000000
+# d_home_loan=20000000
+# d_hra=30000000
 # gains=-
 # expect_old_taxable=102500000
 # expect_old_before_rebate=12000000
@@ -117,6 +121,64 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # expect_slab_taxed_gains=0
 # expect_exempt_gains=0
 
+=== just_above_the_rebate_limit — 12.85L salary, 10,000 past the limit — marginal relief holds the tax to 10,000
+# salary=128500000
+# employer_nps=0
+# today=2026-06-15
+# d_80c=0
+# d_80ccd1b=0
+# d_80d=0
+# d_home_loan=0
+# d_hra=0
+# gains=-
+# expect_old_taxable=123500000
+# expect_old_before_rebate=18300000
+# expect_old_rebate=0
+# expect_old_cess=732000
+# expect_old_total=19032000
+# expect_new_taxable=121000000
+# expect_new_before_rebate=6150000
+# expect_new_rebate=5150000
+# expect_new_cess=40000
+# expect_new_total=1040000
+# expect_winner=NEW
+# expect_margin=17992000
+# expect_stcg_tax=0
+# expect_ltcg_tax=0
+# expect_exemption_used=0
+# expect_exemption_remaining=12500000
+# expect_slab_taxed_gains=0
+# expect_exempt_gains=0
+
+=== home_loan_interest_over_the_cap — 20L salary, everything maxed and 5L of home-loan interest, of which 2L counts
+# salary=200000000
+# employer_nps=0
+# today=2026-06-15
+# d_80c=15000000
+# d_80ccd1b=5000000
+# d_80d=2500000
+# d_home_loan=50000000
+# d_hra=0
+# gains=-
+# expect_old_taxable=152500000
+# expect_old_before_rebate=27000000
+# expect_old_rebate=0
+# expect_old_cess=1080000
+# expect_old_total=28080000
+# expect_new_taxable=192500000
+# expect_new_before_rebate=18500000
+# expect_new_rebate=0
+# expect_new_cess=740000
+# expect_new_total=19240000
+# expect_winner=NEW
+# expect_margin=8840000
+# expect_stcg_tax=0
+# expect_ltcg_tax=0
+# expect_exemption_used=0
+# expect_exemption_remaining=12500000
+# expect_slab_taxed_gains=0
+# expect_exempt_gains=0
+
 === same_deductions_new_still_wins — the same deductions at 10L salary: the new regime's lower slabs still win, which is the comparison most people get wrong
 # salary=100000000
 # employer_nps=0
@@ -125,6 +187,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=5000000
 # d_80d=2500000
 # d_home_loan=0
+# d_hra=0
 # gains=-
 # expect_old_taxable=72500000
 # expect_old_before_rebate=5750000
@@ -153,6 +216,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=10000000
 # d_home_loan=0
+# d_hra=0
 # gains=-
 # expect_old_taxable=127500000
 # expect_old_before_rebate=19500000
@@ -181,6 +245,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=-
 # expect_old_taxable=179000000
 # expect_old_before_rebate=34950000
@@ -209,6 +274,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=EQUITY:10000000:18
 # expect_old_taxable=115000000
 # expect_old_before_rebate=15750000
@@ -237,6 +303,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=EQUITY:30000000:18|EQUITY:5000000:6
 # expect_old_taxable=115000000
 # expect_old_before_rebate=15750000
@@ -265,6 +332,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=DEBT_POST_2023:20000000:40
 # expect_old_taxable=125000000
 # expect_old_before_rebate=18750000
@@ -273,11 +341,11 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # expect_old_total=19500000
 # expect_new_taxable=122500000
 # expect_new_before_rebate=6375000
-# expect_new_rebate=0
-# expect_new_cess=255000
-# expect_new_total=6630000
+# expect_new_rebate=3875000
+# expect_new_cess=100000
+# expect_new_total=2600000
 # expect_winner=NEW
-# expect_margin=12870000
+# expect_margin=16900000
 # expect_stcg_tax=0
 # expect_ltcg_tax=0
 # expect_exemption_used=0
@@ -293,6 +361,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=SGB_HELD_TO_MATURITY:50000000:96
 # expect_old_taxable=115000000
 # expect_old_before_rebate=15750000
@@ -321,6 +390,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=-
 # expect_old_taxable=595000000
 # expect_old_before_rebate=159750000
@@ -349,6 +419,7 @@ file's own arithmetic, from the same knowledge base the engine reads.
 # d_80ccd1b=0
 # d_80d=0
 # d_home_loan=0
+# d_hra=0
 # gains=-
 # expect_old_taxable=0
 # expect_old_before_rebate=0

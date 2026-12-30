@@ -141,6 +141,7 @@ class TaxGoldenTest {
                     section80CcdOneB = Money(record.long("d_80ccd1b")),
                     section80D = Money(record.long("d_80d")),
                     homeLoanInterest = Money(record.long("d_home_loan")),
+                    hraExempt = Money(record.long("d_hra")),
                 ),
             realisedGains =
                 record.required("gains")

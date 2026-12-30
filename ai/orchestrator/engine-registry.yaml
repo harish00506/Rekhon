@@ -355,7 +355,7 @@ engines:
     # The estimate carries what it did NOT model — surcharge above 50L, property gains — on the
     # result rather than in a comment. Not wired to any surface: TaxMode.IS_ENABLED is false.
     contract: "salary + deductions + realised gains -> {both regimes with their slab bands, winner + margin, break-even in rupees, capital gains by asset class, TAX-001 alerts, explicit limitations, fy_rules_version}"
-    reads: [../knowledge/tax-kb-fy2025-26.json]   # v1.1
+    reads: [../knowledge/tax-kb-fy2025-26.json]   # v1.2
     feeds: []   # AI-FCT and the insight feed once the flag is on; see ADR-0072
     srs: "§38.1, §38.2"
 

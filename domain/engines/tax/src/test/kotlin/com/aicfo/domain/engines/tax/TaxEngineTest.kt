@@ -18,7 +18,7 @@ import org.junit.Test
  *       These are the rules: what each regime allows, where the rebate stops, what makes a
  *       limitation appear, and the two guarantees that are structural rather than numeric — the
  *       estimate never files, and an alert never names an instrument.
- * What: the deduction rules, the rebate cliff, the break-even, the limitations, TAX-001's alerts,
+ * What: the deduction rules, the rebate limit, the break-even, the limitations, TAX-001's alerts,
  *       the refusals, the FY stamp and determinism.
  * Result: every branch in `SlabTaxEngine` has a test that fails if it is removed.
  * Changelog: 2026-10-09 — Created for issue 13.4.
@@ -103,21 +103,59 @@ class TaxEngineTest {
         assertTrue("and so must the old", with.old.totalTax < without.old.totalTax)
     }
 
-    // --- the rebate cliff ---------------------------------------------------------------------------
+    // --- the rebate limit ---------------------------------------------------------------------------
 
     /**
      * Input:  taxable income exactly at the new regime's rebate ceiling, and one rupee over.
-     * Output: asserts the rebate vanishes entirely one rupee past the ceiling. §87A is a **cliff**,
-     *         not a taper, and that is a real and widely-misunderstood feature of the law — so the
-     *         engine must reproduce it rather than smooth it.
+     * Output: asserts the rupee over costs about a rupee. This test asserted the opposite until
+     *         2026-12-30: the new regime's rebate has marginal relief (ADR-0096).
      */
     @Test
-    fun `the rebate is a cliff, not a taper`() {
+    fun `one rupee past the rebate limit costs one rupee and its cess, not the whole rebate`() {
         val atCeiling = estimate(salary = rupees(12_00_000) + rupees(75_000))
         val oneRupeeOver = estimate(salary = rupees(12_00_000) + rupees(75_000) + rupees(1))
 
         assertEquals("12L taxable must be fully rebated", Money.ZERO, atCeiling.new.totalTax)
-        assertTrue("one rupee over, the whole rebate is gone", oneRupeeOver.new.totalTax > rupees(60_000))
+        assertEquals(Money(1_04L), oneRupeeOver.new.totalTax)
+    }
+
+    /** Input: salary ₹12,85,000, so ₹10,000 past the limit. Output: ₹10,000 and its 4% cess. */
+    @Test
+    fun `a salary of 12,85,000 pays 10,400, not 63,960`() {
+        assertEquals(rupees(10_400), estimate(salary = rupees(12_85_000)).new.totalTax)
+    }
+
+    /** Input: incomes from ₹12 lakh to ₹14 lakh. Output: tax never falls, and the relief ends by itself. */
+    @Test
+    fun `the relief fades into the ordinary slabs without a jump`() {
+        val taxes = (12_00_000L..14_00_000L step 5_000L).map { estimate(rupees(it + 75_000)).new }
+
+        assertTrue(taxes.zipWithNext().all { (lower, higher) -> lower.totalTax <= higher.totalTax })
+        assertTrue(
+            "no step costs more than it earned",
+            taxes.zipWithNext().all {
+                    (a, b) ->
+                b.totalTax - a.totalTax <= rupees(5_200)
+            },
+        )
+        assertEquals(Money.ZERO, taxes.last().rebate)
+    }
+
+    /** Input: ₹5,00,001 taxable in the old regime. Output: no relief there; the whole rebate is gone. */
+    @Test
+    fun `the old regime keeps its cliff`() {
+        assertEquals(Money.ZERO, estimate(salary = rupees(5_50_001)).old.rebate)
+    }
+
+    /** Input: ₹20 lakh, every deduction full, ₹5 lakh of home-loan interest. Output: only ₹2 lakh counts. */
+    @Test
+    fun `home-loan interest counts up to two lakh`() {
+        val full = Deductions(rupees(1_50_000), rupees(50_000), rupees(25_000), homeLoanInterest = rupees(5_00_000))
+        val estimate = estimate(salary = rupees(20_00_000), deductions = full)
+
+        assertEquals(rupees(2_80_800), estimate.old.totalTax)
+        assertEquals(rupees(1_92_400), estimate.new.totalTax)
+        assertEquals(Regime.NEW to rupees(88_400), estimate.winner to estimate.margin)
     }
 
     // --- the break-even -------------------------------------------------------------------------------
@@ -134,7 +172,7 @@ class TaxEngineTest {
         assertEquals(Regime.NEW, estimate.winner)
 
         val breakEven = checkNotNull(estimate.breakEvenDeductions) { "a break-even should exist here" }
-        val withThem = estimate(salary = rupees(20_00_000), deductions = Deductions(homeLoanInterest = breakEven))
+        val withThem = estimate(salary = rupees(20_00_000), deductions = Deductions(hraExempt = breakEven))
 
         assertEquals("applying the break-even must flip the winner", Regime.OLD, withThem.winner)
     }
@@ -154,7 +192,8 @@ class TaxEngineTest {
                 section80C = rupees(1_50_000),
                 section80CcdOneB = rupees(50_000),
                 section80D = rupees(25_000),
-                homeLoanInterest = rupees(5_00_000),
+                homeLoanInterest = rupees(2_00_000),
+                hraExempt = rupees(3_00_000),
             )
         val estimate = estimate(salary = rupees(18_00_000), deductions = heavy)
 

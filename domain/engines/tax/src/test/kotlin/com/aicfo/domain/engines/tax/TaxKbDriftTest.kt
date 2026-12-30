@@ -76,6 +76,15 @@ class TaxKbDriftTest {
         assertEquals(numberIn(old, "80C_cap_inr"), rupeesOf(knowledge.old.section80CCap))
         assertEquals(numberIn(old, "80CCD(1B)_nps_additional_inr"), rupeesOf(knowledge.old.section80CcdOneBCap))
         assertEquals(numberIn(old, "80D_cap_inr"), rupeesOf(knowledge.old.section80DCap))
+        assertEquals(numberIn(old, "home_loan_interest_cap_inr"), rupeesOf(knowledge.old.homeLoanInterestCap))
+    }
+
+    @Test
+    fun `which regime has relief just above the rebate limit matches the file`() {
+        listOf("old_regime" to knowledge.old, "new_regime" to knowledge.new).forEach { (name, rules) ->
+            val stated = "\"rebate_87A_marginal_relief\": ${rules.rebateMarginalRelief}"
+            assertTrue("$name should say $stated", stated in blockNamed(name))
+        }
     }
 
     @Test

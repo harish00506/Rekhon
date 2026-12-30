@@ -7,10 +7,11 @@
     "source_section": "§38",
     "fy": "2025-26",
     "fy_rules_version": "2025-26.1",
-    "version": "1.1",
+    "version": "1.2",
     "changelog": [
       "2026-07-17 — Created from SRS v1.7 §38.1, §38.2. UPDATE every Budget and bump fy_rules_version.",
-      "2026-10-09 — Issue 13.4 built AI-TAX against this file and found it could not be computed from: NEITHER regime had a slab table, and §38.1 does not state one either. Added both (the new-regime table is corroborated by §38.1's own anchors — 30% above 24L, and tax at 12L taxable = 60,000 = the 87A rebate that makes 12L tax-free), plus the 4% cess, the 87A rebate amounts and the old-regime standard deduction. Capital-gains and harvesting rules moved out of prose into typed fields, with the sentence kept as `says` so the transcription can be checked. `fy_rules_version` is UNCHANGED at 2025-26.1: the law did not move, only this file's completeness. See ADR-0072."
+      "2026-10-09 — Issue 13.4 built AI-TAX against this file and found it could not be computed from: NEITHER regime had a slab table, and §38.1 does not state one either. Added both (the new-regime table is corroborated by §38.1's own anchors — 30% above 24L, and tax at 12L taxable = 60,000 = the 87A rebate that makes 12L tax-free), plus the 4% cess, the 87A rebate amounts and the old-regime standard deduction. Capital-gains and harvesting rules moved out of prose into typed fields, with the sentence kept as `says` so the transcription can be checked. `fy_rules_version` is UNCHANGED at 2025-26.1: the law did not move, only this file's completeness. See ADR-0072.",
+      "2026-12-30 — Two limits the file left out (ADR-0096), read on incometax.gov.in: old-regime home-loan interest stops at 2,00,000 a year, and the new-regime 87A rebate has marginal relief just above 12L. `fy_rules_version` unchanged: the law did not move."
     ],
     "scope_note": "The engine never files taxes and links complex cases (property, foreign/RSU taxation) to a professional (TAX-002)."
   },
@@ -26,9 +27,12 @@
       "80CCD(2)_note": "Deductible in BOTH regimes.",
       "80D_health_premium_old_regime_only": true,
       "80D_cap_inr": 25000,
+      "home_loan_interest_cap_inr": 200000,
+      "home_loan_interest_note": "Section 24(b). Self-occupied: at most 2,00,000 a year. Let out: the loss set off against salary is also at most 2,00,000; the rest is carried forward, which is not modelled. A loan for repairs, or from before 1 April 1999, stops at 30,000 and is not modelled.",
       "standard_deduction_inr": 50000,
       "rebate_87A_max_inr": 12500,
       "rebate_87A_taxable_income_upto_inr": 500000,
+      "rebate_87A_marginal_relief": false,
       "slabs_note": "Typed so an engine can read them. A rate is BASIS POINTS (MNY-002); `upto_inr` null means no upper bound. Boundaries are exclusive of the previous band and inclusive of upto_inr.",
       "slabs": [
         { "upto_inr": 250000, "rate_bps": 0 },
@@ -45,6 +49,8 @@
       "deductions_not_available": ["80C", "80D", "80CCD(1)", "80CCD(1B)"],
       "rebate_87A_max_inr": 60000,
       "rebate_87A_taxable_income_upto_inr": 1200000,
+      "rebate_87A_marginal_relief": true,
+      "rebate_87A_marginal_relief_note": "Above the limit, tax before cess is never more than the income above it: at 12,10,000 taxable it is 10,000, not 61,500.",
       "slabs_note": "Corroborated against §38.1's own anchors: the 30% band starts above 24L, and tax at 12L taxable is 20,000 + 40,000 = 60,000 — exactly the 87A rebate that makes 12L 'effectively tax-free'. Rates are BASIS POINTS (MNY-002).",
       "slabs": [
         { "upto_inr": 400000, "rate_bps": 0 },

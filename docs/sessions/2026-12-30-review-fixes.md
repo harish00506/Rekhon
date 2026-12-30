@@ -9,6 +9,8 @@ Budgets have their own file: [budgets continue](2026-12-30-budgets-continue.md).
 - **The forecast recognises transfers by the app's own type names.** It looked for "transfer", which no row holds.
   The review said this cost ₹88,000 over 90 days. Measured on four patterns of saving it was under ₹600,
   because the forecast already damps rare large payments.
+- **Two tax limits were missing**, both read on the Income Tax Department's sites before the change:
+  [ADR-0096](../adr/0096-two-tax-limits-the-knowledge-base-left-out.md).
 
 ## 2. Stack
 
@@ -22,3 +24,6 @@ No new dependency, no database change.
 - **Forecast.** `movesLiquidMoney` reads the types from `TransactionType`. The old transfer test checked only the
   typical day, so it passed with the fault in place; it now checks the 90-day total, and fails on the old code.
   On the emulator, ₹20,000 moved from bank to cash left the lowest expected balance unchanged.
+- **Tax.** `TaxMath.rebate` holds the new regime's tax to the income above ₹12 lakh, and `SlabTaxEngine` caps
+  home-loan interest from the knowledge base. The oracle, a separate Python program, agrees on both examples:
+  ₹10,400 on ₹12,85,000, and ₹2,80,800 against ₹1,92,400 on ₹20 lakh with ₹5 lakh of interest.

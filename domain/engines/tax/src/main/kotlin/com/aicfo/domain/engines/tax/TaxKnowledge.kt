@@ -15,6 +15,7 @@ import com.aicfo.core.model.Money
  * Result: changing a slab is a JSON edit plus this file, reviewed together, and every estimate
  *         carries [fyRulesVersion] (TAX-002).
  * Changelog: 2026-10-09 — Created for issue 13.4 from tax-kb-fy2025-26.json 1.1.
+ *            2026-12-30 — KB 1.2: the home-loan interest cap and the 87A marginal relief (ADR-0096).
  *
  * Input:  see each property. Output: an immutable value; [BUNDLED] is the one every caller uses.
  */
@@ -42,7 +43,7 @@ data class TaxKnowledge(
         const val PAISE_PER_RUPEE: Long = 100L
 
         /** The KB file these values were copied from, as `_meta.version`. */
-        const val KB_VERSION = "1.1"
+        const val KB_VERSION = "1.2"
 
         /** `_meta.fy_rules_version` — printed on every result (TAX-002). */
         const val FY_RULES_VERSION = "2025-26.1"
@@ -51,7 +52,7 @@ data class TaxKnowledge(
         private fun rupees(rupees: Long) = Money(rupees * PAISE_PER_RUPEE)
 
         /**
-         * The bundled knowledge base, mirroring `tax-kb-fy2025-26.json` 1.1.
+         * The bundled knowledge base, mirroring `tax-kb-fy2025-26.json` 1.2.
          * Result: the values the app ships with. Input: none. Output: [TaxKnowledge].
          */
         val BUNDLED =
@@ -73,6 +74,8 @@ data class TaxKnowledge(
                         section80CCap = rupees(1_50_000),
                         section80CcdOneBCap = rupees(50_000),
                         section80DCap = rupees(25_000),
+                        homeLoanInterestCap = rupees(2_00_000),
+                        rebateMarginalRelief = false,
                         allowsItemisedDeductions = true,
                     ),
                 new =
@@ -94,6 +97,8 @@ data class TaxKnowledge(
                         section80CCap = Money.ZERO,
                         section80CcdOneBCap = Money.ZERO,
                         section80DCap = Money.ZERO,
+                        homeLoanInterestCap = Money.ZERO,
+                        rebateMarginalRelief = true,
                         allowsItemisedDeductions = false,
                     ),
                 cessBps = 400,
@@ -114,7 +119,9 @@ data class TaxKnowledge(
 /**
  * One regime's parameters.
  * Input:  [regime]; [slabs] — in ascending order, the last one open-ended; [standardDeduction];
- *   [rebateMax] and [rebateTaxableUpto] — §87A; the three caps; [allowsItemisedDeductions] —
+ *   [rebateMax] and [rebateTaxableUpto] — §87A; the three caps and
+ *   [homeLoanInterestCap]; [rebateMarginalRelief] — whether tax just above the rebate limit is held
+ *   to the income above it; [allowsItemisedDeductions] —
  *   false for the new regime, which is what makes 80C and 80D worth nothing there.
  * Output: an immutable value.
  * Changelog: 2026-10-09 — Created for issue 13.4.
@@ -128,6 +135,8 @@ data class RegimeRules(
     val section80CCap: Money,
     val section80CcdOneBCap: Money,
     val section80DCap: Money,
+    val homeLoanInterestCap: Money,
+    val rebateMarginalRelief: Boolean,
     val allowsItemisedDeductions: Boolean,
 ) {
     init {

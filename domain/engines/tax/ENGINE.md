@@ -1,8 +1,8 @@
 # AI-TAX — both regimes, the break-even, and what this estimate leaves out
 
-**Module:** `:domain:engines:tax` · **Version:** 1.0 · **Layer:** L3/L5 · **SRS:** §38.1, §38.2
+**Module:** `:domain:engines:tax` · **Version:** 1.1 · **Layer:** L3/L5 · **SRS:** §38.1, §38.2
 **Issue:** 13.4 · **ADR:** [ADR-0072](../../../docs/adr/0072-the-tax-kb-had-no-slabs-and-an-estimate-must-say-what-it-left-out.md)
-**Knowledge base:** `ai/knowledge/tax-kb-fy2025-26.json` v1.1 · **FY rules:** `2025-26.1`
+**Knowledge base:** `ai/knowledge/tax-kb-fy2025-26.json` v1.2 · **FY rules:** `2025-26.1`
 
 ## Contract
 
@@ -37,11 +37,12 @@ of showing the work (P-02, AC2).
 | Slabs | nil ≤2.5L · 5% ≤5L · 20% ≤10L · 30% above | nil ≤4L · 5% ≤8L · 10% ≤12L · 15% ≤16L · 20% ≤20L · 25% ≤24L · 30% above |
 | Standard deduction | ₹50,000 | ₹75,000 |
 | §87A rebate | ₹12,500, taxable ≤ ₹5L | ₹60,000, taxable ≤ ₹12L |
-| Itemised deductions | 80C ₹1.5L · 80CCD(1B) ₹50k · 80D ₹25k · home-loan interest · HRA | **none** |
+| Itemised deductions | 80C ₹1.5L · 80CCD(1B) ₹50k · 80D ₹25k · home-loan interest ₹2L · HRA | **none** |
 | 80CCD(2) employer NPS | deductible | **also deductible** |
 
-**The rebate is a cliff, not a taper.** One rupee past the ceiling and the whole rebate is gone.
-That is the law, and the engine reproduces it rather than smoothing it.
+**Just above the limit, the new regime has marginal relief** ([ADR-0096](../../../docs/adr/0096-two-tax-limits-the-knowledge-base-left-out.md)):
+tax before cess is never more than the income above ₹12 lakh. It ends by itself near ₹12.7 lakh, where the
+slab tax is the smaller figure. The old regime has none, and one rupee past ₹5 lakh the rebate is gone.
 
 **Cess:** 4% health and education, applied **after** the rebate, in both regimes.
 
@@ -105,7 +106,7 @@ incomplete.**
 
 ## Data it reads
 
-`ai/knowledge/tax-kb-fy2025-26.json` v1.1. The engine is pure and cannot read it, so it reads the
+`ai/knowledge/tax-kb-fy2025-26.json` v1.2. The engine is pure and cannot read it, so it reads the
 typed mirror in `TaxKnowledge`; `TaxKbDriftTest` fails the build the moment they disagree — the
 drift test with the shortest fuse in this project, because the Budget edit is guaranteed to come.
 
@@ -113,9 +114,9 @@ drift test with the shortest fuse in this project, because the Budget edit is gu
 
 | Test | What it holds |
 |---|---|
-| `TaxGoldenTest` | 13 households against **`tax_oracle.py`**, an independent Python re-implementation reading the same KB. Plus a coverage assertion demanding a **positive-margin** win for each regime |
+| `TaxGoldenTest` | 15 households against **`tax_oracle.py`**, an independent Python re-implementation reading the same KB. Plus a coverage assertion demanding a **positive-margin** win for each regime |
 | `TaxMathTest` | The band walk's identities over seeded incomes (slices sum, monotonic, effective ≤ top marginal), the boundary crossing, and the financial year's end |
-| `TaxEngineTest` | What each regime allows, the caps, the rebate cliff, the break-even, the limitations, every capital-gains rule, TAX-001's alerts, and that **no alert ever names an instrument** |
+| `TaxEngineTest` | What each regime allows, the caps, the rebate limit and its relief, the break-even, the limitations, every capital-gains rule, TAX-001's alerts, and that **no alert ever names an instrument** |
 | `TaxKbDriftTest` | Every slab in order, caps, rebates, cess, CG rates and harvesting thresholds against the file; plus that property is still unmodelled on both sides |
 
 ## Version log
@@ -123,3 +124,4 @@ drift test with the shortest fuse in this project, because the Budget edit is gu
 | Version | Issue | What changed |
 |---|---|---|
 | 1.0 | 13.4 | Created. Both regimes, break-even, §38.2 capital gains, TAX-001 alerts, explicit limitations. |
+| 1.1 | ADR-0096 | Home-loan interest stops at ₹2 lakh, and the new regime has relief just above ₹12 lakh. Figures move for both groups. The break-even is searched through HRA, the one deduction still without a cap. |
