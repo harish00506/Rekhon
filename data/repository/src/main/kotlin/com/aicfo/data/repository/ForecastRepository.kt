@@ -13,6 +13,7 @@ import com.aicfo.core.database.entity.RecurringRuleEntity
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
+import com.aicfo.core.model.TransactionType
 import com.aicfo.domain.engines.forecast.Cadence
 import com.aicfo.domain.engines.forecast.CashFlowForecast
 import com.aicfo.domain.engines.forecast.Commitment
@@ -378,8 +379,12 @@ internal class RoomForecastRepository(
     )
 }
 
-/** The stored type of a transfer row. */
-private const val TRANSFER = "transfer"
+/**
+ * How the two sides of a transfer are stored.
+ * Why: this was the word "transfer", which no row holds, so cash taken out counted as spending
+ *      (2026-12-30). Taken from the enum the rows are written with, so the two cannot drift.
+ */
+private val TRANSFERS = setOf(TransactionType.TRANSFER_OUT.storedValue, TransactionType.TRANSFER_IN.storedValue)
 
 /**
  * Whether a row moves money into or out of the liquid balance.
@@ -390,7 +395,7 @@ private const val TRANSFER = "transfer"
  */
 private fun movesLiquidMoney(row: NatureCandidateRow): Boolean {
     val liquid = LIQUID_ACCOUNT_TYPES.map { it.storedValue }
-    val internal = row.type == TRANSFER && row.counterpartAccountType in liquid
+    val internal = row.type in TRANSFERS && row.counterpartAccountType in liquid
     return row.accountType in liquid && !internal
 }
 

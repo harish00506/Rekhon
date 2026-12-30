@@ -244,12 +244,33 @@ class ForecastRepositoryTest {
         runTest(dispatcher) {
             seed()
             steadySpend(days = 30)
+            val before = latest().predictedSpend
             transfer("atm", from = BANK, to = CASH, date = "2026-09-10", amount = 5_000_00L)
 
             assertEquals(Money(100_00L), latest().dailyBase)
+            // The total as well: a typical day ignores one large payment, so the line above also
+            // passed while cash taken out was being counted as spending.
+            assertEquals("cash taken out is not spent", before, latest().predictedSpend)
 
             transfer("card-bill", from = BANK, to = CARD, date = "2026-09-11", amount = 30_000_00L)
             assertTrue("a card bill leaves the liquid balance", latest().predictedSpend > Money(90 * 100_00L))
+        }
+
+    /**
+     * Input: ₹500 a day for 90 days, and ₹30,000 moved to savings in each of three months.
+     * Output: 90 days at ₹500, which is ₹45,000.
+     */
+    @Test
+    fun `saving every month does not make the forecast spend it`() =
+        runTest(dispatcher) {
+            seed()
+            database.accountDao().upsert(account("savings", type = "bank", opening = 0L))
+            steadySpend(days = 90, perDayMinor = 500_00L)
+            listOf("2026-07-01", "2026-08-01", "2026-09-01").forEach { day ->
+                transfer("save-$day", from = BANK, to = "savings", date = day, amount = 30_000_00L)
+            }
+
+            assertEquals(Money(45_000_00L), latest().predictedSpend)
         }
 
     @Test
@@ -404,14 +425,17 @@ class ForecastRepositoryTest {
         )
     }
 
-    /** One ₹100 bank expense a day for [days] days, ending yesterday. */
-    private suspend fun steadySpend(days: Int) {
+    /** One bank expense of [perDayMinor] a day, ₹100 unless given, for [days] days ending yesterday. */
+    private suspend fun steadySpend(
+        days: Int,
+        perDayMinor: Long = 100_00L,
+    ) {
         (1..days).forEach { k ->
             expense(
                 "daily-$k",
                 BANK,
                 LocalDate.parse("2026-09-19").minusDays(k.toLong()).toString(),
-                -100_00L,
+                -perDayMinor,
                 category = null,
             )
         }
@@ -462,7 +486,7 @@ class ForecastRepositoryTest {
                     occurredAtUtcMillis = NOW,
                     bookedOnIsoDate = date,
                     source = "manual",
-                    type = "transfer",
+                    type = if (leg.second < 0L) "transfer_out" else "transfer_in",
                     transferId = id,
                     createdAtUtcMillis = NOW,
                     updatedAtUtcMillis = NOW,
