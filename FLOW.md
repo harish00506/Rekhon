@@ -2073,8 +2073,8 @@ screen) goes through the lookup.
 TransactionRepository.create(draft)
 └─ learnedEditFor(draft, account.profileId)
    ├─ MerchantEditDao.learnedEditFor(profile, LOWER(TRIM(draft.merchant)))   latest edited row
-   └─ draft.withLearnedEdit(row)        name always; automatic source → category + sign as learned;
-                                        manual → own category and sign, learned category fills a blank
+   └─ draft.withLearnedEdit(row)        name always; automatic source → category as learned;
+                                        manual → own category, learned one fills a blank; sign never learned
    → rowFor(...).copy(merchantRaw = original spelling)
 ```
 

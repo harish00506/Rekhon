@@ -13,7 +13,6 @@ import com.aicfo.core.database.dao.LearnedMerchantEditRow
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.TransactionSource
-import com.aicfo.core.model.TransactionType
 import com.aicfo.domain.engines.classification.ClassificationEngineFactory
 import com.aicfo.domain.engines.nature.NatureEngineFactory
 import kotlinx.coroutines.Dispatchers
@@ -34,7 +33,7 @@ import java.time.Instant
  *
  * Why:  "make sure the app picks the same transaction to the named one" — the next SMS from
  *       "playstore@ybl" must say "Claude" without the user renaming it again. The pure rule
- *       ([withLearnedEdit], [signedFor]) is tested on its own, then once through
+ *       ([withLearnedEdit]) is tested on its own, then once through
  *       `TransactionRepository.create` against a real database to prove the lookup is wired.
  * What: name, category and sign for automatic and hand-typed drafts; no edit means no change.
  * Result: a rename is learned once and applied to every later import of that spelling.
@@ -82,16 +81,16 @@ class LearnedDraftTest {
         assertEquals(LearnedDraft(draft, merchantRaw = null), draft.withLearnedEdit(null))
     }
 
-    /** An SMS takes the learned name, category and type, and keeps its own spelling as the raw. */
+    /** An SMS takes the learned name and category, and keeps its own direction and spelling. */
     @Test
-    fun `an automatic draft takes the learned name, category and type`() {
+    fun `an automatic draft takes the learned name and category, never the direction`() {
         val learned = LearnedMerchantEditRow("Claude", "c:subs", "income")
 
         val result = sms("playstore@ybl", -199_00L, categoryId = "c:guess").withLearnedEdit(learned)
 
         assertEquals("Claude", result.draft.merchant)
         assertEquals("the user's edit beats the classifier's guess", "c:subs", result.draft.categoryId)
-        assertEquals(Money(199_00L), result.draft.amount)
+        assertEquals("the bank said money went out", Money(-199_00L), result.draft.amount)
         assertEquals("playstore@ybl", result.merchantRaw)
     }
 
@@ -117,18 +116,6 @@ class LearnedDraftTest {
         assertEquals("c:guess", sms("x", -1_00L, categoryId = "c:guess").withLearnedEdit(learned).draft.categoryId)
     }
 
-    /** The sign follows expense and income, and nothing else moves it. */
-    @Test
-    fun `the sign follows expense and income only`() {
-        assertEquals(Money(-5_00L), Money(5_00L).signedFor(TransactionType.EXPENSE))
-        assertEquals(Money(-5_00L), Money(-5_00L).signedFor(TransactionType.EXPENSE))
-        assertEquals(Money(5_00L), Money(-5_00L).signedFor(TransactionType.INCOME))
-        assertEquals(Money(5_00L), Money(5_00L).signedFor(TransactionType.INCOME))
-        assertEquals(Money(-5_00L), Money(-5_00L).signedFor(TransactionType.TRANSFER_IN))
-        assertEquals(Money(-5_00L), Money(-5_00L).signedFor(null))
-        assertEquals(Money.ZERO, Money.ZERO.signedFor(TransactionType.INCOME))
-    }
-
     // --- through create, against a real database ---------------------------------------------------
 
     /** After a rename, the next SMS from that spelling arrives as "Claude" in the user's category. */
@@ -145,6 +132,21 @@ class LearnedDraftTest {
             assertEquals("c:subs", next.categoryId)
             val stored = database.transactionDao().findById(next.id)
             assertEquals("trimmed by validation", "PLAYSTORE@YBL", stored?.merchantRaw)
+        }
+
+    /** Input: a shop filed as shopping, then its refund by SMS. Output: money in, under the same name. */
+    @Test
+    fun `a refund from a renamed shop is money in`() =
+        runTest {
+            val account = newAccount()
+            val bought = transactions.create(sms("AMZN*MKT", -1_299_00L, account.id)).ok()
+            edits.apply(MerchantEdit(bought.id, "Amazon", categoryId = "c:shopping")).ok()
+
+            val refund = transactions.create(sms("AMZN*MKT", 1_299_00L, account.id)).ok()
+
+            assertEquals("Amazon", refund.merchant)
+            assertEquals(Money(1_299_00L), refund.amount)
+            assertEquals("income", database.transactionDao().findById(refund.id)?.type)
         }
 
     /** A payee nobody edited arrives as it came, with no raw spelling stored. */

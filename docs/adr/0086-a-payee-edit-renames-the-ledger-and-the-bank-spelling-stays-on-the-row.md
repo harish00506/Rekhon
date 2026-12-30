@@ -7,6 +7,7 @@
         Also the 28-day recharge cycle in the recurring detector.
   Result: a reader can see why there is no alias table yet, and what would make one worth building.
   Changelog: 2026-12-20 — Created.
+             2026-12-30 — Amended: a new import keeps the bank's direction.
 -->
 
 # ADR-0086 — A payee edit renames the ledger, and the bank's spelling stays on the row
@@ -58,6 +59,13 @@ so a prepaid recharge was called monthly and its next due date drifted two or th
    The two-gap minimum keeps a monthly subscription that came a day early (29 days, two payments)
    monthly; the golden ledger's Netflix caught this on the first run. The forecast projects it with
    `plusDays(28)`.
+
+## Amendment, 2026-12-30: a new import never learns its direction
+
+Decision 2 gave an automatic draft the learned **type** as well. A shop is paid and also pays back, so a
+₹1,299 refund from a renamed shop was saved as ₹1,299 spent. The bank's message says which way the money
+went, so an import now takes the name and the category only. Decision 5 is unchanged: changing the type of
+one row still changes the payee's other rows. Whether it should is a question for the owner.
 
 ## Consequences
 
