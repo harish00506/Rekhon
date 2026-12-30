@@ -13,9 +13,14 @@ import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
+import com.aicfo.core.model.RuleCitation
 import com.aicfo.domain.engines.budget.BudgetEngineFactory
 import com.aicfo.domain.engines.classification.ClassificationEngineFactory
 import com.aicfo.domain.engines.nature.NatureEngineFactory
+import com.aicfo.domain.engines.quicksetup.BudgetEnvelope
+import com.aicfo.domain.engines.quicksetup.BudgetNature.INVEST
+import com.aicfo.domain.engines.quicksetup.BudgetNature.NEED
+import com.aicfo.domain.engines.quicksetup.BudgetNature.WANT
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -175,6 +180,37 @@ class BudgetContinuationTest {
 
             assertEquals(proposed, budgetFor(DINING).planned)
             assertTrue(budgetFor(DINING).rolloverEnabled)
+        }
+
+    /**
+     * Input: a monthly plan and a Dining budget in December; then January, with the budgets carried over.
+     * Output: the plan is still there. It was read from the newest month with any budget, and January's
+     *         first row was Dining's, so income and planned savings left Safe to spend (2026-12-30).
+     */
+    @Test
+    fun `carrying a budget over does not hide the monthly plan`() =
+        runTest(dispatcher) {
+            val envelopes = listOf(NEED to 40_000_00L, WANT to 24_000_00L, INVEST to 16_000_00L)
+            database.budgetDao().upsertAll(
+                envelopes.map { (nature, amount) ->
+                    BudgetEnvelope(nature, Money(amount), RuleCitation("RULE-503020", "1.0"))
+                        .toEntity("local", "2026-12-01", clock.nowUtcMillis())
+                },
+            )
+            budgets.setBudget(idOf(DINING), Money(4_000_00L), rolloverEnabled = false).expectOk()
+            daysPass(3)
+            assertEquals(Money(4_000_00L), budgetFor(DINING).planned)
+
+            val dispatchers = TestDispatchers(dispatcher)
+            val plan =
+                RepositoryFactory.quickSetup(
+                    database,
+                    clock,
+                    dispatchers,
+                    profile,
+                ).observeLatestEnvelopes().first()
+
+            assertEquals(envelopes, plan.map { it.nature to it.amount.minor })
         }
 
     @Test

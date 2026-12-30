@@ -23,3 +23,7 @@ is the same.
 
 Checked on the emulator in airplane mode with the clock moved on: a 5,400 budget set in December was there on
 1 January and 1 February, saving it unchanged kept 5,400, and once removed it stayed removed on 1 March.
+
+**Corrected the same day.** The carried-over rows hid the monthly plan: `observeLatestPeriod` took the newest month
+with any budget. It now reads plan rows only. The emulator check above looked at the budgets page and not at Home,
+where the planned savings had left the sum.

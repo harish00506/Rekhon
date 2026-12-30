@@ -29,6 +29,9 @@ the carry-over twice. `BudgetStatus` now refuses figures that do not add up, so 
 
 ## Consequences
 
+- The monthly plan (needs, wants, savings) is read from the newest month **that has a plan**. It was read from the
+  newest month with any budget, and this decision writes category budgets into every new month, so the plan and
+  the savings in Safe to spend would have gone on the 1st. Found on 2026-12-30, a few hours after the first commit.
 - A category with a budget is not suggested for, so suggestions no longer return every month. The monthly
   review still proposes a new amount when spending was far off.
 - A backup from an earlier month brings its budgets forward when it is restored.

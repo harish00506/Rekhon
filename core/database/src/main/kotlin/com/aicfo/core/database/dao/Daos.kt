@@ -1993,20 +1993,25 @@ interface BudgetDao {
     ): Flow<List<BudgetEntity>>
 
     /**
-     * Observes a profile's most recent budget period.
+     * Observes a profile's most recent monthly plan: the needs, wants and savings envelopes.
      * Why:    the dashboard has to render before anything tells it which month to ask for, and
      *         "the newest period that exists" is the honest answer for a screen whose only budgets
      *         so far came from onboarding. Issue 5.1 replaces this with the current month once the
      *         dashboard reads the profile clock.
-     * Result: emits the rows of the latest period, or an empty list when there are none.
+     *
+     *         **Category budgets are left out, in the newest month as well as in the rows.** They
+     *         continue into every month (ADR-0095) and the plan does not, so with them the newest month
+     *         was one with no plan in it.
+     * Result: emits the plan of the latest period that has one, or an empty list when there is none.
      * Input:  [profileId]. Output: `Flow<List<BudgetEntity>>`.
+     * Changelog: 2026-12-30 — Category budgets left out.
      */
     @Query(
         "SELECT * FROM budget WHERE profile_id = :profileId AND deleted_at_utc_millis IS NULL " +
-            "AND period_start_iso_date = (" +
+            "AND category_id IS NULL AND period_start_iso_date = (" +
             "SELECT MAX(period_start_iso_date) FROM budget " +
-            "WHERE profile_id = :profileId AND deleted_at_utc_millis IS NULL) " +
-            "ORDER BY nature, category_id",
+            "WHERE profile_id = :profileId AND deleted_at_utc_millis IS NULL AND category_id IS NULL) " +
+            "ORDER BY nature",
     )
     fun observeLatestPeriod(profileId: String): Flow<List<BudgetEntity>>
 
