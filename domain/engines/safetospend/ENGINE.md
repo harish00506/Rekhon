@@ -1,7 +1,7 @@
 # SafeToSpendEngine — AI-STS
 
 **SRS:** §5.2, §14 · **Pipeline layer:** L5 (decisions) · **Module:** `:domain:engines:safetospend`
-**Version:** 1.0 · **Status:** active
+**Version:** 1.1 · **Status:** active
 
 ## Why this engine exists
 
@@ -38,15 +38,16 @@ interface SafeToSpendEngine {
   | `spentToDate` | §8.3's true spend so far (needs + wants, issue 4.3) | `Money`, paise, magnitude |
   | `scheduled` | Future-dated transactions due inside the window (FR-TXN-010) | `Money`, paise, magnitude |
   | `recurringDue` | Confirmed recurring rules due inside the window (FR-TXN-006), deduplicated against `scheduled` by the caller | `Money`, paise, magnitude |
-  | `goalContributionsRemaining` | The month's savings envelope not yet made | `Money`, paise, magnitude |
+  | `loanPayments` | The month's EMIs, paid or not (ADR-0097) | `Money`, paise, magnitude |
+  | `goalContributionsRemaining` | The month's planned savings: the largest of the envelope, the goals' need and the SIPs | `Money`, paise, magnitude |
   | `inputWindow` | The period read | `yyyy-MM-dd..yyyy-MM-dd` (TIM-002) |
   | `nowUtcMillis` | The caller's instant — **passed in, never read** (TIM-001) | UTC epoch millis |
   | `rules` | `RULE-STS`'s thresholds, injected so a test can move one | `SafeToSpendRules` |
 
 - **Output** — `SafeToSpend`: `amount` (signed paise — **negative is a valid answer**), `lines`
   (the ordered breakdown, one `SafeToSpendLine` per non-zero term), and `provenance`
-  (`engineId = "safe-to-spend"`, `engineVersion = "1.0"`, `inputWindow`, `computedAtUtcMillis`,
-  `evidence = [RULE-STS v1.0]`; **no `confidenceBps`** — this is arithmetic over resolved amounts,
+  (`engineId = "safe-to-spend"`, `engineVersion = "1.1"`, `inputWindow`, `computedAtUtcMillis`,
+  `evidence = [RULE-STS v1.1]`; **no `confidenceBps`** — this is arithmetic over resolved amounts,
   not an inference, and a confidence here would be a number with nothing behind it).
 
 ## Formula / algorithm
@@ -54,8 +55,9 @@ interface SafeToSpendEngine {
 ```
 buffer          = income × RULE-STS.buffer_pct %          (HALF_EVEN to whole paise, MNY-002)
 goals           = include_goal_contributions ? goalContributionsRemaining : 0
+loans           = include_loan_payments ? loanPayments : 0
 
-raw             = income − buffer − spentToDate − scheduled − recurringDue − goals
+raw             = income − buffer − spentToDate − scheduled − recurringDue − loans − goals
 safeToSpend     = floor_at_zero && raw < 0  ?  0  :  raw
 ```
 
@@ -127,7 +129,7 @@ construction rather than by anyone remembering.
 
 | ID / file | What it provides |
 |-----------|------------------|
-| `RULE-STS` (`ai/rules/rules-kb.json` v1.13.0) | `income_basis`, `horizon`, `buffer_pct`, `include_goal_contributions`, `floor_at_zero` |
+| `RULE-STS` (`ai/rules/rules-kb.json` v1.29.0) | `income_basis`, `horizon`, `buffer_pct`, `include_goal_contributions`, `include_loan_payments`, `floor_at_zero` |
 
 Mirrored as `SafeToSpendRules` — a typed copy, not a runtime read, for the reason ADR-0017 records
 (nothing in the app loads `ai/` yet). `RulebookDriftTest` is the mechanism that keeps the copy
@@ -139,13 +141,13 @@ wrong data entirely.
 ## Evidence shown to the user (P-02)
 
 The dashboard card renders the headline figure, then **every line of the breakdown** with its
-`strings.xml` label and amount, then the citation `RULE-STS v1.0` — the same `dashboard_reason_rule`
+`strings.xml` label and amount, then the citation `RULE-STS v1.1` — the same `dashboard_reason_rule`
 format the budget-alert line already uses. Nothing on the card is re-derived by the screen; it
 renders `SafeToSpend` exactly as the engine produced it.
 
 ## Tests
 
-- **Golden-file** (`src/test/resources/golden/safe-to-spend.txt`, 12 records): an ordinary salaried
+- **Golden-file** (`src/test/resources/golden/safe-to-spend.txt`, 13 records): an ordinary salaried
   month, cold start, an overcommitted month, a zero buffer, HALF_EVEN rounding, goals switched off,
   the floor engaged, the floor at exactly zero, the floor on a solvent month, a one-rupee income, the
   maximum legal buffer (99%), and fifty-lakh amounts. Each record fixes the **breakdown as well as
@@ -167,3 +169,4 @@ Both gates were watched go red before being trusted — a mis-labelled golden re
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-08-16 | Initial implementation from SRS §5.2/§14 (issue 5.2), against `RULE-STS` v1.0. |
+| 1.1 | 2026-12-30 | `loanPayments` is a term; planned savings include the month's SIPs ([ADR-0097](../../../docs/adr/0097-every-monthly-payment-leaves-safe-to-spend-once.md)), `RULE-STS` v1.1. |

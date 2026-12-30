@@ -56,6 +56,7 @@ class SafeToSpendPropertyTest {
                 month.copy(spentToDate = month.spentToDate + bump),
                 month.copy(scheduled = month.scheduled + bump),
                 month.copy(recurringDue = month.recurringDue + bump),
+                month.copy(loanPayments = month.loanPayments + bump),
                 month.copy(goalContributionsRemaining = month.goalContributionsRemaining + bump),
             ).forEach { raised ->
                 assertTrue(
@@ -139,6 +140,7 @@ class SafeToSpendPropertyTest {
                 spentToDate = Money(random.nextLong(0L, MAX_MINOR)),
                 scheduled = Money(random.nextLong(0L, MAX_MINOR)),
                 recurringDue = Money(random.nextLong(0L, MAX_MINOR)),
+                loanPayments = Money(random.nextLong(0L, MAX_MINOR)),
                 goalContributionsRemaining = Money(random.nextLong(0L, MAX_MINOR)),
                 inputWindow = WINDOW,
                 nowUtcMillis = NOW,

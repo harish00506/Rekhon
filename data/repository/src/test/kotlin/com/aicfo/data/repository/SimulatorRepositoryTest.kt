@@ -221,6 +221,8 @@ class SimulatorRepositoryTest {
     private class FakeLoans : LoanRepository {
         override fun observeNextInstalments(): Flow<Map<String, AmortisationRow>> = flowOf(emptyMap())
 
+        override fun observeInstalmentsThisMonth(): Flow<Map<String, AmortisationRow>> = flowOf(emptyMap())
+
         override suspend fun find(accountId: String): Result<Loan?, AppError> =
             Ok(
                 if (accountId == LOAN_ACCOUNT) {

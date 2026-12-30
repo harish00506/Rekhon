@@ -108,6 +108,58 @@ class ForecastBillsTest : EmergencyFundRepositoryFixture() {
             assertTrue("Tutor" in forecast().labels())
         }
 
+    /** Output: the rent typed at setup is scheduled, and its past payments are not daily spending too (ADR-0097). */
+    @Test
+    fun `a counted rent is scheduled and not spread over the days`() =
+        runTest(dispatcher) {
+            val bank = shopping()
+            val before = forecast()
+            typedRent()
+            listOf("2026-07-05", "2026-08-05", "2026-09-05").forEach {
+                paid(bank, "Owner", 25_000_00L, LocalDate.parse(it), "Rent")
+            }
+
+            val after = forecast()
+
+            assertEquals(3, after.scheduled.count { it.amount == Money(-25_000_00L) })
+            // The total, not the typical day: a day's average ignores one large payment a month.
+            assertEquals(before.predictedSpend, after.predictedSpend)
+        }
+
+    /** Output: after a price rise only the new rent is projected, not both (ADR-0097). */
+    @Test
+    fun `only a bill's newest price is projected`() =
+        runTest(dispatcher) {
+            val bank = shopping()
+            paid(bank, "Landlord", 20_000_00L, LocalDate.of(2026, 8, 5), "Rent")
+            paid(bank, "Landlord", 22_000_00L, LocalDate.of(2026, 9, 5), "Rent")
+            confirmed("Landlord", 20_000_00L, "monthly", id = "rule:old")
+            confirmed("Landlord", 22_000_00L, "monthly", id = "rule:new")
+
+            assertEquals(setOf(Money(-22_000_00L)), forecast().scheduled.map { it.amount }.toSet())
+        }
+
+    /** Result: a rent of 25,000 typed at setup and counted from the 5th. */
+    private suspend fun typedRent() {
+        val rent =
+            RecurringRuleEntity(
+                id = "$REAL_PROFILE:recurring:rent_emi",
+                profileId = REAL_PROFILE,
+                name = null,
+                seedKind = "rent_emi",
+                amountMinor = -25_000_00L,
+                cadence = "monthly",
+                nextDueIsoDate = "2026-09-01",
+                source = SOURCE_QUICK_SETUP,
+                isConfirmed = false,
+                createdAtUtcMillis = 0L,
+                updatedAtUtcMillis = 0L,
+            )
+        database.recurringRuleDao().upsertAll(listOf(rent))
+        RentRepositoryFactory.create(database, clock, TestDispatchers(dispatcher), activeProfileId)
+            .count(RentKind.RENT, day = 5).expectOk()
+    }
+
     /** Result: ₹100 of shopping every day before today. Output: the bank's id. */
     private suspend fun shopping(): String {
         val bank = newBank().id

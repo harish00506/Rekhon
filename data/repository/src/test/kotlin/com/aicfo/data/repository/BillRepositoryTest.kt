@@ -97,7 +97,10 @@ class BillRepositoryTest : EmergencyFundRepositoryFixture() {
             assertEquals(0, bills().observeUnconfirmedCount().first())
         }
 
-    /** Output: after a price rise the user ends the old rent, and only the new one is counted. */
+    /**
+     * Output: after a price rise only the new rent is counted, before and after the user ends the old one
+     *         (ADR-0097; both were counted until then).
+     */
     @Test
     fun `a price rise, then stopping the old bill`() =
         runTest(dispatcher) {
@@ -107,7 +110,7 @@ class BillRepositoryTest : EmergencyFundRepositoryFixture() {
             }
             CLOSED_MONTHS.forEach { paid(bank.id, "Landlord", 12_000_00L, LocalDate.parse("$it-05"), "Groceries") }
             recurring().observeSuggestions().first().forEach { recurring().confirm(it).expectOk() }
-            assertEquals(2, plan().bills.size)
+            assertEquals(listOf(Money(12_000_00L)), plan().bills.map { it.monthly })
 
             bills().stop(rules().single { it.amountMinor == -10_000_00L }.id).expectOk()
 

@@ -53,6 +53,7 @@
       in no other line — netting it off here would leave it deducted from nothing at all. See
       `savingsPlanned` in SafeToSpendRepository.
     -->
+    <string name="dashboard_sts_loans">Loan payments this month</string>
     <string name="dashboard_sts_goals">Planned savings</string>
     <string name="dashboard_sts_shortfall">Beyond the plan</string>
 
@@ -348,7 +349,7 @@
     <string name="dashboard_explore_label">Explore</string>
     <string name="dashboard_see_all">See all</string>
     <string name="dashboard_sts_show_working">How is this worked out?</string>
-    <string name="dashboard_sts_meaning">Yours to spend until %1$s, after bills, planned savings and your buffer.</string>
+    <string name="dashboard_sts_meaning">Yours to spend until %1$s, after bills, loan payments, planned savings and your buffer.</string>
     <string name="dashboard_sts_hide_working">Hide the working</string>
     <string name="dashboard_debts_action">Your debts</string>
     <string name="dashboard_tax_action">Old or new tax regime?</string>
@@ -386,4 +387,12 @@
 
     <!-- Screen review 2026-12-24. -->
     <string name="dashboard_sts_beyond">Nothing left to spend. You are %1$s beyond the plan.</string>
+
+    <!-- The rent or EMI typed at setup (ADR-0097). -->
+    <string name="dashboard_rent_title">Your rent is not counted yet</string>
+    <string name="dashboard_rent_body">At setup you entered %1$s a month for rent or an EMI. Safe to spend does not take it off yet.</string>
+    <string name="dashboard_rent_kind_rent">It is rent</string>
+    <string name="dashboard_rent_kind_emi">It is a loan EMI</string>
+    <string name="dashboard_rent_count">Count it every month</string>
+    <string name="dashboard_rent_failed">That was not saved. Please try again.</string>
 </resources>

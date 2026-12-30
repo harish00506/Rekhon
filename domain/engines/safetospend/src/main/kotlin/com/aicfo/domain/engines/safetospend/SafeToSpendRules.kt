@@ -37,6 +37,8 @@ data class SafeToSpendRules(
     val bufferPct: Int = 5,
     /** `RULE-STS.include_goal_contributions` — §5.2 names goal contributions as a term. */
     val includeGoalContributions: Boolean = true,
+    /** `RULE-STS.include_loan_payments` — an EMI is neither a need nor a want, but it is spoken for. */
+    val includeLoanPayments: Boolean = true,
     /** `RULE-STS.floor_at_zero` — false: a user past the plan is told by how much. */
     val floorAtZero: Boolean = false,
 ) {
@@ -54,7 +56,7 @@ data class SafeToSpendRules(
 
     companion object {
         /** §5.2 / §14 — the whole formula, income basis to buffer. One row, one citation. */
-        val SAFE_TO_SPEND = RuleCitation("RULE-STS", "1.0")
+        val SAFE_TO_SPEND = RuleCitation("RULE-STS", "1.1")
 
         /**
          * The rulebook file these thresholds were copied from, as `_meta.version`.
@@ -63,7 +65,7 @@ data class SafeToSpendRules(
          * change** and its own version stayed at 1.0. `_meta.version` describes the file, not this
          * row, so every typed mirror restates it whenever any rule is added.
          */
-        const val RULEBOOK_VERSION = "1.28.0" // ADR-0094 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.29.0" // ADR-0097: RULE-STS 1.1, loan payments.
 
         /**
          * `RULE-STS.income_basis` — the envelope total, falling back to the ledger's actual income.

@@ -151,6 +151,7 @@ private fun lineLabel(component: SafeToSpendComponent): Int =
         SafeToSpendComponent.SPENT -> R.string.chat_sts_spent
         SafeToSpendComponent.SCHEDULED -> R.string.chat_sts_scheduled
         SafeToSpendComponent.RECURRING -> R.string.chat_sts_recurring
+        SafeToSpendComponent.LOANS -> R.string.chat_sts_loans
         SafeToSpendComponent.GOALS -> R.string.chat_sts_goals
         SafeToSpendComponent.SHORTFALL -> R.string.chat_sts_shortfall
     }

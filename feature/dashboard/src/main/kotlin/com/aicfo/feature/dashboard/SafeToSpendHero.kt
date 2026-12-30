@@ -188,6 +188,7 @@ private val SafeToSpendComponent.labelRes: Int
             SafeToSpendComponent.SPENT -> R.string.dashboard_sts_spent
             SafeToSpendComponent.SCHEDULED -> R.string.dashboard_sts_scheduled
             SafeToSpendComponent.RECURRING -> R.string.dashboard_sts_recurring
+            SafeToSpendComponent.LOANS -> R.string.dashboard_sts_loans
             SafeToSpendComponent.GOALS -> R.string.dashboard_sts_goals
             SafeToSpendComponent.SHORTFALL -> R.string.dashboard_sts_shortfall
         }

@@ -15,6 +15,7 @@ import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.classification.ClassificationEngineFactory
 import com.aicfo.domain.engines.goals.GoalEngineFactory
+import com.aicfo.domain.engines.loan.LoanEngineFactory
 import com.aicfo.domain.engines.nature.NatureEngineFactory
 import com.aicfo.domain.engines.quicksetup.BudgetNature
 import com.aicfo.domain.engines.safetospend.SafeToSpend
@@ -91,10 +92,8 @@ class SafeToSpendRepositoryTest {
     fun setUp() =
         runTest(dispatcher) {
             database =
-                Room.inMemoryDatabaseBuilder(
-                    ApplicationProvider.getApplicationContext(),
-                    CfoDatabase::class.java,
-                ).allowMainThreadQueries().build()
+                Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), CfoDatabase::class.java)
+                    .allowMainThreadQueries().build()
             val dispatchers = TestDispatchers(dispatcher)
             transactions =
                 RepositoryFactory.transactions(
@@ -111,6 +110,8 @@ class SafeToSpendRepositoryTest {
                     transactions = transactions,
                     quickSetup = quickSetup,
                     goals = goals,
+                    loans = loanRepository(dispatchers),
+                    natureEngine = NatureEngineFactory.create(),
                     engine = SafeToSpendEngineFactory.create(),
                     clock = clock,
                     dispatchers = dispatchers,
@@ -501,6 +502,10 @@ class SafeToSpendRepositoryTest {
      */
     private fun goalRepository(dispatchers: DispatcherProvider): GoalRepository =
         RepositoryFactory.goals(database, GoalEngineFactory.create(), clock, ids, dispatchers, activeProfileId)
+
+    /** Result: the real loan store; these months have no loan. Input: [dispatchers]. Output: it. */
+    private fun loanRepository(dispatchers: DispatcherProvider): LoanRepository =
+        RepositoryFactory.loans(database, LoanEngineFactory.create(), clock, dispatchers, activeProfileId)
 
     /** Result: the current figure, or `null`. Input: none. Output: `SafeToSpend?`. */
     private suspend fun figure(): SafeToSpend? = safeToSpend.observeSafeToSpend().first()

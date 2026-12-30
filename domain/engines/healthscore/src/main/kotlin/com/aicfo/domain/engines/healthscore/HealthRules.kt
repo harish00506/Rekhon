@@ -68,7 +68,7 @@ data class HealthRules(
         private const val PERCENT = 100
 
         /** The rulebook file these values were copied from, as `_meta.version`. */
-        const val RULEBOOK_VERSION = "1.28.0" // ADR-0094 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.29.0" // ADR-0097 raised it; no row mirrored here changed.
 
         /** `RULE-FHS-PILLARS` — the weights, the scale and the insufficient-data rule. */
         val PILLARS = RuleCitation("RULE-FHS-PILLARS", "1.0")

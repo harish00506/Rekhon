@@ -1131,7 +1131,8 @@ object RepositoryFactory {
      * Result: a [SafeToSpendRepository] over the budget, the ledger and the user's recurring rules.
      * Input:  [database] — for the recurring rules, the one term nothing else exposes;
      *         [transactions] — cash flow, the nature breakdown and the scheduled rows;
-     *         [quickSetup] — the persisted envelopes, which are `RULE-STS`'s income basis;
+     *         [quickSetup] — the persisted envelopes, which are `RULE-STS`'s income basis; [goals];
+     *         [loans] — the month's EMIs; [natureEngine] — whether a payment is a bill or a saving;
      *         [engine] — computes the figure (P-03); [clock] — TIM-001, supplies the month;
      *         [dispatchers]; [activeProfileId] — so the demo gets its own figure (ADR-0006).
      * Output: [SafeToSpendRepository].
@@ -1144,13 +1145,22 @@ object RepositoryFactory {
         transactions: TransactionRepository,
         quickSetup: QuickSetupRepository,
         goals: GoalRepository,
+        loans: LoanRepository,
+        natureEngine: NatureEngine,
         engine: SafeToSpendEngine,
         clock: Clock,
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
     ): SafeToSpendRepository =
         RoomSafeToSpendRepository(
-            database = database,
+            commitments =
+                MonthCommitmentsSource(
+                    database,
+                    LedgerNature(database, natureEngine, clock),
+                    loans,
+                    clock,
+                    dispatchers,
+                ),
             transactions = transactions,
             quickSetup = quickSetup,
             goals = goals,

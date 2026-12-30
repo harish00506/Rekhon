@@ -113,6 +113,7 @@
     <string name="chat_sts_spent">ಈಗಾಗಲೇ ಖರ್ಚಾಗಿದ್ದು</string>
     <string name="chat_sts_scheduled">ನಿಗದಿತ ಪಾವತಿಗಳು</string>
     <string name="chat_sts_recurring">ಇನ್ನೂ ಬಾಕಿ ಇರುವ ಬಿಲ್‌ಗಳು</string>
+    <string name="chat_sts_loans">ಈ ತಿಂಗಳ ಸಾಲದ ಕಂತುಗಳು</string>
     <string name="chat_sts_goals">ಯೋಜಿತ ಉಳಿತಾಯ</string>
     <string name="chat_sts_shortfall">ಯೋಜನೆಯನ್ನು ಮೀರಿ</string>
     <plurals name="chat_months">

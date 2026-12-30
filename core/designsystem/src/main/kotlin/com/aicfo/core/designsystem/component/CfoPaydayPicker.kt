@@ -48,7 +48,7 @@ fun CfoPaydayPicker(
                 onSelect = { if (dated == null) onChoose(Payday.DayOfMonth(1)) },
             )
         }
-        if (dated != null) DaySlider(day = dated.day, onChoose = { onChoose(Payday.DayOfMonth(it)) })
+        if (dated != null) CfoDayOfMonthSlider(day = dated.day, onChoose = { onChoose(Payday.DayOfMonth(it)) })
         if (payday == Payday.LastWorkingDay) {
             Text(
                 text = stringResource(R.string.cfo_payday_holidays),
@@ -70,7 +70,7 @@ fun CfoPaydayPicker(
  * Changelog: 2026-12-29 — Split out of [CfoPaydayPicker] for the ADR-0094 fixes.
  */
 @Composable
-private fun DaySlider(
+fun CfoDayOfMonthSlider(
     day: Int,
     onChoose: (Int) -> Unit,
 ) {

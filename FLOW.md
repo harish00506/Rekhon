@@ -1337,13 +1337,13 @@ DashboardViewModel.observeSafeToSpend()             the collector that ended the
              QuickSetupRepository.observeLatestEnvelopes(profileId)   income basis + savings target
              TransactionRepository.observeMonthCashFlow()             income fallback
              TransactionRepository.observeNatureBreakdown()           §8.3 trueSpend + invested (4.3)
-             TransactionRepository.observeUpcoming()                  → scheduledCommitments(monthEnd)
-             recurringRuleDao().observeForProfile(profileId)          → billsDue(today, monthEnd)
+             MonthCommitmentsSource.observe(profile)                  → bills, SIPs, EMIs (ADR-0097, below)
+             GoalRepository.observeGoals()                            → requiredMonthly
            ) { … }
              ├─ incomeBasis(envelopes, cashFlow.income)  ?: → emits null   ← no basis, no figure
-             ├─ billsDue(...).deduplicatedAgainst(scheduled)   name+date, so rent is not counted twice
+             ├─ planned savings = max(envelope, goals, SIPs paid or due)   a SIP carries out the plan
              └─ engine.compute(SafeToSpendInput(...))          → shape C
-                 └─ SafeToSpend(amount, lines, provenance[RULE-STS v1.0])
+                 └─ SafeToSpend(amount, lines, provenance[RULE-STS v1.1])
        }.flowOn(dispatchers.io)
     ⇣
 _uiState.update { copy(safeToSpend = figure, isLoading = false) }
@@ -1351,7 +1351,20 @@ _uiState.update { copy(safeToSpend = figure, isLoading = false) }
 DashboardScreen.SafeToSpendSection(figure)
     ├─ CfoAmountText(figure.amount, showSign = true)     negative is a real answer
     ├─ figure.lines.forEach { … line.signedAmount }      the breakdown IS the result (P-02)
-    └─ dashboard_reason_rule(RULE-STS, 1.0)
+    ├─ dashboard_reason_rule(RULE-STS, 1.1)
+    └─ RentCardRoute() → RentCardViewModel → RentRepository.observeUncounted() · count(kind, day)
+```
+
+**What the month has claimed** (ADR-0097). One place gives each payment one term:
+
+```
+MonthCommitmentsSource.observe()                     three months of ledger · rules · categories · loans
+├─ rules.withOneRent().withoutReplaced(rows)         one rent; only a bill's newest price
+├─ MonthBills.of(rules)                              payee first, then the typed rent
+│   ├─ RecurringRuleEntity.dueDates() → DueDates     :core:model, the forecast engine uses it too
+│   └─ BillClaims.unpaid(payments)                   which dates are still open, early and late payments
+├─ LoanRepository.observeInstalmentsThisMonth()      from the loans' terms, paid or not
+└─ MonthClaims → scheduled · billsDue · investments · LoanMonth.total
 ```
 
 **Three things this path does that no earlier one did.**
@@ -1710,11 +1723,13 @@ substituted the whole quick-setup INVEST envelope (ADR-0021); it is now:
 ```
 SafeToSpendRepository.observeSafeToSpend()
 └─ combine(                                    nested: combine's typed overloads stop at five
-    ├─ combine(envelopes, cashFlow, nature, upcoming, recurringRules) → MonthTerms
+    ├─ combine(envelopes, cashFlow, nature) → MonthTerms
+    ├─ commitments.observe()
     └─ goals.observeGoals()
-   ) { terms, goalProjections →
+   ) { terms, claimed, goalProjections →
        goalContributionsRemaining = maxOf(envelopes.savingsPlanned(),
-                                          goalProjections.requiredMonthly())
+                                          goalProjections.requiredMonthly(),
+                                          claimed.investments)      (ADR-0097)
                                     └─ the GREATER, not a replacement. Replacing outright makes
                                        the headline jump UPWARDS for every user without a goal —
                                        and fails four tests, two older than issue 7.1.

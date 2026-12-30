@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.YearMonth
 
 /**
  * The only class that reads or writes a loan's terms (issue 6.2; FR-ACC-003, ARC-005).
@@ -65,6 +66,15 @@ interface LoanRepository {
      * Input:  none. Output: `Flow<Map<String, AmortisationRow>>`.
      */
     fun observeNextInstalments(): Flow<Map<String, AmortisationRow>>
+
+    /**
+     * The instalment each loan has in the current month, paid or not.
+     * Why:    Safe to spend sets the month's EMIs aside whole (ADR-0097), and the *next* instalment is
+     *         next month's as soon as this one's date has passed.
+     * Result: re-emitted on every change; a loan with none this month is absent. Input: none.
+     * Output: account id to its row. Changelog: 2026-12-30 — Created for ADR-0097.
+     */
+    fun observeInstalmentsThisMonth(): Flow<Map<String, AmortisationRow>>
 
     /**
      * Reads one loan's stored terms.
@@ -118,16 +128,26 @@ internal class RoomLoanRepository(
     private val dispatchers: DispatcherProvider,
     private val activeProfileId: Flow<String>,
 ) : LoanRepository {
-    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeNextInstalments(): Flow<Map<String, AmortisationRow>> =
+        observeInstalments { nextInstalmentNumber(it, clock.today()) }
+
+    override fun observeInstalmentsThisMonth(): Flow<Map<String, AmortisationRow>> =
+        observeInstalments { loan ->
+            val month = YearMonth.from(clock.today())
+            val first = LocalDate.parse(loan.firstEmiIsoDate)
+            (1..loan.tenureMonths).firstOrNull { YearMonth.from(first.plusMonths(it - 1L)) == month }
+        }
+
+    /** Result: one instalment per loan that has one. Input: [numberOf] — which one. Output: by account id. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeInstalments(numberOf: (Loan) -> Int?): Flow<Map<String, AmortisationRow>> =
         activeProfileId
             .flatMapLatest { profileId ->
                 database.loanDao().observeForProfile(profileId).map { loans ->
-                    val today = clock.today()
                     val now = clock.nowUtcMillis()
                     loans.mapNotNull { entity ->
                         val loan = entity.toLoan()
-                        val number = nextInstalmentNumber(loan, today) ?: return@mapNotNull null
+                        val number = numberOf(loan) ?: return@mapNotNull null
                         val row = engine.instalment(LoanInstalmentInput(loan, number, now))
                         (row as? Ok)?.value?.let { entity.accountId to it }
                     }.toMap()

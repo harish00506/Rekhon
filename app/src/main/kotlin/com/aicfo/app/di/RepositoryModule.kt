@@ -302,6 +302,8 @@ object RepositoryModule {
         quickSetup: QuickSetupRepository,
         // Issue 7.1: the real goal-contributions term, replacing ADR-0021's INVEST-envelope stand-in.
         goals: GoalRepository,
+        loans: LoanRepository,
+        natureEngine: NatureEngine,
         engine: SafeToSpendEngine,
         clock: Clock,
         dispatchers: DispatcherProvider,
@@ -312,6 +314,8 @@ object RepositoryModule {
             transactions = transactions,
             quickSetup = quickSetup,
             goals = goals,
+            loans = loans,
+            natureEngine = natureEngine,
             engine = engine,
             clock = clock,
             dispatchers = dispatchers,

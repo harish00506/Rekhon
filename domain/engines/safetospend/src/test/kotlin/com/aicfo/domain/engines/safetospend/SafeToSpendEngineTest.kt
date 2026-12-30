@@ -138,6 +138,7 @@ class SafeToSpendEngineTest {
                 spentToDate = rupees(12_400),
                 scheduled = rupees(18_000),
                 recurringDue = rupees(2_000),
+                loanPayments = rupees(5_000),
                 goalContributionsRemaining = rupees(15_000),
             )
 
@@ -220,7 +221,7 @@ class SafeToSpendEngineTest {
         val result = compute(income = rupees(50_000))
 
         assertEquals("safe-to-spend", result.provenance.engineId)
-        assertEquals("1.0", result.provenance.engineVersion)
+        assertEquals("1.1", result.provenance.engineVersion)
         assertEquals(WINDOW, result.provenance.inputWindow)
         assertEquals(NOW, result.provenance.computedAtUtcMillis)
         assertEquals(listOf(SafeToSpendRules.SAFE_TO_SPEND), result.provenance.evidence)
@@ -268,6 +269,7 @@ class SafeToSpendEngineTest {
                 spentToDate = Money.ZERO,
                 scheduled = Money.ZERO,
                 recurringDue = Money.ZERO,
+                loanPayments = Money.ZERO,
                 goalContributionsRemaining = Money.ZERO,
                 inputWindow = "  ",
                 nowUtcMillis = NOW,
@@ -306,6 +308,25 @@ class SafeToSpendEngineTest {
         assertTrue("an overflow must degrade to an Err, not crash the home screen", outcome.isErr)
     }
 
+    /** Input: income 80,000, savings 16,000, EMI 15,000. Output: 80,000 − 4,000 − 15,000 − 16,000 = 45,000. */
+    @Test
+    fun `an EMI is taken off on its own line, and only while the rule asks for it`() {
+        val month =
+            compute(rupees(80_000), loanPayments = rupees(15_000), goalContributionsRemaining = rupees(16_000))
+
+        assertEquals(rupees(45_000), month.amount)
+        assertEquals(rupees(15_000), month.lines.single { it.component == SafeToSpendComponent.LOANS }.amount)
+        assertEquals(
+            rupees(76_000),
+            compute(
+                rupees(80_000),
+                loanPayments = rupees(15_000),
+                rules = SafeToSpendRules(includeLoanPayments = false),
+            ).amount,
+        )
+        assertThrows(IllegalArgumentException::class.java) { input(rupees(80_000), loanPayments = rupees(-1)) }
+    }
+
     // --- helpers ---------------------------------------------------------------------------------
 
     /**
@@ -318,11 +339,14 @@ class SafeToSpendEngineTest {
         spentToDate: Money = Money.ZERO,
         scheduled: Money = Money.ZERO,
         recurringDue: Money = Money.ZERO,
+        loanPayments: Money = Money.ZERO,
         goalContributionsRemaining: Money = Money.ZERO,
         rules: SafeToSpendRules = SafeToSpendRules(),
     ): SafeToSpend {
         val outcome: Result<SafeToSpend, *> =
-            engine.compute(input(income, spentToDate, scheduled, recurringDue, goalContributionsRemaining, rules))
+            engine.compute(
+                input(income, spentToDate, scheduled, recurringDue, loanPayments, goalContributionsRemaining, rules),
+            )
         assertTrue("the engine errored on a well-formed month", outcome is Ok)
         return (outcome as Ok).value
     }
@@ -334,6 +358,7 @@ class SafeToSpendEngineTest {
         spentToDate: Money = Money.ZERO,
         scheduled: Money = Money.ZERO,
         recurringDue: Money = Money.ZERO,
+        loanPayments: Money = Money.ZERO,
         goalContributionsRemaining: Money = Money.ZERO,
         rules: SafeToSpendRules = SafeToSpendRules(),
     ): SafeToSpendInput =
@@ -342,6 +367,7 @@ class SafeToSpendEngineTest {
             spentToDate = spentToDate,
             scheduled = scheduled,
             recurringDue = recurringDue,
+            loanPayments = loanPayments,
             goalContributionsRemaining = goalContributionsRemaining,
             inputWindow = WINDOW,
             nowUtcMillis = NOW,

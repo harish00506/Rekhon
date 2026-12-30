@@ -5,7 +5,7 @@
     "what": "Seed rows for the rules_knowledge_base table (§29.1). RuleEngine.evaluate(ruleId, FeatureSnapshot) -> RuleResult{pass|warn|fail, measuredValue, threshold, evidence, ruleId, version}.",
     "result": "Changing a number here changes the app's advice everywhere that rule is cited, reproducibly and with an audit trail.",
     "source_section": "§29",
-    "version": "1.28.0",
+    "version": "1.29.0",
     "changelog": [
       "2026-07-17 — Created from SRS v1.7 §29.2–§29.5; defaults are the floor, refined by user overrides at runtime.",
       "2026-08-07 — Added RULE-SMS-PARSE for issue 3.9's opt-in, on-device bank-alert parser (§18, §23).",
@@ -28,7 +28,8 @@
       "2026-12-09 — RULE-SMS-PARSE 1.0 → 1.1: Bank of Baroda wording, found on the owner's phone where 1,754 of 2,884 BOB alerts made no draft. debit_keywords += transferred, dr.; credit_keywords += cr.; balance_keywords += avlbl, avlbal, avbl, available ('Avlbl Amt' and 'AvlBal' were read as a second amount, or as the amount). 1.0's params are this row minus those seven words. ADR-0017 trigger 3 fires in letter only: nothing re-derives a stored draft, which the user already confirmed or dismissed (see the 2026-12-09 session).",
       "2026-12-20 — RULE-RECUR-DETECT 1.1: cadence_tolerance_days.every_28_days = 1, for the 28-day prepaid recharge cycle, which matched monthly before and drifted.",
       "2026-12-20 — RULE-RECUR-DETECT 1.2: every_28_days replaced by fixed_cycle {tolerance_days 1, min_gaps 2, min_days 5, max_days 400} — any steady N-day prepaid cycle; a payee is split into tagged plans and price tiers (amount_tolerance_pct) before a series is looked for.",
-      "2026-12-28 — RULE-RECUR-DETECT 1.3: month_end {min_occurrences 3}, for a salary or bill that lands on the month's last working day in its latest 3 or more months in a row, and salary_match {min_pct_of_declared 50}, how much of the salary typed at setup a monthly credit must reach to be that salary, with no upper limit. Added RULE-EMF-COVER 1.0: which parts of a month's spending the emergency fund is sized to cover, and how a bill that is not monthly is spread over the year. No existing threshold changed value. See ADR-0094."
+      "2026-12-28 — RULE-RECUR-DETECT 1.3: month_end {min_occurrences 3}, for a salary or bill that lands on the month's last working day in its latest 3 or more months in a row, and salary_match {min_pct_of_declared 50}, how much of the salary typed at setup a monthly credit must reach to be that salary, with no upper limit. Added RULE-EMF-COVER 1.0: which parts of a month's spending the emergency fund is sized to cover, and how a bill that is not monthly is spread over the year. No existing threshold changed value. See ADR-0094.",
+      "2026-12-30 — RULE-STS 1.1 (ADR-0097): the month's loan payments are a term, and planned savings are the largest of the savings envelope, the goals' need and the investments due. `include_loan_payments` is the new param."
     ],
     "schema": {
       "rule_id": "stable public ID cited in evidence — never rename, deprecate instead",
@@ -115,21 +116,22 @@
     {
       "rule_id": "RULE-STS",
       "domain": "saving",
-      "name": "Safe-to-Spend for the current month: income for the period, less a safety buffer, less what has already been spent on needs and wants, less the bills and scheduled payments still due before month end, less the unmet part of the month's savings envelope.",
+      "name": "Safe-to-Spend for the current month: income for the period, less a safety buffer, less what has already been spent on needs and wants, less the bills and scheduled payments still due before month end, less the month's loan payments, less the month's planned savings.",
       "formula_id": "safe_to_spend",
       "params_json": {
         "income_basis": "budget_envelopes_then_actual",
         "horizon": "month_end",
         "buffer_pct": 5,
         "include_goal_contributions": true,
+        "include_loan_payments": true,
         "floor_at_zero": false
       },
       "severity": "info",
-      "rationale": "Safe-to-Spend answers 'what can I spend today without breaking the month', so every term is something the month has already claimed. The income basis is the declared budget rather than the ledger's month-to-date income because a figure that reads deeply negative for twenty-seven days and then jumps on payday is not a figure anyone can plan against — it measures the salary calendar, not the user's position; the actual income is the fallback only for a profile that never declared one. The buffer exists because the deductions are the commitments the app knows about, and the ones it does not know about are exactly the ones that ruin a month; holding back a twentieth of income is small enough not to make the headline useless and large enough to absorb one ordinary surprise. It is deliberately not floored at zero: a user who is already past the plan needs to be told by how much, and a clamped zero would read identically to a month with nothing left and nothing wrong.",
+      "rationale": "Safe-to-Spend answers 'what can I spend today without breaking the month', so every term is something the month has already claimed. The income basis is the declared budget rather than the ledger's month-to-date income because a figure that reads deeply negative for twenty-seven days and then jumps on payday is not a figure anyone can plan against — it measures the salary calendar, not the user's position; the actual income is the fallback only for a profile that never declared one. The buffer exists because the deductions are the commitments the app knows about, and the ones it does not know about are exactly the ones that ruin a month; holding back a twentieth of income is small enough not to make the headline useless and large enough to absorb one ordinary surprise. Loan payments are taken off whole, paid or not, because an EMI is neither a need nor a want: until 1.1 paying one raised the figure. It is deliberately not floored at zero: a user who is already past the plan needs to be told by how much, and a clamped zero would read identically to a month with nothing left and nothing wrong.",
       "source_note": "§5.2 / §14 (AI-STS): income minus commitments, bills and goal contributions across the period. `income_basis` and `horizon` are stated as params rather than assumed in code so the engine's contract is readable from this row alone. `include_goal_contributions` is on because §5.2 names goal contributions as a term; until the goals engine (issue 7.1) exists the contribution is the quick-setup INVEST envelope net of what has already been invested this month — ENGINE.md records that substitution as a stated limitation. RULE-IDLE-CASH already refers to a 'Safe-to-Spend needs + buffer', so the buffer is this rulebook's own concept; `buffer_pct` gives it a value for the first time.",
       "consumed_by": ["AI-STS", "AI-PA.affordability", "AI-FHS"],
       "enabled": true,
-      "version": "1.0"
+      "version": "1.1"
     },
     {
       "rule_id": "RULE-PAY-FIRST",

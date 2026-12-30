@@ -113,6 +113,7 @@
     <string name="chat_sts_spent">ஏற்கெனவே செலவானது</string>
     <string name="chat_sts_scheduled">திட்டமிட்ட கட்டணங்கள்</string>
     <string name="chat_sts_recurring">இன்னும் செலுத்த வேண்டிய பில்கள்</string>
+    <string name="chat_sts_loans">இந்த மாதக் கடன் தவணைகள்</string>
     <string name="chat_sts_goals">திட்டமிட்ட சேமிப்பு</string>
     <string name="chat_sts_shortfall">திட்டத்தைத் தாண்டி</string>
     <plurals name="chat_months">

@@ -80,13 +80,15 @@ internal class RoomSurplusRepository(
 
     /**
      * Result: the median observed surplus, else the declared envelope, else unknown.
+     *         An EMI is not spare: it was left out until 2026-12-30 (ADR-0097), so spare money was too
+     *         high by every loan payment while the health score had it right.
      * Input:  [history] — closed months; [envelopes] — the quick-setup plan. Output: [MonthlySurplus].
      */
     private fun surplusFrom(
         history: List<MonthlyLedger>,
         envelopes: List<BudgetEnvelope>,
     ): MonthlySurplus {
-        val observed = history.map { it.income - (it.nature.needs + it.nature.wants) }
+        val observed = history.map { it.income - (it.nature.needs + it.nature.wants + it.nature.liabilities) }
         if (observed.size >= RULES.minMonthsObserved) {
             return MonthlySurplus(observed.lowerMedian(), SurplusBasis.OBSERVED_MEDIAN)
         }

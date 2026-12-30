@@ -113,6 +113,7 @@
     <string name="chat_sts_spent">पहले ही खर्च</string>
     <string name="chat_sts_scheduled">निर्धारित भुगतान</string>
     <string name="chat_sts_recurring">अभी बाकी बिल</string>
+    <string name="chat_sts_loans">इस महीने की लोन किस्तें</string>
     <string name="chat_sts_goals">योजनागत बचत</string>
     <string name="chat_sts_shortfall">योजना से आगे</string>
     <plurals name="chat_months">

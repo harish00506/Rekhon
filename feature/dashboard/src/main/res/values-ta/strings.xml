@@ -26,6 +26,7 @@
     <string name="dashboard_sts_spent">ஏற்கெனவே செலவானது</string>
     <string name="dashboard_sts_scheduled">திட்டமிட்ட கட்டணங்கள்</string>
     <string name="dashboard_sts_recurring">இன்னும் செலுத்த வேண்டிய பில்கள்</string>
+    <string name="dashboard_sts_loans">இந்த மாதக் கடன் தவணைகள்</string>
     <string name="dashboard_sts_goals">திட்டமிட்ட சேமிப்பு</string>
     <string name="dashboard_sts_shortfall">திட்டத்தைத் தாண்டி</string>
     <string name="dashboard_actual_label">இந்த மாதம், உண்மையில்</string>
@@ -248,7 +249,7 @@
     <string name="dashboard_explore_label">ஆராயுங்கள்</string>
     <string name="dashboard_see_all">எல்லாம் பார்</string>
     <string name="dashboard_sts_show_working">இது எப்படிக் கணக்கிடப்பட்டது?</string>
-    <string name="dashboard_sts_meaning">%1$s வரை செலவழிக்க, பில்கள், திட்டமிட்ட சேமிப்பு மற்றும் இருப்புக்குப் பிறகு.</string>
+    <string name="dashboard_sts_meaning">%1$s வரை செலவழிக்க, பில்கள், கடன் தவணைகள், திட்டமிட்ட சேமிப்பு, இருப்பு ஆகியவை போக.</string>
     <string name="dashboard_sts_hide_working">கணக்கை மறை</string>
     <string name="dashboard_debts_action">உங்கள் கடன்கள்</string>
     <string name="dashboard_tax_action">பழைய அல்லது புதிய வரி முறை?</string>
@@ -282,4 +283,12 @@
 
     <!-- Screen review 2026-12-24. -->
     <string name="dashboard_sts_beyond">செலவழிக்க எதுவும் மிச்சமில்லை. திட்டத்தை %1$s தாண்டிவிட்டீர்கள்.</string>
+
+    <!-- The rent or EMI typed at setup (ADR-0097). -->
+    <string name="dashboard_rent_title">உங்கள் வாடகை இன்னும் கணக்கில் இல்லை</string>
+    <string name="dashboard_rent_body">அமைப்பின்போது வாடகை அல்லது EMI-க்கு மாதம் %1$s என்று உள்ளிட்டீர்கள். செலவழிக்கப் பாதுகாப்பான தொகையில் அது இன்னும் கழிக்கப்படவில்லை.</string>
+    <string name="dashboard_rent_kind_rent">இது வாடகை</string>
+    <string name="dashboard_rent_kind_emi">இது கடன் EMI</string>
+    <string name="dashboard_rent_count">ஒவ்வொரு மாதமும் கணக்கில் சேர்</string>
+    <string name="dashboard_rent_failed">அது சேமிக்கப்படவில்லை. மீண்டும் முயலவும்.</string>
 </resources>

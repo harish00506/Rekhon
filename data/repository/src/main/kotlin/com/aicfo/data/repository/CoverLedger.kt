@@ -79,13 +79,15 @@ internal class CoverLedgerSource(
                 val overrides = natures.overridesFor(profileId)
                 val invested = natures.investedPayees(rows, overrides)
                 val bills = recurring.mapNotNull(::payeeBillOf).filterNot { it.charge.price.payee in invested }
+                val inForce = recurring.withoutReplaced(rows).mapTo(HashSet()) { it.id }
                 val ended = stopped.mapNotNull { it.endedBill(clock) }
                 val months =
                     rows.filter { it.bookedOnIsoDate >= firstMedianMonth }
                         .groupBy { it.bookedOnIsoDate.take(MonthWindow.ISO_MONTH_LENGTH) }
                         .mapValues { (_, month) -> month.withoutStopped(ended) }
                 CoverLedger(
-                    bills = bills.map { it.bill },
+                    // ADR-0097: only the newest price is a cost now; the old one still explains old months.
+                    bills = bills.map { it.bill }.filter { it.id in inForce },
                     besidesBills = besides(months, bills.map { it.charge }.seenIn(months), overrides),
                     withoutEnded = if (ended.isEmpty()) emptyMap() else besides(months, emptyList(), overrides),
                 )

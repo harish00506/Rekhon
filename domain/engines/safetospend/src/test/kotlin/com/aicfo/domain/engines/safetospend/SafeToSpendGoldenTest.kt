@@ -100,6 +100,7 @@ class SafeToSpendGoldenTest {
                     spentToDate = Money(record.spent),
                     scheduled = Money(record.scheduled),
                     recurringDue = Money(record.recurring),
+                    loanPayments = Money(record.loans),
                     goalContributionsRemaining = Money(record.goals),
                     inputWindow = WINDOW,
                     nowUtcMillis = NOW,
@@ -159,7 +160,7 @@ private val HEADER = Regex("""#\s*([a-z_]+)=(.*)""")
  * Result: the element type of the golden file.
  * Changelog: 2026-08-16 — Created for issue 5.2.
  *
- * Input:  [income], [spent], [scheduled], [recurring], [goals] — the terms in paise; [bufferPct],
+ * Input:  [income], [spent], [scheduled], [recurring], [loans], [goals] — the terms in paise; [bufferPct],
  *         [includeGoals], [floor] — the rule parameters; [expect] — the fixed headline in paise;
  *         [lines] — the fixed breakdown, in order; [label] — the record as written, so a failure
  *         names the case rather than an index.
@@ -170,6 +171,7 @@ private data class GoldenMonth(
     val spent: Long,
     val scheduled: Long,
     val recurring: Long,
+    val loans: Long,
     val goals: Long,
     val bufferPct: Int,
     val includeGoals: Boolean,
@@ -201,6 +203,7 @@ private fun List<String>.toMonthOrNull(): GoldenMonth? {
         spent = headers.paise("spent"),
         scheduled = headers.paise("scheduled"),
         recurring = headers.paise("recurring"),
+        loans = headers.paise("loans"),
         goals = headers.paise("goals"),
         bufferPct = headers["buffer_pct"]?.toInt() ?: 5,
         includeGoals = headers["include_goals"]?.toBooleanStrict() ?: true,

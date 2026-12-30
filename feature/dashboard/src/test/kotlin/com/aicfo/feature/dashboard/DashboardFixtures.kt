@@ -114,6 +114,7 @@ internal fun overspentFigure(): SafeToSpend {
             spentToDate = Money(80_000_00L),
             scheduled = Money.ZERO,
             recurringDue = Money.ZERO,
+            loanPayments = Money.ZERO,
             goalContributionsRemaining = Money.ZERO,
             inputWindow = "2026-08-01..2026-08-31",
             nowUtcMillis = 1_786_000_000_000L,

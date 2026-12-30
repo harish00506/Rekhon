@@ -163,15 +163,16 @@ abstract class EmergencyFundRepositoryFixture {
         ).expectOk()
     }
 
-    /** Result: a recurring rule the user confirmed. Input: [name]; [paise]; [cadence] — a stored code. */
+    /** Result: a recurring rule the user confirmed. Input: [name]; [paise]; [cadence] — a stored code; [id]. */
     protected suspend fun confirmed(
         name: String,
         paise: Long,
         cadence: String,
+        id: String = "rule:$name",
     ) = database.recurringRuleDao().upsertAll(
         listOf(
             RecurringRuleEntity(
-                id = "rule:$name",
+                id = id,
                 profileId = REAL_PROFILE,
                 name = name,
                 amountMinor = -paise,

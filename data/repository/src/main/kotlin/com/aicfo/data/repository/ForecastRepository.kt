@@ -252,6 +252,8 @@ internal class RoomForecastRepository(
             ctx.recurring.filter {
                 it.isConfirmed && it.dismissedAtUtcMillis == null && it.deletedAtUtcMillis == null
             }.withOneSalary() // ADR-0094: one salary, declared and detected, is projected once.
+                .withOneRent() // ADR-0097: the same for the rent, and only a bill's newest price.
+                .withoutReplaced(liquid)
         val fixed = fixedStreams(ctx.streams)
         val future = liquid.filter { LocalDate.parse(it.bookedOnIsoDate) > today }
         return ForecastInput(
@@ -297,7 +299,8 @@ internal class RoomForecastRepository(
         fixedCategories: Set<String>,
     ): List<NatureCandidateRow> {
         val past = rows.filter { it.amountMinor < 0L && LocalDate.parse(it.bookedOnIsoDate) < today }
-        val billed = past.billTransactions(recurring.mapNotNull { it.billCharge() })
+        val billed =
+            past.billTransactions(recurring.mapNotNull { it.billCharge() }) + past.rentTransactions(recurring)
         return past.filter { it.transactionId !in billed && it.categoryId !in fixedCategories }
     }
 

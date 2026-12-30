@@ -75,7 +75,7 @@ class DashboardHomeRulesTest {
         show(populatedDashboardState())
 
         compose.onNodeWithText(
-            "Yours to spend until 31 Aug 2026, after bills, planned savings and your buffer.",
+            "Yours to spend until 31 Aug 2026, after bills, loan payments, planned savings and your buffer.",
         ).assertIsDisplayed()
     }
 

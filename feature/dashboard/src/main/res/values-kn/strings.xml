@@ -26,6 +26,7 @@
     <string name="dashboard_sts_spent">ಈಗಾಗಲೇ ಖರ್ಚಾಗಿದ್ದು</string>
     <string name="dashboard_sts_scheduled">ನಿಗದಿತ ಪಾವತಿಗಳು</string>
     <string name="dashboard_sts_recurring">ಇನ್ನೂ ಬಾಕಿ ಇರುವ ಬಿಲ್‌ಗಳು</string>
+    <string name="dashboard_sts_loans">ಈ ತಿಂಗಳ ಸಾಲದ ಕಂತುಗಳು</string>
     <string name="dashboard_sts_goals">ಯೋಜಿತ ಉಳಿತಾಯ</string>
     <string name="dashboard_sts_shortfall">ಯೋಜನೆಯನ್ನು ಮೀರಿ</string>
     <string name="dashboard_actual_label">ಈ ತಿಂಗಳು, ನಿಜವಾಗಿ</string>
@@ -248,7 +249,7 @@
     <string name="dashboard_explore_label">ಅನ್ವೇಷಿಸಿ</string>
     <string name="dashboard_see_all">ಎಲ್ಲಾ ನೋಡಿ</string>
     <string name="dashboard_sts_show_working">ಇದನ್ನು ಹೇಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಯಿತು?</string>
-    <string name="dashboard_sts_meaning">%1$s ವರೆಗೆ ಖರ್ಚಿಗೆ, ಬಿಲ್‌ಗಳು, ಯೋಜಿತ ಉಳಿತಾಯ ಮತ್ತು ಮೀಸಲಿನ ನಂತರ.</string>
+    <string name="dashboard_sts_meaning">%1$s ವರೆಗೆ ಖರ್ಚಿಗೆ, ಬಿಲ್‌ಗಳು, ಸಾಲದ ಕಂತುಗಳು, ಯೋಜಿತ ಉಳಿತಾಯ ಮತ್ತು ಮೀಸಲು ಕಳೆದ ನಂತರ.</string>
     <string name="dashboard_sts_hide_working">ಲೆಕ್ಕ ಮರೆಮಾಡಿ</string>
     <string name="dashboard_debts_action">ನಿಮ್ಮ ಸಾಲಗಳು</string>
     <string name="dashboard_tax_action">ಹಳೆಯ ಅಥವಾ ಹೊಸ ತೆರಿಗೆ ಪದ್ಧತಿ?</string>
@@ -282,4 +283,12 @@
 
     <!-- Screen review 2026-12-24. -->
     <string name="dashboard_sts_beyond">ಖರ್ಚಿಗೆ ಏನೂ ಉಳಿದಿಲ್ಲ. ನೀವು ಯೋಜನೆಯನ್ನು %1$s ಮೀರಿದ್ದೀರಿ.</string>
+
+    <!-- The rent or EMI typed at setup (ADR-0097). -->
+    <string name="dashboard_rent_title">ನಿಮ್ಮ ಬಾಡಿಗೆಯನ್ನು ಇನ್ನೂ ಲೆಕ್ಕಕ್ಕೆ ತೆಗೆದುಕೊಂಡಿಲ್ಲ</string>
+    <string name="dashboard_rent_body">ಸೆಟಪ್‌ನಲ್ಲಿ ಬಾಡಿಗೆ ಅಥವಾ EMI ಗಾಗಿ ತಿಂಗಳಿಗೆ %1$s ಎಂದು ನೀವು ನಮೂದಿಸಿದ್ದೀರಿ. ಖರ್ಚಿಗೆ ಸುರಕ್ಷಿತ ಮೊತ್ತದಿಂದ ಅದನ್ನು ಇನ್ನೂ ಕಳೆದಿಲ್ಲ.</string>
+    <string name="dashboard_rent_kind_rent">ಇದು ಬಾಡಿಗೆ</string>
+    <string name="dashboard_rent_kind_emi">ಇದು ಸಾಲದ EMI</string>
+    <string name="dashboard_rent_count">ಪ್ರತಿ ತಿಂಗಳು ಲೆಕ್ಕ ಹಾಕಿ</string>
+    <string name="dashboard_rent_failed">ಅದು ಉಳಿಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
 </resources>

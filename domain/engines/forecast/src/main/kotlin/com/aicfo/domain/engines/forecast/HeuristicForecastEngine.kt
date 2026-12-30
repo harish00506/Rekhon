@@ -4,9 +4,10 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.model.DueDates
+import com.aicfo.core.model.DueDates.Repeat
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
-import com.aicfo.core.model.Payday
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -106,21 +107,18 @@ internal class HeuristicForecastEngine : ForecastEngine {
         start: LocalDate,
         end: LocalDate,
     ): List<ScheduledItem> =
-        generateSequence(0L) { it + 1 }
-            .map { k ->
-                when (commitment.cadence) {
-                    Cadence.WEEKLY -> commitment.nextDue.plusWeeks(k)
-                    Cadence.MONTHLY -> commitment.nextDue.plusMonths(k)
-                    Cadence.YEARLY -> commitment.nextDue.plusYears(k)
-                    Cadence.EVERY_N_DAYS -> commitment.nextDue.plusDays(k * cycleDays(commitment))
-                    Cadence.MONTHLY_LAST_WORKING_DAY ->
-                        Payday.lastWorkingDayOf(YearMonth.from(commitment.nextDue).plusMonths(k))
-                }
-            }
-            .takeWhile { it <= end }
-            .filter { it >= start }
+        DueDates(commitment.nextDue, repeatOf(commitment)).between(start, end)
             .map { ScheduledItem(it, commitment.amount, commitment.label, commitment.source) }
-            .toList()
+
+    /** Result: how often a commitment repeats, for the shared calendar (ADR-0097). Input: [commitment]. */
+    private fun repeatOf(commitment: Commitment): Repeat =
+        when (commitment.cadence) {
+            Cadence.WEEKLY -> Repeat.Days(DAYS_PER_WEEK)
+            Cadence.MONTHLY -> Repeat.Months(1)
+            Cadence.YEARLY -> Repeat.Months(MONTHS_PER_YEAR)
+            Cadence.EVERY_N_DAYS -> Repeat.Days(cycleDays(commitment))
+            Cadence.MONTHLY_LAST_WORKING_DAY -> Repeat.LastWorkingDay
+        }
 
     /** Result: opening plus the running sum of each day's scheduled net less its everyday outflow. */
     private fun expectedPath(
@@ -455,8 +453,12 @@ private const val FULL_BPS_LONG = 10_000L
  * An N-day commitment's cycle length, in days.
  * Why:    a prepaid validity is exact, unlike a month, so it projects by `plusDays`; a missing or
  *         non-positive length cannot advance a date, so it is a programmer error, not a default.
- * Result: the length. Input: [commitment] — an [Cadence.EVERY_N_DAYS] commitment. Output: [Long].
+ * Result: the length. Input: [commitment] — an [Cadence.EVERY_N_DAYS] commitment. Output: [Int].
  * Changelog: 2026-12-20 — Created.
  */
-private fun cycleDays(commitment: Commitment): Long =
-    requireNotNull(commitment.everyDays?.takeIf { it > 0 }) { "EVERY_N_DAYS needs a positive everyDays" }.toLong()
+private fun cycleDays(commitment: Commitment): Int =
+    requireNotNull(commitment.everyDays?.takeIf { it > 0 }) { "EVERY_N_DAYS needs a positive everyDays" }
+
+private const val DAYS_PER_WEEK = 7
+
+private const val MONTHS_PER_YEAR = 12

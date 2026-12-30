@@ -43,6 +43,9 @@ internal class FakeLoanRepository(
 
     override fun observeNextInstalments(): Flow<Map<String, AmortisationRow>> = instalments
 
+    /** The accounts screen never asks for this one; Safe to spend does (ADR-0097). */
+    override fun observeInstalmentsThisMonth(): Flow<Map<String, AmortisationRow>> = instalments
+
     override suspend fun find(accountId: String): Result<Loan?, AppError> = Ok(saved[accountId])
 
     override suspend fun save(loan: Loan): Result<Unit, AppError> {

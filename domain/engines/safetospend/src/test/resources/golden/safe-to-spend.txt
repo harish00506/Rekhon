@@ -1,4 +1,4 @@
-Golden file for :domain:engines:safetospend (issue 5.2; AI-STS, RULE-STS v1.0).
+Golden file for :domain:engines:safetospend (issue 5.2; AI-STS, RULE-STS v1.1).
 
 Every record is one month. Amounts are PAISE (MNY-001), never rupees — a fixture written in rupees
 is a fixture that silently passes at a hundredth of the amount it claims. `expect` is the headline
@@ -12,7 +12,8 @@ Record format — one `# key=value` per line, records separated by a line of `==
   spent           paise, true spend so far (needs + wants, issue 4.3)
   scheduled       paise, future-dated transactions due inside the window
   recurring       paise, confirmed recurring rules due inside the window
-  goals           paise, the month's savings envelope not yet made
+  loans           paise, the month's EMIs, paid or not
+  goals           paise, the month's planned savings
   buffer_pct      whole percent (optional, default 5 — RULE-STS.buffer_pct)
   include_goals   true|false (optional, default true)
   floor           true|false (optional, default false)
@@ -114,3 +115,10 @@ reproducible to the byte (P-08) — this engine reads no clock (TIM-001).
 # scheduled=987654321
 # expect=-636111110
 # lines=INCOME,BUFFER,SPENT,SCHEDULED
+===
+# label=a month with an EMI
+# income=8000000
+# loans=1500000
+# goals=1600000
+# expect=4500000
+# lines=INCOME,BUFFER,LOANS,GOALS

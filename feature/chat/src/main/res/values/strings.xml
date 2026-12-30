@@ -118,6 +118,7 @@
     <string name="chat_sts_spent">Already spent</string>
     <string name="chat_sts_scheduled">Scheduled payments</string>
     <string name="chat_sts_recurring">Bills still due</string>
+    <string name="chat_sts_loans">Loan payments this month</string>
     <string name="chat_sts_goals">Planned savings</string>
     <string name="chat_sts_shortfall">Beyond the plan</string>
     <plurals name="chat_months">

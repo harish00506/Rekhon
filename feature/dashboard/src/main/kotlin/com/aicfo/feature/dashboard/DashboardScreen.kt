@@ -80,7 +80,12 @@ fun DashboardScreen(
         onRefresh = { viewModel.onEvent(DashboardEvent.Refresh) },
         modifier = modifier,
     ) {
-        DashboardContent(uiState = uiState, onEvent = viewModel::onEvent, actions = actions)
+        DashboardContent(
+            uiState = uiState,
+            onEvent = viewModel::onEvent,
+            actions = actions,
+            rentCard = { RentCardRoute() },
+        )
     }
 }
 
@@ -120,7 +125,7 @@ internal fun RefreshBox(
  *         error — without constructing a ViewModel.
  * Result: the rendered content.
  * Input:  [uiState]; [onEvent] — events up (ARC-004); [actions] — where each button goes;
- *         [modifier].
+ *         [modifier]; [rentCard] — a slot, because it has its own ViewModel.
  * Output: the composition.
  * Changelog: 2026-07-25 — Created for issue 1.10.
  *            2026-08-11 — Issue 4.4: the three navigation lambdas became [DashboardActions].
@@ -131,6 +136,7 @@ internal fun RefreshBox(
  *            became pull-to-refresh.
  *            2026-12-19 — Fourth Home review: the needs-you block under one heading.
  *            2026-12-27 — The error line is announced ([ErrorLine]).
+ *            2026-12-30 — The rent question (ADR-0097).
  */
 @Composable
 fun DashboardContent(
@@ -138,6 +144,7 @@ fun DashboardContent(
     onEvent: (DashboardEvent) -> Unit,
     actions: DashboardActions,
     modifier: Modifier = Modifier,
+    rentCard: @Composable () -> Unit = {},
 ) {
     Column(
         // Issue 5.1: the reference implementation (1.10) never scrolled — it had four rows. This
@@ -165,6 +172,8 @@ fun DashboardContent(
         SetupChecklist(SetupProgress.of(uiState), actions)
         // One number, its working one tap away (Miller's law, P-02).
         MoneySummary(uiState, actions)
+        // Right under the figure it would change (ADR-0097); gone once it is answered.
+        rentCard()
         // "Needs you", under one heading (rule C, 2026-12-19): the next best rupee, then the few
         // insights that need a decision.
         NeedsYouSection(uiState = uiState, onEvent = onEvent, actions = actions)

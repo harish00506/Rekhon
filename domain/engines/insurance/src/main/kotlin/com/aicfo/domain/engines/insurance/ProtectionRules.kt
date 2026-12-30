@@ -71,7 +71,7 @@ data class ProtectionRules(
         const val PAISE_PER_LAKH: Long = 1_00_000L * 100L
 
         /** The rulebook file these values were copied from, as `_meta.version`. */
-        const val RULEBOOK_VERSION = "1.28.0" // ADR-0094 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.29.0" // ADR-0097 raised it; no row mirrored here changed.
 
         /** `RULE-TERM-10X` — how much life cover, and on which of §39.1's two arms. */
         const val TERM_RULE = "RULE-TERM-10X"

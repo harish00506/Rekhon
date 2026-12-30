@@ -31,3 +31,26 @@ No new dependency, no database change.
   ₹10,400 on ₹12,85,000, and ₹2,80,800 against ₹1,92,400 on ₹20 lakh with ₹5 lakh of interest.
 - **Overspent.** `SafeToSpend.shortfall()` also reads a headline below zero. The test figure now comes from the
   real engine; the hand-written one had a shape the shipped rules never produce.
+
+## 4. Bills, EMIs and rent (fixes 7 to 9)
+
+- **Decision:** [ADR-0097](../adr/0097-every-monthly-payment-leaves-safe-to-spend-once.md). No new dependency, no
+  database change. `RULE-STS` 1.1, rulebook 1.29.0.
+- **How it works:** `MonthCommitmentsSource` gives each payment one term; `FLOW.md` §2.1 has the path.
+  `RentRepository` and `RentCard` ask about the typed rent.
+- **Checked by hand:** `MonthCommitmentsTest` takes a household through its second month. Every amount in it was
+  worked out on paper first. Each of eight rules was then broken in turn, and a test failed each time. Two tests
+  had to be made stronger for that.
+- **Changed on purpose:** `BillRepositoryTest` expected both the old and the new rent until the user stopped one.
+
+**Seen on the emulator, airplane mode, fixes 7 to 9.** A new profile with income 80,000 and rent 25,000 typed at
+setup read 60,000, with the rent question on Home. After counting it as rent on day 1:
+
+| Day | Safe to spend | Working |
+|---|---|---|
+| 1 Jan 2027, rent due | 35,000 | bills due 25,000, savings 16,000, buffer 4,000 |
+| 31 Jan 2027, no payment recorded | 60,000 | the date has passed, so it is not held back (ADR-0097) |
+| 1 Feb 2027, second month | 35,000 | bills due 25,000 again |
+| 1 Feb 2027, rent recorded as paid | 35,000 | already spent 25,000, taken off once |
+
+No crash. Not seen on the device: a loan's EMI line, and moving the day slider. Tests cover the EMI line.

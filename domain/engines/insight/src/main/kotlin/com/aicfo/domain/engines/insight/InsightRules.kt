@@ -33,7 +33,7 @@ data class InsightRules(
         private const val DEFAULT_SNOOZE_DAYS = 7
 
         /** The rulebook file these values were copied from, as `_meta.version`. */
-        const val RULEBOOK_VERSION = "1.28.0" // ADR-0094 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.29.0" // ADR-0097 raised it; no row mirrored here changed.
 
         /** `RULE-INS-RANK` — the feed's order and its size on the dashboard. */
         val RANK = RuleCitation("RULE-INS-RANK", "1.0")

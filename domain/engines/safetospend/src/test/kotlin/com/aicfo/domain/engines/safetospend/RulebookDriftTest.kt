@@ -59,6 +59,11 @@ class RulebookDriftTest {
             row.boolParam("include_goal_contributions"),
         )
         assertEquals(
+            "an EMI is taken off only while the rule asks for it",
+            rules.includeLoanPayments,
+            row.boolParam("include_loan_payments"),
+        )
+        assertEquals(
             "the engine clamps an overcommitted month only while the rule asks for it",
             rules.floorAtZero,
             row.boolParam("floor_at_zero"),

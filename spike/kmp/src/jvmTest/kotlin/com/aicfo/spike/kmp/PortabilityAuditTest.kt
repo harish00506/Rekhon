@@ -141,8 +141,9 @@ class PortabilityAuditTest {
          * import `java.*`, chiefly `java.time.LocalDate` (31) and `java.math.BigDecimal` (14).
          * 2026-12-23: 42, with `OwnershipDates` and `HouseholdInsights` (ADR-0090).
          * 2026-12-28: 43, with `Payday` (ADR-0094).
+         * 2026-12-30: 45, with `DueDates` (ADR-0097).
          */
-        const val EXPECTED_JVM_BOUND = 44
+        const val EXPECTED_JVM_BOUND = 45
 
         /** The modules with no `java.*` import at all — where a port would begin. */
         val CLEAN_MODULES =

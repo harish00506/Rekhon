@@ -71,6 +71,7 @@ fun interface SafeToSpendEngine {
  *      reproducible (P-08).
  * Result: the argument to [SafeToSpendEngine.compute].
  * Changelog: 2026-08-16 — Created for issue 5.2.
+ *            2026-12-30 — [loanPayments] (ADR-0097).
  *
  * Input:  [income] — the period's income in paise (MNY-001), resolved by the caller per
  *         `RULE-STS.income_basis`: the quick-setup envelope total, or the ledger's month-to-date
@@ -80,9 +81,9 @@ fun interface SafeToSpendEngine {
  *         [scheduled] — future-dated transactions due before the window closes, positive magnitude;
  *         [recurringDue] — confirmed recurring rules due before the window closes, positive
  *         magnitude, already deduplicated against [scheduled] by the caller;
- *         [goalContributionsRemaining] — the part of the month's savings envelope not yet made,
- *         positive magnitude, `Money.ZERO` when `RULE-STS.include_goal_contributions` is off or the
- *         user has already saved the whole envelope; [inputWindow] — the period read, as
+ *         [loanPayments] — the month's EMIs, paid or not, positive magnitude (rule 1.1, ADR-0097);
+ *         [goalContributionsRemaining] — the month's planned savings, positive magnitude, `Money.ZERO`
+ *         when `RULE-STS.include_goal_contributions` is off; [inputWindow] — the period read, as
  *         `yyyy-MM-dd..yyyy-MM-dd` (TIM-002), stamped into provenance (AI-ARC-003);
  *         [nowUtcMillis] — the instant stamped into provenance (TIM-001);
  *         [rules] — the thresholds, injected so a test can move one (ADR-0017).
@@ -93,6 +94,7 @@ data class SafeToSpendInput(
     val spentToDate: Money,
     val scheduled: Money,
     val recurringDue: Money,
+    val loanPayments: Money,
     val goalContributionsRemaining: Money,
     val inputWindow: String,
     val nowUtcMillis: Long,
@@ -109,6 +111,7 @@ data class SafeToSpendInput(
         require(spentToDate >= Money.ZERO) { "spentToDate is a magnitude, was ${spentToDate.minor} paise" }
         require(scheduled >= Money.ZERO) { "scheduled is a magnitude, was ${scheduled.minor} paise" }
         require(recurringDue >= Money.ZERO) { "recurringDue is a magnitude, was ${recurringDue.minor} paise" }
+        require(loanPayments >= Money.ZERO) { "loanPayments is a magnitude, was ${loanPayments.minor} paise" }
         require(goalContributionsRemaining >= Money.ZERO) {
             "goalContributionsRemaining is a magnitude, was ${goalContributionsRemaining.minor} paise"
         }
@@ -207,6 +210,7 @@ data class SafeToSpendLine(
  * Result: the vocabulary of [SafeToSpendLine], and the key the dashboard maps to a `strings.xml`
  *       label.
  * Changelog: 2026-08-16 — Created for issue 5.2.
+ *            2026-12-30 — [LOANS] (ADR-0097).
  */
 enum class SafeToSpendComponent(
     /** Whether this term is taken off income (`true`) or added to it (`false`). */
@@ -226,6 +230,9 @@ enum class SafeToSpendComponent(
 
     /** Confirmed recurring rules falling due inside the window (FR-TXN-006). */
     RECURRING(isDeduction = true),
+
+    /** The month's EMIs, paid or not: they are neither needs nor wants, so [SPENT] never holds them. */
+    LOANS(isDeduction = true),
 
     /** The part of the month's savings envelope not yet made (§5.2's "goal contributions"). */
     GOALS(isDeduction = true),

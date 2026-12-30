@@ -74,6 +74,7 @@ internal class DefaultSafeToSpendEngine : SafeToSpendEngine {
                 SafeToSpendComponent.SPENT to input.spentToDate,
                 SafeToSpendComponent.SCHEDULED to input.scheduled,
                 SafeToSpendComponent.RECURRING to input.recurringDue,
+                SafeToSpendComponent.LOANS to (if (input.rules.includeLoanPayments) input.loanPayments else Money.ZERO),
                 SafeToSpendComponent.GOALS to goals,
             )
 
@@ -88,6 +89,6 @@ internal class DefaultSafeToSpendEngine : SafeToSpendEngine {
         const val ENGINE_ID = "safe-to-spend"
 
         /** Bumped whenever the formula changes, so old figures stay reproducible (AI-ARC-006). */
-        const val ENGINE_VERSION = "1.0"
+        const val ENGINE_VERSION = "1.1"
     }
 }

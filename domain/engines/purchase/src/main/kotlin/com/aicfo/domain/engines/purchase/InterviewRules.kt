@@ -100,7 +100,7 @@ data class InterviewRules(
             )
 
         /** The rulebook file these values were copied from, as `_meta.version`. */
-        const val RULEBOOK_VERSION = "1.28.0" // ADR-0094 raised it; no row mirrored here changed.
+        const val RULEBOOK_VERSION = "1.29.0" // ADR-0097 raised it; no row mirrored here changed.
 
         /** `RULE-PAI-LADDER` — how many questions a wish is worth. */
         val LADDER = RuleCitation("RULE-PAI-LADDER", "1.0")

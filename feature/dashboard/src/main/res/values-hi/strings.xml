@@ -26,6 +26,7 @@
     <string name="dashboard_sts_spent">पहले ही खर्च</string>
     <string name="dashboard_sts_scheduled">निर्धारित भुगतान</string>
     <string name="dashboard_sts_recurring">अभी बाकी बिल</string>
+    <string name="dashboard_sts_loans">इस महीने की लोन किस्तें</string>
     <string name="dashboard_sts_goals">योजनागत बचत</string>
     <string name="dashboard_sts_shortfall">योजना से आगे</string>
     <string name="dashboard_actual_label">इस महीने, असल में</string>
@@ -248,7 +249,7 @@
     <string name="dashboard_explore_label">और देखें</string>
     <string name="dashboard_see_all">सब देखें</string>
     <string name="dashboard_sts_show_working">यह कैसे निकला?</string>
-    <string name="dashboard_sts_meaning">%1$s तक खर्च के लिए, बिलों, योजनागत बचत और बफ़र के बाद।</string>
+    <string name="dashboard_sts_meaning">%1$s तक खर्च के लिए, बिलों, लोन किस्तों, योजनागत बचत और बफ़र के बाद।</string>
     <string name="dashboard_sts_hide_working">हिसाब छिपाएँ</string>
     <string name="dashboard_debts_action">आपके कर्ज़</string>
     <string name="dashboard_tax_action">पुरानी या नई टैक्स व्यवस्था?</string>
@@ -282,4 +283,12 @@
 
     <!-- Screen review 2026-12-24. -->
     <string name="dashboard_sts_beyond">खर्च के लिए कुछ नहीं बचा। आप योजना से %1$s आगे हैं।</string>
+
+    <!-- The rent or EMI typed at setup (ADR-0097). -->
+    <string name="dashboard_rent_title">आपका किराया अभी नहीं गिना गया</string>
+    <string name="dashboard_rent_body">सेटअप में आपने किराये या EMI के लिए हर महीने %1$s बताया था। खर्च के लिए सुरक्षित रकम में से यह अभी घटाया नहीं गया है।</string>
+    <string name="dashboard_rent_kind_rent">यह किराया है</string>
+    <string name="dashboard_rent_kind_emi">यह लोन की EMI है</string>
+    <string name="dashboard_rent_count">इसे हर महीने गिनें</string>
+    <string name="dashboard_rent_failed">यह सहेजा नहीं गया। कृपया फिर कोशिश करें।</string>
 </resources>
