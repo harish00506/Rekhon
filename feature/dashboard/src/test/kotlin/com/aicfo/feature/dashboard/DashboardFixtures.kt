@@ -1,5 +1,6 @@
 package com.aicfo.feature.dashboard
 
+import com.aicfo.core.common.Ok
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EngineProvenance
@@ -18,6 +19,8 @@ import com.aicfo.domain.engines.budget.BudgetAlertBand
 import com.aicfo.domain.engines.budget.BudgetStatus
 import com.aicfo.domain.engines.safetospend.SafeToSpend
 import com.aicfo.domain.engines.safetospend.SafeToSpendComponent
+import com.aicfo.domain.engines.safetospend.SafeToSpendEngineFactory
+import com.aicfo.domain.engines.safetospend.SafeToSpendInput
 import com.aicfo.domain.engines.safetospend.SafeToSpendLine
 
 /**
@@ -98,20 +101,25 @@ private fun safeToSpendFigure(): SafeToSpend =
     )
 
 /**
- * The same month with ₹4,000 more going out than coming in, as the engine reports it: a headline of
- * zero and the rest named as a shortfall.
- * Result: a [SafeToSpend] past its plan. Input: none. Changelog: 2026-12-24 — Created.
+ * A month ₹4,000 past its plan: 80,000 in, 80,000 spent, and the 5% buffer of 4,000 gone.
+ * Why:    made by the real engine under the rules that ship. A hand-written figure here had a zero and a
+ *         shortfall line the shipped rules never produce, so the test passed and the app was wrong.
+ * Result: a [SafeToSpend] past its plan. Input: none.
+ * Changelog: 2026-12-24 — Created. 2026-12-30 — From the engine.
  */
-internal fun overspentFigure(): SafeToSpend =
-    safeToSpendFigure().copy(
-        amount = Money.ZERO,
-        lines =
-            listOf(
-                SafeToSpendLine(SafeToSpendComponent.INCOME, Money(80_000_00L)),
-                SafeToSpendLine(SafeToSpendComponent.SPENT, Money(84_000_00L)),
-                SafeToSpendLine(SafeToSpendComponent.SHORTFALL, Money(4_000_00L)),
-            ),
-    )
+internal fun overspentFigure(): SafeToSpend {
+    val input =
+        SafeToSpendInput(
+            income = Money(80_000_00L),
+            spentToDate = Money(80_000_00L),
+            scheduled = Money.ZERO,
+            recurringDue = Money.ZERO,
+            goalContributionsRemaining = Money.ZERO,
+            inputWindow = "2026-08-01..2026-08-31",
+            nowUtcMillis = 1_786_000_000_000L,
+        )
+    return (SafeToSpendEngineFactory.create().compute(input) as Ok).value
+}
 
 /** Result: a month with ₹12,34,56,789 left, the longest headline drawn. Changelog: 2026-12-27 — Created. */
 internal fun longFigure(): SafeToSpend =

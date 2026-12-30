@@ -139,9 +139,8 @@ private fun Working(safeToSpend: SafeToSpend) {
 
 /**
  * What the figure means, in one line.
- * Why:    the engine stops the headline at zero and names the rest as a shortfall. "Yours to spend"
- *         over that zero told a user who was past the plan that all was well, and the amount showed
- *         only in the folded working (screen review 2026-12-24).
+ * Why:    "Yours to spend" over a month past its plan told the user that all was well, and the amount
+ *         showed only in the folded working (screen review 2026-12-24).
  * Result: how far past the plan the month is, or until when the figure lasts. Both come from the
  *         engine's own result; no number is made here (P-03). Input: [safeToSpend]. Output: none.
  * Changelog: 2026-12-24 — Split out of [SafeToSpendSection]; the shortfall is said.
@@ -159,9 +158,17 @@ private fun Meaning(safeToSpend: SafeToSpend) {
     Text(text = text, style = MaterialTheme.typography.bodyMedium, color = LocalContentColor.current)
 }
 
-/** Result: how far past the plan the month is, or `null` when it is not. Output: [Money]?. */
+/**
+ * How far past the plan the month is.
+ * Why:    `RULE-STS.floor_at_zero` decides how the engine says it: a zero with a named shortfall, or a
+ *         headline below zero. It ships as the second, and only the first was read here, so a month
+ *         ₹4,000 over still said "Yours to spend".
+ * Result: the amount, or `null` when the month is within its plan. Output: [Money]?.
+ * Changelog: 2026-12-24 — Created. 2026-12-30 — Reads a headline below zero too.
+ */
 private fun SafeToSpend.shortfall(): Money? =
     lines.firstOrNull { it.component == SafeToSpendComponent.SHORTFALL }?.amount
+        ?: amount.takeIf { it < Money.ZERO }?.let { Money.ZERO - it }
 
 /**
  * The `strings.xml` label for one breakdown term (issue 5.2; §21.6).
