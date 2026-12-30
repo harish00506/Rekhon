@@ -31,6 +31,7 @@
     <string name="advisor_reason_money_fail">This costs more than you have available.</string>
     <string name="advisor_reason_money_warn">This would dip into your emergency fund.</string>
     <string name="advisor_reason_emi_fail">The instalment is more than you have spare each month.</string>
+    <string name="advisor_reason_income_unknown">I do not know your income yet, so I cannot say if this instalment fits. Add your monthly income in Settings.</string>
     <string name="advisor_reason_emi_warn">The instalment is more than is safe to spend this month.</string>
     <string name="advisor_reason_cash_fail">Your balance would go below zero in the next 90 days.</string>
     <string name="advisor_reason_cash_warn">Your balance runs low in the next 90 days.</string>

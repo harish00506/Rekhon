@@ -26,6 +26,7 @@
     <string name="advisor_reason_money_fail">இதன் விலை உங்களிடம் உள்ள பணத்தை விட அதிகம்.</string>
     <string name="advisor_reason_money_warn">இது உங்கள் அவசரகால நிதியைக் குறைக்கும்.</string>
     <string name="advisor_reason_emi_fail">தவணை உங்கள் மாத மிச்சத்தை விட அதிகம்.</string>
+    <string name="advisor_reason_income_unknown">உங்கள் வருமானம் எனக்கு இன்னும் தெரியாது, அதனால் இந்தத் தவணை பொருந்துமா என்று சொல்ல முடியாது. அமைப்புகளில் உங்கள் மாத வருமானத்தைச் சேர்க்கவும்.</string>
     <string name="advisor_reason_emi_warn">தவணை இந்த மாதம் பாதுகாப்பாகச் செலவிடக்கூடியதை விட அதிகம்.</string>
     <string name="advisor_reason_cash_fail">அடுத்த 90 நாட்களில் உங்கள் இருப்பு பூஜ்யத்துக்குக் கீழே செல்லும்.</string>
     <string name="advisor_reason_cash_warn">அடுத்த 90 நாட்களில் உங்கள் இருப்பு குறைவாக இருக்கும்.</string>

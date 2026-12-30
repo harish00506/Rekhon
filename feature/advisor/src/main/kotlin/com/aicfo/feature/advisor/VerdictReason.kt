@@ -35,6 +35,7 @@ internal fun verdictReason(card: PurchaseVerdictCard): String {
  * Input:  [gate] — a check that did not pass; [method] — instalments are judged against the month,
  *         cash against the emergency fund. Output: [String].
  * Changelog: 2026-12-24 — Created.
+ *            2026-12-30 — An unknown income is said, not judged.
  */
 @Composable
 private fun objection(
@@ -43,7 +44,14 @@ private fun objection(
 ): String {
     val failed = gate.outcome == GateOutcome.FAIL
     return when (gate.gate) {
-        GateId.AFFORDABILITY -> stringResource(moneyObjection(failed, method == PaymentMethod.EMI))
+        GateId.AFFORDABILITY -> {
+            val isInstalment = method == PaymentMethod.EMI
+            // The engine leaves spare money out when it does not know what comes in.
+            val isIncomeUnknown = isInstalment && gate.figures.none { it.key == "monthlySurplusAfter" }
+            stringResource(
+                if (isIncomeUnknown) R.string.advisor_reason_income_unknown else moneyObjection(failed, isInstalment),
+            )
+        }
         GateId.CASH_FLOW ->
             stringResource(if (failed) R.string.advisor_reason_cash_fail else R.string.advisor_reason_cash_warn)
         GateId.OBLIGATIONS -> {

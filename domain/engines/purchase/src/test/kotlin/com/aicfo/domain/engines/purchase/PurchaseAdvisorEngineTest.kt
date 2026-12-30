@@ -332,11 +332,36 @@ class PurchaseAdvisorEngineTest {
         val provenance = advise(price = 2_000_00L).provenance
 
         assertEquals("AI-PA", provenance.engineId)
-        assertEquals("1.0", provenance.engineVersion)
+        assertEquals("1.1", provenance.engineVersion)
         assertEquals(NOW_MILLIS, provenance.computedAtUtcMillis)
         assertTrue(PurchaseRules.GATES in provenance.evidence)
         assertTrue(PurchaseRules.OPPORTUNITY_COST in provenance.evidence)
     }
+
+    /** Input: income 1,00,000, needs 30,000, EMI 3,000. Output: 67,000 spare afterwards. */
+    @Test
+    fun `an instalment is judged against the real income`() {
+        val signals = household.copy(monthlyNeeds = Money(30_000_00L), monthlyObligations = Money.ZERO)
+
+        val money = moneyGate(signals)
+
+        assertEquals(GateOutcome.PASS, money.outcome)
+        assertEquals(Money(67_000_00L), money.figures.single { it.key == "monthlySurplusAfter" }.amount)
+    }
+
+    /** Output: neither yes nor no, and no figure worked out from an income of zero. */
+    @Test
+    fun `an unknown income is a warning, never a no`() {
+        val money = moneyGate(household.copy(monthlyIncome = null))
+
+        assertEquals(GateOutcome.WARN, money.outcome)
+        assertTrue(money.figures.none { it.key.startsWith("monthlySurplus") })
+    }
+
+    private fun moneyGate(signals: PurchaseSignals) =
+        engine.advise(
+            input(method = PaymentMethod.EMI, monthlyEmi = Money(3_000_00L), signals = signals),
+        ).let { (it as Ok).value }.gates.first { it.gate == GateId.AFFORDABILITY }
 
     @Test
     fun `the thresholds are the rulebook's, not the engine's`() {

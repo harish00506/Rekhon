@@ -196,7 +196,7 @@ internal class GatedPurchaseAdvisorEngine : PurchaseAdvisorEngine {
 
     private companion object {
         const val ENGINE_ID = "AI-PA"
-        const val ENGINE_VERSION = "1.0"
+        const val ENGINE_VERSION = "1.1"
         const val FIELD_ITEM = "purchase.item"
         const val FIELD_PRICE = "purchase.price"
         const val FIELD_EMI = "purchase.monthlyEmi"

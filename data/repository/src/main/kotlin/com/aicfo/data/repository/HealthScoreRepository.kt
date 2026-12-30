@@ -157,6 +157,16 @@ internal object HealthSignals {
         plan.runwayMonthsBps?.let { RunwayInput(it, plan.multiplierMonths) }
 
     /**
+     * What a typical month brings in.
+     * Why:    its own function since 2026-12-30. The advisor read it through [obligations], which has no
+     *         answer for a household without fixed payments, so a salary of 1,00,000 became zero.
+     * Result: the median of the months that had income, or `null` when none did. Input: [months].
+     * Output: `Money?`. Changelog: 2026-12-30 — Split out of [obligations].
+     */
+    fun typicalIncome(months: List<MonthlyLedger>): Money? =
+        months.map { it.income }.filter { it > Money.ZERO }.takeIf { it.isNotEmpty() }?.let(::median)
+
+    /**
      * Fixed obligations and EMIs over the typical month's income.
      * Why:    §14's "(EMI + rent) / income", read from what the app measures: AI-CLS's FIXED streams
      *         (rent, and any confirmed obligation) at their typical month, plus each loan's next
@@ -178,17 +188,41 @@ internal object HealthSignals {
         instalments: List<AmortisationRow>,
         liabilityCategories: Set<String>,
     ): ObligationInput? {
-        val incomes = months.map { it.income }.filter { it > Money.ZERO }
-        val fixed =
-            streams?.streams.orEmpty()
-                .filter { it.streamClass == StreamClass.FIXED }
-                .filterNot { instalments.isNotEmpty() && it.streamKey in liabilityCategories }
-                .fold(Money.ZERO) { sum, stream -> sum + stream.typicalMonthly }
-        val measured = fixed > Money.ZERO || instalments.isNotEmpty()
-        if (incomes.isEmpty() || !measured) return null
-        val emis = instalments.fold(Money.ZERO) { sum, row -> sum + row.amount }
-        return ObligationInput(fixed + emis, median(incomes), incomes.size)
+        val payments = fixedPayments(streams, instalments, liabilityCategories)
+        val measured = payments > Money.ZERO || instalments.isNotEmpty()
+        val income = typicalIncome(months)
+        if (income == null || !measured) return null
+        return ObligationInput(payments, income, months.count { it.income > Money.ZERO })
     }
+
+    /**
+     * The fixed payments of a typical month: FIXED streams and the loans' instalments, each once.
+     * Why:    apart from [obligations], because an instalment is a real payment in a first month too,
+     *         when there is no income on record yet to compare it with.
+     * Result: the total, zero when nothing is known. Input: as [obligations]. Output: [Money].
+     * Changelog: 2026-12-30 — Split out of [obligations].
+     */
+    fun fixedPayments(
+        streams: StreamProfile?,
+        instalments: List<AmortisationRow>,
+        liabilityCategories: Set<String>,
+    ): Money {
+        val fixed = fixedTotal(streams) { instalments.isEmpty() || it !in liabilityCategories }
+        return instalments.fold(fixed) { sum, row -> sum + row.amount }
+    }
+
+    /**
+     * What the FIXED streams of some categories come to in a typical month.
+     * Result: the total. Input: [streams] — `null` when AI-CLS failed; [includes] — asked with a category
+     * id. Output: [Money]. Changelog: 2026-12-30 — Split out of [obligations].
+     */
+    fun fixedTotal(
+        streams: StreamProfile?,
+        includes: (String) -> Boolean,
+    ): Money =
+        streams?.streams.orEmpty()
+            .filter { it.streamClass == StreamClass.FIXED && includes(it.streamKey) }
+            .fold(Money.ZERO) { sum, stream -> sum + stream.typicalMonthly }
 
     /**
      * Every card's **statement** balance over its limit, summed.

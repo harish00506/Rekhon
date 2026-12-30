@@ -26,6 +26,7 @@
     <string name="advisor_reason_money_fail">इसकी कीमत आपके पास मौजूद पैसे से ज़्यादा है।</string>
     <string name="advisor_reason_money_warn">इससे आपका आपातकालीन कोष घटेगा।</string>
     <string name="advisor_reason_emi_fail">किस्त आपके महीने की बचत से ज़्यादा है।</string>
+    <string name="advisor_reason_income_unknown">मुझे अभी आपकी आमदनी नहीं पता, इसलिए नहीं कह सकता कि यह किस्त ठीक बैठेगी या नहीं। सेटिंग्स में अपनी मासिक आमदनी जोड़ें।</string>
     <string name="advisor_reason_emi_warn">किस्त इस महीने सुरक्षित खर्च से ज़्यादा है।</string>
     <string name="advisor_reason_cash_fail">अगले 90 दिनों में आपका बैलेंस शून्य से नीचे चला जाएगा।</string>
     <string name="advisor_reason_cash_warn">अगले 90 दिनों में आपका बैलेंस कम रह जाता है।</string>

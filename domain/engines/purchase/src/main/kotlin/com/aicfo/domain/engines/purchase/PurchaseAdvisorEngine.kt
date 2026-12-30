@@ -213,16 +213,18 @@ data class PurchaseRequest(
  *       number. The repository maps each one across.
  * Input:  [liquidFunds]; [emergencyFloor] — AI-EMF's target, the line the advisor will not cross
  *         silently; [monthlyEssentials] — a month of emergency cover, for the runway only;
- *         [monthlyNeeds] — needs alone, for what a month has left: cover also holds bills that
+ *         [monthlyNeeds] — the other needs, for what a month has left: cover also holds bills that
  *         [monthlyObligations] already counts; [safeToSpend] — AI-STS's figure for this
  *         month; [forecastLowest] — AI-FCT's lowest projected day, `null` with too little history;
  *         [forecastBuffer]; [forecastCrunchDays] — how many days are *already* under it;
- *         [monthlyIncome]; [monthlyObligations] — EMIs and rent today; [goalContributionsMonthly] —
- *         what goes to goals each month; [categoryRemaining] — what is left in this category's
- *         budget, `null` when none is set; [cheaperMonth] — AI-SEAS's nearest cheaper month.
+ *         [monthlyIncome] — `null` when nothing says what comes in; [monthlyObligations] — EMIs and
+ *         rent today; [goalContributionsMonthly] — what goes to goals each month;
+ *         [categoryRemaining] — what is left in this category's budget, `null` when none is set;
+ *         [cheaperMonth] — AI-SEAS's nearest cheaper month.
  * Output: an immutable value.
  * Changelog: 2026-09-25 — Created for issue 10.1.
  *            2026-12-29 — [monthlyNeeds] split from [monthlyEssentials] (ADR-0094).
+ *            2026-12-30 — [monthlyIncome] may be unknown, which is not zero (P-03).
  */
 data class PurchaseSignals(
     val liquidFunds: Money,
@@ -233,7 +235,7 @@ data class PurchaseSignals(
     val forecastLowest: Money?,
     val forecastBuffer: Money,
     val forecastCrunchDays: Int,
-    val monthlyIncome: Money,
+    val monthlyIncome: Money?,
     val monthlyObligations: Money,
     val goalContributionsMonthly: Money,
     val categoryRemaining: Money?,

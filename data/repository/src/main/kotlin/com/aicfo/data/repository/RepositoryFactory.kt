@@ -5,14 +5,12 @@ import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.IdGenerator
 import com.aicfo.core.common.SecretInventory
-import com.aicfo.core.common.getOrNull
 import com.aicfo.core.crypto.BackupCipher
 import com.aicfo.core.crypto.ReceiptImageStore
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.datastore.ConsentStore
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.model.AppCurrency
-import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.Money
 import com.aicfo.core.network.MarketDataApi
 import com.aicfo.data.sms.SmsInboxReader
@@ -48,8 +46,8 @@ import com.aicfo.domain.engines.tax.TaxEngine
 import com.aicfo.domain.engines.vehicle.VehicleEngine
 import com.aicfo.ml.ocr.ReceiptTextRecognizer
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * Assembles the repositories for the DI graph (issue 2.2; ARC-003, ARC-005).
@@ -869,18 +867,16 @@ object RepositoryFactory {
      *         score reads (`HealthSignals.obligations`) — one definition, so a wish never lands in a
      *         different band than the score would put it in.
      * Result: a [BuyListRepository].
-     * Input:  [database]; [engine]; [advisor]; [transactions], [streams] and [loans] — the income
-     *         signal; [clock]; [dispatchers]; [activeProfileId]; [idGenerator]. Output: the repository.
+     * Input:  [database]; [engine]; [advisor]; [transactions] — the income signal; [clock];
+     *         [dispatchers]; [activeProfileId]; [idGenerator]. Output: the repository.
      * Changelog: 2026-09-26 — Created for issue 10.2.
      */
-    @Suppress("LongParameterList") // the store, the engine, the advisor, three sources and four seams
+    @Suppress("LongParameterList") // the store, the engine, the advisor, the ledger and four seams
     fun buyList(
         database: CfoDatabase,
         engine: PurchaseInterviewEngine,
         advisor: PurchaseAdvisorRepository,
         transactions: TransactionRepository,
-        streams: StreamRepository,
-        loans: LoanRepository,
         clock: Clock,
         dispatchers: DispatcherProvider,
         activeProfileId: Flow<String>,
@@ -890,7 +886,7 @@ object RepositoryFactory {
             database = database,
             engine = engine,
             advisor = advisor,
-            monthlyIncome = monthlyIncome(transactions, streams, loans),
+            monthlyIncome = monthlyIncome(transactions),
             clock = clock,
             dispatchers = dispatchers,
             activeProfileId = activeProfileId,
@@ -899,27 +895,15 @@ object RepositoryFactory {
 
     /**
      * The month's income as the rest of the app reckons it.
-     * Why:    `HealthSignals.obligations` already decides what a typical month earns — the median of
-     *         the months that had income. Reusing it keeps the buy list's ladder and the health
-     *         score speaking about the same household.
-     * Result: a flow of the figure, `Money.ZERO` when there is not enough history. Input: the three
-     *         sources. Output: `Flow<Money>`.
+     * Why: [HealthSignals.typicalIncome] already decides what a typical month earns. Reusing it keeps
+     *         the buy list's ladder, the advisor and the health score speaking about the same household.
+     * Result: a flow of the figure, `Money.ZERO` when there is no history, which the ladder reads as
+     *         unknown. Input: [transactions]. Output: `Flow<Money>`.
+     * Changelog: 2026-12-30 — No longer zero for a household with no fixed payments.
      */
-    private fun monthlyIncome(
-        transactions: TransactionRepository,
-        streams: StreamRepository,
-        loans: LoanRepository,
-    ): Flow<Money> =
-        combine(
-            transactions.observeMonthlyLedger(HealthRules().lookbackMonths),
-            streams.observeStreams(),
-            loans.observeNextInstalments(),
-            transactions.observeCategories(),
-        ) { months, streamProfile, instalments, categories ->
-            val liabilities = categories.filter { it.nature == CategoryNature.LIABILITY }.map { it.id }.toSet()
-            HealthSignals.obligations(months, streamProfile.getOrNull(), instalments.values.toList(), liabilities)
-                ?.income ?: Money.ZERO
-        }
+    private fun monthlyIncome(transactions: TransactionRepository): Flow<Money> =
+        transactions.observeMonthlyLedger(HealthRules().lookbackMonths)
+            .map { months -> HealthSignals.typicalIncome(months) ?: Money.ZERO }
 
     /**
      * Builds the Purchase Advisor (issue 10.1; §13).

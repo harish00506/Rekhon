@@ -1,7 +1,7 @@
 # PurchaseAdvisorEngine — AI-PA (the Purchase Advisor)
 
 **SRS:** §13 (FR-AI-003, §19.2 `purchase_check`) · **Pipeline layer:** L5 · **Module:** `:domain:engines:purchase`
-**Version:** 1.0 · **Status:** active · **Engine id on results:** `AI-PA`
+**Version:** 1.1 · **Status:** active · **Engine id on results:** `AI-PA`
 
 ## Why this engine exists
 "Can I afford this?" is the question the rest of the app only implies. Anyone can answer yes or no;
@@ -32,9 +32,9 @@ AI-EMF would start re-deriving what they own.
 ## Formula / algorithm
 | # | Gate | Passes / warns / fails when |
 |---|------|------------------------------|
-| 1 | Affordability | cash: fails if the balance cannot cover it, **warns** if what is left falls under the emergency floor (§13.1's "verdict ≤ STRETCH"); EMI: fails if the instalment exceeds the monthly surplus (income − obligations − needs, never the emergency-cover total), warns if it exceeds Safe-to-Spend |
+| 1 | Affordability | cash: fails if the balance cannot cover it, **warns** if what is left falls under the emergency floor (§13.1's "verdict ≤ STRETCH"); EMI: fails if the instalment exceeds the monthly surplus (income − obligations − the other needs, never the emergency-cover total), warns if it exceeds Safe-to-Spend **or the income is unknown** |
 | 2 | Cash flow | fails if the forecast's lowest day goes negative, warns if it falls under the buffer **or** days are already under it (reported separately) |
-| 3 | Obligations | (obligations + new EMI) ÷ income: ≥ 50% fails, ≥ 40% warns (RULE-EMI-40) |
+| 3 | Obligations | (obligations + new EMI) ÷ income: ≥ 50% fails, ≥ 40% warns (RULE-EMI-40); a new EMI with no known income warns |
 | 4 | Goal impact | delay = price × 30 ÷ monthly goal contributions; more than a month warns |
 | 5 | Budget fit | warns if the price exceeds what the category has left; silent when no budget is set |
 | 6 | Opportunity cost | never fails — shows FV = price × (1 + r)^t for 5 and 10 years (RULE-PA-OPPCOST) |
@@ -99,6 +99,7 @@ note, and "From AI-PA v1.0 · <rules>". The card is kept, so the same screen can
 | 1.0 | 2026-09-25 | Initial implementation from SRS §13 (issue 10.1, ADR-0049). |
 | 1.0 | 2026-12-28 | `PurchasePriceSteps`: the prices the chat slider offers, a tenth of the typed price to twice it (ADR-0094). **Version unchanged**: no verdict moved. |
 | 1.0 | 2026-12-29 | The EMI surplus is income − obligations − **needs**. Needs arrive apart from the month of emergency cover (`monthlyNeeds`), because cover now holds bills that obligations already count (ADR-0094). **Version unchanged**: this is the figure 1.0 always used. |
+| 1.1 | 2026-12-30 | An unknown income is unknown, not zero: an EMI then warns and shows no spare-money figure. Rent arrives as an obligation only, not as a need too (ADR-0098). |
 
 ---
 

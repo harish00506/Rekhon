@@ -53,8 +53,8 @@ internal object PurchaseMath {
      */
     fun ratioBps(
         amount: Money,
-        of: Money,
-    ): Int? = if (of <= Money.ZERO) null else ((amount.minor * BPS) / of.minor).toInt()
+        of: Money?,
+    ): Int? = if (of == null || of <= Money.ZERO) null else ((amount.minor * BPS) / of.minor).toInt()
 
     /**
      * Future value at a fixed annual rate (RULE-PA-OPPCOST).
@@ -75,7 +75,7 @@ internal object PurchaseMath {
 
     /** Result: whether RULE-COOL-OFF's 1% of annual income is passed. Input: [input]. */
     fun coolOffSuggested(input: PurchaseInput): Boolean {
-        val annual = input.signals.monthlyIncome * MONTHS_IN_YEAR
+        val annual = (input.signals.monthlyIncome ?: return false) * MONTHS_IN_YEAR
         val trigger = (annual.minor * input.rules.coolOffTriggerBpsOfAnnualIncome) / BPS
         return annual > Money.ZERO && input.request.price.minor > trigger
     }

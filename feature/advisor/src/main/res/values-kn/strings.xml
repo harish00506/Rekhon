@@ -26,6 +26,7 @@
     <string name="advisor_reason_money_fail">ಇದರ ಬೆಲೆ ನಿಮ್ಮ ಬಳಿ ಇರುವ ಹಣಕ್ಕಿಂತ ಹೆಚ್ಚು.</string>
     <string name="advisor_reason_money_warn">ಇದರಿಂದ ನಿಮ್ಮ ತುರ್ತು ನಿಧಿ ಕಡಿಮೆಯಾಗುತ್ತದೆ.</string>
     <string name="advisor_reason_emi_fail">ಕಂತು ನಿಮ್ಮ ತಿಂಗಳ ಉಳಿಕೆಗಿಂತ ಹೆಚ್ಚು.</string>
+    <string name="advisor_reason_income_unknown">ನಿಮ್ಮ ಆದಾಯ ನನಗೆ ಇನ್ನೂ ತಿಳಿದಿಲ್ಲ, ಆದ್ದರಿಂದ ಈ ಕಂತು ಹೊಂದುತ್ತದೆಯೇ ಎಂದು ಹೇಳಲಾಗದು. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ನಿಮ್ಮ ಮಾಸಿಕ ಆದಾಯ ಸೇರಿಸಿ.</string>
     <string name="advisor_reason_emi_warn">ಕಂತು ಈ ತಿಂಗಳ ಸುರಕ್ಷಿತ ಖರ್ಚಿಗಿಂತ ಹೆಚ್ಚು.</string>
     <string name="advisor_reason_cash_fail">ಮುಂದಿನ 90 ದಿನಗಳಲ್ಲಿ ನಿಮ್ಮ ಬಾಕಿ ಸೊನ್ನೆಗಿಂತ ಕೆಳಗಿಳಿಯುತ್ತದೆ.</string>
     <string name="advisor_reason_cash_warn">ಮುಂದಿನ 90 ದಿನಗಳಲ್ಲಿ ನಿಮ್ಮ ಬಾಕಿ ಕಡಿಮೆಯಾಗುತ್ತದೆ.</string>

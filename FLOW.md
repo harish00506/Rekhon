@@ -635,14 +635,15 @@ DashboardScreen "Can I afford this?" → CfoRoute.PurchaseAdvisor → AdvisorScr
    → PurchaseAdvisorRepository.advise(PurchaseRequest)            data/repository — ARC-005
        ├─ one read of every source (AI-ARC-001):
        │    EmergencyFundRepository (liquid · target · essentials · needs, alone, for the EMI gate) · SafeToSpendRepository ·
-       │    ForecastRepository §2.08 · ledger + streams + instalments → HealthSignals.obligations ·
+       │    ForecastRepository §2.08 · ledger + streams + instalments → HealthSignals
+       │    (typicalIncome, else Safe to spend's income, else unknown; fixedPayments, rent once — ADR-0098) ·
        │    GoalRepository (monthly contributions) · BudgetRepository (category remaining)
        ├─ PurchaseAdvisorEngine.advise()                    domain/engines/purchase — pure (AI-PA)
        │    affordability → cash flow → obligations → goals → budget → opportunity → timing
        │    verdict = worst of them, softened one step for urgency      (RULE-PA-GATES)
        └─ purchase_trace + purchase_trace_gate, in one transaction      (§13.2, AI-ARC-006)
    ⇣ uiState.card → verdict banner · gate table with figures · impact strip · alternatives ·
-                    "From AI-PA v1.0 · <rules>"
+                    "From AI-PA v1.1 · <rules>"
 AdvisorEvent.OpenKept(id) → find(id) → rebuilt from its rows, gates and citations included
 ```
 

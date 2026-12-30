@@ -15,11 +15,13 @@ import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.KeptVerdict
+import com.aicfo.domain.engines.purchase.GateFigure
 import com.aicfo.domain.engines.purchase.GateId
 import com.aicfo.domain.engines.purchase.GateOutcome
 import com.aicfo.domain.engines.purchase.InterviewAnswer
 import com.aicfo.domain.engines.purchase.InterviewOutcome
 import com.aicfo.domain.engines.purchase.InterviewQuestion
+import com.aicfo.domain.engines.purchase.PaymentMethod
 import com.aicfo.domain.engines.purchase.PurchaseWeight
 import com.aicfo.domain.engines.purchase.ScoreDelta
 import com.aicfo.domain.engines.purchase.Verdict
@@ -70,6 +72,25 @@ class AdvisorScreenTest {
         // A failed check outranks a warning, wherever it sits in the table.
         composeRule.onNodeWithText("EMIs and rent would take 30% of your income.").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("It is still your call.").performScrollTo().assertIsDisplayed()
+    }
+
+    /** Input: an instalment judged without an income. Output: the app says what it does not know (ADR-0098). */
+    @Test
+    fun `an unknown income is said, not turned into a no`() {
+        val card = FakePurchaseAdvisorRepository.card(Verdict.STRETCH)
+        val request = card.request.copy(method = PaymentMethod.EMI, monthlyEmi = Money(3_000_00L))
+        val money = card.gates.first { it.gate == GateId.AFFORDABILITY }
+        val unknown =
+            money.copy(
+                outcome = GateOutcome.WARN,
+                figures = listOf(GateFigure("monthlyEmi", amount = Money(3_000_00L))),
+            )
+        show(AdvisorUiState(card = card.copy(request = request, gates = listOf(unknown))))
+
+        composeRule
+            .onNodeWithText("I do not know your income yet", substring = true)
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     @Test

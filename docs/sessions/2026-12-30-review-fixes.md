@@ -54,3 +54,16 @@ setup read 60,000, with the rent question on Home. After counting it as rent on 
 | 1 Feb 2027, rent recorded as paid | 35,000 | already spent 25,000, taken off once |
 
 No crash. Not seen on the device: a loan's EMI line, and moving the day slider. Tests cover the EMI line.
+
+## 5. EMI advice on the real income (fix 10)
+
+- **Decision:** [ADR-0098](../adr/0098-an-unknown-income-is-not-an-income-of-zero.md). No new dependency, no
+  database change. `AI-PA` 1.1.
+- **How it works:** `HealthSignals.typicalIncome` and `fixedPayments` are read apart from the health signal, which
+  is empty for a household with nothing fixed. `FLOW.md` §2.13 is updated.
+- **Found on the way:** rent was taken off twice, as a fixed payment and as a need. A loan was missed in the first
+  month. Both have a test. Three rules were broken in turn, and a test failed each time.
+- **Seen on the emulator, airplane mode:** income 80,000, a phone at 30,000 on a 3,000 EMI: "Comfortable", all
+  seven checks passed, EMIs at 3% of income. No crash.
+- **Not seen on the device:** the "I do not know your income yet" sentence. Home has no "Can I afford this?"
+  button without a plan. `AdvisorScreenTest` covers it.

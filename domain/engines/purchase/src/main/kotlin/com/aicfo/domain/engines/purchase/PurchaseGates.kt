@@ -71,21 +71,23 @@ internal class PurchaseGates {
     fun instalmentAffordability(input: PurchaseInput): GateResult {
         val signals = input.signals
         val instalment = input.request.monthlyEmi ?: Money.ZERO
-        val surplusBefore = signals.monthlyIncome - signals.monthlyObligations - signals.monthlyNeeds
-        val surplusAfter = surplusBefore - instalment
+        // Unknown is not zero: an income of zero here said "no" to everyone with no fixed payments.
+        val surplusBefore = signals.monthlyIncome?.let { it - signals.monthlyObligations - signals.monthlyNeeds }
+        val surplusAfter = surplusBefore?.minus(instalment)
         return GateResult(
             gate = GateId.AFFORDABILITY,
             outcome =
                 when {
+                    surplusAfter == null -> GateOutcome.WARN
                     surplusAfter < Money.ZERO -> GateOutcome.FAIL
                     instalment > signals.safeToSpend -> GateOutcome.WARN
                     else -> GateOutcome.PASS
                 },
             figures =
-                listOf(
+                listOfNotNull(
                     GateFigure("monthlyEmi", amount = instalment),
-                    GateFigure("monthlySurplusBefore", amount = surplusBefore),
-                    GateFigure("monthlySurplusAfter", amount = surplusAfter),
+                    surplusBefore?.let { GateFigure("monthlySurplusBefore", amount = it) },
+                    surplusAfter?.let { GateFigure("monthlySurplusAfter", amount = it) },
                     GateFigure("safeToSpend", amount = signals.safeToSpend),
                 ),
             citations = listOf(PurchaseRules.GATES, PurchaseRules.SAFE_TO_SPEND),
@@ -142,7 +144,8 @@ internal class PurchaseGates {
             gate = GateId.OBLIGATIONS,
             outcome =
                 when {
-                    after == null -> GateOutcome.PASS
+                    // A new EMI cannot be called affordable against an income nobody knows.
+                    after == null -> if (added > Money.ZERO) GateOutcome.WARN else GateOutcome.PASS
                     after >= input.rules.obligationFailBps -> GateOutcome.FAIL
                     after >= input.rules.obligationWarnBps -> GateOutcome.WARN
                     else -> GateOutcome.PASS

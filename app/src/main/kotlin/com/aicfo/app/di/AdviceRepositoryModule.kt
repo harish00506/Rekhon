@@ -131,20 +131,18 @@ object AdviceRepositoryModule {
      * Why:    over the advisor from 10.1, so "what does it say today?" is the same answer the
      *         advisor screen would give, and over the same income the health score reads.
      * Result: a [BuyListRepository].
-     * Input:  [database]; [engine]; [advisor]; [transactions]; [streams]; [loans]; [clock];
-     *         [dispatchers]; [demoMode]; [idGenerator]. Output: the repository.
+     * Input:  [database]; [engine]; [advisor]; [transactions]; [clock]; [dispatchers];
+     *         [demoMode]; [idGenerator]. Output: the repository.
      * Changelog: 2026-09-26 — Created for issue 10.2.
      */
     @Provides
     @Singleton
-    @Suppress("LongParameterList") // the store, the engine, the advisor, three sources and four seams
+    @Suppress("LongParameterList") // the store, the engine, the advisor, the ledger and four seams
     fun provideBuyListRepository(
         database: CfoDatabase,
         engine: PurchaseInterviewEngine,
         advisor: PurchaseAdvisorRepository,
         transactions: TransactionRepository,
-        streams: StreamRepository,
-        loans: LoanRepository,
         clock: Clock,
         dispatchers: DispatcherProvider,
         demoMode: DemoModeRepository,
@@ -155,8 +153,6 @@ object AdviceRepositoryModule {
             engine = engine,
             advisor = advisor,
             transactions = transactions,
-            streams = streams,
-            loans = loans,
             clock = clock,
             dispatchers = dispatchers,
             activeProfileId = demoMode.activeProfileId,

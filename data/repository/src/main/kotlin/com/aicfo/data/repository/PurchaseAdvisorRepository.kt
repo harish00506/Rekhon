@@ -37,6 +37,7 @@ import com.aicfo.domain.engines.purchase.PurchaseVerdictCard
 import com.aicfo.domain.engines.purchase.Urgency
 import com.aicfo.domain.engines.purchase.Verdict
 import com.aicfo.domain.engines.safetospend.SafeToSpend
+import com.aicfo.domain.engines.safetospend.SafeToSpendComponent
 import com.aicfo.domain.engines.stream.StreamProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -190,27 +191,25 @@ internal class StoredPurchaseAdvisorRepository(
         val plan = sources.emergency.first()
         val forecast = sources.forecast.first().getOrNull()
         val months = sources.ledger.first()
-        val liabilityCategories =
-            sources.categories.first().filter { it.nature == CategoryNature.LIABILITY }.map { it.id }.toSet()
-        val obligations =
-            HealthSignals.obligations(
-                months,
-                sources.streams.first().getOrNull(),
-                sources.instalments.first().values.toList(),
-                liabilityCategories,
-            )
+        val safeToSpend = sources.safeToSpend.first()
+        val streams = sources.streams.first().getOrNull()
+        val nature = sources.categories.first().associate { it.id to it.nature }
+        val liabilities = nature.filterValues { it == CategoryNature.LIABILITY }.keys
+        // Rent is a fixed payment and a need. It is taken off as a fixed payment, so not again as a need.
+        val fixedNeeds = HealthSignals.fixedTotal(streams) { nature[it] == CategoryNature.NEED }
         return PurchaseSignals(
             liquidFunds = plan.liquidFunds,
             emergencyFloor = plan.target,
             monthlyEssentials = plan.monthlyEssentials ?: Money.ZERO,
             // Needs alone: the cover total holds bills the obligations below already count.
-            monthlyNeeds = plan.needs ?: Money.ZERO,
-            safeToSpend = sources.safeToSpend.first()?.amount ?: Money.ZERO,
+            monthlyNeeds = maxOf((plan.needs ?: Money.ZERO) - fixedNeeds, Money.ZERO),
+            safeToSpend = safeToSpend?.amount ?: Money.ZERO,
             forecastLowest = forecast?.lowest?.p50,
             forecastBuffer = forecast?.buffer ?: Money.ZERO,
             forecastCrunchDays = forecast?.crunchDays?.size ?: 0,
-            monthlyIncome = obligations?.income ?: Money.ZERO,
-            monthlyObligations = obligations?.obligations ?: Money.ZERO,
+            monthlyIncome = HealthSignals.typicalIncome(months) ?: safeToSpend?.income(),
+            monthlyObligations =
+                HealthSignals.fixedPayments(streams, sources.instalments.first().values.toList(), liabilities),
             goalContributionsMonthly =
                 sources.goals.first().fold(
                     Money.ZERO,
@@ -407,3 +406,7 @@ internal object PurchaseTraceMapper {
             decidedOnIsoDate = row.decidedOnIsoDate,
         )
 }
+
+/** The income Safe to spend was worked out from, for a first month with no history. Output: `Money?`. */
+private fun SafeToSpend.income(): Money? =
+    lines.firstOrNull { it.component == SafeToSpendComponent.INCOME }?.amount?.takeIf { it > Money.ZERO }

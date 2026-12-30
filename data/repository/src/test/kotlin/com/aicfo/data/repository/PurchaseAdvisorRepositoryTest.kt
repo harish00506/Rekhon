@@ -10,6 +10,8 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.common.TestDispatchers
 import com.aicfo.core.common.UuidIdGenerator
 import com.aicfo.core.database.CfoDatabase
+import com.aicfo.core.model.Category
+import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
 import com.aicfo.core.model.RuleCitation
@@ -20,11 +22,19 @@ import com.aicfo.domain.engines.loan.AmortisationRow
 import com.aicfo.domain.engines.nature.NatureBreakdown
 import com.aicfo.domain.engines.purchase.GateId
 import com.aicfo.domain.engines.purchase.GateOutcome
+import com.aicfo.domain.engines.purchase.GateResult
 import com.aicfo.domain.engines.purchase.PaymentMethod
 import com.aicfo.domain.engines.purchase.PurchaseAdvisorEngineFactory
 import com.aicfo.domain.engines.purchase.PurchaseRequest
 import com.aicfo.domain.engines.purchase.Urgency
 import com.aicfo.domain.engines.purchase.Verdict
+import com.aicfo.domain.engines.safetospend.SafeToSpend
+import com.aicfo.domain.engines.safetospend.SafeToSpendEngineFactory
+import com.aicfo.domain.engines.safetospend.SafeToSpendInput
+import com.aicfo.domain.engines.stream.StreamBasis
+import com.aicfo.domain.engines.stream.StreamClass
+import com.aicfo.domain.engines.stream.StreamProfile
+import com.aicfo.domain.engines.stream.StreamVerdict
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -106,7 +116,7 @@ class PurchaseAdvisorRepositoryTest {
             val affordability = kept.gates.first { it.gate == GateId.AFFORDABILITY }
             assertEquals(Money(1_00_000_00L), affordability.figures.first { it.key == "liquidBefore" }.amount)
             assertEquals("AI-PA", kept.provenance.engineId)
-            assertEquals("1.0", kept.provenance.engineVersion)
+            assertEquals("1.1", kept.provenance.engineVersion)
         }
 
     @Test
@@ -187,6 +197,107 @@ class PurchaseAdvisorRepositoryTest {
             assertEquals(Money(30_000_00L), gate.figures.first { it.key == "monthlySurplusBefore" }.amount)
             assertTrue(gate.outcome != GateOutcome.FAIL)
         }
+
+    /** Input: a salary of 1,00,000 and no fixed payment found. Output: 1,00,000 − 40,000 − 3,000 = 57,000. */
+    @Test
+    fun `a household with no fixed payments still has its income`() =
+        runTest(dispatcher) {
+            val money = moneyGate(sources())
+
+            assertEquals(Money(57_000_00L), money.figures.first { it.key == "monthlySurplusAfter" }.amount)
+            assertTrue(money.outcome != GateOutcome.FAIL)
+        }
+
+    /** Input: no closed month, and a plan that says 80,000. Output: the plan's income is used. */
+    @Test
+    fun `in the first month the income is the one Safe to spend uses`() =
+        runTest(dispatcher) {
+            val money =
+                moneyGate(sources().copy(ledger = flowOf(emptyList()), safeToSpend = flowOf(planOf(80_000_00L))))
+
+            assertEquals(Money(37_000_00L), money.figures.first { it.key == "monthlySurplusAfter" }.amount)
+        }
+
+    /** Input: no month and no plan. Output: a warning with no spare-money figure. */
+    @Test
+    fun `an income nobody told the app is unknown, not zero`() =
+        runTest(dispatcher) {
+            val money = moneyGate(sources().copy(ledger = flowOf(emptyList())))
+
+            assertEquals(GateOutcome.WARN, money.outcome)
+            assertTrue(money.figures.none { it.key == "monthlySurplusAfter" })
+        }
+
+    /** Input: rent 25,000, already inside needs of 40,000. Output: 1,00,000 − 40,000 − 3,000, not 25,000 less. */
+    @Test
+    fun `rent is taken off once, as a fixed payment and not again as a need`() =
+        runTest(dispatcher) {
+            val rent = Category("rent", "Rent", CategoryNature.NEED)
+            val money =
+                moneyGate(sources().copy(streams = flowOf(Ok(fixed("rent"))), categories = flowOf(listOf(rent))))
+
+            assertEquals(Money(57_000_00L), money.figures.first { it.key == "monthlySurplusAfter" }.amount)
+        }
+
+    /** Input: no closed month, a plan of 80,000 and a loan of 30,000. Output: 80,000 − 30,000 − 40,000 − 3,000. */
+    @Test
+    fun `a loan counts in the first month too`() =
+        runTest(dispatcher) {
+            val firstMonth = sources().copy(ledger = flowOf(emptyList()), safeToSpend = flowOf(planOf(80_000_00L)))
+            val money = moneyGate(firstMonth.copy(instalments = flowOf(mapOf("loan" to instalment()))))
+
+            assertEquals(Money(7_000_00L), money.figures.first { it.key == "monthlySurplusAfter" }.amount)
+        }
+
+    /** Input: a plan whose income is zero. Output: unknown, as if there were no plan. */
+    @Test
+    fun `a plan with no income in it says nothing about income`() =
+        runTest(dispatcher) {
+            val money = moneyGate(sources().copy(ledger = flowOf(emptyList()), safeToSpend = flowOf(planOf(0L))))
+
+            assertTrue(money.figures.none { it.key == "monthlySurplusAfter" })
+        }
+
+    /** Result: a profile with one fixed payment of 25,000. Input: [categoryId]. */
+    private fun fixed(categoryId: String) =
+        StreamProfile(
+            listOf(
+                StreamVerdict(categoryId, StreamClass.FIXED, StreamBasis.SCORED, null, Money(25_000_00L), CLASSIFIED),
+            ),
+            fixedLoad = Money(25_000_00L),
+            semiFixedExpected = Money.ZERO,
+            variableBudgetable = Money.ZERO,
+            provenance = CLASSIFIED,
+        )
+
+    /** Result: Safe to spend for a month with nothing in it but its income. Input: [income] — in paise. */
+    private fun planOf(income: Long): SafeToSpend =
+        SafeToSpendEngineFactory.create().compute(
+            SafeToSpendInput(
+                income = Money(income),
+                spentToDate = Money.ZERO,
+                scheduled = Money.ZERO,
+                recurringDue = Money.ZERO,
+                loanPayments = Money.ZERO,
+                goalContributionsRemaining = Money.ZERO,
+                inputWindow = "2026-09-01..2026-09-30",
+                nowUtcMillis = NOW,
+            ),
+        ).expectOk()
+
+    /** Result: the money check for a 3,000 instalment, with needs of 40,000. Input: [sources]. */
+    private suspend fun moneyGate(sources: PurchaseSources): GateResult {
+        emergency.value = plan().copy(needs = Money(40_000_00L))
+        val phone =
+            PurchaseRequest(
+                "Phone",
+                Money(30_000_00L),
+                PaymentMethod.EMI,
+                Urgency.ROUTINE,
+                monthlyEmi = Money(3_000_00L),
+            )
+        return advisor(sources).advise(phone).expectOk().gates.first { it.gate == GateId.AFFORDABILITY }
+    }
 
     // --- fixtures ---------------------------------------------------------------------------------
 
@@ -270,5 +381,6 @@ class PurchaseAdvisorRepositoryTest {
     private companion object {
         const val PROFILE = "local"
         const val NOW = 1_790_000_000_000L
+        val CLASSIFIED = EngineProvenance("AI-CLS", "1.0", NOW, emptyList())
     }
 }
