@@ -2087,6 +2087,34 @@ interface BudgetDao {
         profileId: String,
         periodStartIsoDate: String,
     ): Flow<List<BudgetEntity>>
+
+    /**
+     * Reads each category's newest budget up to a period, **including tombstones** (ADR-0095).
+     * Why:    a budget continues into the next month until it is changed. A removed one must stay
+     *         removed, so its tombstone has to be seen rather than the older live row behind it.
+     * Result: at most one row per category. Input: [profileId]; [periodStartIsoDate] — inclusive.
+     * Output: `List<BudgetEntity>`. Changelog: 2026-12-29 — Created for ADR-0095.
+     */
+    @Query(
+        "SELECT * FROM budget AS newest WHERE newest.profile_id = :profileId " +
+            "AND newest.category_id IS NOT NULL AND newest.period_start_iso_date = (" +
+            "SELECT MAX(period_start_iso_date) FROM budget WHERE profile_id = :profileId " +
+            "AND category_id = newest.category_id AND period_start_iso_date <= :periodStartIsoDate)",
+    )
+    suspend fun newestCategoryBudgets(
+        profileId: String,
+        periodStartIsoDate: String,
+    ): List<BudgetEntity>
+
+    /**
+     * Writes the budgets a new month inherits, leaving any that exist alone (ADR-0095).
+     * Why:    `IGNORE`, not `REPLACE`: two screens may open the month together, and a budget the user
+     *         has just set must never be overwritten by last month's.
+     * Result: only the missing rows are added. Input: [budgets]. Output: none (suspends).
+     * Changelog: 2026-12-29 — Created for ADR-0095.
+     */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMissing(budgets: List<BudgetEntity>)
 }
 
 /**

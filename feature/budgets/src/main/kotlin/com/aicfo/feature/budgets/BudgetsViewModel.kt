@@ -193,6 +193,7 @@ class BudgetsViewModel
          * Result: sets `editing`, or does nothing when the id names no row on screen.
          * Input:  [categoryId]. Output: none.
          * Changelog: 2026-08-11 — Created for issue 4.4.
+         *            2026-12-29 — The plan without its carry-over; saving unchanged used to add it (ADR-0095).
          */
         private fun openEditor(categoryId: String) {
             val row = _uiState.value.budgets.firstOrNull { it.category.id == categoryId } ?: return
@@ -203,7 +204,7 @@ class BudgetsViewModel
                             categoryId = row.category.id,
                             categoryName = row.category.name,
                             amountText =
-                                if (row.isUnbudgeted) "" else MoneyFormatter.editable(row.status.budgeted),
+                                if (row.isUnbudgeted) "" else MoneyFormatter.editable(row.planned),
                             rolloverEnabled = row.rolloverEnabled,
                         ),
                     errorCode = null,

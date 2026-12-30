@@ -29,7 +29,7 @@ class BudgetProgressTest {
         budgeted = Money(budgeted),
         carriedOver = Money(carried),
         spent = Money(spent),
-        remaining = Money(budgeted + carried - spent),
+        remaining = Money(budgeted - spent),
         safePaceToDate = Money.ZERO,
         projectedEndOfMonth = null,
         provenance =
@@ -57,10 +57,10 @@ class BudgetProgressTest {
     @Test
     fun `overspent is clamped full`() = assertEquals(1f, status(10_000_00, 15_000_00).fillFraction(), 0f)
 
-    /** Input: a carried-over balance. Output: counted as available. */
+    /** Input: 10,000 of which 5,000 was carried over. Output: counted once, not as 15,000. */
     @Test
     fun `carry over counts as available`() =
-        assertEquals(0.5f, status(5_000_00, 5_000_00, carried = 5_000_00).fillFraction(), 1e-6f)
+        assertEquals(0.5f, status(10_000_00, 5_000_00, carried = 5_000_00).fillFraction(), 1e-6f)
 
     /** Input: a zero budget with and without spending. Output: full and empty. */
     @Test

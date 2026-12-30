@@ -31,7 +31,7 @@ internal fun BudgetProgress(
             stringResource(
                 R.string.budgets_progress_description,
                 maskedAmount(status.spent),
-                maskedAmount(status.budgeted + status.carriedOver),
+                maskedAmount(status.budgeted),
             ),
         tone = band.tone(),
     )
@@ -39,13 +39,13 @@ internal fun BudgetProgress(
 
 /**
  * How full a budget's progress track is drawn.
- * Why:    names what a budget is measured against: its amount and what it carried over.
- * Result: spent ÷ (budgeted + carried over), clamped to 0..1; a budget of nothing is drawn full
+ * Why:    names what a budget is measured against. `budgeted` already holds what was carried over.
+ * Result: spent ÷ budgeted, clamped to 0..1; a budget of nothing is drawn full
  *         once anything is spent and empty otherwise.
  * Input:  the receiver. Output: [Float].
- * Changelog: 2026-11-25 — Created.
+ * Changelog: 2026-11-25 — Created. 2026-12-29 — No longer adds the carry-over a second time.
  */
-internal fun BudgetStatus.fillFraction(): Float = proportionOf(spent, budgeted + carriedOver)
+internal fun BudgetStatus.fillFraction(): Float = proportionOf(spent, budgeted)
 
 /**
  * The colour meaning of a crossed band.

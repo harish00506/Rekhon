@@ -247,6 +247,8 @@ data class BudgetStatus(
 ) {
     init {
         require(provenance.evidence.isNotEmpty()) { "a status with no cited rule violates P-02" }
+        // A caller that adds the carry-over again, or a fixture that does, does not get past here.
+        require(remaining == budgeted - spent) { "remaining is budgeted, carry-over included, less spent" }
     }
 
     /** Result: true when more has been spent than the budget allows — an overspend, already. */

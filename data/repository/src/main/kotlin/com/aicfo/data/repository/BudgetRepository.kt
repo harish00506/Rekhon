@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -63,6 +64,13 @@ data class CategoryBudget(
     val rolloverEnabled: Boolean,
     val source: String,
 ) {
+    /**
+     * What the user set, without what was carried over.
+     * Why: an edit box filled with `status.budgeted` saved the carry-over back as part of the plan, and
+     *      the budget grew each time it was opened and saved. Result: the plan. Output: [Money].
+     */
+    val planned: Money get() = status.budgeted - status.carriedOver
+
     /** Result: true when nothing has been planned for this category — it is spend without a budget. */
     val isUnbudgeted: Boolean get() = id == null
 }
@@ -345,6 +353,9 @@ internal class RoomBudgetRepository(
     /** The active profile's currency: rupee reference amounts apply to rupee profiles only (ADR-0093). */
     private val activeCurrency: Flow<AppCurrency> = flowOf(AppCurrency.DEFAULT),
 ) : BudgetRepository {
+    /** Brings last month's budgets into this one before anything reads them (ADR-0095). */
+    private val continuation = BudgetContinuation(database, clock)
+
     override fun observeBudgets(): Flow<List<CategoryBudget>> =
         // flatMapLatest, not map: entering or leaving the demo must *switch* which queries are
         // observed, cancelling the previous ones.
@@ -368,7 +379,7 @@ internal class RoomBudgetRepository(
                         month = month,
                     )
                 }
-            }.flowOn(dispatchers.io)
+            }.onStart { continuation.into(profileId, month) }.flowOn(dispatchers.io)
         }
 
     override fun observeSuggestions(): Flow<List<CategoryBudgetSuggestion>> =
@@ -390,7 +401,7 @@ internal class RoomBudgetRepository(
                     .mapNotNull { category ->
                         suggestionFor(category, byCategory[category.id].orEmpty(), monthsObserved, rules)
                     }
-            }.flowOn(dispatchers.io)
+            }.onStart { continuation.into(profileId, month) }.flowOn(dispatchers.io)
         }
 
     override suspend fun setBudget(
@@ -418,7 +429,7 @@ internal class RoomBudgetRepository(
                 write(
                     categoryId = categoryId,
                     amount = suggestion.suggestion.amount,
-                    rolloverEnabled = false,
+                    rolloverEnabled = null,
                     source = BudgetRepository.SOURCE_SUGGESTED,
                     // The first citation is the rule; a seasonal suggestion appends the calendar
                     // event. Storing it is what lets a later reviewer reproduce this amount
@@ -500,7 +511,7 @@ internal class RoomBudgetRepository(
                 write(
                     categoryId = categoryId,
                     amount = proposal.amount,
-                    rolloverEnabled = false,
+                    rolloverEnabled = null,
                     source = BudgetRepository.SOURCE_SUGGESTED,
                     citation = proposal.provenance.evidence.firstOrNull(),
                 )
@@ -549,14 +560,15 @@ internal class RoomBudgetRepository(
      *         created/updated stamps cannot diverge between them — the difference between a typed
      *         budget and an accepted suggestion is two columns, not two code paths.
      * Result: `Ok` with the row's id, or `Validation` when the category does not exist.
-     * Input:  [categoryId]; [amount]; [rolloverEnabled]; [source]; [citation] — the rule that
-     *         produced the amount, `null` when the user typed it.
+     * Input:  [categoryId]; [amount]; [rolloverEnabled] — `null` keeps what this month's budget has,
+     *         because accepting an amount says nothing about carrying over (ADR-0095); [source];
+     *         [citation] — the rule that produced the amount, `null` when the user typed it.
      * Output: `Result<String, AppError>`.
      */
     private suspend fun write(
         categoryId: String,
         amount: Money,
-        rolloverEnabled: Boolean,
+        rolloverEnabled: Boolean?,
         source: String,
         citation: com.aicfo.core.model.RuleCitation?,
     ): Result<String, AppError> =
@@ -582,7 +594,7 @@ internal class RoomBudgetRepository(
                             nature = null,
                             periodStartIsoDate = periodStart,
                             amountMinor = amount.minor,
-                            rolloverEnabled = rolloverEnabled,
+                            rolloverEnabled = rolloverEnabled ?: existing?.rolloverEnabled ?: false,
                             source = source,
                             ruleId = citation?.ruleId ?: UNATTRIBUTED_RULE_ID,
                             ruleVersion = citation?.ruleVersion ?: UNATTRIBUTED_RULE_VERSION,
@@ -751,7 +763,7 @@ internal class RoomBudgetRepository(
                 .observeMonthlyCategorySpend(profileId, history.first, history.second),
         ) { categories, budgets, actuals, monthlySpend ->
             reviewFor(categories.mapNotNull { it.toCategory() }, budgets, actuals, monthlySpend, reviewed)
-        }
+        }.onStart { continuation.into(profileId, MonthWindow.current(clock.today())) }
     }
 
     /**

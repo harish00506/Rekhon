@@ -143,6 +143,22 @@ class BudgetsViewModelTest {
             assertEquals("Groceries", editing?.categoryName)
         }
 
+    /** Input: 5,000 planned plus 1,000 carried over. Output: the box and an unchanged save both say 5,000. */
+    @Test
+    fun `opening and saving a budget does not add what was carried over`() =
+        runTest {
+            val row =
+                budgetRow(name = "Dining", budgeted = Money(600_000L), carriedOver = Money(100_000L), rollover = true)
+            val repository = FakeBudgetRepository(listOf(row))
+            val viewModel = BudgetsViewModel(repository, recentDeletes)
+
+            viewModel.onEvent(BudgetsEvent.EditClicked("category:Dining"))
+            assertEquals("5000", viewModel.uiState.value.editing?.amountText)
+            viewModel.onEvent(BudgetsEvent.Save)
+
+            assertEquals(listOf(Triple("category:Dining", Money(500_000L), true)), repository.written)
+        }
+
     @Test
     fun `setting a budget on an unplanned category opens a blank field, not a zero`() =
         runTest {

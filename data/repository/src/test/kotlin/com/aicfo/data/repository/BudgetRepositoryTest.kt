@@ -483,6 +483,8 @@ class BudgetRepositoryTest {
             assertEquals(1, review?.materialCategories?.size)
             // Median of the last three closed months: May 9,000 · June 8,500 · July 13,000.
             assertEquals(Money(9_000_00L), groceries?.proposal?.amount)
+            // July's budget continues into August (ADR-0095); a category is suggested for only without one.
+            budgets.deleteBudget(checkNotNull(budgetFor("Groceries").id)).expectOk()
             assertEquals(
                 "a reviewed proposal must be the number a plain suggestion would show (ENGINE.md §5.5)",
                 suggestionFor("Groceries").suggestion.amount,
@@ -562,9 +564,10 @@ class BudgetRepositoryTest {
             writeJulyBudget(idOf("Groceries"), Money(10_000_00L), rolloverEnabled = false)
             expense(Money(-13_000_00L), categoryId = idOf("Groceries"), isoDate = "2026-07-10")
 
-            // Read before accepting: the write creates an August budget, and a category that has one
-            // is no longer suggested for (P-07), so this is the last moment the parity is observable.
-            val suggested = suggestionFor("Groceries").suggestion.amount
+            // From the card, not the suggestions: July's budget continues into August (ADR-0095), and a
+            // category with a budget is not suggested for.
+            val card = checkNotNull(budgets.observeReview().first())
+            val suggested = card.categories.single { it.categoryId == idOf("Groceries") }.proposal?.amount
 
             budgets.acceptReviewProposal(idOf("Groceries")).expectOk()
 

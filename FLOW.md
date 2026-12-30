@@ -226,6 +226,8 @@ CfoNavHost      composable<CfoRoute.Budgets> { BudgetsScreen() }
     │   └─ init { observeBudgets(); observeSuggestions(); observeAlerts(); observeReview() }
     │       ├─ BudgetRepository.observeBudgets()      data/repository — ARC-005
     │       │   ├─ MonthWindow.current(clock.today())          injected Clock (TIM-001)
+    │       │   ├─ onStart → BudgetContinuation.into(month)    copies each newest budget into this month,
+    │       │   │                                              IGNORE; suggestions, review too (ADR-0095)
     │       │   ├─ database.budgetDao().observeCategoryBudgets(profileId, month.startIsoDate)
     │       │   └─ engine.status(...)                          → shape C
     │       │       └─ CategoryBudget(category, budgeted, spent, status)
