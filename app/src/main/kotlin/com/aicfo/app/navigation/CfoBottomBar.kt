@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.aicfo.app.BottomSystemInset
 import com.aicfo.app.R
 import com.aicfo.core.designsystem.component.CfoIcons
+import com.aicfo.core.designsystem.component.CfoTourTarget
+import com.aicfo.core.designsystem.component.cfoTourTarget
 import com.aicfo.core.designsystem.theme.CfoDimens
 
 /**
@@ -79,6 +81,7 @@ fun CfoBottomBar(
  * Result: an icon and label; the indicator is the accent's soft tint (`secondaryContainer`).
  * Input:  [tab], [isSelected], [onSelect]. Output: the item.
  * Changelog: 2026-12-24 — The icon carries the tab's name for a screen reader (screen review).
+ *            2026-12-31 — Reports is a stop on the Home tour.
  */
 @Composable
 private fun RowScope.TabItem(
@@ -105,7 +108,10 @@ private fun RowScope.TabItem(
                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
-        modifier = Modifier.testTag("$TAG_TAB_PREFIX${tab.name}"),
+        modifier =
+            Modifier
+                .testTag("$TAG_TAB_PREFIX${tab.name}")
+                .cfoTourTarget(CfoTourTarget.REPORTS.takeIf { tab == TopLevelTab.REPORTS }),
     )
 }
 
@@ -115,6 +121,7 @@ private fun RowScope.TabItem(
  *         the bar whatever the accent.
  * Result: tap → capture; long-press or the accessibility action → the sheet.
  * Input:  [onAdd], [onMoreActions]. Output: the button.
+ * Changelog: 2026-12-31 — A stop on the Home tour.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -130,6 +137,7 @@ private fun RowScope.AddItem(
         Box(
             modifier =
                 Modifier
+                    .cfoTourTarget(CfoTourTarget.CREATE)
                     .size(AddButtonSize)
                     .shadow(elevation = AddButtonElevation, shape = CircleShape)
                     .clip(CircleShape)

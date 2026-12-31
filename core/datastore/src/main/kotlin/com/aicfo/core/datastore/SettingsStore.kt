@@ -176,6 +176,15 @@ interface SettingsStore {
      * Changelog: 2026-12-28 — Created. 2026-12-29 — A choice made in the demo no longer changes the real one.
      */
     suspend fun setEmergencyCover(choice: EmergencyCoverChoice): Result<Unit, AppError> = Ok(Unit)
+
+    /**
+     * Records whether the Home tour is still to be shown.
+     * Why:    finishing onboarding sets it, so only a new user gets the tour by itself; Skip and
+     *         Done clear it, and "Take the tour" in Settings sets it again.
+     * Result: `Ok(Unit)` or `Err(Storage)`. Input: [pending]. Output: `Result`.
+     * Changelog: 2026-12-31 — Created for the Home tour.
+     */
+    suspend fun setHomeTourPending(pending: Boolean): Result<Unit, AppError> = Ok(Unit)
 }
 
 /**
@@ -258,6 +267,7 @@ internal class DataStoreSettingsStore(
                 .setQuickSetupMonthlyIncomeMinor(profile.quickSetup.monthlyIncome.orZero())
                 .setQuickSetupRentEmiMinor(profile.quickSetup.rentOrEmi.orZero())
                 .setQuickSetupTypicalSavingsMinor(profile.quickSetup.typicalSavings.orZero())
+                .setHomeTourPending(true)
                 // Stamped last so the flag is only ever set alongside the profile it belongs to.
                 .setOnboardingCompletedAtUtcMillis(clock.nowUtcMillis())
         }
@@ -283,6 +293,9 @@ internal class DataStoreSettingsStore(
                     .setEmergencyCoverCountsInvestments(choice.investments)
             }
         }
+
+    override suspend fun setHomeTourPending(pending: Boolean): Result<Unit, AppError> =
+        dataStore.update(dispatchers) { it.setHomeTourPending(pending) }
 }
 
 /**
@@ -340,6 +353,7 @@ internal fun CfoSettingsProto.toSnapshot(): SettingsSnapshot =
         language = LanguageSetting.ofTag(languageTag.takeIf { it.isNotEmpty() }),
         accentHex = accentHex.takeIf { it.isNotEmpty() },
         emergencyCover = emergencyCoverChoice(),
+        homeTourPending = homeTourPending,
         quickSetup =
             QuickSetupSeeds(
                 monthlyIncome = quickSetupMonthlyIncomeMinor.toSeed(),

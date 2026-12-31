@@ -14,11 +14,12 @@ package com.aicfo.feature.settings
  * Changelog: 2026-10-01 — Created for issue 11.4.
  *            2026-11-29 — onNavigateToDataExport (ADR-0085).
  *            2026-12-25 — onNavigateToCategories; onOpenPage replaced the file picker.
+ *            2026-12-31 — onTakeTour.
  *
  * Input:  [onOpenPage] — one setting's own page; [onNavigateToConsents] — the
  *         consents dashboard (issue 11.3); [onNavigateToErase] — erase everything (issue 11.4);
  *         [onNavigateToDataExport] — the plain-data export, moved from the dashboard (ADR-0085);
- *         [onNavigateToCategories] — the category editor.
+ *         [onNavigateToCategories] — the category editor; [onTakeTour] — shows the Home tour again.
  * Output: an immutable value.
  */
 data class SettingsActions(
@@ -27,4 +28,5 @@ data class SettingsActions(
     val onNavigateToErase: () -> Unit = {},
     val onNavigateToDataExport: () -> Unit = {},
     val onNavigateToCategories: () -> Unit = {},
+    val onTakeTour: () -> Unit = {},
 )

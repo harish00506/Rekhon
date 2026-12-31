@@ -217,4 +217,5 @@
     <string name="settings_payday_from">Based on your monthly credit from %1$s.</string>
     <string name="settings_payday_needs_income">Save your monthly income above first.</string>
     <string name="settings_payday_failed">That did not save. Please try again.</string>
+    <string name="settings_take_tour">Take the tour</string>
 </resources>

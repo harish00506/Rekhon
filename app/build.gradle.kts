@@ -116,6 +116,8 @@ tasks.withType<Test>()
         exclude("**/LockScreenLayoutTest.class")
         // 2026-12-25: a notification tap, driven through a real navigation graph.
         exclude("**/OpenRequestedScreenTest.class")
+        // 2026-12-31: the Home tour over the real bottom bar.
+        exclude("**/HomeTourTest.class")
     }
 
 dependencies {

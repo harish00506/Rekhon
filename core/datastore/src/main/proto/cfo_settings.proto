@@ -145,4 +145,12 @@ message CfoSettingsProto {
   // The same choice, made while the sample dataset is on screen (2026-12-29). Kept apart so trying the
   // switches in the demo never changes the user's own fund, and cleared whenever the demo starts or ends.
   DemoEmergencyCoverProto demo_emergency_cover = 24;
+
+  // --- Home tour (2026-12-31) ---
+
+  // Whether the first Home tour is still to be shown. Finishing onboarding sets it; Skip and Done clear
+  // it. Worded as "pending" and not "seen" so that proto3's false is right for an install from before
+  // the tour: someone who already uses the app is not stopped by it. A later, different tour takes a
+  // new field.
+  bool home_tour_pending = 25;
 }

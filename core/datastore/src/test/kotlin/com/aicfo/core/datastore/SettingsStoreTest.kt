@@ -291,6 +291,21 @@ class SettingsStoreTest {
             assertEquals(Money(15_000_00), settings.quickSetup.typicalSavings)
         }
 
+    /** Input: a store before and after onboarding. Output: asserts only finishing it makes the Home tour due. */
+    @Test
+    fun `finishing onboarding makes the home tour due, until it is closed`() =
+        scope.runTest {
+            open()
+            assertFalse(store.observe().first().getOrNull()!!.homeTourPending)
+
+            assertWritten(store.completeOnboarding(OnboardingProfile("Asia/Kolkata", "INR")))
+            assertTrue(store.observe().first().getOrNull()!!.homeTourPending)
+
+            assertWritten(store.setHomeTourPending(false))
+            assertFalse(store.observe().first().getOrNull()!!.homeTourPending)
+            assertTrue("closing the tour changes nothing else", store.observe().first().getOrNull()!!.isOnboarded)
+        }
+
     /**
      * Input:  onboarding completed with the optional step skipped.
      * Output: asserts the seeds read back as `null`, not ₹0. Issue 2.3 seeds budgets from these, and

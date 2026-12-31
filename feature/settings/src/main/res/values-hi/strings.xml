@@ -172,4 +172,5 @@
     <string name="settings_payday_from">%1$s से हर महीने आने वाली रकम के आधार पर।</string>
     <string name="settings_payday_needs_income">पहले ऊपर अपनी मासिक आय सहेजें।</string>
     <string name="settings_payday_failed">सहेजा नहीं जा सका। कृपया फिर कोशिश करें।</string>
+    <string name="settings_take_tour">ऐप का टूर लें</string>
 </resources>

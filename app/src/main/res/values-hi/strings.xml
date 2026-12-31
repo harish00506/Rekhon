@@ -105,4 +105,19 @@
     <!-- Screen review 2026-12-24. -->
     <string name="undo_dismissed_sms">अलर्ट हटाया गया</string>
     <string name="undo_dismissed_recurring">बार-बार नहीं होता, दर्ज किया</string>
+
+    <!-- The Home tour (2026-12-31). Steps: TourStep.kt. -->
+    <string name="tour_create_title">लेन-देन जोड़ें</string>
+    <string name="tour_create_text">एक टैप में कमाई या खर्च दर्ज करें। रसीद स्कैन जैसे और विकल्पों के लिए देर तक दबाएँ।</string>
+    <string name="tour_search_title">कोई भी भुगतान खोजें</string>
+    <string name="tour_search_text">यहाँ पूरी सूची खोलें, फिर नाम, नोट, राशि या टैग से खोजें।</string>
+    <string name="tour_reports_title">अपना महीना समझें</string>
+    <string name="tour_reports_text">देखें कि पैसा कहाँ गया और आगे क्या हो सकता है।</string>
+    <string name="tour_settings_title">इसे अपना बनाएँ</string>
+    <string name="tour_settings_text">ऐप लॉक, भाषा और रंग बदलें, या यह टूर फिर से लें।</string>
+    <string name="tour_progress">%2$d में से %1$d</string>
+    <string name="tour_next">आगे</string>
+    <string name="tour_back">पीछे</string>
+    <string name="tour_skip">छोड़ें</string>
+    <string name="tour_done">हो गया</string>
 </resources>

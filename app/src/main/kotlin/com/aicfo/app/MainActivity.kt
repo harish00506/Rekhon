@@ -57,12 +57,15 @@ import com.aicfo.app.navigation.CfoTabChrome
 import com.aicfo.app.navigation.OpenRequestedScreen
 import com.aicfo.app.navigation.OpenTargetViewModel
 import com.aicfo.app.navigation.TopLevelTab
+import com.aicfo.app.tour.HomeTourHost
 import com.aicfo.app.undo.UndoSnackbar
 import com.aicfo.app.work.MarketPriceWorker
 import com.aicfo.core.designsystem.component.CfoDemoBanner
+import com.aicfo.core.designsystem.component.CfoTourTarget
 import com.aicfo.core.designsystem.component.LocalCurrency
 import com.aicfo.core.designsystem.component.LocalHeaderAction
 import com.aicfo.core.designsystem.component.LocalPrivacyBlur
+import com.aicfo.core.designsystem.component.cfoTourTarget
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -184,7 +187,7 @@ class MainActivity : FragmentActivity() {
  * The app from its first screen on, with amounts in the profile's currency (ADR-0093).
  * Why:    the currency goes around the undo message as well as the graph, because both show amounts.
  * Result: nothing until the stored onboarding flag has been read. Input: [viewModel]; [openTarget].
- * Output: none. Changelog: 2026-12-26 — Created.
+ * Output: none. Changelog: 2026-12-26 — Created. 2026-12-31 — The Home tour sits above the app.
  */
 @Composable
 private fun StartedApp(
@@ -194,7 +197,12 @@ private fun StartedApp(
     val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalCurrency provides currency) {
-        startDestination?.let { AppContent(it, viewModel, openTarget) }
+        startDestination?.let { start ->
+            val navController = rememberNavController()
+            HomeTourHost(navController) { onTakeTour ->
+                AppContent(start, navController, viewModel, openTarget, onTakeTour)
+            }
+        }
     }
 }
 
@@ -206,7 +214,7 @@ private fun StartedApp(
  *       from showing a user fabricated figures with nothing saying so. Composed here, no destination
  *       — existing, added later, or reached by a deep link — can render without it.
  *
- *       The `NavController` is created here rather than inside [CfoNavHost] because the exit action
+ *       The `NavController` is created above this rather than inside [CfoNavHost] because the exit action
  *       has to navigate: leaving the demo returns to onboarding, and a controller owned by the graph
  *       would be out of reach of the banner sitting above it.
  * What: a column of the banner (when active) and the graph.
@@ -219,17 +227,19 @@ private fun StartedApp(
  *            2026-12-03 — UI audit: owns the bottom inset when no tab bar does; the privacy toggle
  *            moved into each screen's header ([LocalHeaderAction]) and stays off the forms.
  *
- * Input:  [startDestination] — decided by [MainViewModel]; [viewModel] — supplies the demo flag and
+ * Input:  [startDestination] — decided by [MainViewModel]; [navController]; [onTakeTour] — replays the
+ *         Home tour; [viewModel] — supplies the demo flag and
  *         the wipe; [openTarget] — the screen a notification or widget tap asked for.
  * Output: the rendered app.
  */
 @Composable
 private fun AppContent(
     startDestination: CfoRoute,
+    navController: NavHostController,
     viewModel: MainViewModel,
     openTarget: OpenTargetViewModel,
+    onTakeTour: () -> Unit,
 ) {
-    val navController = rememberNavController()
     OpenRequestedScreen(navController, openTarget)
     // Walked back from the context rather than taken from `LocalActivity`, which this project's
     // Compose version does not have. Issue 10.8 established the walk: `LocalContext` here may be a
@@ -270,6 +280,7 @@ private fun AppContent(
                     startDestination = startDestination,
                     navController = navController,
                     onEraseComplete = { endProcessAfterErase(activity) },
+                    onTakeTour = onTakeTour,
                 )
             }
             // On a tab root the bar's centre button is the one-tap add (FR-TXN-002), so the FAB
@@ -314,7 +325,7 @@ private fun headerActionFor(
     val onHome = entry?.destination?.hasRoute(CfoRoute.Dashboard::class) == true
     return {
         Row(horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
-            if (onHome) CfoYouButton(onClick = onOpenYou)
+            if (onHome) CfoYouButton(onClick = onOpenYou, modifier = Modifier.cfoTourTarget(CfoTourTarget.SETTINGS))
             CfoPrivacyBlurToggle(blurred = blurred, onToggle = onToggleBlur)
         }
     }

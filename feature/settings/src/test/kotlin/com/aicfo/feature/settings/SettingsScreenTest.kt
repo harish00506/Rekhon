@@ -268,6 +268,16 @@ class SettingsScreenTest {
         assertEquals(1, opened)
     }
 
+    @Test
+    fun `the tour can be taken again from settings`() {
+        var taken = 0
+        list(SettingsUiState(isLoading = false), SettingsActions(onTakeTour = { taken++ }))
+
+        compose.onNodeWithText(text(R.string.settings_take_tour)).performScrollTo().performClick()
+
+        assertEquals(1, taken)
+    }
+
     // --- the list (2026-12-25) ---------------------------------------------------------------------
 
     @Test

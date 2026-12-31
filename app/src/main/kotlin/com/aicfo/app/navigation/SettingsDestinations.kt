@@ -21,14 +21,17 @@ import com.aicfo.feature.settings.SettingsScreen
  *         rather than trim a line.
  * What:   the three privacy-and-preferences destinations.
  * Result: a group whose name says what is in it.
- * Input:  [navController]; [onEraseComplete] — issue 11.4, see [CfoNavHost]. Output: none
+ * Input:  [navController]; [onEraseComplete] — issue 11.4, see [CfoNavHost]; [onTakeTour] —
+ *         replays the Home tour, which then needs Home on screen. Output: none
  *         (registers destinations).
  * Changelog: 2026-10-01 — Created for issue 11.4.
  *            2026-12-25 — Moved out of `CfoNavHost.kt`, with a destination per settings page.
+ *            2026-12-31 — "Take the tour" goes back to Home.
  */
 internal fun NavGraphBuilder.settingsDestinations(
     navController: NavHostController,
     onEraseComplete: () -> Unit,
+    onTakeTour: () -> Unit,
 ) {
     composable<CfoRoute.Settings> {
         // popBackStack for the reason every pushed screen here gives: settings went on top.
@@ -41,6 +44,10 @@ internal fun NavGraphBuilder.settingsDestinations(
                     onNavigateToErase = { navController.navigate(CfoRoute.Erase) },
                     onNavigateToDataExport = { navController.navigate(CfoRoute.DataExport) },
                     onNavigateToCategories = { navController.navigate(CfoRoute.Categories) },
+                    onTakeTour = {
+                        onTakeTour()
+                        navController.popBackStack<CfoRoute.Dashboard>(inclusive = false)
+                    },
                 ),
         )
     }

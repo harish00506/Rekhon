@@ -9,6 +9,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshState
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,7 +29,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import com.aicfo.core.designsystem.component.CfoTourAnchors
+import com.aicfo.core.designsystem.component.CfoTourTarget
 import com.aicfo.core.designsystem.component.LocalPrivacyBlur
+import com.aicfo.core.designsystem.component.LocalTourAnchors
 import com.aicfo.core.designsystem.theme.CfoTheme
 import com.aicfo.core.model.Money
 import org.junit.Assert.assertEquals
@@ -230,6 +236,25 @@ class DashboardHomeRulesTest {
         compose.onNode(hasText("Finish setting up") and isHeading()).assertIsDisplayed()
     }
 
+    // --- the Home tour ------------------------------------------------------------------------
+
+    /** Input: Home with and without a ledger. Output: the tour can point at "See all" only when it is drawn. */
+    @Test
+    fun `the tour finds recent activity only when there is some`() {
+        val anchors = CfoTourAnchors()
+        var state by mutableStateOf(DashboardUiState(isLoading = false))
+        compose.setContent {
+            CompositionLocalProvider(LocalTourAnchors provides anchors) {
+                CfoTheme { DashboardContent(uiState = state, onEvent = {}, actions = actions()) }
+            }
+        }
+        compose.runOnIdle { assertFalse(CfoTourTarget.SEARCH in anchors.present) }
+
+        state = populatedDashboardState()
+
+        compose.runOnIdle { assertTrue(CfoTourTarget.SEARCH in anchors.present) }
+    }
+
     // --- pull to refresh ----------------------------------------------------------------------
 
     /**
@@ -264,25 +289,27 @@ class DashboardHomeRulesTest {
         return base.copy(budgetAlerts = listOf(alert.copy(category = alert.category.copy(id = categoryId))))
     }
 
+    /** Result: actions that record where each control went. Output: [DashboardActions]. */
+    private fun actions() =
+        DashboardActions(
+            onNavigateToTransactions = { opened += "transactions" },
+            onNavigateToAddTransaction = { opened += "add" },
+            onNavigateToBudgets = { opened += "budgets" },
+            onNavigateToGoals = { opened += "goals" },
+            onNavigateToEmergencyFund = { opened += "emergency" },
+            onNavigateToOrderOfOperations = { opened += "order" },
+            onNavigateToPurchaseAdvisor = { opened += "advisor" },
+            onNavigateToChat = { opened += "chat" },
+            onNavigateToDebts = { opened += "debts" },
+        )
+
     private fun show(
         state: DashboardUiState,
         blurred: Boolean = false,
     ) {
-        val actions =
-            DashboardActions(
-                onNavigateToTransactions = { opened += "transactions" },
-                onNavigateToAddTransaction = { opened += "add" },
-                onNavigateToBudgets = { opened += "budgets" },
-                onNavigateToGoals = { opened += "goals" },
-                onNavigateToEmergencyFund = { opened += "emergency" },
-                onNavigateToOrderOfOperations = { opened += "order" },
-                onNavigateToPurchaseAdvisor = { opened += "advisor" },
-                onNavigateToChat = { opened += "chat" },
-                onNavigateToDebts = { opened += "debts" },
-            )
         compose.setContent {
             CompositionLocalProvider(LocalPrivacyBlur provides blurred) {
-                CfoTheme { DashboardContent(uiState = state, onEvent = {}, actions = actions) }
+                CfoTheme { DashboardContent(uiState = state, onEvent = {}, actions = actions()) }
             }
         }
     }

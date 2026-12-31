@@ -2165,6 +2165,22 @@ SettingsViewModel also follows `observeKeySaved()`: the Sarvam switch on with no
 
 The chat turn that uses it is §2.17's diagram (slot 1 of the model route).
 
+### 2.38 · The Home tour, once for a new user (2026-12-31)
+
+```
+OnboardingWriter → SettingsStore.completeOnboarding → home_tour_pending = true
+MainActivity.StartedApp → HomeTourHost → HomeTourViewModel.isDue  (pending, and not just closed)
+  └─ due + Home on screen → TourOverlay → TourStep.entries, less those with no control on screen
+       control → Modifier.cfoTourTarget(…) → CfoTourAnchors → the hole in the mask
+Skip · Done · Back · Escape → HomeTourViewModel.finish → home_tour_pending = false
+Settings → "Take the tour" → HomeTourViewModel.replay → pop to Home → the same path
+```
+
+Leaving Home or closing the app part-way writes nothing, so the tour is offered again. The search step
+needs Recent activity's "See all", which is drawn only once there is a transaction.
+
+---
+
 ## 3 · Shape B — a background worker
 
 The app is usually not open when a band is crossed. Budget alerts, as the worked example:

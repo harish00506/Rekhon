@@ -105,4 +105,19 @@
     <!-- Screen review 2026-12-24. -->
     <string name="undo_dismissed_sms">அறிவிப்பு நீக்கப்பட்டது</string>
     <string name="undo_dismissed_recurring">திரும்ப வராதது எனக் குறிக்கப்பட்டது</string>
+
+    <!-- The Home tour (2026-12-31). Steps: TourStep.kt. -->
+    <string name="tour_create_title">பரிவர்த்தனையைச் சேர்</string>
+    <string name="tour_create_text">ஒரே தட்டலில் வருமானம் அல்லது செலவைப் பதிவு செய்யுங்கள். ரசீது ஸ்கேன் போன்றவற்றுக்கு அழுத்திப் பிடியுங்கள்.</string>
+    <string name="tour_search_title">எந்தக் கட்டணத்தையும் தேடு</string>
+    <string name="tour_search_text">இங்கே முழுப் பட்டியலைத் திறந்து, பெயர், குறிப்பு, தொகை அல்லது குறிச்சொல் மூலம் தேடுங்கள்.</string>
+    <string name="tour_reports_title">உங்கள் மாதத்தை அறியுங்கள்</string>
+    <string name="tour_reports_text">பணம் எங்கே போனது, அடுத்து என்ன வரலாம் என்று பாருங்கள்.</string>
+    <string name="tour_settings_title">உங்களுக்கேற்ப மாற்றுங்கள்</string>
+    <string name="tour_settings_text">ஆப் பூட்டு, மொழி, நிறங்களை மாற்றுங்கள், அல்லது இந்த அறிமுகத்தை மீண்டும் பாருங்கள்.</string>
+    <string name="tour_progress">%2$d இல் %1$d</string>
+    <string name="tour_next">அடுத்து</string>
+    <string name="tour_back">பின்</string>
+    <string name="tour_skip">தவிர்</string>
+    <string name="tour_done">முடிந்தது</string>
 </resources>

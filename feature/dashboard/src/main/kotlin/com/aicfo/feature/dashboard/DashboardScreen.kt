@@ -33,7 +33,9 @@ import com.aicfo.core.designsystem.component.CfoProgressBar
 import com.aicfo.core.designsystem.component.CfoScreenHeader
 import com.aicfo.core.designsystem.component.CfoSectionHeader
 import com.aicfo.core.designsystem.component.CfoTone
+import com.aicfo.core.designsystem.component.CfoTourTarget
 import com.aicfo.core.designsystem.component.CfoWorking
+import com.aicfo.core.designsystem.component.cfoTourTarget
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.component.maskedWholeAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -280,6 +282,7 @@ private fun BudgetAlertsLine(alerts: List<CategoryBudgetAlert>) {
  *            2026-12-12 — Header tagged [TAG_RECENT_ACTIVITY] for the device smoke test.
  *            2026-12-19 — Rows in a card with category icons (fourth pass, rule F).
  *            2026-12-27 — TalkBack reads a row as one item, as the Reports rows are.
+ *            2026-12-31 — The header is the Home tour's search stop.
  */
 @Composable
 private fun RecentActivitySection(
@@ -295,7 +298,7 @@ private fun RecentActivitySection(
         onAction = actions.onNavigateToTransactions,
         // Home has two "See all" links (budgets, this one); the tag lets :app's smoke test pick
         // the one that opens the ledger without depending on their order on screen.
-        modifier = Modifier.testTag(TAG_RECENT_ACTIVITY),
+        modifier = Modifier.testTag(TAG_RECENT_ACTIVITY).cfoTourTarget(CfoTourTarget.SEARCH),
     )
     // Rule F (2026-12-19): rows in a card, each with its category's icon (rekhon rule 4).
     CfoCard(modifier = Modifier.fillMaxWidth()) {

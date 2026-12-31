@@ -50,6 +50,11 @@ internal class FakeAppSettingsStore(
         return Ok(Unit)
     }
 
+    override suspend fun setHomeTourPending(pending: Boolean): Result<Unit, AppError> {
+        state.update { it.copy(homeTourPending = pending) }
+        return Ok(Unit)
+    }
+
     // --- setters nothing in :app reads back --------------------------------------------------
 
     override suspend fun setProfileTimeZone(zoneId: String): Result<Unit, AppError> = Ok(Unit)

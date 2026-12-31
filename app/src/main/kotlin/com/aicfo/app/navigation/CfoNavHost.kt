@@ -66,7 +66,7 @@ import com.aicfo.feature.vehicle.VehiclesScreen
  *         ending a process is the host's business, and because a test must be able to observe that
  *         it was asked for without the test process exiting. The default does nothing, which is the
  *         right default for a preview and wrong for the real app — `MainActivity` supplies the one
- *         that matters.
+ *         that matters. [onTakeTour] — makes the Home tour due again.
  * Output: the navigation host.
  */
 @Composable
@@ -75,6 +75,7 @@ fun CfoNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     onEraseComplete: () -> Unit = {},
+    onTakeTour: () -> Unit = {},
 ) {
     NavHost(
         navController = navController,
@@ -111,7 +112,7 @@ fun CfoNavHost(
         captureDestinations(navController)
         accountsDestinations(navController)
         ownedDestination(navController)
-        settingsDestinations(navController, onEraseComplete)
+        settingsDestinations(navController, onEraseComplete, onTakeTour)
     }
 }
 

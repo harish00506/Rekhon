@@ -55,6 +55,7 @@ fun SettingsScreen(
  * Changelog: 2026-08-29 — Created for FR-SET-001.
  *   2026-11-29 — Sections reordered by use; the data export row arrived from the dashboard (ADR-0085).
  *   2026-12-25 — Rows that open pages, in four groups.
+ *   2026-12-31 — "Take the tour".
  */
 @Composable
 internal fun SettingsContent(
@@ -87,6 +88,7 @@ internal fun SettingsContent(
                 stringResource(languageLabel(uiState.language)),
                 actions,
             )
+            LinkRow(R.string.settings_take_tour, CfoIcons.Insight, actions.onTakeTour)
         }
         SettingsGroup(R.string.settings_group_data) {
             PageRow(SettingsPage.BACKUP, CfoIcons.Backup, stringResource(R.string.settings_backup_value), actions)

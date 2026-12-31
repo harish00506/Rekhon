@@ -142,6 +142,8 @@ data class SettingsSnapshot(
     val accentHex: String? = null,
     /** Which optional parts the emergency fund covers (ADR-0094); the demo's own while the demo is on. */
     val emergencyCover: EmergencyCoverChoice = EmergencyCoverChoice(),
+    /** Whether the Home tour is still to be shown: set by finishing onboarding, or by asking for it again. */
+    val homeTourPending: Boolean = false,
 ) {
     /**
      * Whether first-run onboarding has been completed.

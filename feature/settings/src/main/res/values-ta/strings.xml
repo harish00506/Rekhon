@@ -172,4 +172,5 @@
     <string name="settings_payday_from">%1$s இலிருந்து மாதந்தோறும் வரும் தொகையின் அடிப்படையில்.</string>
     <string name="settings_payday_needs_income">முதலில் மேலே உங்கள் மாத வருமானத்தைச் சேமிக்கவும்.</string>
     <string name="settings_payday_failed">சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="settings_take_tour">ஆப் அறிமுகத்தைப் பார்</string>
 </resources>

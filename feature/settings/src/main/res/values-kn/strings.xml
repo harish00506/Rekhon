@@ -172,4 +172,5 @@
     <string name="settings_payday_from">%1$s ಇಂದ ಪ್ರತಿ ತಿಂಗಳು ಬರುವ ಹಣದ ಆಧಾರದ ಮೇಲೆ.</string>
     <string name="settings_payday_needs_income">ಮೊದಲು ಮೇಲೆ ನಿಮ್ಮ ಮಾಸಿಕ ಆದಾಯವನ್ನು ಉಳಿಸಿ.</string>
     <string name="settings_payday_failed">ಉಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="settings_take_tour">ಆ್ಯಪ್ ಪರಿಚಯ ನೋಡಿ</string>
 </resources>

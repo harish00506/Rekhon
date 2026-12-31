@@ -105,4 +105,19 @@
     <!-- Screen review 2026-12-24. -->
     <string name="undo_dismissed_sms">ಅಲರ್ಟ್ ತೆಗೆದುಹಾಕಲಾಗಿದೆ</string>
     <string name="undo_dismissed_recurring">ಪುನರಾವರ್ತನೆ ಅಲ್ಲ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ</string>
+
+    <!-- The Home tour (2026-12-31). Steps: TourStep.kt. -->
+    <string name="tour_create_title">ವಹಿವಾಟು ಸೇರಿಸಿ</string>
+    <string name="tour_create_text">ಒಂದೇ ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಆದಾಯ ಅಥವಾ ಖರ್ಚು ದಾಖಲಿಸಿ. ರಸೀದಿ ಸ್ಕ್ಯಾನ್‌ನಂತಹ ಹೆಚ್ಚಿನ ಆಯ್ಕೆಗಳಿಗೆ ಒತ್ತಿ ಹಿಡಿಯಿರಿ.</string>
+    <string name="tour_search_title">ಯಾವುದೇ ಪಾವತಿ ಹುಡುಕಿ</string>
+    <string name="tour_search_text">ಇಲ್ಲಿ ಪೂರ್ಣ ಪಟ್ಟಿ ತೆರೆಯಿರಿ, ನಂತರ ಹೆಸರು, ಟಿಪ್ಪಣಿ, ಮೊತ್ತ ಅಥವಾ ಟ್ಯಾಗ್‌ನಿಂದ ಹುಡುಕಿ.</string>
+    <string name="tour_reports_title">ನಿಮ್ಮ ತಿಂಗಳನ್ನು ಅರಿಯಿರಿ</string>
+    <string name="tour_reports_text">ಹಣ ಎಲ್ಲಿಗೆ ಹೋಯಿತು ಮತ್ತು ಮುಂದೆ ಏನಾಗಬಹುದು ಎಂದು ನೋಡಿ.</string>
+    <string name="tour_settings_title">ನಿಮ್ಮದಾಗಿಸಿಕೊಳ್ಳಿ</string>
+    <string name="tour_settings_text">ಆ್ಯಪ್ ಲಾಕ್, ಭಾಷೆ ಮತ್ತು ಬಣ್ಣ ಬದಲಿಸಿ, ಅಥವಾ ಈ ಪರಿಚಯವನ್ನು ಮತ್ತೆ ನೋಡಿ.</string>
+    <string name="tour_progress">%2$d ರಲ್ಲಿ %1$d</string>
+    <string name="tour_next">ಮುಂದೆ</string>
+    <string name="tour_back">ಹಿಂದೆ</string>
+    <string name="tour_skip">ಬಿಟ್ಟುಬಿಡಿ</string>
+    <string name="tour_done">ಮುಗಿಯಿತು</string>
 </resources>

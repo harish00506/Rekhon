@@ -174,4 +174,19 @@
     <!-- Screen review 2026-12-24. -->
     <string name="undo_dismissed_sms">Alert dismissed</string>
     <string name="undo_dismissed_recurring">Marked as not recurring</string>
+
+    <!-- The Home tour (2026-12-31). Steps: TourStep.kt. -->
+    <string name="tour_create_title">Add a transaction</string>
+    <string name="tour_create_text">Record income or spending in one tap. Press and hold for more, like scanning a receipt.</string>
+    <string name="tour_search_title">Find any payment</string>
+    <string name="tour_search_text">Open your full list here, then search by name, note, amount or tag.</string>
+    <string name="tour_reports_title">Understand your month</string>
+    <string name="tour_reports_text">See where your money went and what may come next.</string>
+    <string name="tour_settings_title">Make it yours</string>
+    <string name="tour_settings_text">Change your app lock, language and colours, or take this tour again.</string>
+    <string name="tour_progress">%1$d of %2$d</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_back">Back</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_done">Done</string>
 </resources>

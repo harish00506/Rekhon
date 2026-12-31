@@ -159,6 +159,7 @@ Newest last. "Why" is one line; the ADR holds the argument.
 | TAX-002 | 2026-12-30 | **Two tax limits the knowledge base left out**: marginal relief just above the ₹12 lakh rebate limit, and at most ₹2 lakh of home-loan interest in the old regime; rows in KB 1.2 over constants in the engine; amends ADR-0072; [ADR-0096](docs/adr/0096-two-tax-limits-the-knowledge-base-left-out.md), [session](docs/sessions/2026-12-30-review-fixes.md) |
 | RULE-STS | 2026-12-30 | **Every monthly payment leaves Safe to spend once**: bills roll on from their first date and are matched to their payments, EMIs are a line of their own, SIPs sit inside planned savings, and the rent typed at setup counts once the user says so; working the dates out on read over moving a stored due date; [ADR-0097](docs/adr/0097-every-monthly-payment-leaves-safe-to-spend-once.md) |
 | §13.1, RULE-PA-GATES | 2026-12-30 | **An unknown income is not an income of zero**: the advisor reads income apart from the obligations signal, warns when there is none, and takes rent off once; warning over passing or failing on no evidence; [ADR-0098](docs/adr/0098-an-unknown-income-is-not-an-income-of-zero.md) |
+| P-02 | 2026-12-31 | **New users get a short tour of Home**: a small overlay of our own over a library (TapTargetView is for Views, and no dependency was needed); finishing onboarding makes it due, so people who already use the app are not stopped by it; [session](docs/sessions/2026-12-31-home-tour.md) |
 ---
 
 ## Library decisions
