@@ -73,6 +73,18 @@ class RentCardViewModelTest {
         assertEquals(RentKind.RENT to 1, rent.answer)
     }
 
+    /** The card stays for a moment after it is answered; a tap in that moment is not a failure. */
+    @Test
+    fun `a second tap after the rent was counted reports nothing`() {
+        val viewModel = RentCardViewModel(rent)
+        rent.isSlowToShow = true
+        viewModel.choose(RentKind.RENT)
+
+        repeat(2) { viewModel.count() }
+
+        assertFalse(viewModel.uiState.value.saveFailed)
+    }
+
     @Test
     fun `a store that cannot be read hides the card`() {
         val broken =
@@ -88,6 +100,7 @@ class RentCardViewModelTest {
         private val waiting = MutableStateFlow<Money?>(RENT)
         var answer: Pair<RentKind, Int>? = null
         var fails = false
+        var isSlowToShow = false
 
         override fun observeUncounted(): Flow<Money?> = waiting
 
@@ -95,9 +108,11 @@ class RentCardViewModelTest {
             kind: RentKind,
             day: Int,
         ): Result<Unit, AppError> {
-            if (fails) return Err(AppError.NotFound)
+            if (fails) return Err(AppError.Storage("disk"))
+            // As the real one answers once the rent is counted.
+            if (answer != null) return Err(AppError.NotFound)
             answer = kind to day
-            waiting.value = null
+            if (!isSlowToShow) waiting.value = null
             return Ok(Unit)
         }
     }

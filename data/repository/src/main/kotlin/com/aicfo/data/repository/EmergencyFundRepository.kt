@@ -5,10 +5,12 @@ import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.flatMap
 import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.EmergencyCover
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngine
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundInput
@@ -22,8 +24,11 @@ import com.aicfo.domain.engines.quicksetup.BudgetNature
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Resolves what `EmergencyFundEngine` needs, and hands back its answer (issue 7.2; §10.1, ARC-005).
@@ -63,6 +68,19 @@ interface EmergencyFundRepository {
      * Input:  [choice]. Output: `Result<Unit, AppError>`. Changelog: 2026-12-28 — Created.
      */
     suspend fun saveChoice(choice: EmergencyCoverChoice): Result<Unit, AppError>
+
+    /**
+     * Counts one optional part of a month in the fund, or leaves it out.
+     * Why:    the fund takes a moment to be worked out again. A screen that saved all three parts as it
+     *         showed them undid a switch moved just before. This changes one part of what is stored.
+     * Result: as [saveChoice]; `Err` with nothing changed when the stored choice cannot be read.
+     * Input:  [part] — needs are always counted, so they change nothing; [counted].
+     * Output: `Result<Unit, AppError>`. Changelog: 2027-01-02 — Created.
+     */
+    suspend fun countPart(
+        part: CoverPart,
+        counted: Boolean,
+    ): Result<Unit, AppError>
 
     /**
      * Answers a what-if without saving anything (ADR-0094; P-07).
@@ -114,6 +132,9 @@ internal class RoomEmergencyFundRepository(
     private val dispatchers: DispatcherProvider,
     private val rules: EmergencyFundRules = EmergencyFundRules(),
 ) : EmergencyFundRepository {
+    /** One switch at a time: each reads the stored choice and writes it back. */
+    private val choiceChanges = Mutex()
+
     override fun observeEmergencyFund(): Flow<EmergencyFundPlan> =
         combine(
             sources.ledger,
@@ -151,6 +172,14 @@ internal class RoomEmergencyFundRepository(
 
     override suspend fun saveChoice(choice: EmergencyCoverChoice): Result<Unit, AppError> =
         sources.settings.setEmergencyCover(choice)
+
+    override suspend fun countPart(
+        part: CoverPart,
+        counted: Boolean,
+    ): Result<Unit, AppError> =
+        choiceChanges.withLock {
+            sources.settings.observe().first().flatMap { saveChoice(it.emergencyCover.with(part, counted)) }
+        }
 
     override fun tryOut(
         plan: EmergencyFundPlan,
@@ -311,3 +340,15 @@ internal class RoomEmergencyFundRepository(
         val ESSENTIAL_NATURE_LABEL = listOf("NEED")
     }
 }
+
+/** Result: the choice with [part] counted or not. Input: [part]; [counted]. Changelog: 2027-01-02 — Moved here. */
+private fun EmergencyCoverChoice.with(
+    part: CoverPart,
+    counted: Boolean,
+): EmergencyCoverChoice =
+    when (part) {
+        CoverPart.NEEDS -> this
+        CoverPart.SUBSCRIPTIONS -> copy(subscriptions = counted)
+        CoverPart.WANTS -> copy(wants = counted)
+        CoverPart.INVESTMENTS -> copy(investments = counted)
+    }

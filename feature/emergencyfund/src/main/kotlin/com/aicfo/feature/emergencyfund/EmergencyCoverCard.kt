@@ -11,7 +11,6 @@ import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoToggleRow
 import com.aicfo.core.designsystem.component.maskedAmount
 import com.aicfo.core.designsystem.theme.CfoDimens
-import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.emergencyfund.CoverLine
 import com.aicfo.domain.engines.emergencyfund.CoverPart
@@ -43,7 +42,10 @@ internal fun CoverCard(
     CfoCard {
         Column(verticalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm)) {
             Text(text = stringResource(R.string.emf_cover_title), style = MaterialTheme.typography.titleMedium)
-            plan.lines.forEach { line -> CoverLineRow(line, plan) { onEvent(EmergencyFundEvent.ChooseCover(it)) } }
+            plan.lines.forEach {
+                    line ->
+                CoverLineRow(line, plan) { onEvent(EmergencyFundEvent.CountPart(line.part, it)) }
+            }
             CfoAmountLine(
                 label = stringResource(R.string.emf_monthly_need),
                 value = amountOrUnknown(plan.monthlyEssentials),
@@ -61,7 +63,7 @@ internal fun CoverCard(
  * Why:    needs have no switch, because a fund without them is not one; bills beside an estimate from
  *         income and parts not measured yet have none either, because switching them could change nothing.
  * Result: the composition; nothing for bills beside an estimate when there are none.
- * Input:  [line]; [plan]; [onChoose]. Output: none.
+ * Input:  [line]; [plan]; [onCount]. Output: none.
  * Changelog: 2026-12-28 — Created.
  *            2026-12-29 — No longer says the user entered needs that hold the bills: nobody did.
  */
@@ -69,7 +71,7 @@ internal fun CoverCard(
 private fun CoverLineRow(
     line: CoverLine,
     plan: EmergencyFundPlan,
-    onChoose: (EmergencyCoverChoice) -> Unit,
+    onCount: (Boolean) -> Unit,
 ) {
     val label = stringResource(EmergencyFundLabels.coverPart(line.part, plan.lines.countsBillsApart()))
     val amount = amountOrUnknown(line.monthly)
@@ -82,7 +84,7 @@ private fun CoverLineRow(
             CfoToggleRow(
                 label = stringResource(R.string.emf_cover_switch, label, amount),
                 checked = line.state == CoverState.COUNTED,
-                onCheckedChange = { onChoose(plan.choice.with(line.part, it)) },
+                onCheckedChange = onCount,
             )
     }
 }
@@ -101,15 +103,3 @@ internal fun Quiet(text: String) {
 @Composable
 private fun amountOrUnknown(amount: Money?): String =
     amount?.let { maskedAmount(it) } ?: stringResource(R.string.emf_unknown_value)
-
-/** Result: the choice with one part switched. Input: the receiver; [part]; [counted]. Output: the choice. */
-private fun EmergencyCoverChoice.with(
-    part: CoverPart,
-    counted: Boolean,
-): EmergencyCoverChoice =
-    when (part) {
-        CoverPart.NEEDS -> this
-        CoverPart.SUBSCRIPTIONS -> copy(subscriptions = counted)
-        CoverPart.WANTS -> copy(wants = counted)
-        CoverPart.INVESTMENTS -> copy(investments = counted)
-    }

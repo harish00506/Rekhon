@@ -13,7 +13,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -28,6 +27,8 @@ import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoCard
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoToggleRow
+import com.aicfo.core.designsystem.component.FileSave
+import com.aicfo.core.designsystem.component.SaveNewFile
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.core.designsystem.theme.CfoTheme
 
@@ -111,6 +112,7 @@ internal fun BackupSection(
  * Result: sealed bytes in the file the user named; a picked backup's bytes handed up as an event.
  * Changelog: 2026-09-18 — Created for issue 8.1.
  *   2026-09-18 — Issue 8.2 added the open picker and the [content] slot.
+ *   2027-01-02 — Saving moved to the shared [SaveNewFile]; an empty file is reported as failed.
  *
  * Input:  [status] — watched for [BackupStatus.ReadyToWrite]; [onEvent] — events up;
  *         [content] — the body, given the "pick a backup to restore" callback.
@@ -123,15 +125,14 @@ internal fun BackupFileHost(
     content: @Composable (onPickBackup: () -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
-    val createDocument =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME)) { uri ->
-            val bytes = (status as? BackupStatus.ReadyToWrite)?.bytes
-            // A null uri is the user backing out of the picker: not a failure, and not reported as one.
-            when {
-                uri == null || bytes == null -> onEvent(SettingsEvent.BackupDismissed)
-                else -> onEvent(SettingsEvent.BackupWritten(context.writeBytes(uri, bytes)))
-            }
-        }
+    SaveNewFile((status as? BackupStatus.ReadyToWrite)?.bytes, BACKUP_MIME, BACKUP_FILE_NAME) { ended ->
+        onEvent(
+            when (ended) {
+                FileSave.CANCELLED -> SettingsEvent.BackupDismissed
+                else -> SettingsEvent.BackupWritten(written = ended == FileSave.SAVED)
+            },
+        )
+    }
     val openDocument =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             // Backing out of the picker leaves the restore card where it was.
@@ -142,10 +143,6 @@ internal fun BackupFileHost(
                 )
             }
         }
-
-    LaunchedEffect(status) {
-        if (status is BackupStatus.ReadyToWrite) createDocument.launch(BACKUP_FILE_NAME)
-    }
 
     // Any file type: a backup copied through a messaging app or a cloud drive often loses its
     // extension and its type, and the cipher's own header check rejects anything that is not one.
@@ -256,24 +253,6 @@ private fun String.toBackupMessage(): Int =
         "backup.writeFailed" -> R.string.settings_backup_write_failed
         else -> R.string.settings_backup_failed
     }
-
-/**
- * Writes the sealed backup to the file the user picked.
- * Why:    here rather than in the ViewModel, because it needs a `ContentResolver` and a `Uri`'s grant
- *         belongs to this Activity (`ArchiveSection` records the argument). `"wt"` truncates, so
- *         overwriting a longer old backup cannot leave its tail behind a shorter new one — which
- *         would fail the GCM tag and make a good backup look corrupt.
- * Result: `true` when written. Input: the receiver; [uri]; [bytes]. Output: [Boolean].
- * Changelog: 2026-09-18 — Created for issue 8.1.
- */
-private fun Context.writeBytes(
-    uri: Uri,
-    bytes: ByteArray,
-): Boolean =
-    runCatching {
-        contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } ?: return false
-        true
-    }.getOrDefault(false)
 
 /**
  * Reads a picked backup into memory, up to [MAX_BACKUP_BYTES].

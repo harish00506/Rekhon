@@ -5,6 +5,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.StoppedBill
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.EmergencyStatus
 import com.aicfo.domain.engines.emergencyfund.MonthlyBill
 import kotlinx.coroutines.CompletableDeferred
@@ -150,12 +151,12 @@ class EmergencyFundViewModelTest {
             repository.emit(FakeEmergencyFundRepository.plan())
             val choice = EmergencyCoverChoice(wants = true)
 
-            viewModel.onEvent(EmergencyFundEvent.ChooseCover(choice))
+            viewModel.onEvent(EmergencyFundEvent.CountPart(CoverPart.WANTS, counted = true))
             assertEquals(listOf(choice), repository.saved)
             assertNull(viewModel.uiState.value.errorCode)
 
             repository.saveFailure = AppError.Storage("disk full")
-            viewModel.onEvent(EmergencyFundEvent.ChooseCover(choice))
+            viewModel.onEvent(EmergencyFundEvent.CountPart(CoverPart.WANTS, counted = true))
             assertEquals("emergency_fund.storage", viewModel.uiState.value.errorCode)
             assertEquals(EmergencyStatus.BUILDING, viewModel.uiState.value.plan?.status)
         }

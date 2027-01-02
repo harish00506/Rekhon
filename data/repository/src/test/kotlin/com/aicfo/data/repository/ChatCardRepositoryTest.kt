@@ -19,6 +19,7 @@ import com.aicfo.domain.engines.chat.ToolName
 import com.aicfo.domain.engines.emergencyfund.BillCycle
 import com.aicfo.domain.engines.emergencyfund.BillTotals
 import com.aicfo.domain.engines.emergencyfund.CoverBill
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.EmergencyCover
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngineFactory
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundInput
@@ -432,6 +433,11 @@ class ChatCardRepositoryTest {
 
         override suspend fun saveChoice(choice: EmergencyCoverChoice): Result<Unit, AppError> =
             failure?.let { Err(it) } ?: Ok(Unit).also { this.choice = choice }
+
+        override suspend fun countPart(
+            part: CoverPart,
+            counted: Boolean,
+        ): Result<Unit, AppError> = error("a chat card saves its whole choice")
 
         override fun tryOut(
             plan: EmergencyFundPlan,

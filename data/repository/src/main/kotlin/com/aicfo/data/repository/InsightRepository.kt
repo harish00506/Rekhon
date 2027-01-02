@@ -1,5 +1,6 @@
 package com.aicfo.data.repository
 
+import androidx.room.withTransaction
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
@@ -181,8 +182,11 @@ internal class RoomInsightRepository(
             val insights = raised.value.insights
             val dao = database.insightDao()
             insights.forEach { insight ->
-                val existing = dao.find(profileId, insight.fingerprint)
-                dao.upsert(rowFor(insight, existing, profileId))
+                // One transaction: a card dismissed between the read and the write came back (2027-01-02).
+                database.withTransaction {
+                    val existing = dao.find(profileId, insight.fingerprint)
+                    dao.upsert(rowFor(insight, existing, profileId))
+                }
             }
             dao.deleteStale(profileId, insights.map { it.fingerprint }.ifEmpty { listOf("") }, today.toString())
             insights.size

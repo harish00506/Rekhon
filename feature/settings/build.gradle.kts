@@ -36,6 +36,7 @@ tasks.withType<Test>()
         // Compose, debug variant only — the accent picker (ADR-0083/0085).
         exclude("**/AppearanceSectionTest.class")
         exclude("**/PaydaySectionTest.class")
+        exclude("**/BackupFileHostTest.class")
     }
 
 dependencies {

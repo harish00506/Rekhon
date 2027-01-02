@@ -6,6 +6,7 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.data.repository.ArchiveRepository
 import com.aicfo.data.repository.ImportSummary
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * An [ArchiveRepository] the dashboard tests drive directly (issue 5.4).
@@ -36,11 +37,23 @@ internal class FakeArchiveRepository : ArchiveRepository {
     /** What [import] answers once it is allowed to run. */
     var importResult: Result<ImportSummary, AppError> = Ok(ImportSummary(rowsImported = 42, exportedAtUtcMillis = 1L))
 
-    override suspend fun export(): Result<String, AppError> = exportResult
+    /** How many times an export ran. */
+    var exportCount: Int = 0
+        private set
+
+    /** While set, [export] and [import] wait on it, as a large ledger makes them. */
+    var gate: CompletableDeferred<Unit>? = null
+
+    override suspend fun export(): Result<String, AppError> {
+        exportCount++
+        gate?.await()
+        return exportResult
+    }
 
     override suspend fun import(json: String): Result<ImportSummary, AppError> {
         importCount++
         importedJson = json
+        gate?.await()
         return importResult
     }
 

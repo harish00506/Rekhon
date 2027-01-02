@@ -2,9 +2,12 @@ package com.aicfo.data.repository
 
 import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.CoverState
 import com.aicfo.domain.engines.emergencyfund.EssentialsBasis
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -112,6 +115,21 @@ class EmergencyCoverRepositoryTest : EmergencyFundRepositoryFixture() {
             settings.setDemoModeActive(false).expectOk()
 
             assertEquals(own, plan().choice)
+        }
+
+    /** Output: each switch changes its own part of what is stored, even when two move at once. */
+    @Test
+    fun `counting one part keeps the others`() =
+        runTest(dispatcher) {
+            seedThreeMonths()
+            listOf(CoverPart.WANTS to true, CoverPart.INVESTMENTS to true, CoverPart.SUBSCRIPTIONS to false)
+                .map { (part, counted) -> async { emergencyFund.countPart(part, counted).expectOk() } }
+                .awaitAll()
+            assertEquals(EmergencyCoverChoice(subscriptions = false, wants = true, investments = true), plan().choice)
+
+            emergencyFund.countPart(CoverPart.WANTS, counted = false).expectOk()
+            emergencyFund.countPart(CoverPart.NEEDS, counted = false).expectOk()
+            assertEquals(EmergencyCoverChoice(subscriptions = false, investments = true), plan().choice)
         }
 
     /** Output: bills beside an estimate from income are listed, and not added on top of it. */

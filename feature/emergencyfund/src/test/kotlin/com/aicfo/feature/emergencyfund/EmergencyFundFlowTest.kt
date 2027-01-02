@@ -15,11 +15,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.aicfo.core.designsystem.theme.CfoTheme
-import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.StoppedBill
 import com.aicfo.domain.engines.emergencyfund.BillCycle
 import com.aicfo.domain.engines.emergencyfund.CoverBill
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
 import com.aicfo.domain.engines.emergencyfund.EssentialsBasis
 import org.junit.Assert.assertEquals
@@ -109,7 +109,7 @@ class EmergencyFundFlowTest {
         ).performScrollTo().assertIsDisplayed()
     }
 
-    /** Output: each part shows its amount, needs has no switch, and a tap sends the whole new choice. */
+    /** Output: each part shows its amount, needs has no switch, and a tap sends that one part. */
     @Test
     fun `each optional part of a month can be switched`() {
         val chosen = mutableListOf<EmergencyFundEvent>()
@@ -121,7 +121,7 @@ class EmergencyFundFlowTest {
         compose.onNodeWithText("Investments, ₹10,000.00 a month").performScrollTo().assertIsOff()
         compose.onNodeWithText("Wants, ₹9,000.00 a month").performScrollTo().performClick()
 
-        assertEquals(listOf(EmergencyFundEvent.ChooseCover(EmergencyCoverChoice(wants = true))), chosen)
+        assertEquals(listOf(EmergencyFundEvent.CountPart(CoverPart.WANTS, counted = true)), chosen)
     }
 
     /** Output: bills beside an estimate are explained, not switchable, and not said to be typed by the user. */

@@ -1,6 +1,7 @@
 package com.aicfo.feature.dashboard
 
 import com.aicfo.core.common.AppError
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -246,6 +247,39 @@ class DashboardArchiveTest {
             viewModel.onEvent(DashboardEvent.ExportRequested)
 
             assertEquals(ArchiveUiState.Failed(AppError.Storage("disk").code), viewModel.uiState.value.archive)
+        }
+
+    /** Nothing new starts while a backup is being made: two would open two file pickers. */
+    @Test
+    fun `a second tap on export makes one backup`() =
+        runTest {
+            archives.gate = CompletableDeferred()
+            val viewModel = viewModel()
+
+            repeat(2) { viewModel.onEvent(DashboardEvent.ExportRequested) }
+            archives.gate?.complete(Unit)
+
+            assertEquals(1, archives.exportCount)
+            assertTrue(viewModel.uiState.value.archive is ArchiveUiState.ReadyToWrite)
+        }
+
+    /** A restore in progress is neither exported half-way nor joined by another. */
+    @Test
+    fun `nothing else starts while a restore is running`() =
+        runTest {
+            archives.gate = CompletableDeferred()
+            val viewModel = viewModel()
+            viewModel.onEvent(DashboardEvent.ImportPicked(ARCHIVE))
+            viewModel.onEvent(DashboardEvent.ImportConfirmed)
+
+            viewModel.onEvent(DashboardEvent.ExportRequested)
+            viewModel.onEvent(DashboardEvent.ImportPicked(ARCHIVE))
+            viewModel.onEvent(DashboardEvent.ImportConfirmed)
+
+            assertEquals(0, archives.exportCount)
+            assertEquals(1, archives.importCount)
+            archives.gate?.complete(Unit)
+            assertTrue(viewModel.uiState.value.archive is ArchiveUiState.Imported)
         }
 
     private companion object {

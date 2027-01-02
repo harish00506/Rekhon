@@ -1,8 +1,8 @@
 package com.aicfo.feature.emergencyfund
 
 import androidx.compose.runtime.Immutable
-import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.data.repository.StoppedBill
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
 import com.aicfo.domain.engines.emergencyfund.MonthlyBill
 
@@ -61,7 +61,7 @@ sealed interface EmergencyFundEvent {
     data object ToggleEvidence : EmergencyFundEvent
 
     /** Count or leave out a part of the month, saved at once (ADR-0094). */
-    data class ChooseCover(val choice: EmergencyCoverChoice) : EmergencyFundEvent
+    data class CountPart(val part: CoverPart, val counted: Boolean) : EmergencyFundEvent
 
     /** The user no longer pays this bill; it is not counted from now on, and can be put back (ADR-0091). */
     data class StopBill(val bill: MonthlyBill) : EmergencyFundEvent

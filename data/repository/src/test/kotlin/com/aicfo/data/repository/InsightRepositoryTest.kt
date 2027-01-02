@@ -3,6 +3,7 @@ package com.aicfo.data.repository
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Clock
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.FakeClock
 import com.aicfo.core.common.Ok
@@ -30,6 +31,7 @@ import com.aicfo.domain.engines.insight.InsightType
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -41,6 +43,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.Duration
 import java.time.Instant
+import kotlin.concurrent.thread
 
 /**
  * AI-ORCH's pipeline and its persisted feed (issue 9.5; §7.2, AI-ARC-005, RULE-INS-DEDUP).
@@ -84,17 +87,20 @@ class InsightRepositoryTest {
             database.categoryDao().upsertAll(
                 listOf(CategoryEntity(DINING, PROFILE, "Dining", null, "want", isSystem = true, NOW, NOW)),
             )
-            repository =
-                RoomInsightRepository(
-                    database = database,
-                    sources = InsightSources(forecast, health, emergency, budgets, goals, owned),
-                    engine = InsightEngineFactory.create(),
-                    clock = clock,
-                    dispatchers = TestDispatchers(dispatcher),
-                    activeProfileId = activeProfileId,
-                    idGenerator = UuidIdGenerator(),
-                )
+            repository = repositoryWith(clock)
         }
+
+    /** Result: the real orchestrator over the test's database and signals. Input: [clock]. */
+    private fun repositoryWith(clock: Clock): InsightRepository =
+        RoomInsightRepository(
+            database = database,
+            sources = InsightSources(forecast, health, emergency, budgets, goals, owned),
+            engine = InsightEngineFactory.create(),
+            clock = clock,
+            dispatchers = TestDispatchers(dispatcher),
+            activeProfileId = activeProfileId,
+            idGenerator = UuidIdGenerator(),
+        )
 
     /** Input: none. Output: closed. */
     @After
@@ -149,6 +155,35 @@ class InsightRepositoryTest {
 
             budgets.value = listOf(budget(overspentBy = 0L))
             assertEquals(0, repository.refresh().expectOk())
+
+            assertTrue(repository.observeFeed().first().isEmpty())
+        }
+
+    /**
+     * Input:  a dismissal from another thread, just after the refresh has read the card.
+     * Output: asserts it stays dismissed. The refresh wrote back the status it had read (2027-01-02).
+     */
+    @Test
+    fun `a card dismissed during a recomputation stays dismissed`() =
+        runTest(dispatcher) {
+            budgets.value = listOf(budget(overspentBy = 1_250_00L))
+            repository.refresh().expectOk()
+            val card = repository.observeFeed().first().single()
+            var reads = 0
+            var tap: Thread? = null
+            val busyClock =
+                object : Clock by clock {
+                    override fun nowUtcMillis(): Long {
+                        // The first read is the engine's; the second is between reading and writing the card.
+                        if (++reads == 2) {
+                            tap = thread { runBlocking { repository.dismiss(card.id) } }.also { it.join(TAP_MILLIS) }
+                        }
+                        return clock.nowUtcMillis()
+                    }
+                }
+
+            repositoryWith(busyClock).refresh().expectOk()
+            tap?.join()
 
             assertTrue(repository.observeFeed().first().isEmpty())
         }
@@ -374,6 +409,9 @@ class InsightRepositoryTest {
         }
 
     private companion object {
+        /** Long enough for a tap to land, short enough to wait out when the write makes it queue. */
+        const val TAP_MILLIS = 500L
+
         const val PROFILE = "local"
         const val NOW = 1_789_800_000_000L
         const val DINING = "local:category:dining"

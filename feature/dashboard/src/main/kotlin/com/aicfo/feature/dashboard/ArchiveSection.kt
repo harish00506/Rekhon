@@ -9,12 +9,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
+import com.aicfo.core.designsystem.component.FileSave
+import com.aicfo.core.designsystem.component.SaveNewFile
 import com.aicfo.core.designsystem.theme.CfoTheme
 
 /**
@@ -44,10 +46,12 @@ internal fun ArchiveSection(
     CfoSecondaryButton(
         text = stringResource(R.string.dashboard_export_action),
         onClick = { onEvent(DashboardEvent.ExportRequested) },
+        enabled = state != ArchiveUiState.Working,
     )
     CfoSecondaryButton(
         text = stringResource(R.string.dashboard_import_action),
         onClick = onPickArchive,
+        enabled = state != ArchiveUiState.Working,
     )
 
     ArchiveMessage(state = state, onEvent = onEvent)
@@ -72,6 +76,7 @@ internal fun ArchiveSection(
  * What: the two launchers, plus the effect that writes the archive once it exists.
  * Result: the body is handed one callback and nothing Android-shaped.
  * Changelog: 2026-08-16 — Created for issue 5.4.
+ *            2027-01-02 — An empty file and an unreadable one are reported; one picker per backup.
  *
  * Input:  [state] — watched for [ArchiveUiState.ReadyToWrite]; [onEvent] — events up;
  *         [content] — the body, given the "pick an archive to import" callback.
@@ -85,30 +90,23 @@ internal fun ArchiveHost(
 ) {
     val context = LocalContext.current
 
-    // CreateDocument, not a path: the user chooses where their own data goes, and the app never
-    // needs a storage permission to write it.
-    val createDocument =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(ARCHIVE_MIME)) { uri ->
-            val json = (state as? ArchiveUiState.ReadyToWrite)?.json
-            // A null uri is the user backing out of the picker, which is not a failure and must not
-            // be reported as one — it simply returns the screen to rest.
-            when {
-                uri == null || json == null -> onEvent(DashboardEvent.ArchiveMessageDismissed)
-                else -> onEvent(DashboardEvent.ExportWritten(context.writeText(uri, json)))
-            }
-        }
+    val backup = (state as? ArchiveUiState.ReadyToWrite)?.json
+    SaveNewFile(remember(backup) { backup?.toByteArray() }, ARCHIVE_MIME, ARCHIVE_FILE_NAME) { ended ->
+        onEvent(
+            when (ended) {
+                FileSave.CANCELLED -> DashboardEvent.ArchiveMessageDismissed
+                else -> DashboardEvent.ExportWritten(written = ended == FileSave.SAVED)
+            },
+        )
+    }
 
     val openDocument =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            val json = uri?.let(context::readText)
-            if (json != null) onEvent(DashboardEvent.ImportPicked(json))
+            if (uri != null) {
+                val json = context.readText(uri)
+                onEvent(json?.let { DashboardEvent.ImportPicked(it) } ?: DashboardEvent.ImportUnreadable)
+            }
         }
-
-    // The picker opens only once the JSON exists, so the file is written the moment the user names
-    // it — rather than asking for a destination and then discovering the export failed.
-    LaunchedEffect(state) {
-        if (state is ArchiveUiState.ReadyToWrite) createDocument.launch(ARCHIVE_FILE_NAME)
-    }
 
     content { openDocument.launch(arrayOf(ARCHIVE_MIME)) }
 }
@@ -207,24 +205,6 @@ private fun String.toArchiveMessage(): Int =
         "archive.writeFailed" -> R.string.dashboard_archive_write_failed
         else -> R.string.dashboard_archive_failed
     }
-
-/**
- * Writes the archive to the destination the user picked.
- * Why:    here rather than in the ViewModel, because it needs a `ContentResolver` — see this file's
- *         doc comment. `truncate` because SAF hands back an existing file when the user overwrites
- *         one, and without it a shorter archive would leave the tail of the longer previous one
- *         behind, producing a file that is valid JSON followed by garbage.
- * Result: `true` when written. Input: the receiver; [uri]; [json]. Output: [Boolean].
- * Changelog: 2026-08-16 — Created for issue 5.4.
- */
-private fun Context.writeText(
-    uri: Uri,
-    json: String,
-): Boolean =
-    runCatching {
-        contentResolver.openOutputStream(uri, "wt")?.use { it.write(json.toByteArray()) } ?: return false
-        true
-    }.getOrDefault(false)
 
 /**
  * Reads a picked archive into memory.

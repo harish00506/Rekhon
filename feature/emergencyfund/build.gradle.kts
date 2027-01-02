@@ -27,7 +27,10 @@ android {
 // design. So it runs on debug only, exactly as :feature:goals does.
 tasks.withType<Test>()
     .matching { it.name.contains("Release") }
-    .configureEach { exclude("**/EmergencyFundFlowTest.class") }
+    .configureEach {
+        exclude("**/EmergencyFundFlowTest.class")
+        exclude("**/CoverSwitchesTest.class")
+    }
 
 dependencies {
     // Money and MoneyFormatter — every amount on this screen is rendered, never computed (MNY-001).

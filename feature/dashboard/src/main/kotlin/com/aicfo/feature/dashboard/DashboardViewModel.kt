@@ -407,7 +407,8 @@ class DashboardViewModel
                 DashboardEvent.ExportRequested -> export()
                 // Deliberately does NOT import — it only opens the confirmation. The file has been
                 // read and nothing has been touched, so backing out here costs the user nothing.
-                is DashboardEvent.ImportPicked -> setArchive(ArchiveUiState.PendingImport(event.json))
+                is DashboardEvent.ImportPicked -> startArchive(ArchiveUiState.PendingImport(event.json))
+                DashboardEvent.ImportUnreadable -> startArchive(ArchiveUiState.Failed(UNREADABLE))
                 DashboardEvent.ImportConfirmed -> confirmImport()
                 DashboardEvent.ImportCancelled -> setArchive(ArchiveUiState.Idle)
                 // The write happened in the screen, which owns the Uri; this only records how it
@@ -433,7 +434,7 @@ class DashboardViewModel
          * Changelog: 2026-08-16 — Created for issue 5.4.
          */
         private fun export() {
-            setArchive(ArchiveUiState.Working)
+            if (!startArchive(ArchiveUiState.Working)) return
             viewModelScope.launch {
                 setArchive(
                     archiveRepository.export().fold(
@@ -475,6 +476,19 @@ class DashboardViewModel
          */
         private fun setArchive(state: ArchiveUiState) {
             _uiState.update { it.copy(archive = state) }
+        }
+
+        /**
+         * Begins an export or an import, unless one is already running.
+         * Why:    a second tap opened two file pickers, and the second answer replaced "saved" with
+         *         nothing; an export beside a restore would copy half of it.
+         * Result: `true` when [state] was shown. Input: [state]. Output: [Boolean].
+         * Changelog: 2027-01-02 — Created.
+         */
+        private fun startArchive(state: ArchiveUiState): Boolean {
+            val isFree = _uiState.value.archive != ArchiveUiState.Working
+            if (isFree) setArchive(state)
+            return isFree
         }
 
         /**
@@ -524,6 +538,7 @@ class DashboardViewModel
              * different thing to tell someone and a different thing for them to do about it.
              */
             const val EXPORT_WRITE_FAILED = "archive.writeFailed"
+            const val UNREADABLE = "archive.unreadable"
 
             /**
              * How many rows [observeRecentActivity] shows (issue 5.1).

@@ -357,6 +357,9 @@ sealed interface DashboardEvent {
      */
     data class ImportPicked(val json: String) : DashboardEvent
 
+    /** The chosen file could not be read at all (2027-01-02); it used to be met with silence. */
+    data object ImportUnreadable : DashboardEvent
+
     /** The user confirmed the replace, having been told what it does. */
     data object ImportConfirmed : DashboardEvent
 

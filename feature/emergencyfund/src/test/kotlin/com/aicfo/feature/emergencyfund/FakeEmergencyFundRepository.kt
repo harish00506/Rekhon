@@ -9,6 +9,7 @@ import com.aicfo.core.model.Money
 import com.aicfo.data.repository.EmergencyFundRepository
 import com.aicfo.domain.engines.emergencyfund.BillCycle
 import com.aicfo.domain.engines.emergencyfund.CoverBill
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.EmergencyCover
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundEngineFactory
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundInput
@@ -46,13 +47,30 @@ internal class FakeEmergencyFundRepository : EmergencyFundRepository {
     /** Every choice the screen asked to save, in order. */
     val saved = mutableListOf<EmergencyCoverChoice>()
 
+    /** The choice as it would be read back. */
+    var stored = EmergencyCoverChoice()
+        private set
+
     /** When set, a save fails with it. */
     var saveFailure: AppError? = null
 
     override suspend fun saveChoice(choice: EmergencyCoverChoice): Result<Unit, AppError> {
         saved += choice
-        return saveFailure?.let { Err(it) } ?: Ok(Unit)
+        return saveFailure?.let { Err(it) } ?: Ok(Unit).also { stored = choice }
     }
+
+    override suspend fun countPart(
+        part: CoverPart,
+        counted: Boolean,
+    ): Result<Unit, AppError> =
+        saveChoice(
+            when (part) {
+                CoverPart.NEEDS -> stored
+                CoverPart.SUBSCRIPTIONS -> stored.copy(subscriptions = counted)
+                CoverPart.WANTS -> stored.copy(wants = counted)
+                CoverPart.INVESTMENTS -> stored.copy(investments = counted)
+            },
+        )
 
     override fun tryOut(
         plan: EmergencyFundPlan,

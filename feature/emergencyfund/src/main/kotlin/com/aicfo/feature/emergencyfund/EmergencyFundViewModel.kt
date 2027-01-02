@@ -6,9 +6,9 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
-import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.data.repository.BillRepository
 import com.aicfo.data.repository.EmergencyFundRepository
+import com.aicfo.domain.engines.emergencyfund.CoverPart
 import com.aicfo.domain.engines.emergencyfund.MonthlyBill
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,7 +66,7 @@ class EmergencyFundViewModel
             when (event) {
                 EmergencyFundEvent.ToggleEvidence ->
                     _uiState.update { it.copy(isEvidenceOpen = !it.isEvidenceOpen) }
-                is EmergencyFundEvent.ChooseCover -> saveCover(event.choice)
+                is EmergencyFundEvent.CountPart -> countPart(event.part, event.counted)
                 is EmergencyFundEvent.StopBill -> stopBill(event.bill)
                 is EmergencyFundEvent.ResumeBill -> changeBill { bills.resume(event.billId) }
                 EmergencyFundEvent.DismissError -> _uiState.update { it.copy(errorCode = null) }
@@ -77,12 +77,16 @@ class EmergencyFundViewModel
          * Saves which parts a month of cover counts.
          * Why:    the state is not touched on success: the subscription brings back the fund the engine
          *         worked out, so the switch can never show a choice that was not saved.
-         * Result: the fund re-emits, or an error banner. Input: [choice]. Output: none.
+         * Result: the fund re-emits, or an error banner. Input: [part]; [counted]. Output: none.
          * Changelog: 2026-12-28 — Created for ADR-0094.
+         *            2027-01-02 — One part at a time; a quick second switch undid the first.
          */
-        private fun saveCover(choice: EmergencyCoverChoice) {
+        private fun countPart(
+            part: CoverPart,
+            counted: Boolean,
+        ) {
             viewModelScope.launch {
-                if (repository.saveChoice(choice) is Err) _uiState.update { it.copy(errorCode = ERROR_STORAGE) }
+                if (repository.countPart(part, counted) is Err) _uiState.update { it.copy(errorCode = ERROR_STORAGE) }
             }
         }
 

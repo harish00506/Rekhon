@@ -2,6 +2,7 @@ package com.aicfo.feature.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.model.Money
 import com.aicfo.data.repository.RentKind
@@ -60,7 +61,10 @@ class RentCardViewModel
         /** Result: the day is chosen. Input: [day] — 1 to 31. Output: none. */
         fun chooseDay(day: Int) = _uiState.update { it.copy(day = day) }
 
-        /** Result: the answer is stored, or the card says it was not. Input: none. Output: none. */
+        /**
+         * Result: the answer is stored, or the card says it was not. Input: none. Output: none.
+         * Changelog: 2027-01-02 — "No rent waiting" is a second tap on a stored answer, not a failure.
+         */
         fun count() {
             val answer = _uiState.value
             val kind = answer.kind ?: return
@@ -68,7 +72,12 @@ class RentCardViewModel
             _uiState.update { it.copy(isSaving = true, saveFailed = false) }
             viewModelScope.launch {
                 val outcome = rent.count(kind, answer.day)
-                _uiState.update { it.copy(isSaving = false, saveFailed = outcome is Err) }
+                _uiState.update {
+                    it.copy(
+                        isSaving = false,
+                        saveFailed = outcome is Err && outcome.error != AppError.NotFound,
+                    )
+                }
             }
         }
     }
