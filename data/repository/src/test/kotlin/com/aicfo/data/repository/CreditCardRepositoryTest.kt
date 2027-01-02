@@ -292,6 +292,18 @@ class CreditCardRepositoryTest {
             aprBps = 42_00,
         )
 
+    /** Input: a card with terms, removed twice. Output: no terms, the account kept. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `removing a card's terms keeps its account`() =
+        runTest(dispatcher) {
+            cards.save(CreditCard(accountId, Money(2_00_000_00L), statementDay = 5, dueDay = 25)).expectOk()
+
+            repeat(2) { cards.remove(accountId).expectOk() }
+
+            assertEquals(null, cards.find(accountId).expectOk())
+            assertEquals("HDFC Card", accounts.find(accountId).expectOk().name)
+        }
+
     /**
      * Unwraps an `Ok`, failing the test on an `Err`.
      *

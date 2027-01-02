@@ -215,6 +215,18 @@ class OwnershipRepositoryTest {
             assertTrue(register().renewals.isEmpty())
         }
 
+    /** The second tap used to move the date on again, losing a year of reminders. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `marking a renewal done twice moves it on one year only`() =
+        runTest(dispatcher) {
+            val id = repository.saveRenewal(DOMAIN).expectOk()
+
+            repository.markRenewed(id).expectOk()
+            repository.markRenewed(id).expectOk()
+
+            assertEquals("2028-01-13", register().renewals.single().renewal.dueIsoDate)
+        }
+
     @Test
     fun `a removed item leaves the list, and another profile never sees it`() =
         runTest(dispatcher) {

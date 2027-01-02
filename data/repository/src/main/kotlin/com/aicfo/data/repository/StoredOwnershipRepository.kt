@@ -14,6 +14,7 @@ import com.aicfo.core.database.entity.ApplianceEntity
 import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.ownership.RepairVerdict
+import com.aicfo.domain.engines.ownership.types.RenewalStage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -142,9 +143,11 @@ internal class StoredOwnershipRepository(
                 null -> Err(AppError.NotFound)
                 else ->
                     reader.assess(renewals = listOf(reader.renewalOf(row))).flatMap { overview ->
-                        val next = overview.renewals.single().nextDueIsoDate
-                        val renewed = row.copy(dueIsoDate = next, updatedAtUtcMillis = clock.nowUtcMillis())
-                        save(Unit) { dao.upsertRenewal(renewed) }
+                        val answer = overview.renewals.single()
+                        val renewed =
+                            row.copy(dueIsoDate = answer.nextDueIsoDate, updatedAtUtcMillis = clock.nowUtcMillis())
+                        // Not due means a second tap: moving it again would lose a year (2027-01-02).
+                        if (answer.stage == RenewalStage.LATER) Ok(Unit) else save(Unit) { dao.upsertRenewal(renewed) }
                     }
             }
         }

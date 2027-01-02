@@ -16,6 +16,7 @@ import com.aicfo.domain.engines.investment.InvestmentEngineFactory
 import com.aicfo.domain.engines.investment.PortfolioAllocation
 import com.aicfo.domain.engines.investment.PortfolioPosition
 import com.aicfo.domain.engines.investment.PriceFreshnessInput
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -45,6 +46,12 @@ internal class FakeInvestmentRepository : InvestmentRepository {
 
     /** Set by a test to make the next write fail. */
     var failOnSave: AppError? = null
+
+    /** How long a save takes, so a test can tap twice while one is running. */
+    var saveMillis: Long = 0L
+
+    /** Refuses the lot dated this day, so a save can fail halfway. */
+    var refuseLotOn: String? = null
 
     /** The day freshness is judged against. Fixed so a verdict does not rot with the calendar. */
     var today: String = "2026-08-29"
@@ -103,6 +110,7 @@ internal class FakeInvestmentRepository : InvestmentRepository {
         draft: HoldingDraft,
         id: String?,
     ): Result<String, AppError> {
+        delay(saveMillis)
         failOnSave?.let { return Err(it) }
         val rowId = id ?: "holding:${++minted}"
         val row =
@@ -122,7 +130,8 @@ internal class FakeInvestmentRepository : InvestmentRepository {
         draft: LotDraft,
         id: String?,
     ): Result<String, AppError> {
-        failOnSave?.let { return Err(it) }
+        val refusal = failOnSave ?: AppError.NotFound.takeIf { draft.transactedOnIsoDate == refuseLotOn }
+        refusal?.let { return Err(it) }
         val rowId = id ?: "lot:${++minted}"
         val row =
             InvestmentLot(

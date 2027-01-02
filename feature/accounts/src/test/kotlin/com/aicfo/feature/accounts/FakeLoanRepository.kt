@@ -57,6 +57,11 @@ internal class FakeLoanRepository(
         return Ok(Unit)
     }
 
+    override suspend fun remove(accountId: String): Result<Unit, AppError> {
+        saved -= accountId
+        return Ok(Unit)
+    }
+
     override suspend fun schedule(accountId: String): Result<AmortisationSchedule, AppError> {
         val loan = saved[accountId] ?: return Err(AppError.NotFound)
         return engine.schedule(LoanTermsInput(loan))

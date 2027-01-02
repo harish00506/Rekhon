@@ -117,6 +117,18 @@ class LoanRepositoryTest {
             assertNull("an absent override must stay absent, never become zero", stored?.emiOverride)
         }
 
+    /** Input: a loan with terms, removed twice. Output: no terms, the account kept. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `removing a loan's terms keeps its account`() =
+        runTest(dispatcher) {
+            loans.save(loan()).expectOk()
+
+            repeat(2) { loans.remove(accountId).expectOk() }
+
+            assertNull(loans.find(accountId).expectOk())
+            accounts.find(accountId).expectOk()
+        }
+
     /**
      * Input:  a loan saved twice, the second time with the lender's own EMI.
      * Output: asserts the second write is an edit rather than a duplicate, and that the override

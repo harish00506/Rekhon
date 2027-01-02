@@ -1,6 +1,7 @@
 package com.aicfo.feature.accounts
 
 import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.CreditCard
@@ -38,10 +39,19 @@ internal class FakeCreditCardRepository(
 
     override fun observeCardStatuses(): Flow<Map<String, CardStatus>> = statuses
 
-    override suspend fun find(accountId: String): Result<CreditCard?, AppError> = Ok(saved[accountId])
+    /** When non-null, reading a card's terms fails with this. */
+    var failOnFind: AppError? = null
+
+    override suspend fun find(accountId: String): Result<CreditCard?, AppError> =
+        failOnFind?.let { Err(it) } ?: Ok(saved[accountId])
 
     override suspend fun save(card: CreditCard): Result<Unit, AppError> {
         saved[card.accountId] = card
+        return Ok(Unit)
+    }
+
+    override suspend fun remove(accountId: String): Result<Unit, AppError> {
+        saved -= accountId
         return Ok(Unit)
     }
 

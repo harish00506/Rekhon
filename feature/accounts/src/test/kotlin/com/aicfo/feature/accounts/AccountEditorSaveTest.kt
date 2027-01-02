@@ -1,6 +1,7 @@
 package com.aicfo.feature.accounts
 
 import androidx.lifecycle.SavedStateHandle
+import com.aicfo.core.common.AppError
 import com.aicfo.core.common.FakeClock
 import com.aicfo.core.model.AccountType
 import com.aicfo.core.model.Money
@@ -63,6 +64,63 @@ class AccountEditorSaveTest {
             assertTrue(viewModel.uiState.value.isSaved)
             assertEquals(Money(-18_240_00L), accounts().single().balance)
             assertEquals(1, cards.saved.size)
+        }
+
+    /** Save used to say it was stored and keep the old terms. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `emptying a card's details removes them`() =
+        runTest {
+            val fields = mapOf(CardField.LIMIT to "200000", CardField.STATEMENT_DAY to "5", CardField.DUE_DAY to "25")
+            start(AccountType.CREDIT_CARD, owed = "18240")
+            fields.forEach { (field, value) -> card(field, value) }
+            viewModel.onEvent(AccountEditorEvent.Save)
+            assertEquals(1, cards.saved.size)
+
+            fields.keys.forEach { card(it, "") }
+            viewModel.onEvent(AccountEditorEvent.Save)
+
+            assertTrue(cards.saved.isEmpty())
+            assertEquals(1, accounts().size)
+        }
+
+    /** An empty section may be a failed read rather than the user's answer. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `details that could not be read are not removed by a save`() =
+        runTest {
+            start(AccountType.CREDIT_CARD, owed = "18240")
+            mapOf(CardField.LIMIT to "200000", CardField.STATEMENT_DAY to "5", CardField.DUE_DAY to "25")
+                .forEach { (field, value) -> card(field, value) }
+            viewModel.onEvent(AccountEditorEvent.Save)
+            cards.failOnFind = AppError.NotFound
+            val handle = SavedStateHandle(mapOf(AccountEditorViewModel.ACCOUNT_ID_KEY to accounts().single().id))
+            val reopened = AccountEditorViewModel(repository, cards, loans, clock, handle, FakeDemoModeRepository())
+
+            reopened.onEvent(AccountEditorEvent.Save)
+
+            assertTrue(reopened.uiState.value.isSaved)
+            assertEquals(1, cards.saved.size)
+        }
+
+    /** As the card above. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `emptying a loan's details removes them`() =
+        runTest {
+            val fields =
+                mapOf(
+                    LoanField.PRINCIPAL to "500000",
+                    LoanField.ANNUAL_RATE to "9",
+                    LoanField.TENURE_MONTHS to "60",
+                    LoanField.FIRST_EMI_DATE to "2026-01-05",
+                )
+            start(AccountType.LOAN, owed = "400000")
+            fields.forEach { (field, value) -> loan(field, value) }
+            viewModel.onEvent(AccountEditorEvent.Save)
+            assertEquals(1, loans.saved.size)
+
+            fields.keys.forEach { loan(it, "") }
+            viewModel.onEvent(AccountEditorEvent.Save)
+
+            assertTrue(loans.saved.isEmpty())
         }
 
     @Test

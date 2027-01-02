@@ -209,7 +209,7 @@ data class HoldingDraft(
     val assetClass: AssetClass,
     val unitPrice: Money? = null,
     val pricedOnIsoDate: String? = null,
-    /** The instrument a market-data proxy resolves, or `null` to keep pricing this by hand (6.5). */
+    /** The instrument a market-data proxy resolves; `null` keeps the one on file, if any (6.5). */
     val priceKey: PriceKey? = null,
 )
 
@@ -341,7 +341,8 @@ internal class RoomInvestmentRepository(
                             assetClass = draft.assetClass.storedValue,
                             unitPriceMinor = draft.unitPrice?.minor,
                             pricedOnIsoDate = draft.pricedOnIsoDate,
-                            priceKey = draft.priceKey?.value,
+                            // The editor does not show the key, so a save must not erase it (2027-01-02).
+                            priceKey = draft.priceKey?.value ?: existing?.priceKey,
                             // Cleared whenever the price itself changed. A number the user just
                             // typed must not inherit the provenance of one that was fetched, or the
                             // screen would say "fetched an hour ago" about their own typing.

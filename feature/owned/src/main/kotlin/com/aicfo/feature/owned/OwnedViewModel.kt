@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 /**
@@ -42,6 +44,9 @@ class OwnedViewModel
 
         /** The screen's state. Output: `StateFlow<OwnedUiState>`. */
         val uiState: StateFlow<OwnedUiState> = _uiState.asStateFlow()
+
+        /** Held by the write in progress. Changelog: 2027-01-02 — Created. */
+        private val writing = Mutex()
 
         init {
             repository.observeRegister()
@@ -82,12 +87,22 @@ class OwnedViewModel
         private fun save() {
             val form = _uiState.value.form?.takeIf { it.canSave } ?: return
             when (form) {
-                is OwnedForm.Item -> write(CLOSE) { repository.saveItem(form.toDraft()) }
-                is OwnedForm.Renewal -> write(CLOSE) { repository.saveRenewal(form.toDraft()) }
-                is OwnedForm.Care -> write(CLOSE) { repository.logCare(form.toDraft()) }
+                is OwnedForm.Item -> store(form) { repository.saveItem(form.toDraft()) }
+                is OwnedForm.Renewal -> store(form) { repository.saveRenewal(form.toDraft()) }
+                is OwnedForm.Care -> store(form) { repository.logCare(form.toDraft()) }
                 is OwnedForm.Quote -> ask(form)
             }
         }
+
+        /**
+         * Stores [form] and closes it.
+         * Why:    a second tap finds the form closed by the first, and stores nothing.
+         * Input:  [form]; [block] — its write. Output: none. Changelog: 2027-01-02 — Created.
+         */
+        private fun store(
+            form: OwnedForm,
+            block: suspend () -> Result<*, AppError>,
+        ) = write(CLOSE, isWanted = { it.form == form }, block)
 
         /** Asks AI-OWN about a repair. Result: the verdict, if the same quote is still open. */
         private fun ask(form: OwnedForm.Quote) {
@@ -109,19 +124,30 @@ class OwnedViewModel
             val items = _uiState.value.register?.items.orEmpty()
             val item = items.firstOrNull { it.assessment.item.id == itemId }?.assessment?.item ?: return
             val price = item.price ?: return
-            write({ it.copy(buyListedItemId = itemId) }) { buyList.add(name = item.label, price = price) }
+            write({ it.copy(buyListedItemId = itemId) }, isWanted = { it.buyListedItemId != itemId }) {
+                buyList.add(name = item.label, price = price)
+            }
         }
 
-        /** Runs a write. Result: [onSuccess] applied, or the refusal shown. Input: [onSuccess]; [block]. */
+        /**
+         * Runs one write at a time.
+         * Result: [onSuccess] applied, or the refusal shown; nothing when it is no longer wanted.
+         * Input:  [onSuccess]; [isWanted] — asked once the write before it has finished; [block].
+         * Changelog: 2027-01-02 — Writes wait for each other, so a double tap stores one thing.
+         */
         private fun write(
             onSuccess: (OwnedUiState) -> OwnedUiState = { it },
+            isWanted: (OwnedUiState) -> Boolean = { true },
             block: suspend () -> Result<*, AppError>,
         ) {
             viewModelScope.launch {
-                val isStored = block() is Ok
-                _uiState.update { state ->
-                    val next = if (isStored) onSuccess(state) else state
-                    next.copy(hasError = !isStored)
+                writing.withLock {
+                    if (!isWanted(_uiState.value)) return@withLock
+                    val isStored = block() is Ok
+                    _uiState.update { state ->
+                        val next = if (isStored) onSuccess(state) else state
+                        next.copy(hasError = !isStored)
+                    }
                 }
             }
         }

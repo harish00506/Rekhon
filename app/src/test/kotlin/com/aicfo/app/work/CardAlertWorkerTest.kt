@@ -240,6 +240,8 @@ private class RecordingCardRepository(
 
     override suspend fun find(accountId: String): Result<CreditCard?, AppError> = Ok(null)
 
+    override suspend fun remove(accountId: String): Result<Unit, AppError> = Ok(Unit)
+
     override suspend fun save(card: CreditCard): Result<Unit, AppError> = Ok(Unit)
 
     override suspend fun pendingAlerts(): Result<List<CardAlertForAccount>, AppError> =

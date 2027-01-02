@@ -91,6 +91,20 @@ class GoalRepositoryTest {
         database.close()
     }
 
+    /** Editing used to write the default position, so the goal jumped to the front. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `editing a goal keeps its place in the order`() =
+        runTest(dispatcher) {
+            val trip = goals.save(draft(name = "Trip")).expectOk()
+            val laptop = goals.save(draft(name = "Laptop")).expectOk()
+            val car = goals.save(draft(name = "Car")).expectOk()
+            goals.reorder(listOf(laptop, car, trip)).expectOk()
+
+            goals.save(draft(name = "Trip to Kerala"), id = trip).expectOk()
+
+            assertEquals(listOf("Laptop", "Car", "Trip to Kerala"), goals.observeGoals().first().map { it.name })
+        }
+
     @Test
     fun `a goal round-trips and comes back projected`() =
         runTest(dispatcher) {

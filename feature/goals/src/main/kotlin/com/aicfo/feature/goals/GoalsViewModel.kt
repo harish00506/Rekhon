@@ -13,6 +13,7 @@ import com.aicfo.data.repository.GoalRepository
 import com.aicfo.data.repository.GoalWaterfallRepository
 import com.aicfo.data.repository.RecentDeletes
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -58,6 +59,9 @@ class GoalsViewModel
     ) : ViewModel() {
         private val _uiState = MutableStateFlow(GoalsUiState())
         val uiState: StateFlow<GoalsUiState> = _uiState.asStateFlow()
+
+        /** The save in progress, if any. Changelog: 2027-01-02 — Created. */
+        private var saving: Job? = null
 
         init {
             observeGoals()
@@ -219,12 +223,15 @@ class GoalsViewModel
                 editEditor { it.copy(fieldError = FIELD_GOAL) }
                 return
             }
-            viewModelScope.launch {
-                when (repository.save(draft, id = editor.goalId)) {
-                    is Ok -> _uiState.update { it.copy(editor = null) }
-                    is Err -> editEditor { it.copy(fieldError = FIELD_GOAL) }
+            // A second tap would store a new goal again: the form closes only once the first is done.
+            if (saving?.isActive == true) return
+            saving =
+                viewModelScope.launch {
+                    when (repository.save(draft, id = editor.goalId)) {
+                        is Ok -> _uiState.update { it.copy(editor = null) }
+                        is Err -> editEditor { it.copy(fieldError = FIELD_GOAL) }
+                    }
                 }
-            }
         }
 
         /**

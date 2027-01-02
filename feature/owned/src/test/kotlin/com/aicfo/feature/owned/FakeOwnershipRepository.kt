@@ -12,6 +12,7 @@ import com.aicfo.data.repository.OwnedRegister
 import com.aicfo.data.repository.OwnershipRepository
 import com.aicfo.data.repository.RenewalDraft
 import com.aicfo.domain.engines.ownership.RepairVerdict
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -53,11 +54,15 @@ internal class FakeOwnershipRepository : OwnershipRepository {
 
     override suspend fun removeRenewal(renewalId: String) = record("removeRenewal:$renewalId", Unit)
 
+    /** How long a write takes, so a test can tap twice while one is running. */
+    var writeMillis = 0L
+
     /** Result: [value], after noting [write]; or the refusal, noting nothing. */
-    private fun <T> record(
+    private suspend fun <T> record(
         write: Any,
         value: T,
     ): Result<T, AppError> {
+        delay(writeMillis)
         refusal?.let { return Err(it) }
         writes += write
         return Ok(value)

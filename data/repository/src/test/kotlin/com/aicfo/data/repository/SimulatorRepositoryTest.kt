@@ -238,6 +238,8 @@ class SimulatorRepositoryTest {
                 },
             )
 
+        override suspend fun remove(accountId: String): Result<Unit, AppError> = Ok(Unit)
+
         override suspend fun save(loan: Loan): Result<Unit, AppError> = error("a simulation writes nothing (P-07)")
 
         override suspend fun schedule(accountId: String) = error("not read by the simulator")
@@ -261,6 +263,8 @@ class SimulatorRepositoryTest {
                     aprBps = aprBps,
                 ),
             )
+
+        override suspend fun remove(accountId: String): Result<Unit, AppError> = Ok(Unit)
 
         override suspend fun save(card: CreditCard): Result<Unit, AppError> =
             error(

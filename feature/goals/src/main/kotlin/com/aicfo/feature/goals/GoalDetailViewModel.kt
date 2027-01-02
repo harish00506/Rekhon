@@ -139,7 +139,8 @@ class GoalDetailViewModel
          * Changelog: 2026-12-24 — remembers what was cleared.
          */
         private fun clearGhostProgress() {
-            val cleared = _uiState.value.goal?.savedDeclared ?: return
+            // Nothing typed means it was just cleared: remembering zero would lose the figure to put back.
+            val cleared = _uiState.value.goal?.savedDeclared?.takeIf { it > Money.ZERO } ?: return
             writeDeclared(Money.ZERO) { it.copy(clearedSaved = cleared) }
         }
 

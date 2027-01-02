@@ -161,6 +161,7 @@ Newest last. "Why" is one line; the ADR holds the argument.
 | §13.1, RULE-PA-GATES | 2026-12-30 | **An unknown income is not an income of zero**: the advisor reads income apart from the obligations signal, warns when there is none, and takes rent off once; warning over passing or failing on no evidence; [ADR-0098](docs/adr/0098-an-unknown-income-is-not-an-income-of-zero.md) |
 | §19, AI-CALC | 2027-01-02 | **Six calculators open inside a chat answer**: a pure engine works them out, numbers the user left out are filled in and admitted, the template words them; over letting a model calculate or asking for each number first; [ADR-0099](docs/adr/0099-six-calculators-in-the-chat.md) |
 | §12, AI-VEH | 2027-01-02 | **A vehicle's renewals are in its history, and a correction never replaces a second reading**: refusing the day over silently deleting the other row; saves run one at a time; [session](docs/sessions/2027-01-02-vehicles-keep-what-you-save.md) |
+| §15, §11, §5.7, ADR-0090 | 2027-01-02 | **An edit keeps what its form does not show, and a second tap stores nothing**: goal order, price key, card and loan details, renewals; a retry continues a half-finished save; [session](docs/sessions/2027-01-02-saved-things-stay-saved.md) |
 | P-02 | 2026-12-31 | **New users get a short tour of Home**: a small overlay of our own over a library (TapTargetView is for Views, and no dependency was needed); finishing onboarding makes it due, so people who already use the app are not stopped by it; [session](docs/sessions/2026-12-31-home-tour.md) |
 ---
 

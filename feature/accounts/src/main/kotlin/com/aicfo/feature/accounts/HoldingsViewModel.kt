@@ -18,6 +18,7 @@ import com.aicfo.data.repository.InvestmentRepository
 import com.aicfo.data.repository.LotDraft
 import com.aicfo.data.repository.RecentDeletes
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -70,6 +71,9 @@ class HoldingsViewModel
          *         `asStateFlow()` prevents a composable from writing to it (ARC-004).
          */
         val uiState: StateFlow<HoldingsUiState> = _uiState.asStateFlow()
+
+        /** The save in progress, if any. */
+        private var saving: Job? = null
 
         init {
             observeHoldings()
@@ -212,7 +216,8 @@ class HoldingsViewModel
          * Changelog: 2026-08-24 — Created for issue 6.3.
          */
         private fun save() {
-            val editor = _uiState.value.editor ?: return
+            // A second tap would store a new holding again: the form closes only once the first is done.
+            val editor = _uiState.value.editor?.takeIf { saving?.isActive != true } ?: return
             val draft = editor.toDraft(accountId)
             if (draft == null) {
                 setFieldError(FIELD_HOLDING)
@@ -223,17 +228,20 @@ class HoldingsViewModel
                 setFieldError(FIELD_LOT)
                 return
             }
-            viewModelScope.launch {
-                when (val written = repository.saveHolding(draft, editor.holdingId)) {
-                    is Err -> _uiState.update { it.copy(errorCode = written.error.code) }
-                    is Ok -> {
-                        val failure = writeLots(written.value, editor, lots.filterNotNull())
-                        _uiState.update {
-                            if (failure == null) it.copy(editor = null) else it.copy(errorCode = failure.code)
+            saving =
+                viewModelScope.launch {
+                    when (val written = repository.saveHolding(draft, editor.holdingId)) {
+                        is Err -> _uiState.update { it.copy(errorCode = written.error.code) }
+                        is Ok -> {
+                            // Kept in the form at once, so a retry updates this holding (2027-01-02).
+                            editEditor { it.copy(holdingId = written.value) }
+                            val failure = writeLots(written.value, editor, lots.filterNotNull())
+                            _uiState.update {
+                                if (failure == null) it.copy(editor = null) else it.copy(errorCode = failure.code)
+                            }
                         }
                     }
                 }
-            }
         }
 
         /**
@@ -255,7 +263,29 @@ class HoldingsViewModel
             val refusedRemoval =
                 editor.removedLotIds.firstNotNullOfOrNull { lotId -> (repository.deleteLot(lotId) as? Err)?.error }
             return refusedRemoval ?: drafts.withIndex().firstNotNullOfOrNull { (index, draft) ->
-                (repository.saveLot(draft.copy(holdingId = holdingId), editor.lots[index].lotId) as? Err)?.error
+                when (val stored = repository.saveLot(draft.copy(holdingId = holdingId), editor.lots[index].lotId)) {
+                    is Err -> stored.error
+                    is Ok -> null.also { rememberLot(editor.lots[index], index, stored.value) }
+                }
+            }
+        }
+
+        /**
+         * Gives an entry in the open form the id it was stored under.
+         * Why:    a retry after a later entry was refused used to store this one again.
+         * Result: the entry is an edit from now on; one changed or moved meanwhile is left alone.
+         * Input:  [written] — the entry as it was saved; [index]; [lotId]. Output: none.
+         * Changelog: 2027-01-02 — Created.
+         */
+        private fun rememberLot(
+            written: LotEditorState,
+            index: Int,
+            lotId: String,
+        ) = editEditor { state ->
+            if (state.lots.getOrNull(index) != written) {
+                state
+            } else {
+                state.copy(lots = state.lots.toMutableList().apply { set(index, written.copy(lotId = lotId)) }.toList())
             }
         }
 

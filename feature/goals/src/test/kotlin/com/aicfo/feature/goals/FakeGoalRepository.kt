@@ -11,6 +11,7 @@ import com.aicfo.domain.engines.goals.GoalEngineFactory
 import com.aicfo.domain.engines.goals.GoalPlanInput
 import com.aicfo.domain.engines.goals.GoalProjection
 import com.aicfo.domain.engines.goals.GoalSpec
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -45,6 +46,9 @@ internal class FakeGoalRepository(
     /** Set to fail the next write, so the refusal path is reachable. */
     var failOnSave: AppError? = null
 
+    /** How long a save takes, so a test can tap twice while one is running. */
+    var saveMillis = 0L
+
     /** Every draft written, in order, so a test can assert what actually reached the repository. */
     val saved: List<GoalDraft> get() = stored.value.map { it.second }
 
@@ -60,6 +64,7 @@ internal class FakeGoalRepository(
         draft: GoalDraft,
         id: String?,
     ): Result<String, AppError> {
+        delay(saveMillis)
         failOnSave?.let { return Err(it) }
         val rowId = id ?: "goal:${stored.value.size + 1}"
         stored.value = stored.value.filterNot { it.first == rowId } + (rowId to draft)

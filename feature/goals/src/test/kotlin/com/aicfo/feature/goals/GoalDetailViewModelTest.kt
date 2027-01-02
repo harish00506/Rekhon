@@ -162,6 +162,19 @@ class GoalDetailViewModelTest {
             assertEquals("nothing left to put back", writes, goals.saved.size)
         }
 
+    /** The second clear used to remember zero, so Undo put nothing back. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `clearing twice still puts the typed figure back`() =
+        runTest {
+            goals.save(draft(saved = Money(50_000_00)))
+            val viewModel = viewModel()
+
+            repeat(2) { viewModel.onEvent(GoalDetailEvent.ClearGhostProgress) }
+            viewModel.onEvent(GoalDetailEvent.RestoreGhostProgress)
+
+            assertEquals(Money(50_000_00), goals.saved.last().saved)
+        }
+
     @Test
     fun `an account already funding the goal is not offered again`() =
         runTest {

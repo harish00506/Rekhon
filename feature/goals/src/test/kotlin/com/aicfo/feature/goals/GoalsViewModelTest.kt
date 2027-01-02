@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -270,6 +271,21 @@ class GoalsViewModelTest {
     private fun TestScope.offeredUndos(): List<DeletedItem> =
         mutableListOf<DeletedItem>().also { offered ->
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { recentDeletes.deleted.toList(offered) }
+        }
+
+    /** Every other test lets a save finish first, so none could see two goals. Changelog: 2027-01-02 — Created. */
+    @Test
+    fun `tapping Save twice makes one goal`() =
+        runTest(dispatcher) {
+            repository.saveMillis = 100L
+            val subject = viewModel()
+            subject.fill()
+
+            repeat(2) { subject.onEvent(GoalsEvent.SaveEditor) }
+            advanceUntilIdle()
+
+            assertEquals(1, repository.saved.size)
+            assertNull(subject.uiState.value.editor)
         }
 
     @Test

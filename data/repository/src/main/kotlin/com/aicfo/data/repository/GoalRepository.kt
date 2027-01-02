@@ -240,6 +240,8 @@ internal class RoomGoalRepository(
                 targetDateIso = draft.targetDateIso,
                 savedMinor = draft.saved.minor,
                 plannedMonthlyMinor = draft.plannedMonthly.minor,
+                // The editor does not show the order, so a save must not reset it (FR-GOAL-005, 2027-01-02).
+                sortOrder = existing?.sortOrder ?: 0,
                 // Preserved across an edit, so "when did I start this goal?" stays answerable — as
                 // every other row keeps its created stamp.
                 createdAtUtcMillis = existing?.createdAtUtcMillis ?: now,

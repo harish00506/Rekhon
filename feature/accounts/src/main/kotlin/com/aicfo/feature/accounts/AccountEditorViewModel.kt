@@ -8,6 +8,7 @@ import com.aicfo.core.common.Clock
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.onOk
 import com.aicfo.core.model.Account
 import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.data.repository.AccountRepository
@@ -69,6 +70,13 @@ class AccountEditorViewModel
          */
         val uiState: StateFlow<AccountEditorUiState> = _uiState.asStateFlow()
 
+        /**
+         * Whether this account is known to have card or loan terms on file.
+         * Why:    terms that could not be read also leave the section empty, and saving that form must
+         *         not remove them. Changelog: 2027-01-02 — Created.
+         */
+        private var hasTermsOnFile = false
+
         init {
             val today = clock.today().toString()
             _uiState.update { it.copy(todayIsoDate = today, balanceDateText = today) }
@@ -94,6 +102,7 @@ class AccountEditorViewModel
                         // finds nothing costs one indexed lookup by primary key.
                         val card = (cards.find(id) as? Ok)?.value
                         val loan = (loans.find(id) as? Ok)?.value
+                        hasTermsOnFile = card != null || loan != null
                         _uiState.update { outcome.value.toEditorState().withCard(card).withLoan(loan) }
                     }
                     is Err -> _uiState.update { it.copy(isLoading = false, errorCode = outcome.error.code) }
@@ -231,9 +240,10 @@ class AccountEditorViewModel
             state: AccountEditorUiState,
         ): Result<Unit, AppError> {
             if (!state.showsCardFields) return Ok(Unit)
-            if (!state.hasCardTerms) return Ok(Unit)
+            // Validation has refused a half-filled section, so this one is empty (2027-01-02).
+            if (!state.hasCardTerms) return if (hasTermsOnFile) cards.remove(id) else Ok(Unit)
             val card = state.toCreditCard(id) ?: return Err(AppError.Validation(VALIDATION_ERROR_CODE))
-            return cards.save(card)
+            return cards.save(card).onOk { hasTermsOnFile = true }
         }
 
         /**
@@ -259,9 +269,10 @@ class AccountEditorViewModel
             id: String,
             state: AccountEditorUiState,
         ): Result<Unit, AppError> {
-            if (!state.showsLoanFields || !state.hasLoanInput) return Ok(Unit)
+            if (!state.showsLoanFields) return Ok(Unit)
+            if (!state.hasLoanInput) return if (hasTermsOnFile) loans.remove(id) else Ok(Unit)
             val loan = state.toLoan(id) ?: return Err(AppError.Validation(VALIDATION_ERROR_CODE))
-            return loans.save(loan)
+            return loans.save(loan).onOk { hasTermsOnFile = true }
         }
 
         companion object {

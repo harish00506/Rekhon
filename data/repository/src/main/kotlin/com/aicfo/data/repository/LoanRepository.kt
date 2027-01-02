@@ -6,6 +6,7 @@ import com.aicfo.core.common.DispatcherProvider
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.LoanEntity
 import com.aicfo.core.model.AccountType
@@ -97,6 +98,14 @@ interface LoanRepository {
      * Output: `Result<Unit, AppError>`.
      */
     suspend fun save(loan: Loan): Result<Unit, AppError>
+
+    /**
+     * Removes a loan's terms and keeps its account.
+     * Why:    emptying the fields is how the user takes them off; the save used to ignore it.
+     * Result: `Ok(Unit)`, also when there were none. Input: [accountId]. Output: `Result<Unit, AppError>`.
+     * Changelog: 2027-01-02 — Created.
+     */
+    suspend fun remove(accountId: String): Result<Unit, AppError>
 
     /**
      * Builds one loan's full amortisation schedule.
@@ -192,6 +201,17 @@ internal class RoomLoanRepository(
                     )
                     Ok(Unit)
                 }
+            }
+        }
+
+    override suspend fun remove(accountId: String): Result<Unit, AppError> =
+        withContext(dispatchers.io) {
+            runCatchingToResult {
+                // Only live terms: marking an old deletion again would change when it happened.
+                database.loanDao().find(accountId)?.let {
+                    database.loanDao().softDelete(accountId, clock.nowUtcMillis())
+                }
+                Unit
             }
         }
 
