@@ -42,7 +42,7 @@ enum class ChatLink(
     companion object {
         /**
          * Which screen shows what a tool read. Input: [tool]. Output: the link, or `null` for a tool
-         * chat never answers with.
+         * chat never answers with and for the calculators, which have no screen of their own.
          */
         fun behind(tool: ToolName): ChatLink? =
             when (tool) {
@@ -57,6 +57,7 @@ enum class ChatLink(
                 ToolName.GET_PAYDAY -> MONTHLY_MONEY
                 ToolName.EXPLAIN_INSIGHT, ToolName.CREATE_TXN_DRAFT, ToolName.MARKET_STATUS,
                 ToolName.OPPORTUNITY_CHECK, ToolName.ADD_TO_BUYLIST, ToolName.CONVERT_CURRENCY,
+                ToolName.CALCULATE,
                 -> null
             }
     }

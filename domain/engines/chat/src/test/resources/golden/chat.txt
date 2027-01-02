@@ -4,13 +4,13 @@ Where did my money go this month? -> intent=SPEND tools=query_spend chips=BALANC
 What is my balance? -> intent=BALANCE tools=get_balance chips=SPEND|FORECAST refusal=-
 Will I run out of money in the next 90 days? -> intent=FORECAST tools=get_forecast chips=BALANCE|GOALS|PAYDAY refusal=-
 Am I over budget on dining? -> intent=BUDGET tools=get_budget_status chips=SPEND|HEALTH refusal=-
-What am I saving for? -> intent=GOALS tools=get_goals chips=FORECAST|AFFORD refusal=-
+What am I saving for? -> intent=GOALS tools=get_goals chips=FORECAST|AFFORD|CALCULATE refusal=-
 Can I afford a phone for 45000? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
 How am I doing financially? -> intent=HEALTH tools=get_health_score chips=BUDGET|FORECAST refusal=-
-Should I prepay the loan or invest instead? -> intent=DEBT tools=simulate chips=BALANCE|HEALTH refusal=-
+Should I prepay the loan or invest instead? -> intent=DEBT tools=simulate chips=BALANCE|HEALTH|CALCULATE refusal=-
 What is on my buy list? -> intent=BUYLIST tools=review_buylist chips=AFFORD|SPEND refusal=-
 When is the car service due? -> intent=VEHICLE tools=get_vehicle_status chips=FORECAST|SPEND refusal=-
-My budget, my goals, my balance, my score and my spend -> intent=GOALS tools=get_goals|query_spend chips=FORECAST|AFFORD refusal=-
+My budget, my goals, my balance, my score and my spend -> intent=GOALS tools=get_goals|query_spend chips=FORECAST|AFFORD|CALCULATE refusal=-
 How much can I spend this month? -> intent=BALANCE tools=get_balance|query_spend chips=SPEND|FORECAST refusal=-
 How much did I spend? -> intent=SPEND tools=query_spend chips=BALANCE|BUDGET refusal=-
 Should I buy Reliance today? -> intent=- tools=- chips=HEALTH|AFFORD|EMERGENCY_FUND refusal=OUT_OF_SCOPE
@@ -25,7 +25,7 @@ When does my salary come? -> intent=PAYDAY tools=get_payday chips=BALANCE|FORECA
 How much can I spend from my salary? -> intent=BALANCE tools=get_balance|query_spend chips=SPEND|FORECAST refusal=-
 Can I afford a 40000 phone without touching my emergency fund? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
 Should I buy a 20000 phone from my emergency fund? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
-Should I prepay my home loan or build an emergency fund first? -> intent=DEBT tools=simulate chips=BALANCE|HEALTH refusal=-
+Should I prepay my home loan or build an emergency fund first? -> intent=DEBT tools=simulate chips=BALANCE|HEALTH|CALCULATE refusal=-
 Can I afford Netflix and Prime subscriptions for 1500? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
 What is my subscriptions budget? -> intent=BUDGET tools=get_budget_status chips=SPEND|HEALTH refusal=-
 Are my subscriptions worth it? -> intent=SUBSCRIPTIONS tools=get_subscriptions chips=EMERGENCY_FUND|BUDGET refusal=-
@@ -40,4 +40,15 @@ How much is my salery -> intent=- tools=- chips=BALANCE|EMERGENCY_FUND|SUBSCRIPT
 Emergancy fund how much need -> intent=EMERGENCY_FUND tools=get_emergency_fund chips=SUBSCRIPTIONS|PAYDAY refusal=-
 Show my subcription -> intent=SUBSCRIPTIONS tools=get_subscriptions chips=EMERGENCY_FUND|BUDGET refusal=-
 How much for mobile recharg -> intent=SUBSCRIPTIONS tools=get_subscriptions chips=EMERGENCY_FUND|BUDGET refusal=-
+If i invest in bonds what will my prices with 5% interst rate -> intent=CALCULATE tools=calculate chips=GOALS|AFFORD refusal=-
+What is the emi for a 10 lakh car loan at 9% for 5 years? -> intent=CALCULATE tools=calculate chips=GOALS|AFFORD refusal=-
+How much should I save to reach my goal of 10 lakh in 5 years? -> intent=CALCULATE tools=calculate chips=GOALS|AFFORD refusal=-
+How much should I save for an emergency? -> intent=EMERGENCY_FUND tools=get_emergency_fund chips=SUBSCRIPTIONS|PAYDAY refusal=-
+SIP of 5000 at 12% for 10 years -> intent=CALCULATE tools=calculate chips=GOALS|AFFORD refusal=-
+Should I prepay my loan of 20 lakh? -> intent=DEBT tools=simulate chips=BALANCE|HEALTH|CALCULATE refusal=-
+Can I afford a 30000 phone if I borrow? -> intent=AFFORD tools=purchase_check chips=BUYLIST|GOALS refusal=-
+What will I get paid on a fixed deposit of 1 lakh? -> intent=CALCULATE tools=calculate chips=GOALS|AFFORD refusal=-
+Recurring deposit of 2000 a month -> intent=CALCULATE tools=calculate chips=GOALS|AFFORD refusal=-
+What does inflation do to 50000 in 10 years? -> intent=CALCULATE tools=calculate chips=GOALS|AFFORD refusal=-
+Open a calculator -> intent=CALCULATE tools=calculate chips=GOALS|AFFORD refusal=-
 How many months can I survive without salary? -> intent=EMERGENCY_FUND tools=get_emergency_fund chips=SUBSCRIPTIONS|PAYDAY refusal=-

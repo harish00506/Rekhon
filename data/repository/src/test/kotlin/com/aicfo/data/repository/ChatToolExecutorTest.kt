@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.SystemClock
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EngineProvenance
@@ -11,6 +12,7 @@ import com.aicfo.core.model.Money
 import com.aicfo.core.model.Payday
 import com.aicfo.core.model.RuleCitation
 import com.aicfo.domain.engines.budget.BudgetStatus
+import com.aicfo.domain.engines.calculator.CalculatorEngineFactory
 import com.aicfo.domain.engines.chat.ToolCall
 import com.aicfo.domain.engines.chat.ToolName
 import com.aicfo.domain.engines.chat.ToolResult
@@ -251,6 +253,8 @@ class ChatToolExecutorTest {
             emergencyFund = answering("observeEmergencyFund") { flowOf(fund) },
             payday = answering("observePayday") { flowOf(payday) },
             bills = bills,
+            calculators = CalculatorEngineFactory.create(),
+            clock = SystemClock(),
         ).run(call)
 
     /** Result: a fund from the real engine. Input: [needs] — besides the bills; [bills]. */

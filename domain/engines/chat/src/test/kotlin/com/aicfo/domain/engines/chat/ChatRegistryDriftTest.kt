@@ -1,5 +1,6 @@
 package com.aicfo.domain.engines.chat
 
+import com.aicfo.core.model.CalculatorKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,6 +84,17 @@ class ChatRegistryDriftTest {
             assertEquals("${route.intent} yields_to", yieldsTo, optionalListIn(block, "yields_to"))
             assertEquals("${route.intent} keeps", route.keeps, optionalListIn(block, "keeps"))
         }
+    }
+
+    @Test
+    fun `every calculator and its words match the file, in order`() {
+        val block = json.substringAfter("\"calculators\": [").substringBefore("\n  ]")
+        val inFile = block.lines().filter { "\"kind\"" in it }
+        val kinds = inFile.map { Regex("\"kind\": \"([A-Z_]+)\"").find(it)?.groupValues?.get(1) }
+
+        assertEquals(mirror.calculators.map { it.kind.name }, kinds)
+        assertEquals(mirror.calculators.map { it.keywords }, inFile.map { listIn(it, "keywords") })
+        assertEquals(CalculatorKind.entries.toSet(), mirror.calculators.map { it.kind }.toSet())
     }
 
     @Test

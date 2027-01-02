@@ -2,7 +2,11 @@ package com.aicfo.data.repository
 
 import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.Money
+import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.Payday
+import com.aicfo.domain.engines.calculator.CalculatorAnswer
+import com.aicfo.domain.engines.calculator.CalculatorRules
+import com.aicfo.domain.engines.calculator.CalculatorTerms
 import com.aicfo.domain.engines.emergencyfund.BillTotals
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundPlan
 import com.aicfo.domain.engines.emergencyfund.EmergencyFundRules
@@ -90,5 +94,40 @@ sealed interface ChatCard {
     ) : ChatCard {
         /** Whether there is a pick that is not the saved one. */
         val hasChanges: Boolean get() = chosen != null && chosen != status.payday
+    }
+
+    /**
+     * One calculator (ADR-0099). Input: [terms] — what the controls say; [amountText], [savedText] — the two
+     * amounts as typed, because "1000" on its way to "10000" is not yet a number to answer; [answer] — the
+     * engine's last reply, which may be for older terms.
+     */
+    data class Calculator(
+        val terms: CalculatorTerms,
+        val amountText: String,
+        val savedText: String,
+        val answer: CalculatorAnswer?,
+    ) : ChatCard {
+        /** Whether the amount typed can be calculated with. */
+        val isAmountUsable: Boolean get() = LIMITS.allowsAmount(terms.amount)
+
+        /** Whether the savings typed can be calculated with. */
+        val isSavedUsable: Boolean get() = LIMITS.allowsSaved(terms.saved)
+
+        /** Whether there is something to ask the engine. */
+        val isUsable: Boolean get() = isAmountUsable && isSavedUsable
+
+        /** The answer to exactly these terms. An answer to other terms must not be shown. */
+        val current: CalculatorAnswer? get() = answer?.takeIf { it.terms == terms }
+
+        companion object {
+            /** What may be typed (`CALC-KB.limits`). */
+            val LIMITS = CalculatorRules.BUNDLED
+
+            /** Input: [terms]; [answer]. Output: the card with both amounts written out. */
+            fun opening(
+                terms: CalculatorTerms,
+                answer: CalculatorAnswer?,
+            ) = Calculator(terms, MoneyFormatter.editable(terms.amount), "", answer)
+        }
     }
 }

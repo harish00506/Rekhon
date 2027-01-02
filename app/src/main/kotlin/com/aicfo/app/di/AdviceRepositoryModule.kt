@@ -28,6 +28,8 @@ import com.aicfo.data.repository.SimulatorRepository
 import com.aicfo.data.repository.StreamRepository
 import com.aicfo.data.repository.TransactionRepository
 import com.aicfo.data.repository.VehicleRepository
+import com.aicfo.domain.engines.calculator.CalculatorEngine
+import com.aicfo.domain.engines.calculator.CalculatorEngineFactory
 import com.aicfo.domain.engines.chat.ChatEngine
 import com.aicfo.domain.engines.chat.ChatEngineFactory
 import com.aicfo.domain.engines.chat.LlmEngine
@@ -221,6 +223,8 @@ object AdviceRepositoryModule {
         emergencyFund: EmergencyFundRepository,
         payday: PaydayRepository,
         bills: BillRepository,
+        calculators: CalculatorEngine,
+        clock: Clock,
     ): ChatToolExecutor =
         ChatToolsFactory.create(
             safeToSpend = safeToSpend,
@@ -235,6 +239,8 @@ object AdviceRepositoryModule {
             emergencyFund = emergencyFund,
             payday = payday,
             bills = bills,
+            calculators = calculators,
+            clock = clock,
         )
 
     /**
@@ -253,7 +259,18 @@ object AdviceRepositoryModule {
         advisor: PurchaseAdvisorRepository,
         payday: PaydayRepository,
         bills: BillRepository,
-    ): ChatCardRepository = ChatCardFactory.create(emergencyFund, safeToSpend, budgets, advisor, payday, bills)
+        calculators: CalculatorEngine,
+        clock: Clock,
+    ): ChatCardRepository =
+        ChatCardFactory.create(emergencyFund, safeToSpend, budgets, advisor, payday, bills, calculators, clock)
+
+    /**
+     * AI-CALC, the calculators chat can open (ADR-0099).
+     * Result: the engine. Input: none. Output: [CalculatorEngine]. Changelog: 2027-01-02 — Created.
+     */
+    @Provides
+    @Singleton
+    fun provideCalculatorEngine(): CalculatorEngine = CalculatorEngineFactory.create()
 
     /**
      * The chat pipeline (issue 10.5; §19).

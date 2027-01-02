@@ -27,7 +27,7 @@ data class TurnExtras(
 internal fun ChatCard.followsWhatIsStored(): Boolean =
     when (this) {
         is ChatCard.EmergencyFund, is ChatCard.Bills, is ChatCard.PaydayPick, is ChatCard.Purchase -> true
-        is ChatCard.SafeToSpendWorking, is ChatCard.Budgets -> false
+        is ChatCard.SafeToSpendWorking, is ChatCard.Budgets, is ChatCard.Calculator -> false
     }
 
 /**

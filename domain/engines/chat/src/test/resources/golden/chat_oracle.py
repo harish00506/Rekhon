@@ -15,6 +15,8 @@ Changelog: 2026-09-26 — Created for issue 10.5.
            2026-12-29 — `yields_to`, `keeps` and `opening_chips`; eleven mixed questions,
            and seven as they are typed in a hurry, misspellings included.
 
+           2027-01-02 — ADR-0099: eleven questions for the calculators and what they must not take.
+
 Run it from anywhere:  python3 chat_oracle.py > chat.txt
 """
 import json
@@ -118,6 +120,17 @@ QUESTIONS = [
     "Emergancy fund how much need",
     "Show my subcription",
     "How much for mobile recharg",
+    "If i invest in bonds what will my prices with 5% interst rate",
+    "What is the emi for a 10 lakh car loan at 9% for 5 years?",
+    "How much should I save to reach my goal of 10 lakh in 5 years?",
+    "How much should I save for an emergency?",
+    "SIP of 5000 at 12% for 10 years",
+    "Should I prepay my loan of 20 lakh?",
+    "Can I afford a 30000 phone if I borrow?",
+    "What will I get paid on a fixed deposit of 1 lakh?",
+    "Recurring deposit of 2000 a month",
+    "What does inflation do to 50000 in 10 years?",
+    "Open a calculator",
     "How many months can I survive without salary?",
 ]
 

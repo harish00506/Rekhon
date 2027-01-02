@@ -6,7 +6,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -218,6 +220,18 @@ class ChatScreenTest {
         compose.onNode(hasSetTextAction()).performScrollTo().performImeAction()
 
         assertEquals(listOf<ChatEvent>(ChatEvent.Ask), events)
+    }
+
+    /** Output: asserts asking puts the keyboard away; it would cover the card that answers (ADR-0099). */
+    @Test
+    fun `asking lets go of the question box`() {
+        render(ChatUiState(typed = "a bond at 5%"))
+        val box = compose.onNode(hasSetTextAction()).performScrollTo()
+        box.performClick().assertIsFocused()
+
+        compose.onNodeWithText("Ask").performScrollTo().performClick()
+
+        box.assertIsNotFocused()
     }
 
     /** Result: matches a node TalkBack reads out when it changes. Input: none. */

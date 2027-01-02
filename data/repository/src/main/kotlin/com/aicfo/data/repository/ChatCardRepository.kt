@@ -64,7 +64,7 @@ interface ChatCardRepository {
 /**
  * [ChatCardRepository] over the repositories the full screens read (ADR-0094).
  * Input:  [builder] — opens a card; [emergencyFund]; [advisor]; [payday]; [bills] — how many still wait
- *         to be confirmed. Output: the repository.
+ *         to be confirmed; [calculator] — AI-CALC. Output: the repository.
  * Changelog: 2026-12-28 — Created.
  *            2026-12-29 — [bills]; a save applies only the switches that were moved (ADR-0094 review).
  */
@@ -74,6 +74,7 @@ internal class RepositoryChatCards(
     private val advisor: PurchaseAdvisorRepository,
     private val payday: PaydayRepository,
     private val bills: BillRepository,
+    private val calculator: ChatCalculator,
 ) : ChatCardRepository {
     override suspend fun cardsFor(calls: List<ToolCall>): List<ChatCard> =
         // A card is an extra: a failed read leaves the checked answer standing without it.
@@ -87,6 +88,8 @@ internal class RepositoryChatCards(
             is ChatCard.Bills -> Ok(card.copy(saved = card.bills.filter { it.id in card.stopped }.totals()))
             is ChatCard.Purchase ->
                 advisor.preview(card.verdict.request.copy(price = card.price)).map { card.copy(verdict = it) }
+            is ChatCard.Calculator ->
+                if (card.isUsable) calculator.answer(card.terms).map { card.copy(answer = it) } else Ok(card)
             is ChatCard.PaydayPick, is ChatCard.SafeToSpendWorking, is ChatCard.Budgets -> Ok(card)
         }
 
@@ -126,28 +129,4 @@ internal class RepositoryChatCards(
 
     /** Output: the refusal a card with no save button gets. */
     private fun nothingToSave() = Err(AppError.Validation(ChatCardRepository.NOTHING_TO_SAVE))
-}
-
-/** Builds [ChatCardRepository] (ARC-003). Changelog: 2026-12-28 — Created for ADR-0094. */
-object ChatCardFactory {
-    /**
-     * Input: the six repositories the cards read. Output: [ChatCardRepository].
-     * Changelog: 2026-12-29 — The bills' own repository.
-     */
-    @Suppress("LongParameterList") // one per screen a card stands for
-    fun create(
-        emergencyFund: EmergencyFundRepository,
-        safeToSpend: SafeToSpendRepository,
-        budgets: BudgetRepository,
-        advisor: PurchaseAdvisorRepository,
-        payday: PaydayRepository,
-        bills: BillRepository,
-    ): ChatCardRepository =
-        RepositoryChatCards(
-            builder = ChatCardBuilder(emergencyFund, safeToSpend, budgets, advisor, payday, bills),
-            emergencyFund = emergencyFund,
-            advisor = advisor,
-            payday = payday,
-            bills = bills,
-        )
 }

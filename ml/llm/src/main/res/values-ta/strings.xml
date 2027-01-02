@@ -45,4 +45,20 @@
     <string name="llm_payday">உங்கள் அடுத்த சம்பளம் %1$s அன்று.</string>
     <string name="llm_payday_unset">உங்கள் சம்பளம் எப்போது வரும் என்று எனக்கு இன்னும் தெரியாது. நீங்கள் நாளைத் தேர்ந்தெடுத்ததும், முன்னறிவிப்பு அதைப் பயன்படுத்தும்.</string>
     <string name="llm_nothing">அதற்குப் பதில் சொல்ல என்னிடம் இன்னும் எதுவும் இல்லை.</string>
+    <!-- ADR-0099: one sentence per calculator. 1 amount, 2 rate, 3 time, 4 result. -->
+    <plurals name="llm_calc_years">
+        <item quantity="one">%d ஆண்டு</item>
+        <item quantity="other">%d ஆண்டுகள்</item>
+    </plurals>
+    <plurals name="llm_calc_months">
+        <item quantity="one">%d மாதம்</item>
+        <item quantity="other">%d மாதங்கள்</item>
+    </plurals>
+    <string name="llm_calc_bond">%1$s பத்திரம், ஆண்டுக்கு %2$s வீதம், காலம் %3$s: மொத்தம் %4$s திரும்பக் கிடைக்கும்.</string>
+    <string name="llm_calc_deposit">%1$s வைப்பு, ஆண்டுக்கு %2$s வீதம், காலம் %3$s: %4$s ஆகும்.</string>
+    <string name="llm_calc_monthly">மாதம் %1$s, காலம் %3$s: ஆண்டுக்கு %2$s கிடைத்தால் %4$s ஆகலாம்.</string>
+    <string name="llm_calc_loan">%1$s கடன், ஆண்டுக்கு %2$s வீதம், காலம் %3$s: மாதம் %4$s செலுத்த வேண்டும்.</string>
+    <string name="llm_calc_goal">இலக்கு %1$s, காலம் %3$s, ஆண்டுக்கு %2$s வீதம்: மாதம் %4$s ஒதுக்க வேண்டியிருக்கும்.</string>
+    <string name="llm_calc_inflation">விலைகள் ஆண்டுக்கு %2$s உயர்ந்தால், இன்று %1$s ஆகும் பொருள், காலம் %3$s கழித்து %4$s ஆகும்.</string>
+    <string name="llm_calc_assumed">நீங்கள் சொல்லாத எண்களை நான் நிரப்பினேன். அவற்றைக் கீழே மாற்றலாம்.</string>
 </resources>

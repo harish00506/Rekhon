@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.aicfo.core.designsystem.theme.CfoTheme
+import com.aicfo.core.model.CalculatorKind
 import com.aicfo.core.model.EmergencyCoverChoice
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Payday
@@ -123,6 +124,19 @@ class ChatScreenshotTest {
     /** Input: the two read-only breakdowns. Output: records/verifies the baseline. */
     @Test
     fun breakdownCards_light() = cards(darkTheme = false, ChatCardFixtures.safeToSpend(), ChatCardFixtures.budgets())
+
+    /** Input: a bond's calculator, light. Output: the headline, the bar, the amount and the sliders. */
+    @Test
+    fun calculatorCard_light() = cards(darkTheme = false, ChatCardFixtures.bond())
+
+    /** Input: a loan's calculator in dark mode. Output: proves its field and bar are themed. */
+    @Test
+    fun calculatorCard_dark() = cards(darkTheme = true, ChatCardFixtures.calculator(CalculatorKind.LOAN_EMI))
+
+    /** Input: a goal's calculator at 200% font. Output: no label or amount runs off the edge. */
+    @Test
+    fun calculatorCard_largeFont() =
+        cards(darkTheme = false, ChatCardFixtures.calculator(CalculatorKind.SAVINGS_GOAL), fontScale = LARGE_FONT_SCALE)
 
     /** Result: one answer with [cards] under it, on a page tall enough to show them. Input: [darkTheme]; [cards]. */
     private fun cards(

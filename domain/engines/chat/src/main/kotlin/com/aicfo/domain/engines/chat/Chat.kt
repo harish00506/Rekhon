@@ -3,6 +3,7 @@ package com.aicfo.domain.engines.chat
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.AppCurrency
+import com.aicfo.core.model.CalculatorKind
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
 import com.aicfo.domain.engines.guardrail.GuardrailClaim
@@ -130,13 +131,28 @@ data class ToolCall(
     val tool: ToolName,
     val arguments: Map<String, String> = emptyMap(),
 ) {
-    /** The registry's parameter names for `purchase_check` (ADR-0089). */
+    /** The registry's parameter names for `purchase_check` (ADR-0089) and `calculate` (ADR-0099). */
     companion object {
         /** What is being bought. */
         const val ITEM = "item"
 
         /** Its price, in paise. */
         const val PRICE = "price"
+
+        /** Which calculator: a `CalculatorKind` by name. */
+        const val KIND = "kind"
+
+        /** The calculation's amount, in paise. */
+        const val AMOUNT = "amount_minor"
+
+        /** A yearly rate, in basis points. */
+        const val RATE_BPS = "rate_bps"
+
+        /** How long, in months. */
+        const val MONTHS = "months"
+
+        /** What new bonds pay, in basis points. */
+        const val MARKET_RATE_BPS = "market_rate_bps"
     }
 }
 
@@ -145,7 +161,8 @@ data class ToolCall(
  * Input:  [tool]; [figures] — every number this tool produced, in engine units; [citations] — the
  *         rules or engines behind them, for the evidence line (P-02); [failed] — true when the tool
  *         could not answer, so the composer can say so instead of implying a zero; [verdict] — AI-PA's
- *         decision when the tool was `purchase_check`, else `null` (ADR-0089).
+ *         decision when the tool was `purchase_check`, else `null` (ADR-0089); [calculator] — which one
+ *         ran when the tool was `calculate`, else `null` (ADR-0099).
  * Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
  */
@@ -155,6 +172,7 @@ data class ToolResult(
     val citations: List<String> = emptyList(),
     val failed: Boolean = false,
     val verdict: ToolVerdict? = null,
+    val calculator: CalculatorKind? = null,
 )
 
 /**
@@ -162,7 +180,7 @@ data class ToolResult(
  * Why:    the guardrail checks a claim against values of a kind, so a figure has to carry its kind
  *         as well as its value — a count of 12 and ₹12 are not the same claim.
  * Input:  [key] — what it is, for the template to slot it in (`total`, `balance`, `months`);
- *         [kind]; [amount] — paise when the kind is an amount; [number] — for counts and percents;
+ *         [kind]; [amount] — paise when the kind is an amount; [number] — for counts, percents and rates;
  *         [isoDate] — for a date. Exactly one of the three is set for a given kind.
  * Output: an immutable value.
  * Changelog: 2026-09-26 — Created for issue 10.5.
@@ -185,6 +203,9 @@ enum class FigureKind {
 
     /** A whole percentage as the user reads it. */
     PERCENT,
+
+    /** A rate in basis points (MNY-002), shown as a percentage with its decimals. */
+    RATE,
 
     /** A count of things: transactions, months, days. */
     COUNT,

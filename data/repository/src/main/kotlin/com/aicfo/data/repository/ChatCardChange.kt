@@ -1,7 +1,12 @@
 package com.aicfo.data.repository
 
+import com.aicfo.core.model.CalculatorKind
 import com.aicfo.core.model.EmergencyCoverChoice
+import com.aicfo.core.model.Money
+import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.Payday
+import com.aicfo.domain.engines.calculator.CalculatorSteps
+import com.aicfo.domain.engines.calculator.CalculatorTerms
 import com.aicfo.domain.engines.purchase.PurchasePriceSteps
 
 /**
@@ -28,6 +33,27 @@ sealed interface ChatCardChange {
 
     /** Another payday. */
     data class PickPayday(val payday: Payday) : ChatCardChange
+
+    /** Another number in a calculator, or another calculator (ADR-0099). */
+    sealed interface Calculation : ChatCardChange {
+        /** The amount, as typed. */
+        data class Amount(val text: String) : Calculation
+
+        /** What is already saved towards a goal, as typed. */
+        data class Saved(val text: String) : Calculation
+
+        /** The yearly rate, as a `CalculatorSteps` stop. */
+        data class Rate(val step: Int) : Calculation
+
+        /** What new bonds pay, as a `CalculatorSteps` stop. */
+        data class MarketRate(val step: Int) : Calculation
+
+        /** How long, as a `CalculatorSteps` stop. */
+        data class Time(val step: Int) : Calculation
+
+        /** Another calculator, on its own starting values. */
+        data class Kind(val kind: CalculatorKind) : Calculation
+    }
 }
 
 /**
@@ -52,8 +78,31 @@ fun ChatCard.moved(change: ChatCardChange): ChatCard =
                 this
             }
         is ChatCard.PaydayPick -> if (change is ChatCardChange.PickPayday) copy(chosen = change.payday) else this
+        is ChatCard.Calculator -> if (change is ChatCardChange.Calculation) moved(change) else this
         is ChatCard.SafeToSpendWorking, is ChatCard.Budgets -> this
     }
+
+/**
+ * The calculator half of [moved].
+ * Why:    an amount that cannot be read becomes zero, which the card reports as not usable; it is never
+ *         guessed at. Input: the receiver; [change]. Output: the card. Changelog: 2027-01-02 — ADR-0099.
+ */
+private fun ChatCard.Calculator.moved(change: ChatCardChange.Calculation): ChatCard =
+    when (change) {
+        is ChatCardChange.Calculation.Amount ->
+            copy(amountText = change.text, terms = terms.copy(amount = typed(change.text)))
+        is ChatCardChange.Calculation.Saved ->
+            copy(savedText = change.text, terms = terms.copy(saved = typed(change.text)))
+        is ChatCardChange.Calculation.Rate -> copy(terms = terms.copy(rateBps = CalculatorSteps.rateAt(change.step)))
+        is ChatCardChange.Calculation.MarketRate ->
+            copy(terms = terms.copy(marketRateBps = CalculatorSteps.rateAt(change.step)))
+        is ChatCardChange.Calculation.Time -> copy(terms = terms.copy(months = CalculatorSteps.monthsAt(change.step)))
+        is ChatCardChange.Calculation.Kind ->
+            ChatCard.Calculator.opening(CalculatorTerms.startOf(change.kind), answer = null)
+    }
+
+/** Input: [text] — as typed. Output: the amount, or nothing when it is not one. */
+private fun typed(text: String): Money = MoneyFormatter.parse(text) ?: Money.ZERO
 
 /** The emergency-fund half of [moved]. Input: the receiver; [change]. Output: the card. */
 private fun ChatCard.EmergencyFund.moved(change: ChatCardChange): ChatCard =

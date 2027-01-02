@@ -214,7 +214,7 @@ class ChatEngineTest {
         val reply = compose(draft = "You spent ₹61,427.00 across 23 transactions this month.")
 
         assertEquals("AI-CHAT", reply.provenance.engineId)
-        assertEquals("1.3", reply.provenance.engineVersion)
+        assertEquals("1.4", reply.provenance.engineVersion)
         assertTrue(
             "the model must be named: ${reply.provenance.inputWindow}",
             reply.provenance.inputWindow?.contains("template") == true,

@@ -79,6 +79,7 @@ include(":domain:engines:notification") // §17.2 AI-NTF — what may interrupt 
 include(":domain:engines:guardrail") // AI-ARC-004 AI-GRD — no unverified figure reaches the user
 include(":domain:engines:purchase") // §13 AI-PA — can I afford this? the verdict and its trace
 include(":domain:engines:simulator") // §36/§40.2 AI-SIM — prepay vs invest, and which debt first
+include(":domain:engines:calculator") // ADR-0099 AI-CALC — the six calculators the assistant can open
 include(":domain:engines:vehicle")   // §12 AI-VEH — when the next service falls due, and what it will cost
 include(":domain:engines:appliance") // §12 AI-APP — an appliance's next service, its consumables, its warranty and what it costs to run
 include(":domain:engines:ownership") // ADR-0090 AI-OWN — owned things, repair or replace, and yearly renewals

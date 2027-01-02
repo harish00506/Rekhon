@@ -74,6 +74,7 @@ internal fun ChatCardView(
                 is ChatCard.Budgets -> BudgetsCard(card)
                 is ChatCard.Purchase -> PurchaseCard(live, card, onChange)
                 is ChatCard.PaydayPick -> PaydayPickCard(card, onChange, onSave)
+                is ChatCard.Calculator -> CalculatorCard(card, onChange)
             }
             if (live.hasFailed) Announced(stringResource(R.string.chat_card_failed))
             if (live.isSaved) Announced(stringResource(R.string.chat_card_saved))

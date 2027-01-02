@@ -24,6 +24,7 @@ tasks.withType<Test>()
     .configureEach {
         exclude("**/ChatScreenTest.class")
         exclude("**/ChatCardsTest.class")
+        exclude("**/ChatCalculatorCardTest.class")
     }
 
 dependencies {

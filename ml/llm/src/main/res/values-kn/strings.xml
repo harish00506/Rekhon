@@ -45,4 +45,20 @@
     <string name="llm_payday">ನಿಮ್ಮ ಮುಂದಿನ ಸಂಬಳ %1$s ರಂದು.</string>
     <string name="llm_payday_unset">ನಿಮ್ಮ ಸಂಬಳ ಯಾವಾಗ ಬರುತ್ತದೆ ಎಂದು ನನಗೆ ಇನ್ನೂ ತಿಳಿದಿಲ್ಲ. ನೀವು ದಿನವನ್ನು ಆರಿಸಿದ ನಂತರ ಮುನ್ಸೂಚನೆ ಅದನ್ನು ಬಳಸುತ್ತದೆ.</string>
     <string name="llm_nothing">ಅದಕ್ಕೆ ಉತ್ತರಿಸಲು ನನಗೆ ಇನ್ನೂ ಏನೂ ಸಿಗಲಿಲ್ಲ.</string>
+    <!-- ADR-0099: one sentence per calculator. 1 amount, 2 rate, 3 time, 4 result. -->
+    <plurals name="llm_calc_years">
+        <item quantity="one">%d ವರ್ಷ</item>
+        <item quantity="other">%d ವರ್ಷ</item>
+    </plurals>
+    <plurals name="llm_calc_months">
+        <item quantity="one">%d ತಿಂಗಳು</item>
+        <item quantity="other">%d ತಿಂಗಳು</item>
+    </plurals>
+    <string name="llm_calc_bond">%1$s ಬಾಂಡ್, ವರ್ಷಕ್ಕೆ %2$s ರಂತೆ %3$s ಅವಧಿಗೆ, ಒಟ್ಟು %4$s ಹಿಂತಿರುಗಿಸುತ್ತದೆ.</string>
+    <string name="llm_calc_deposit">%1$s ಠೇವಣಿ, ವರ್ಷಕ್ಕೆ %2$s ರಂತೆ, %3$s ಅವಧಿಯಲ್ಲಿ %4$s ಆಗುತ್ತದೆ.</string>
+    <string name="llm_calc_monthly">ತಿಂಗಳಿಗೆ %1$s, %3$s ಅವಧಿಗೆ, ವರ್ಷಕ್ಕೆ %2$s ಗಳಿಸಿದರೆ %4$s ಆಗಬಹುದು.</string>
+    <string name="llm_calc_loan">%1$s ಸಾಲ, ವರ್ಷಕ್ಕೆ %2$s ರಂತೆ %3$s ಅವಧಿಗೆ, ತಿಂಗಳಿಗೆ %4$s ಆಗುತ್ತದೆ.</string>
+    <string name="llm_calc_goal">ವರ್ಷಕ್ಕೆ %2$s ರಂತೆ %3$s ಅವಧಿಯಲ್ಲಿ %1$s ತಲುಪಲು ತಿಂಗಳಿಗೆ %4$s ಎತ್ತಿಡಬೇಕಾಗುತ್ತದೆ.</string>
+    <string name="llm_calc_inflation">ಬೆಲೆಗಳು ವರ್ಷಕ್ಕೆ %2$s ಏರಿದರೆ, ಇಂದು %1$s ಆಗುವುದು %3$s ನಂತರ %4$s ಆಗುತ್ತದೆ.</string>
+    <string name="llm_calc_assumed">ನೀವು ಹೇಳದ ಸಂಖ್ಯೆಗಳನ್ನು ನಾನು ತುಂಬಿದ್ದೇನೆ. ಅವನ್ನು ಕೆಳಗೆ ಬದಲಾಯಿಸಬಹುದು.</string>
 </resources>

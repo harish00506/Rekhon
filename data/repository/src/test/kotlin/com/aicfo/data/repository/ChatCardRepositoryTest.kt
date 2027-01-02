@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Err
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.SystemClock
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EmergencyCoverChoice
@@ -12,6 +13,7 @@ import com.aicfo.core.model.Money
 import com.aicfo.core.model.Payday
 import com.aicfo.core.model.RuleCitation
 import com.aicfo.domain.engines.budget.BudgetStatus
+import com.aicfo.domain.engines.calculator.CalculatorEngineFactory
 import com.aicfo.domain.engines.chat.ToolCall
 import com.aicfo.domain.engines.chat.ToolName
 import com.aicfo.domain.engines.emergencyfund.BillCycle
@@ -60,7 +62,7 @@ import java.time.LocalDate
 class ChatCardRepositoryTest {
     private val fund = FakeFund()
     private val advisor = FakeAdvisor()
-    private val payday = FakePayday()
+    private val payday = CardPayday()
     private val bills = FakeBills()
     private var budgetRows: List<CategoryBudget> = emptyList()
     private var safeToSpend: Flow<SafeToSpend?> = flowOf(null)
@@ -371,6 +373,8 @@ class ChatCardRepositoryTest {
             advisor = advisor,
             payday = payday,
             bills = bills,
+            calculators = CalculatorEngineFactory.create(),
+            clock = SystemClock(),
         )
 
     /** Result: a repository whose every read gives [answer]. */
@@ -436,19 +440,6 @@ class ChatCardRepositoryTest {
             setAsideSteps: Int,
         ): Result<EmergencyWhatIf, AppError> =
             engine.tryOut(EmergencyWhatIfInput(plan, choice, months, setAsideSteps, today))
-    }
-
-    private class FakePayday : PaydayRepository {
-        var status = PaydayStatus(hasSalary = true)
-        var saved: Payday? = null
-
-        override fun observePayday(): Flow<PaydayStatus> = flowOf(status)
-
-        override suspend fun setPayday(payday: Payday): Result<Unit, AppError> {
-            saved = payday
-            status = PaydayStatus(hasSalary = true, payday = payday, nextIsoDate = "2026-12-31")
-            return Ok(Unit)
-        }
     }
 
     private class FakeAdvisor : PurchaseAdvisorRepository {

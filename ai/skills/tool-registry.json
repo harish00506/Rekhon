@@ -5,14 +5,15 @@
     "what": "The registry of callable 'skills' the L6 chat layer may invoke. Each tool maps a natural-language intent to a deterministic engine/query and returns a STRUCTURED result the LLM then verbalises (never computes).",
     "result": "Every numeric statement in a reply originates from a tool result here; the guardrail (../chat/guardrail.md) cross-checks and blocks any figure not traceable to one of these tools.",
     "source_section": "§19.2, §19.3",
-    "version": "1.4",
+    "version": "1.5",
     "changelog": [
       "2026-07-17 — Created from SRS v1.7 §19.2 tool registry.",
       "2026-09-26 — Issue 10.5 added `get_vehicle_status`: issue 10.4 shipped AI-VEH, and the VEHICLE intent had been routed at `get_forecast` — which answers a different question, so 'when is the car service due?' would have come back with the ninety-day low. A tool the app can actually serve is a registry change, not a code change.",
       "2026-09-26 — Issue 10.5 built AI-CHAT against this file. The `intents` block below is new: which words route to which tool, which tools each intent needs, and what to offer next. It was going to be a `when` in an engine, and a `when` is not a thing a reader can audit or a translator can extend. `routing` holds the two numbers the planner needs. No tool, parameter or return changed. See ADR-0053.",
       "2026-12-22 — v1.2 (ADR-0089): AFFORD is `exclusive`, so 'can I afford a car?' runs only purchase_check and is not failed by an empty vehicle list. BALANCE gains 'can i spend', 'much can i spend' and 'to spend': 'how much can I spend' asks what is safe to spend, not what was spent.",
       "2026-12-28 — v1.3 (ADR-0094): three read tools and their intents: get_emergency_fund, get_subscriptions and get_payday. All three are `exclusive`: each answers a whole question by itself. An exclusive intent that does not win no longer adds its tools to another intent's answer, so 'how much of my salary can I spend' is not failed by a missing payday.",
-      "2026-12-29 — v1.4 (ADR-0094 review): `yields_to` and `keeps`. An emergency fund, a bill or a salary is often only the background of a question about something else: 'can I afford a phone without touching my emergency fund' is a purchase question. PAYDAY loses the bare 'salary' and 'paid on', which took 'what is my salary' and 'how much have I paid on groceries'. `opening_chips` is new: a first screen must offer an answer that has a control on it. FORECAST and the out-of-scope refusal each offer one more chip. The three intents also take the common misspellings (salery, emergancy, subcription, recharg) and two Indian English phrasings, as plain keywords."
+      "2026-12-29 — v1.4 (ADR-0094 review): `yields_to` and `keeps`. An emergency fund, a bill or a salary is often only the background of a question about something else: 'can I afford a phone without touching my emergency fund' is a purchase question. PAYDAY loses the bare 'salary' and 'paid on', which took 'what is my salary' and 'how much have I paid on groceries'. `opening_chips` is new: a first screen must offer an answer that has a control on it. FORECAST and the out-of-scope refusal each offer one more chip. The three intents also take the common misspellings (salery, emergancy, subcription, recharg) and two Indian English phrasings, as plain keywords.",
+      "2027-01-02 — v1.5 (ADR-0099): `calculate` and the CALCULATE intent open one of six calculators. It reads no user data: every figure comes from AI-CALC and the numbers in the question. `calculators` says which words pick which one. GOALS, VEHICLE, SUBSCRIPTIONS and PAYDAY yield to it: 'a car loan for 5 lakh' asks for an instalment, not for the car's service. GOALS and DEBT offer it as a chip."
     ],
     "behaviour_rules": {
       "CHT-001": "Every numeric statement in a reply MUST originate from a tool result; the guardrail blocks fabricated figures.",
@@ -71,7 +72,8 @@
       "id": "GOALS",
       "tools": ["get_goals"],
       "keywords": ["goal", "goals", "saving for", "target", "when can i buy"],
-      "chips": ["FORECAST", "AFFORD"]
+      "chips": ["FORECAST", "AFFORD", "CALCULATE"],
+      "yields_to": ["CALCULATE"]
     },
     {
       "id": "AFFORD",
@@ -90,7 +92,7 @@
       "id": "DEBT",
       "tools": ["simulate"],
       "keywords": ["prepay", "pay off", "payoff", "which debt", "loan first", "invest instead"],
-      "chips": ["BALANCE", "HEALTH"]
+      "chips": ["BALANCE", "HEALTH", "CALCULATE"]
     },
     {
       "id": "BUYLIST",
@@ -102,7 +104,8 @@
       "id": "VEHICLE",
       "tools": ["get_vehicle_status"],
       "keywords": ["car", "bike", "scooter", "service due", "vehicle"],
-      "chips": ["FORECAST", "SPEND"]
+      "chips": ["FORECAST", "SPEND"],
+      "yields_to": ["CALCULATE"]
     },
     {
       "id": "EMERGENCY_FUND",
@@ -118,7 +121,7 @@
       "keywords": ["subscription", "subscriptions", "recurring", "my bills", "monthly bills", "recharg", "subcription"],
       "chips": ["EMERGENCY_FUND", "BUDGET"],
       "exclusive": true,
-      "yields_to": ["AFFORD", "DEBT", "BUDGET"],
+      "yields_to": ["AFFORD", "DEBT", "BUDGET", "CALCULATE"],
       "keeps": ["worth it"]
     },
     {
@@ -127,8 +130,25 @@
       "keywords": ["when is my salary", "when does my salary", "when will my salary", "get salary", "get my salary", "salary date", "salary day", "salary come", "salary credit", "payday", "get paid", "salary will come", "when is my salery", "when will my salery", "get salery", "get my salery", "salery date", "salery day", "salery come", "salery will come", "salery credit"],
       "chips": ["BALANCE", "FORECAST"],
       "exclusive": true,
-      "yields_to": ["AFFORD", "DEBT", "FORECAST"]
+      "yields_to": ["AFFORD", "DEBT", "FORECAST", "CALCULATE"]
+    },
+    {
+      "id": "CALCULATE",
+      "tools": ["calculate"],
+      "keywords": ["bond", "fixed deposit", "recurring deposit", "fd", "sip", "mutual fund", "inflation", "calculator", "calculate the", "calculate emi", "calculate interest", "compound", "emi on", "emi for", "emi of", "emi if", "emi at", "loan of", "loan for", "if i borrow", "to borrow", "if i invest", "if i save", "should i save", "need to save", "have to save"],
+      "chips": ["GOALS", "AFFORD"],
+      "exclusive": true,
+      "yields_to": ["AFFORD", "DEBT", "EMERGENCY_FUND"]
     }
+  ],
+
+  "calculators": [
+    { "kind": "BOND", "keywords": ["bond"] },
+    { "kind": "LOAN_EMI", "keywords": ["emi", "loan", "borrow"] },
+    { "kind": "INFLATION", "keywords": ["inflation"] },
+    { "kind": "SAVINGS_GOAL", "keywords": ["should i save", "need to save", "have to save", "to reach", "goal", "target"] },
+    { "kind": "MONTHLY_INVESTMENT", "keywords": ["sip", "mutual fund", "if i save", "recurring deposit", "every month", "each month", "a month", "per month", "monthly"] },
+    { "kind": "DEPOSIT", "keywords": ["deposit", "fd", "if i invest", "compound"] }
   ],
 
   "out_of_scope": {
@@ -328,6 +348,21 @@
       "parameters": {},
       "returns": { "next_payday": "date?" },
       "srs": "§9"
+    },
+    {
+      "name": "calculate",
+      "access": "read",
+      "engine": "AI-CALC (L2)",
+      "description": "Runs one calculator (bond, deposit, monthly investment, loan EMI, savings goal, inflation) on the numbers in the question. Reads no user data.",
+      "parameters": {
+        "kind": { "type": "string", "required": true, "example": "BOND" },
+        "amount_minor": { "type": "int", "required": false },
+        "rate_bps": { "type": "int", "required": false },
+        "months": { "type": "int", "required": false },
+        "market_rate_bps": { "type": "int", "required": false }
+      },
+      "returns": { "amount_minor": "int", "rate_bps": "int", "months": "int", "result_minor": "int" },
+      "srs": "§19"
     }
   ]
 }

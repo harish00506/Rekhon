@@ -14,7 +14,7 @@ package com.aicfo.domain.engines.chat
  * Changelog: 2026-09-26 — Created for issue 10.5 from tool-registry.json v1.1.
  *
  * Input:  [version] — the registry revision this copy was taken from; [intents]; [routing];
- *         [outOfScope].
+ *         [outOfScope]; [calculators] — which words open which calculator (ADR-0099).
  * Output: an immutable value; [BUNDLED] is the one every caller should use.
  */
 data class ToolRegistry(
@@ -22,15 +22,16 @@ data class ToolRegistry(
     val intents: List<IntentRoute>,
     val routing: RoutingSpec,
     val outOfScope: OutOfScopeSpec,
+    val calculators: List<CalculatorRoute> = CalculatorRoute.BUNDLED,
 ) {
     companion object {
         /**
-         * The bundled registry, mirroring `tool-registry.json` v1.4.
+         * The bundled registry, mirroring `tool-registry.json` v1.5.
          * Result: the routes the app ships with. Input: none. Output: [ToolRegistry].
          */
         val BUNDLED =
             ToolRegistry(
-                version = "1.4",
+                version = "1.5",
                 intents =
                     listOf(
                         IntentRoute(
@@ -70,7 +71,8 @@ data class ToolRegistry(
                             ChatIntent.GOALS,
                             listOf(ToolName.GET_GOALS),
                             listOf("goal", "goals", "saving for", "target", "when can i buy"),
-                            listOf(ChatIntent.FORECAST, ChatIntent.AFFORD),
+                            listOf(ChatIntent.FORECAST, ChatIntent.AFFORD, ChatIntent.CALCULATE),
+                            yieldsTo = listOf(ChatIntent.CALCULATE),
                         ),
                         IntentRoute(
                             ChatIntent.AFFORD,
@@ -89,7 +91,7 @@ data class ToolRegistry(
                             ChatIntent.DEBT,
                             listOf(ToolName.SIMULATE),
                             listOf("prepay", "pay off", "payoff", "which debt", "loan first", "invest instead"),
-                            listOf(ChatIntent.BALANCE, ChatIntent.HEALTH),
+                            listOf(ChatIntent.BALANCE, ChatIntent.HEALTH, ChatIntent.CALCULATE),
                         ),
                         IntentRoute(
                             ChatIntent.BUYLIST,
@@ -102,6 +104,7 @@ data class ToolRegistry(
                             listOf(ToolName.GET_VEHICLE_STATUS),
                             listOf("car", "bike", "scooter", "service due", "vehicle"),
                             listOf(ChatIntent.FORECAST, ChatIntent.SPEND),
+                            yieldsTo = listOf(ChatIntent.CALCULATE),
                         ),
                         IntentRoute(
                             ChatIntent.EMERGENCY_FUND,
@@ -133,7 +136,13 @@ data class ToolRegistry(
                             ),
                             listOf(ChatIntent.EMERGENCY_FUND, ChatIntent.BUDGET),
                             exclusive = true,
-                            yieldsTo = listOf(ChatIntent.AFFORD, ChatIntent.DEBT, ChatIntent.BUDGET),
+                            yieldsTo =
+                                listOf(
+                                    ChatIntent.AFFORD,
+                                    ChatIntent.DEBT,
+                                    ChatIntent.BUDGET,
+                                    ChatIntent.CALCULATE,
+                                ),
                             keeps = listOf("worth it"),
                         ),
                         IntentRoute(
@@ -164,7 +173,48 @@ data class ToolRegistry(
                             ),
                             listOf(ChatIntent.BALANCE, ChatIntent.FORECAST),
                             exclusive = true,
-                            yieldsTo = listOf(ChatIntent.AFFORD, ChatIntent.DEBT, ChatIntent.FORECAST),
+                            yieldsTo =
+                                listOf(
+                                    ChatIntent.AFFORD,
+                                    ChatIntent.DEBT,
+                                    ChatIntent.FORECAST,
+                                    ChatIntent.CALCULATE,
+                                ),
+                        ),
+                        IntentRoute(
+                            ChatIntent.CALCULATE,
+                            listOf(ToolName.CALCULATE),
+                            listOf(
+                                "bond",
+                                "fixed deposit",
+                                "recurring deposit",
+                                "fd",
+                                "sip",
+                                "mutual fund",
+                                "inflation",
+                                "calculator",
+                                "calculate the",
+                                "calculate emi",
+                                "calculate interest",
+                                "compound",
+                                "emi on",
+                                "emi for",
+                                "emi of",
+                                "emi if",
+                                "emi at",
+                                "loan of",
+                                "loan for",
+                                "if i borrow",
+                                "to borrow",
+                                "if i invest",
+                                "if i save",
+                                "should i save",
+                                "need to save",
+                                "have to save",
+                            ),
+                            listOf(ChatIntent.GOALS, ChatIntent.AFFORD),
+                            exclusive = true,
+                            yieldsTo = listOf(ChatIntent.AFFORD, ChatIntent.DEBT, ChatIntent.EMERGENCY_FUND),
                         ),
                     ),
                 routing = RoutingSpec(),
@@ -281,6 +331,9 @@ enum class ChatIntent {
 
     /** When the salary arrives (ADR-0094). */
     PAYDAY,
+
+    /** A bond, a deposit, an SIP, an EMI, a savings goal or inflation, worked out (ADR-0099). */
+    CALCULATE,
 }
 
 /**
@@ -350,6 +403,9 @@ enum class ToolName(
 
     /** The next payday, when the user has said when it is (ADR-0094). */
     GET_PAYDAY("get_payday", ToolAccess.READ),
+
+    /** One calculator, on the numbers in the question (ADR-0099). */
+    CALCULATE("calculate", ToolAccess.READ),
 }
 
 /**

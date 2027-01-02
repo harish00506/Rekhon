@@ -145,6 +145,16 @@ engines:
     reads: [../rules/rules-kb.json]      # RULE-AGE-EQUITY, RULE-5-25, caps
     srs: "§11"
 
+  - id: AI-CALC
+    name: Calculators
+    layer: L2
+    module: ":domain:engines:calculator"
+    version: "1.0"
+    # ADR-0099: opened by the chat tool `calculate`. The EMI is AI-LOAN's own schedule, not a second formula.
+    contract: "kind + amount, yearly rate (bps), months (+ new-bond rate, already saved) -> {headline, put in, gained, extras, every year end}"
+    reads: [../knowledge/calculators-kb.json]   # CALC-KB.method, limits, sliders, start
+    srs: "§19"
+
   - id: AI-VEH
     name: Vehicle & Appliance Maintenance Prediction
     layer: L4
@@ -472,7 +482,7 @@ engines:
     name: Chat Assistant (verbaliser)
     layer: L6
     module: ":domain:engines:chat + :ml:llm + :feature:chat"
-    version: "1.3"
+    version: "1.4"
     # Issue 10.5 built it (ADR-0053): the engine plans which registry tools to call and composes the
     # reply; a repository executes the tools (ARC-005); the model behind LlmEngine is handed only
     # the results (§19.4) and asked for words; and AI-GRD checks every figure in those words before

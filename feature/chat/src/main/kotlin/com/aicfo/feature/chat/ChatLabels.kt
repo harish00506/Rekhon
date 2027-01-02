@@ -36,6 +36,7 @@ internal fun authorLabel(author: ReplyAuthor): Int =
  * Why:    a `when` again — an intent added to the registry cannot ship without a question a person
  *         would actually type.
  */
+@Suppress("CyclomaticComplexMethod") // a flat table: one line per intent
 internal fun chipLabel(intent: ChatIntent): Int =
     when (intent) {
         ChatIntent.SPEND -> R.string.chat_chip_spend
@@ -51,4 +52,5 @@ internal fun chipLabel(intent: ChatIntent): Int =
         ChatIntent.EMERGENCY_FUND -> R.string.chat_chip_emergency_fund
         ChatIntent.SUBSCRIPTIONS -> R.string.chat_chip_subscriptions
         ChatIntent.PAYDAY -> R.string.chat_chip_payday
+        ChatIntent.CALCULATE -> R.string.chat_chip_calculate
     }

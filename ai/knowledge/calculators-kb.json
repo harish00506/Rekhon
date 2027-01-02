@@ -1,0 +1,47 @@
+{
+  "_meta": {
+    "file": "calculators-kb.json",
+    "version": "1.0",
+    "why": "The chat calculators (AI-CALC, ADR-0099) need limits, slider steps and a place to start. CLAUDE.md section 6: those are data, never numbers in an engine.",
+    "what": "Mirrored as CalculatorRules.BUNDLED and held to this file by CalculatorKbDriftTest.",
+    "result": "Changing a limit, a step or a starting value is an edit here and in the mirror together.",
+    "source_section": "§19, ADR-0099",
+    "changelog": ["2027-01-02 — Created (ADR-0099)."]
+  },
+  "method": {
+    "id": "CALC-KB.method",
+    "version": "1.0",
+    "bond_payments_per_year": 2,
+    "deposit_compounds_per_year": 4,
+    "inflation_compounds_per_year": 1,
+    "why": "Indian government bonds pay interest every six months, and bank deposits usually add it every three."
+  },
+  "limits": {
+    "id": "CALC-KB.limits",
+    "version": "1.0",
+    "min_amount_minor": 100,
+    "max_amount_minor": 100000000000,
+    "max_rate_bps": 5000,
+    "max_months": 360,
+    "why": "The largest inputs together still fit in a Long of paise, so no answer can overflow."
+  },
+  "sliders": {
+    "id": "CALC-KB.sliders",
+    "version": "1.0",
+    "rate_step_bps": 25,
+    "rate_steps": 80,
+    "term_step_months": 6,
+    "term_steps": 60
+  },
+  "starting_values": {
+    "id": "CALC-KB.start",
+    "version": "1.0",
+    "why": "Where a slider stands until the user moves it. These are NOT today's rates and NOT expected returns: the answer says which numbers the user did not give (P-02, P-03).",
+    "BOND": { "amount_minor": 10000000, "rate_bps": 500, "months": 60 },
+    "DEPOSIT": { "amount_minor": 10000000, "rate_bps": 700, "months": 60 },
+    "MONTHLY_INVESTMENT": { "amount_minor": 500000, "rate_bps": 1200, "months": 120 },
+    "LOAN_EMI": { "amount_minor": 100000000, "rate_bps": 900, "months": 60 },
+    "SAVINGS_GOAL": { "amount_minor": 100000000, "rate_bps": 700, "months": 60 },
+    "INFLATION": { "amount_minor": 10000000, "rate_bps": 600, "months": 120 }
+  }
+}

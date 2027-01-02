@@ -58,6 +58,7 @@ fun interface ChatToolExecutor {
  *            registry had routed since 10.5 and nothing here answered.
  *            2026-12-28 — ADR-0094: the emergency fund, the subscriptions and the payday.
  *            2026-12-29 — Says how many bills wait to be confirmed when none is (ADR-0094 review).
+ *            2027-01-02 — ADR-0099: the calculators, which read no repository.
  */
 @Suppress("LongParameterList", "TooManyFunctions")
 internal class RepositoryChatToolExecutor(
@@ -73,6 +74,7 @@ internal class RepositoryChatToolExecutor(
     private val emergencyFund: EmergencyFundRepository,
     private val payday: PaydayRepository,
     private val bills: BillRepository,
+    private val calculator: ChatCalculator,
 ) : ChatToolExecutor {
     @Suppress("CyclomaticComplexMethod") // a flat table: one line per tool, and no branch inside any
     override suspend fun run(call: ToolCall): ToolResult =
@@ -90,6 +92,7 @@ internal class RepositoryChatToolExecutor(
             ToolName.GET_EMERGENCY_FUND -> fund()
             ToolName.GET_SUBSCRIPTIONS -> subscriptions()
             ToolName.GET_PAYDAY -> payday()
+            ToolName.CALCULATE -> calculator.result(call)
             else -> ToolResult(call.tool, failed = true)
         }
 

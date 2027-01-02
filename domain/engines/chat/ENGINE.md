@@ -1,6 +1,6 @@
 # AI-CHAT — the assistant's planner and composer
 
-> `:domain:engines:chat` · version **1.3** · layer **L6** · issue 10.5 · SRS **§19** ·
+> `:domain:engines:chat` · version **1.4** · layer **L6** · issue 10.5 · SRS **§19** ·
 > [ADR-0053](../../../docs/adr/0053-chat-plans-tools-and-the-model-only-gets-words.md)
 
 ## Contract
@@ -114,7 +114,7 @@ refusal written by an engine could not be translated.
 
 ## Data it reads
 
-`ai/skills/tool-registry.json` **v1.4**, mirrored as `ToolRegistry.BUNDLED` and held to the file by
+`ai/skills/tool-registry.json` **v1.5**, mirrored as `ToolRegistry.BUNDLED` and held to the file by
 `ChatRegistryDriftTest` — with the file declared a test input in `build.gradle.kts`, without which
 Gradle leaves the gate `UP-TO-DATE` and it passes without running (issue 10.4's lesson).
 
@@ -123,9 +123,10 @@ Gradle leaves the gate `UP-TO-DATE` and it passes without running (issue 10.4's 
 | Suite | What it holds |
 |-------|---------------|
 | `ChatEngineTest` (20) | routing, every intent reachable, both refusal orders, the tool cap, the guardrail blocking an invented figure, a blocked reply carrying nothing, kinds not collapsing, provenance, determinism |
-| `ChatGoldenTest` (1) | forty-one questions, line for line against `golden/chat_oracle.py` — an **independent** Python implementation of the routing from the registry |
+| `CalculatorQuestionTest` (8) | the kind, amount, rate and time of a calculation, told apart |
+| `ChatGoldenTest` (1) | fifty-two questions, line for line against `golden/chat_oracle.py` — an **independent** Python implementation of the routing from the registry |
 | `ChatPropertyTest` (6 × 300) | the tool cap; only declared tools; a refusal reads nothing; **an invented figure is never answered**; a refusal never carries a figure; determinism |
-| `ChatRegistryDriftTest` (9) | every tool and access level, every intent's tools/keywords/chips, the routing numbers, the out-of-scope triggers, that no tool writes without the user, and that CHT-001/002 still say what the code assumes |
+| `ChatRegistryDriftTest` (10) | every tool and access level, every intent's tools/keywords/chips, the routing numbers, the out-of-scope triggers, that no tool writes without the user, and that CHT-001/002 still say what the code assumes |
 
 Six deliberate mutations were each watched go red: skipping the guardrail, checking out-of-scope
 after the intent match, removing the tool cap, treating a failed tool as empty, keeping figures on a
@@ -140,3 +141,4 @@ blocked reply, and collapsing the figure kinds. Three registry drifts were watch
 | 1.1 | ADR-0093 | A draft carries its currency; a price may be asked in `$`, `usd` or dollars. |
 | 1.2 | ADR-0094 | Emergency fund, subscriptions and payday intents; `ChatReply.calls`; a losing exclusive intent adds no tools. |
 | 1.3 | ADR-0094 review | `yields_to`, `keeps` and `opening_chips`; PAYDAY no longer matches a bare "salary" or "paid on"; common misspellings and Indian English phrasings as keywords. |
+| 1.4 | ADR-0099 | The CALCULATE intent: `calculate` carries the kind, amount, rate and time read from the question; `FigureKind.RATE`. |

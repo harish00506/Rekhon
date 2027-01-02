@@ -36,6 +36,7 @@ object ChatEvidence {
         GuardrailEvidence(
             amounts = figures.mapNotNull { if (it.kind == FigureKind.AMOUNT) it.amount else null },
             percents = figures.mapNotNull { if (it.kind == FigureKind.PERCENT) it.number else null },
+            percentsBps = figures.mapNotNull { if (it.kind == FigureKind.RATE) it.number else null },
             counts = figures.mapNotNull { if (it.kind == FigureKind.COUNT) it.number else null },
             dates = figures.mapNotNull { if (it.kind == FigureKind.DATE) it.isoDate?.let(::parseDate) else null },
             currency = currency,

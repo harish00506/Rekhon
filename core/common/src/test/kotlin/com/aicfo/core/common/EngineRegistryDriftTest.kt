@@ -189,7 +189,7 @@ class EngineRegistryDriftTest {
         const val REGISTRY = "ai/orchestrator/engine-registry.yaml"
 
         /** 30 at the 2026-10-10 reconciliation. */
-        const val EXPECTED_ENGINE_MODULES = 31
+        const val EXPECTED_ENGINE_MODULES = 32
 
         val ENTRY_ID = Regex("""^\s*- id:\s*(\S+)""")
         val PROVENANCE_ID = Regex("""^\s*provenance_id:\s*"([^"]+)"""")

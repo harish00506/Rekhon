@@ -175,6 +175,7 @@ class ChatViewModel
                     ChatIntent.EMERGENCY_FUND to "is my emergency fund enough?",
                     ChatIntent.SUBSCRIPTIONS to "what do my subscriptions cost?",
                     ChatIntent.PAYDAY to "when is my next payday?",
+                    ChatIntent.CALCULATE to "what would a monthly sip grow to?",
                 )
         }
     }

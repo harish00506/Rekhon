@@ -29,6 +29,7 @@ import com.aicfo.domain.engines.guardrail.GuardrailVerdict
  *            2026-12-28 — 1.2, ADR-0094: a reply names the tools it called; an exclusive intent that
  *            did not win adds nothing.
  *            2026-12-29 — 1.3: an intent that was only the background of a question steps aside.
+ *            2027-01-02 — 1.4, ADR-0099: a calculation carries the numbers in the question.
  *
  * `internal` per ARC-003; pure, with no clock and no I/O (P-08, ARC-002).
  */
@@ -36,6 +37,8 @@ internal class IntentRoutingChatEngine(
     private val registry: ToolRegistry,
     private val guardrail: GuardrailEngine = GuardrailEngineFactory.create(),
 ) : ChatEngine {
+    private val calculations = CalculatorQuestion(registry.calculators)
+
     override fun plan(request: ChatRequest): Result<ChatPlan, AppError> {
         val question = request.text.trim().lowercase()
         return if (question.isEmpty()) Err(AppError.Validation(FIELD_TEXT)) else Ok(planFor(question, request.text))
@@ -111,7 +114,8 @@ internal class IntentRoutingChatEngine(
             .take(registry.routing.maxToolsPerTurn)
 
     /**
-     * Result: the call, with the item and the price in paise when the tool is `purchase_check`.
+     * Result: the call, with the item and the price in paise when the tool is `purchase_check`, and the
+     *         calculator and its numbers when it is `calculate`.
      * Input:  [tool]; [typed]; [price]. Output: [ToolCall]. Changelog: 2026-12-22 — ADR-0089.
      */
     private fun callFor(
@@ -119,13 +123,14 @@ internal class IntentRoutingChatEngine(
         typed: String,
         price: Money?,
     ): ToolCall =
-        if (tool == ToolName.PURCHASE_CHECK && price != null) {
-            ToolCall(
-                tool,
-                mapOf(ToolCall.ITEM to PurchaseQuestion.item(typed), ToolCall.PRICE to price.minor.toString()),
-            )
-        } else {
-            ToolCall(tool)
+        when {
+            tool == ToolName.PURCHASE_CHECK && price != null ->
+                ToolCall(
+                    tool,
+                    mapOf(ToolCall.ITEM to PurchaseQuestion.item(typed), ToolCall.PRICE to price.minor.toString()),
+                )
+            tool == ToolName.CALCULATE -> ToolCall(tool, calculations.arguments(typed))
+            else -> ToolCall(tool)
         }
 
     override fun compose(composition: ChatComposition): Result<ChatReply, AppError> {
@@ -234,7 +239,7 @@ internal class IntentRoutingChatEngine(
 
     private companion object {
         const val ENGINE_ID = "AI-CHAT"
-        const val ENGINE_VERSION = "1.3"
+        const val ENGINE_VERSION = "1.4"
         const val FIELD_TEXT = "chat.text"
         const val REGISTRY_CITATION = "CHT-ROUTE"
     }

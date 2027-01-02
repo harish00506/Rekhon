@@ -264,7 +264,8 @@ class ChatCardsTest {
 
     @Test
     fun `every tool chat answers with leads somewhere`() {
-        val answered = ToolRegistry.BUNDLED.intents.flatMap { it.tools }
+        // The calculators are the exception: they have no screen of their own (ADR-0099).
+        val answered = ToolRegistry.BUNDLED.intents.flatMap { it.tools } - ToolName.CALCULATE
 
         answered.forEach { assertTrue("$it has no screen", ChatLink.behind(it) != null) }
         assertEquals(null, ChatLink.behind(ToolName.CONVERT_CURRENCY))

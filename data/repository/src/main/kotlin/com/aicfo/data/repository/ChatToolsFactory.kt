@@ -1,5 +1,8 @@
 package com.aicfo.data.repository
 
+import com.aicfo.core.common.Clock
+import com.aicfo.domain.engines.calculator.CalculatorEngine
+
 /**
  * Builds the executor (ADR-0089).
  * Why:    `RepositoryFactory` is at detekt's size limit, so chat's tools get a factory beside them,
@@ -15,6 +18,7 @@ object ChatToolsFactory {
      *            2026-12-22 — ADR-0089: the advisor, the budgets and the debt simulators.
      *            2026-12-28 — ADR-0094: the emergency fund and the payday.
      *            2026-12-29 — The bills waiting to be confirmed.
+     *            2027-01-02 — The calculators (ADR-0099).
      */
     @Suppress("LongParameterList") // one per tool served; the length is the registry's
     fun create(
@@ -30,6 +34,8 @@ object ChatToolsFactory {
         emergencyFund: EmergencyFundRepository,
         payday: PaydayRepository,
         bills: BillRepository,
+        calculators: CalculatorEngine,
+        clock: Clock,
     ): ChatToolExecutor =
         RepositoryChatToolExecutor(
             safeToSpend = safeToSpend,
@@ -44,5 +50,6 @@ object ChatToolsFactory {
             emergencyFund = emergencyFund,
             payday = payday,
             bills = bills,
+            calculator = ChatCalculator(calculators, clock),
         )
 }

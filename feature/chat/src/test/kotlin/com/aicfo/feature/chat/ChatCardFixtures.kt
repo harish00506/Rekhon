@@ -1,6 +1,7 @@
 package com.aicfo.feature.chat
 
 import com.aicfo.core.common.Ok
+import com.aicfo.core.model.CalculatorKind
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
 import com.aicfo.core.model.EmergencyCoverChoice
@@ -13,6 +14,9 @@ import com.aicfo.data.repository.ChatCard
 import com.aicfo.data.repository.ChatCardSaved
 import com.aicfo.data.repository.PaydayStatus
 import com.aicfo.domain.engines.budget.BudgetStatus
+import com.aicfo.domain.engines.calculator.CalculatorEngineFactory
+import com.aicfo.domain.engines.calculator.CalculatorInput
+import com.aicfo.domain.engines.calculator.CalculatorTerms
 import com.aicfo.domain.engines.emergencyfund.BillCycle
 import com.aicfo.domain.engines.emergencyfund.CoverBill
 import com.aicfo.domain.engines.emergencyfund.EmergencyCover
@@ -127,6 +131,17 @@ internal object ChatCardFixtures {
                 provenance = provenance(),
             ),
         )
+
+    /** Output: a 5% bond of 1,00,000 for 5 years while new bonds pay 7%. */
+    fun bond() = calculator(CalculatorTerms.startOf(CalculatorKind.BOND).copy(marketRateBps = 700))
+
+    /** Input: [kind]. Output: its calculator as it opens. */
+    fun calculator(kind: CalculatorKind) = calculator(CalculatorTerms.startOf(kind))
+
+    private fun calculator(terms: CalculatorTerms): ChatCard.Calculator {
+        val answer = CalculatorEngineFactory.create().compute(CalculatorInput(terms)) as Ok
+        return ChatCard.Calculator.opening(terms, answer.value)
+    }
 
     private fun budget(
         name: String,

@@ -8,6 +8,7 @@ import com.aicfo.core.common.Result
 import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.DateFormatter
 import com.aicfo.core.model.MoneyFormatter
+import com.aicfo.core.model.RateFormatter
 import com.aicfo.domain.engines.chat.ChatIntent
 import com.aicfo.domain.engines.chat.FigureKind
 import com.aicfo.domain.engines.chat.LlmEngine
@@ -40,6 +41,7 @@ import java.util.Locale
  *            use the figures their tools now return.
  *            2026-12-28 — ADR-0094: the emergency fund, the subscriptions and the payday.
  *            2026-12-29 — Bills found but not confirmed have their own sentence.
+ *            2027-01-02 — ADR-0099: one sentence per calculator.
  *
  * Input:  [context] — for the string resources only. Output: an [LlmEngine].
  */
@@ -49,10 +51,16 @@ class TemplateLlmEngine(
     override val id: String = ID
 
     private val verdictWords = VerdictWords(context)
+    private val calculatorWords = CalculatorWords(context)
 
     override fun verbalise(draft: VerbalisationDraft): Result<String, AppError> {
         val verdict = draft.results.firstNotNullOfOrNull { it.verdict }
-        return if (verdict == null) sentenceFor(draft) else affordability(verdict, draft)
+        val calculator = draft.results.firstNotNullOfOrNull { it.calculator }
+        return when {
+            verdict != null -> affordability(verdict, draft)
+            calculator != null -> Ok(calculatorWords.of(calculator, draft))
+            else -> sentenceFor(draft)
+        }
     }
 
     /**
@@ -121,6 +129,7 @@ class TemplateLlmEngine(
                 when (figure.kind) {
                     FigureKind.AMOUNT -> figure.amount?.let { MoneyFormatter.format(it, currency) }
                     FigureKind.COUNT, FigureKind.PERCENT -> figure.number
+                    FigureKind.RATE -> figure.number?.let(RateFormatter::percent)
                     FigureKind.DATE -> figure.isoDate?.let(::dayInWords)
                 }
             }

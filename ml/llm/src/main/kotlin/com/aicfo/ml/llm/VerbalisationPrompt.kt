@@ -2,6 +2,7 @@ package com.aicfo.ml.llm
 
 import com.aicfo.core.model.AppCurrency
 import com.aicfo.core.model.MoneyFormatter
+import com.aicfo.core.model.RateFormatter
 import com.aicfo.domain.engines.chat.ChatEvidence
 import com.aicfo.domain.engines.chat.FigureKind
 import com.aicfo.domain.engines.chat.ToolFigure
@@ -82,6 +83,7 @@ internal object VerbalisationPrompt {
             when (figure.kind) {
                 FigureKind.AMOUNT -> figure.amount?.let { MoneyFormatter.format(it, currency) }
                 FigureKind.COUNT, FigureKind.PERCENT -> figure.number?.toString()
+                FigureKind.RATE -> figure.number?.let(RateFormatter::percent)
                 FigureKind.DATE -> figure.isoDate
             }
         return value?.let { figure.key to it }

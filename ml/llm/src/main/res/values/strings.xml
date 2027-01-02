@@ -49,4 +49,20 @@
     <string name="llm_payday">Your next payday is %1$s.</string>
     <string name="llm_payday_unset">I do not know when your salary arrives yet. Once you choose the day, the forecast will use it.</string>
     <string name="llm_nothing">I could not find anything to answer that with yet.</string>
+    <!-- ADR-0099: one sentence per calculator. 1 amount, 2 rate, 3 time, 4 result. -->
+    <plurals name="llm_calc_years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="llm_calc_months">
+        <item quantity="one">%d month</item>
+        <item quantity="other">%d months</item>
+    </plurals>
+    <string name="llm_calc_bond">A bond of %1$s that pays %2$s a year for %3$s gives you back %4$s in all.</string>
+    <string name="llm_calc_deposit">%1$s in a deposit at %2$s a year grows to %4$s in %3$s.</string>
+    <string name="llm_calc_monthly">%1$s a month for %3$s would grow to %4$s if it earns %2$s a year.</string>
+    <string name="llm_calc_loan">A loan of %1$s at %2$s a year for %3$s costs %4$s a month.</string>
+    <string name="llm_calc_goal">To reach %1$s in %3$s at %2$s a year, you would need to set aside %4$s a month.</string>
+    <string name="llm_calc_inflation">If prices rise %2$s a year, what costs %1$s today would cost %4$s in %3$s.</string>
+    <string name="llm_calc_assumed">I filled in the numbers you did not give. You can change them below.</string>
 </resources>

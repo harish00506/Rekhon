@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -197,12 +198,19 @@ private fun ForgottenCard(
  *         because the promise that the assistant never moves money belongs on screen, not in a
  *         help page nobody opens (P-07).
  * Result: the footer. Input: [uiState]; [onEvent]. Output: none.
+ * Changelog: 2027-01-02 — Asking puts the keyboard away (ADR-0099).
  */
 @Composable
 private fun AskBox(
     uiState: ChatUiState,
     onEvent: (ChatEvent) -> Unit,
 ) {
+    // The keyboard would cover the card that answers, so asking puts it away (ADR-0099).
+    val focus = LocalFocusManager.current
+    val ask = {
+        focus.clearFocus()
+        onEvent(ChatEvent.Ask)
+    }
     // Rekhon redesign (ADR-0083): the design's input bar — the field and the send button on one line.
     Row(
         horizontalArrangement = Arrangement.spacedBy(CfoDimens.spaceSm),
@@ -214,12 +222,12 @@ private fun AskBox(
             label = { Text(stringResource(R.string.chat_input_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { if (uiState.canAsk) onEvent(ChatEvent.Ask) }),
+            keyboardActions = KeyboardActions(onSend = { if (uiState.canAsk) ask() }),
             modifier = Modifier.weight(1f),
         )
         CfoButton(
             text = stringResource(R.string.chat_send),
-            onClick = { onEvent(ChatEvent.Ask) },
+            onClick = ask,
             enabled = uiState.canAsk,
         )
     }

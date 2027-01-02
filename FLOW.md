@@ -743,9 +743,10 @@ DashboardScreen → "Ask your CFO" → ChatScreen
      ├─ ChatEngine.plan()                domain/engines/chat — pure (AI-CHAT)
      │     out-of-scope keywords FIRST → refuse, read nothing        (CHT-002)
      │     else best keyword match → <= max_tools_per_turn calls     (CHT-ROUTE)
-     │       AFFORD, EMERGENCY_FUND, SUBSCRIPTIONS, PAYDAY are exclusive: only their own tool runs
-     │       the last three yield when one of their yields_to intents matched too (AFFORD, DEBT, …)
+     │       AFFORD, EMERGENCY_FUND, SUBSCRIPTIONS, PAYDAY, CALCULATE are exclusive: only their own tool runs
+     │       the last four yield when one of their yields_to intents matched too (AFFORD, DEBT, …)
      │       PurchaseQuestion reads item + price (paise); no price → NEEDS_PRICE, read nothing
+     │       CalculatorQuestion reads the kind, amount, rate and time for `calculate` (ADR-0099)
      ├─ ChatToolExecutor.run(call)       the complete list of what chat may see (§19.2)
      │     get_balance → AI-STS · query_spend → AI-STS's SPENT line
      │     get_forecast → AI-FCT (the window too, because the sentence says it)
@@ -754,12 +755,13 @@ DashboardScreen → "Ask your CFO" → ChatScreen
      │     purchase_check → PurchaseAdvisorRepository.advise() (AI-PA; the card is kept) + ToolVerdict
      │     get_emergency_fund, get_subscriptions → EmergencyFundRepository · get_payday → PaydayRepository
      │       no bill confirmed → BillRepository.observeUnconfirmedCount(), so the reply says what waits
+     │     calculate → ChatCalculator → CalculatorEngine.open() → compute()   AI-CALC, reads no user data
      │     get_budget_status → BudgetRepository · simulate → SimulatorRepository.observeOverview()
      ├─ LlmEngine.verbalise(intent + results)              :ml:llm — ADR-0079, ADR-0088 pick the model
      │     ⇡ §19.4's context pack: no ledger, no merchant list, not even the question
      │   SelectingLlmEngine
      │     LlmRouting.route(draft, app language)  RULE-CHT-ROUTE, ai/chat/llm-routing.json
-     │       AFFORD, EMERGENCY_FUND, SUBSCRIPTIONS → TEMPLATE, always (ADR-0089, ADR-0094)
+     │       AFFORD, EMERGENCY_FUND, SUBSCRIPTIONS, CALCULATE → TEMPLATE, always (ADR-0089, ADR-0094, ADR-0099)
      │       1 figure, English/other → TEMPLATE   (no model is built or called)
      │       ≥ 2 figures, or hi/kn/ta → MODEL, tried in order, first accepted sentence wins:
      │     ├─ 1 · cloud, if CloudAssistGate.consented        (ADR-0088; P-01 consent, off by default)
@@ -805,6 +807,7 @@ MoveCard(key, change) → ChatCardDesk
 └─ ChatCardRepository.answered(card)           the engine answers; a newer move beats an older answer
      EmergencyFund → EmergencyFundRepository.tryOut · Bills → List<MonthlyBill>.totals()
      Purchase → PurchaseAdvisorRepository.preview()   judged, never kept
+     Calculator → ChatCalculator.answer() → CalculatorEngine.compute()   not asked while an amount is unusable
 ChatCardRepository.observeSaved()              fund + unconfirmed bills · payday, while such a card is open
 ├─ card.withSaved(saved) → answered(card)      what the user moved stays; the rest follows the store
 └─ a changed fund → answered(open purchases)   once it is quiet for 300 ms; the old verdict is hidden

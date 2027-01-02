@@ -17,9 +17,10 @@ import kotlinx.coroutines.flow.first
  *
  * Why:  opening a card and answering or saving an open one are separate jobs; [RepositoryChatCards] does
  *       the second. Result: a card over today's stored state, or none when there is nothing to show.
- * Input:  the six repositories the full screens read. Output: the builder.
+ * Input:  the six repositories the full screens read; [calculator]. Output: the builder.
  * Changelog: 2026-12-29 — Taken out of [RepositoryChatCards], unchanged but for the unconfirmed bills.
  */
+@Suppress("LongParameterList") // one per screen a card stands for
 internal class ChatCardBuilder(
     private val emergencyFund: EmergencyFundRepository,
     private val safeToSpend: SafeToSpendRepository,
@@ -27,6 +28,7 @@ internal class ChatCardBuilder(
     private val advisor: PurchaseAdvisorRepository,
     private val payday: PaydayRepository,
     private val bills: BillRepository,
+    private val calculator: ChatCalculator,
 ) {
     /** Input: [call]. Output: its card, or `null`. */
     suspend fun cardFor(call: ToolCall): ChatCard? =
@@ -37,6 +39,7 @@ internal class ChatCardBuilder(
             ToolName.GET_BUDGET_STATUS -> budgetsCard()
             ToolName.PURCHASE_CHECK -> purchaseCard(call)
             ToolName.GET_PAYDAY -> paydayCard()
+            ToolName.CALCULATE -> calculator.card(call)
             else -> null
         }
 
