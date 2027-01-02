@@ -41,6 +41,7 @@
     <string name="onboarding_quick_setup_income_label">ಮಾಸಿಕ ಆದಾಯ</string>
     <string name="onboarding_quick_setup_rent_label">ಪ್ರತಿ ತಿಂಗಳ ಬಾಡಿಗೆ ಅಥವಾ EMI</string>
     <string name="onboarding_quick_setup_savings_label">ಪ್ರತಿ ತಿಂಗಳ ಸಾಮಾನ್ಯ ಉಳಿತಾಯ</string>
+    <string name="onboarding_quick_setup_unreadable">ಮೊತ್ತವನ್ನು ಸಂಖ್ಯೆಯಾಗಿ ಬರೆಯಿರಿ, ಉದಾಹರಣೆಗೆ 25000, ಅಥವಾ ಖಾಲಿ ಬಿಡಿ.</string>
     <string name="onboarding_account_title">ನಿಮ್ಮ ಮೊದಲ ಖಾತೆ</string>
     <string name="onboarding_account_body">ನೀವು ಹೆಚ್ಚು ಬಳಸುವ ಖಾತೆಯನ್ನು ಸೇರಿಸಿ. ಉಳಿದವನ್ನು ಆಮೇಲೆ ಸೇರಿಸಬಹುದು.</string>
     <string name="onboarding_account_name_label">ಖಾತೆಯ ಹೆಸರು</string>

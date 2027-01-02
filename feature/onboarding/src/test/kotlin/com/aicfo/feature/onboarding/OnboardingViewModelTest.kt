@@ -234,22 +234,6 @@ class OnboardingViewModelTest {
         }
 
     /**
-     * Input:  unparseable text in an amount field.
-     * Output: asserts it is dropped rather than becoming an amount. A parser that guessed here
-     *         would seed a budget from something the user never said.
-     */
-    @Test
-    fun `unparseable amounts are left unanswered`() =
-        runTest {
-            val viewModel = viewModel()
-            viewModel.onEvent(OnboardingEvent.MonthlyIncomeChanged("about 85k"))
-            viewModel.goToLastStep()
-            viewModel.onEvent(OnboardingEvent.Next)
-
-            assertNull(settings.savedProfile!!.quickSetup.monthlyIncome)
-        }
-
-    /**
      * Input:  a settings store whose write fails.
      * Output: asserts the flow reports the error and **stays incomplete**. The screen navigates on
      *         `isComplete`, so completing here would drop the user on a dashboard with no profile

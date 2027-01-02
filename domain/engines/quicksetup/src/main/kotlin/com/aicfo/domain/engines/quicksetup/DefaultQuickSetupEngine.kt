@@ -77,6 +77,7 @@ internal class DefaultQuickSetupEngine : QuickSetupEngine {
      *         owes back. A malformed period is the same shape of fault, and it would become both a
      *         stored column and a due-date calculation (TIM-002). Naming the field lets the screen
      *         point at it (§21.6: a validation error carries a field name, never a message).
+     *         An amount too large to split is refused too; it crashed (2027-01-02).
      * What:   every check in one place, so `plan` has a single guard rather than a ladder of exits.
      * Result: the first problem found, or `null` when the input is usable — in which case the date
      *         is known to parse, which is what lets `plan` read it without a second failure path.
@@ -84,9 +85,9 @@ internal class DefaultQuickSetupEngine : QuickSetupEngine {
      */
     private fun validate(input: QuickSetupInput): AppError.Validation? =
         when {
-            input.monthlyIncome.isNegative() -> AppError.Validation("monthlyIncome")
-            input.rentOrEmi.isNegative() -> AppError.Validation("rentOrEmi")
-            input.typicalSavings.isNegative() -> AppError.Validation("typicalSavings")
+            !QuickSetupInput.accepts(input.monthlyIncome) -> AppError.Validation("monthlyIncome")
+            !QuickSetupInput.accepts(input.rentOrEmi) -> AppError.Validation("rentOrEmi")
+            !QuickSetupInput.accepts(input.typicalSavings) -> AppError.Validation("typicalSavings")
             parseIsoDate(input.periodStartIsoDate) == null -> AppError.Validation("periodStartIsoDate")
             else -> null
         }
@@ -233,9 +234,6 @@ internal class DefaultQuickSetupEngine : QuickSetupEngine {
         const val PCT_TOTAL = 100
     }
 }
-
-/** Result: `true` when this amount is present and below zero. Input: the receiver. Output: `Boolean`. */
-private fun Money?.isNegative(): Boolean = this != null && this < Money.ZERO
 
 /**
  * Result: the amount, or `null` when it is absent or zero — a zero seed is an unanswered one, the

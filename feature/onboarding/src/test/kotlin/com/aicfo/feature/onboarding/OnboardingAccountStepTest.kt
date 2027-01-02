@@ -120,7 +120,7 @@ class OnboardingAccountStepTest {
         val viewModel = viewModel()
         viewModel.goTo(OnboardingStep.PROFILE)
         viewModel.onEvent(OnboardingEvent.CurrencyChanged("INR"))
-        viewModel.goTo(OnboardingStep.ACCOUNT)
+        while (viewModel.uiState.value.step != OnboardingStep.ACCOUNT) viewModel.onEvent(OnboardingEvent.Next)
         viewModel.onEvent(OnboardingEvent.AccountNameChanged("Cash"))
         viewModel.onEvent(OnboardingEvent.Next)
 

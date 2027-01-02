@@ -134,3 +134,4 @@ with rules that changed nothing is how a reasoning card becomes noise.
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-07-27 | Initial implementation from SRS §5.1 (FR-ONB-002), issue 2.3. |
+| 1.0 | 2027-01-02 | Refuses a monthly amount above ₹1,000 crore, which overflowed and crashed. No accepted input gives a different plan, so the version stays. |

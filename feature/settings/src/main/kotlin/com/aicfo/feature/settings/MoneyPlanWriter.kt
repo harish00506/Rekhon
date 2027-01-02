@@ -115,8 +115,8 @@ class DefaultMoneyPlanWriter
 
         /**
          * The first figure that was typed but is not an amount.
-         * Why:    `MoneyFormatter.parse` answers `null` both for blank and for "25000.505", and only
-         *         the first means "I have none".
+         * Why:    a figure that cannot be read is not the same answer as "I have none"; see
+         *         [QuickSetupInput.canRead], which onboarding asks too.
          * Result: the field's name, or `null` when each is blank or readable.
          * Input:  [incomeText], [rentText], [savingsText]. Output: [String]?.
          * Changelog: 2027-01-02 — Created.
@@ -127,7 +127,7 @@ class DefaultMoneyPlanWriter
             savingsText: String,
         ): String? =
             listOf(INCOME_FIELD to incomeText, RENT_FIELD to rentText, SAVINGS_FIELD to savingsText)
-                .firstOrNull { (_, typed) -> typed.isNotBlank() && MoneyFormatter.parse(typed) == null }
+                .firstOrNull { (_, typed) -> !QuickSetupInput.canRead(typed) }
                 ?.first
 
         /**

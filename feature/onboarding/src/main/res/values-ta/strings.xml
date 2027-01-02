@@ -41,6 +41,7 @@
     <string name="onboarding_quick_setup_income_label">மாத வருமானம்</string>
     <string name="onboarding_quick_setup_rent_label">மாதம் வாடகை அல்லது EMI</string>
     <string name="onboarding_quick_setup_savings_label">மாதம் வழக்கமான சேமிப்பு</string>
+    <string name="onboarding_quick_setup_unreadable">தொகையை எண்ணாக எழுதுங்கள், எடுத்துக்காட்டாக 25000, அல்லது காலியாக விடுங்கள்.</string>
     <string name="onboarding_account_title">உங்கள் முதல் கணக்கு</string>
     <string name="onboarding_account_body">நீங்கள் அதிகம் பயன்படுத்தும் கணக்கைச் சேருங்கள். மீதியை பிறகு சேர்க்கலாம்.</string>
     <string name="onboarding_account_name_label">கணக்கின் பெயர்</string>

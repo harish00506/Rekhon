@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -57,6 +58,16 @@ class MoneyPlanWriterTest {
 
             assertEquals(before, stored())
             assertEquals(1, plans.applied.size)
+        }
+
+    /** A figure too long to work with crashed the app; a negative one was blamed on the income. */
+    @Test
+    fun `a very long or negative figure is refused by name`() =
+        runTest {
+            assertEquals(Err(AppError.Validation("rentOrEmi")), writer.save("95000", "9".repeat(16), ""))
+            assertEquals(Err(AppError.Validation("monthlyIncome")), writer.save("9".repeat(16), "25000", ""))
+            assertEquals(Err(AppError.Validation("typicalSavings")), writer.save("95000", "", "-500"))
+            assertTrue(plans.applied.isEmpty())
         }
 
     /** Result: the seeds on file. Output: [QuickSetupSeeds]?. */

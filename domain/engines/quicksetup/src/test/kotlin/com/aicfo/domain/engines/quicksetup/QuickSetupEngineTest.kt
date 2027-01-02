@@ -8,6 +8,7 @@ import com.aicfo.core.model.Money
 import com.aicfo.core.model.RuleCitation
 import com.aicfo.core.model.sum
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -280,6 +281,33 @@ class QuickSetupEngineTest {
         assertEquals("monthlyIncome", engine.plan(input(income = -1L)).expectValidationField())
         assertEquals("rentOrEmi", engine.plan(input(rent = -1L)).expectValidationField())
         assertEquals("typicalSavings", engine.plan(input(savings = -1L)).expectValidationField())
+    }
+
+    /**
+     * Input:  the largest amount accepted, in every field at once, then one paisa more in each.
+     * Output: asserts the first is planned exactly and the second is refused by name. Past the limit the
+     *         sums overflowed and the app crashed while the figure was typed (2027-01-02).
+     */
+    @Test
+    fun `an amount too large to split is rejected and names its field`() {
+        val most = 1_000_00_00_000_00L
+        val plan = engine.plan(input(income = most, rent = most, savings = most)).expectOk()
+        assertEquals(most, plan.envelopes.sumOf { it.amount.minor })
+
+        assertEquals("monthlyIncome", engine.plan(input(income = most + 1)).expectValidationField())
+        assertEquals("rentOrEmi", engine.plan(input(rent = Long.MAX_VALUE)).expectValidationField())
+        assertEquals("typicalSavings", engine.plan(input(savings = most + 1)).expectValidationField())
+    }
+
+    /** What a typed figure may be: blank, or an amount from nothing up to the limit. */
+    @Test
+    fun `a typed figure is readable when blank or an amount within the limit`() {
+        listOf("", "  ", "0", "25000", "1,25,000.50", "10000000000").forEach {
+            assertTrue("'$it'", QuickSetupInput.canRead(it))
+        }
+        listOf("2.5.0", "1.234", "-500", ".", "25k", "10000000000.01", "9".repeat(40)).forEach {
+            assertFalse("'$it'", QuickSetupInput.canRead(it))
+        }
     }
 
     /**

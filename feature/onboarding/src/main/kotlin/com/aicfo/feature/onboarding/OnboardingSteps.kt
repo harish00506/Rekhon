@@ -142,6 +142,7 @@ internal fun ConsentStep(
  * Result: the composition. Input: [uiState], [onEvent]. Output: the rendered step.
  * Changelog: 2026-07-25 — Created for issue 2.1.
  *            2026-07-27 — Issue 2.3: the derived plan is shown live beneath the fields.
+ *            2027-01-02 — A figure that cannot be read says so under itself.
  */
 @Composable
 internal fun QuickSetupStep(
@@ -154,14 +155,20 @@ internal fun QuickSetupStep(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     AmountField(
+        uiState = uiState,
+        field = QuickSetupField.INCOME,
         value = uiState.monthlyIncomeText,
         label = stringResource(R.string.onboarding_quick_setup_income_label),
     ) { onEvent(OnboardingEvent.MonthlyIncomeChanged(it)) }
     AmountField(
+        uiState = uiState,
+        field = QuickSetupField.RENT,
         value = uiState.rentOrEmiText,
         label = stringResource(R.string.onboarding_quick_setup_rent_label),
     ) { onEvent(OnboardingEvent.RentOrEmiChanged(it)) }
     AmountField(
+        uiState = uiState,
+        field = QuickSetupField.SAVINGS,
         value = uiState.typicalSavingsText,
         label = stringResource(R.string.onboarding_quick_setup_savings_label),
     ) { onEvent(OnboardingEvent.TypicalSavingsChanged(it)) }
@@ -211,17 +218,30 @@ internal fun ChoiceRow(
 /**
  * One optional rupee amount.
  * Why:    a decimal keyboard because the answer is always a number, and the ₹ prefix so the unit is
- *         never in doubt — the alternative is a user typing "45k" and the parser refusing it.
- * Result: the field. Input: [value], [label], [onValueChange]. Output: the composition.
+ *         never in doubt — the alternative is a user typing "45k" and the parser refusing it. When
+ *         Next refuses it, the step scrolls up to the first such field, as the account step does.
+ * Result: the field. Input: [uiState]; [field] — which figure; [value], [label], [onValueChange].
+ * Output: the composition.
  * Changelog: 2026-07-25 — Created for issue 2.1.
+ *            2027-01-02 — Says when it cannot be read.
  */
 @Composable
 private fun AmountField(
+    uiState: OnboardingUiState,
+    field: QuickSetupField,
     value: String,
     label: String,
     onValueChange: (String) -> Unit,
 ) {
-    CfoAmountField(value = value, label = label, onValueChange = onValueChange)
+    val problems = uiState.quickSetupProblems
+    ScrollHereWhen(trigger = uiState.quickSetupAttempts, active = problems.firstOrNull() == field) {
+        CfoAmountField(
+            value = value,
+            label = label,
+            onValueChange = onValueChange,
+            error = if (field in problems) stringResource(R.string.onboarding_quick_setup_unreadable) else null,
+        )
+    }
 }
 
 /**

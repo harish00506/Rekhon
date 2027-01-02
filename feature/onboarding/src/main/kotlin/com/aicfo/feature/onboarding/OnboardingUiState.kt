@@ -101,7 +101,9 @@ enum class OnboardingStep {
  *         engine derived from those three, recomputed on every keystroke and `null` until at least
  *         one of them parses (issue 2.3); [quickSetupSkipped] — the user pressed Skip on the
  *         quick-setup step, so its amounts are not written even if something was typed before
- *         (issue 2.5, which moved that step off the end of the flow); [isSaving];
+ *         (issue 2.5, which moved that step off the end of the flow); [quickSetupProblems] and
+ *         [quickSetupAttempts] — the figures Next could not read, and how often it refused, the same
+ *         pair as the account step's (2027-01-02); [isSaving];
  *         [isComplete]; [isDemoStarted] — the sample dataset is loaded and the screen should leave
  *         for the dashboard (issue 2.4). **Separate from [isComplete] on purpose:** onboarding was
  *         not completed, no profile exists, and conflating the two would mark a demo user onboarded;
@@ -125,6 +127,8 @@ data class OnboardingUiState(
     val typicalSavingsText: String = "",
     val quickSetupPlan: QuickSetupPlan? = null,
     val quickSetupSkipped: Boolean = false,
+    val quickSetupProblems: Set<QuickSetupField> = emptySet(),
+    val quickSetupAttempts: Int = 0,
     val accountName: String = "",
     val accountType: AccountType = AccountType.BANK,
     val accountOpeningBalanceText: String = "",
@@ -144,7 +148,14 @@ data class OnboardingUiState(
     val stepCount: Int get() = OnboardingStep.entries.size
 
     /** Whether the Back action applies. The first step has nowhere to go back to. */
-    val canGoBack: Boolean get() = step.ordinal > 0 && !isSaving
+    val canGoBack: Boolean get() = step.ordinal > 0 && !isBusy
+
+    /**
+     * Whether the flow is saving or already done.
+     * Why: the screen takes a moment to leave after a save, and a second tap on Finish in that moment
+     *      saved the first account again (2027-01-02).
+     */
+    val isBusy: Boolean get() = isSaving || isComplete || isDemoStarted
 
     /** The time zones to offer, the device's own first (see [OnboardingOptions]). */
     val timeZoneOptions: List<String> get() = OnboardingOptions.zoneIds(deviceZoneId)
@@ -174,7 +185,7 @@ data class OnboardingUiState(
     val canAdvance: Boolean
         get() =
             when {
-                isSaving -> false
+                isBusy -> false
                 step != OnboardingStep.SECURITY -> true
                 !appLockEnabled -> true
                 else -> isPinWellFormed && pinsMatch

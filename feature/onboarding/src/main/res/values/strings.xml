@@ -63,6 +63,7 @@
     <string name="onboarding_quick_setup_income_label">Monthly income</string>
     <string name="onboarding_quick_setup_rent_label">Rent or EMI each month</string>
     <string name="onboarding_quick_setup_savings_label">Typical savings each month</string>
+    <string name="onboarding_quick_setup_unreadable">Enter an amount as a number, like 25000, or leave it empty.</string>
 
     <!-- Issue 2.5: FR-ONB-001's fourth step, the last one ADR-0002 was waiting on. -->
     <string name="onboarding_account_title">Your first account</string>

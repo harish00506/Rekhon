@@ -362,6 +362,19 @@ class OnboardingFlowTest {
             .assertIsDisplayed()
     }
 
+    /** An unreadable rent keeps the user on the step and says so, in words, under the field. */
+    @Test
+    fun `an unreadable rent is explained on the quick-setup step`() {
+        compose.showFlow()
+        goToQuickSetupStep()
+        node(text(R.string.onboarding_quick_setup_rent_label)).performTextInput("2.5.0")
+
+        clickNext()
+
+        node(text(R.string.onboarding_quick_setup_unreadable)).assertIsDisplayed()
+        node(text(R.string.onboarding_quick_setup_title)).assertIsDisplayed()
+    }
+
     /**
      * Input:  the quick-setup step, untouched.
      * Output: asserts no summary is shown. An empty card of zeroes on a step the user has not

@@ -41,6 +41,7 @@
     <string name="onboarding_quick_setup_income_label">मासिक आमदनी</string>
     <string name="onboarding_quick_setup_rent_label">हर महीने किराया या EMI</string>
     <string name="onboarding_quick_setup_savings_label">हर महीने आम तौर पर बचत</string>
+    <string name="onboarding_quick_setup_unreadable">राशि अंकों में लिखें, जैसे 25000, या खाली छोड़ दें।</string>
     <string name="onboarding_account_title">आपका पहला खाता</string>
     <string name="onboarding_account_body">जो खाता आप सबसे ज़्यादा इस्तेमाल करते हैं उसे जोड़ें। बाकी बाद में जोड़ सकते हैं।</string>
     <string name="onboarding_account_name_label">खाते का नाम</string>

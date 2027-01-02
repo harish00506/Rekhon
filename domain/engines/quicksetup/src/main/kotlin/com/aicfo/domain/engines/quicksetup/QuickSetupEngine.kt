@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Result
 import com.aicfo.core.model.EngineProvenance
 import com.aicfo.core.model.Money
+import com.aicfo.core.model.MoneyFormatter
 import com.aicfo.core.model.RuleCitation
 
 /**
@@ -47,6 +48,7 @@ fun interface QuickSetupEngine {
  *         on one — which is also what makes every case in the test suite reproducible (P-08).
  * Result: the argument to [QuickSetupEngine.plan].
  * Changelog: 2026-07-27 — Created for issue 2.3.
+ *            2027-01-02 — [accepts] and [canRead]: one rule for what a monthly amount may be.
  *
  * Input:  [monthlyIncome], [rentOrEmi], [typicalSavings] — what the user typed, `null` when they
  *         left the field blank; a zero is treated as blank, matching how `SettingsStore` stores an
@@ -62,7 +64,31 @@ data class QuickSetupInput(
     val periodStartIsoDate: String,
     val nowUtcMillis: Long,
     val rules: QuickSetupRules = QuickSetupRules(),
-)
+) {
+    /** What a monthly amount may be, for the engine and for the screens that ask for one. */
+    companion object {
+        /** ₹1,000 crore a month. Past it the shares no longer fit in paise, and it is a typing slip. */
+        private val MAX_MONTHLY_AMOUNT = Money(1_000_00_00_000_00L)
+
+        /**
+         * Whether the engine can plan with [amount].
+         * Why:    a longer figure overflowed while it was typed, and the app crashed.
+         * Result: `true` for an unanswered amount and for zero up to [MAX_MONTHLY_AMOUNT].
+         * Input:  [amount]. Output: [Boolean]. Changelog: 2027-01-02 — Created.
+         */
+        fun accepts(amount: Money?): Boolean = amount == null || amount in Money.ZERO..MAX_MONTHLY_AMOUNT
+
+        /**
+         * Whether a typed figure means something here.
+         * Why:    `MoneyFormatter.parse` answers `null` both for blank and for "2.5.0", and only blank
+         *         means "I have none". Onboarding and settings both have to tell them apart.
+         * Result: `true` when [typed] is blank or an amount the engine [accepts].
+         * Input:  [typed] — a field as typed. Output: [Boolean]. Changelog: 2027-01-02 — Created.
+         */
+        fun canRead(typed: String): Boolean =
+            typed.isBlank() || MoneyFormatter.parse(typed)?.let { accepts(it) } == true
+    }
+}
 
 /**
  * What the engine derived (AI-ARC-003).

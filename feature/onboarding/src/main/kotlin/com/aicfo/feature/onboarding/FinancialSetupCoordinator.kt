@@ -58,23 +58,28 @@ class FinancialSetupCoordinator
         private val accountRepository: AccountRepository,
         private val clock: Clock,
     ) {
+        /** The account this run of onboarding created, so trying again corrects it (2027-01-02). */
+        private var createdAccountId: String? = null
+
         /**
          * Derives the plan from what is currently typed.
          * Why:    runs on every keystroke so the summary keeps up, which is affordable only because
          *         the engine is pure. `MoneyFormatter.parse` is the single bridge from text to
-         *         [Money] (MNY-001) — a half-typed field simply parses to `null` and contributes
-         *         nothing.
-         * Result: the plan, or `null` when nothing parses yet, the engine rejects the input, or the
-         *         result is empty — all three mean "there is nothing to show or store".
+         *         [Money] (MNY-001). A figure that cannot be read means no plan: one worked out
+         *         without the rent the user just typed would be a wrong answer shown as a right one.
+         * Result: the plan, or `null` when a figure cannot be read, the engine rejects the input, or
+         *         the result is empty — all three mean "there is nothing to show or store".
          * Input:  [incomeText], [rentText], [savingsText] — raw field contents.
          * Output: `QuickSetupPlan?`.
+         * Changelog: 2027-01-02 — No plan beside an unreadable figure; it used to be left out.
          */
         fun derive(
             incomeText: String,
             rentText: String,
             savingsText: String,
-        ): QuickSetupPlan? =
-            engine.plan(
+        ): QuickSetupPlan? {
+            if (!listOf(incomeText, rentText, savingsText).all { QuickSetupInput.canRead(it) }) return null
+            return engine.plan(
                 QuickSetupInput(
                     monthlyIncome = MoneyFormatter.parse(incomeText),
                     rentOrEmi = MoneyFormatter.parse(rentText),
@@ -83,6 +88,7 @@ class FinancialSetupCoordinator
                     nowUtcMillis = clock.nowUtcMillis(),
                 ),
             ).getOrNull()?.takeIf { !it.isEmpty }
+        }
 
         /**
          * Writes a derived plan and its profile.
@@ -120,6 +126,7 @@ class FinancialSetupCoordinator
          * Changelog: 2026-07-28 — Created for issue 2.5.
          *            2026-12-24 — A card's amount is typed as what is owed; the minus is added here.
          *            2026-12-25 — Takes the answers as one value, with the day the balance is from.
+         *            2027-01-02 — When attaching failed, trying again added a second account.
          */
         suspend fun persistFirstAccount(
             answers: FirstAccountAnswers,
@@ -137,15 +144,17 @@ class FinancialSetupCoordinator
                         ?: return Err(AppError.Validation("openingBalance"))
                 }
 
-            return accountRepository.create(
+            val draft =
                 AccountDraft(
                     name = answers.name,
                     type = answers.type,
                     openingBalance = openingBalance,
                     currencyCode = answers.currencyCode,
                     statedOnIsoDate = answers.balanceIsoDate,
-                ),
-            ).flatMap { account ->
+                )
+            val saved = createdAccountId?.let { accountRepository.update(it, draft) } ?: accountRepository.create(draft)
+            return saved.flatMap { account ->
+                createdAccountId = account.id
                 quickSetupRepository.attachAccountToSeededRules(profileId, account.id)
             }
         }

@@ -188,7 +188,7 @@ private fun StepActions(
     uiState: OnboardingUiState,
     onEvent: (OnboardingEvent) -> Unit,
 ) {
-    if (uiState.isSaving) {
+    if (uiState.isBusy) {
         Text(text = stringResource(R.string.onboarding_saving))
     }
     // Laws-of-UX review (ADR-0085, Fitts + Hick): Next fills the row so it is the obvious, easy
@@ -203,7 +203,7 @@ private fun StepActions(
         CfoButton(
             text = stringResource(if (uiState.step.isLast) R.string.onboarding_finish else R.string.onboarding_next),
             onClick = { onEvent(OnboardingEvent.Next) },
-            enabled = !uiState.isSaving,
+            enabled = !uiState.isBusy,
             modifier = Modifier.weight(1f),
         )
     }
@@ -211,7 +211,7 @@ private fun StepActions(
     // `isLast` happened to name the only skippable one; it no longer does, and using it here would
     // have silently moved Skip off quick setup and onto the account step.
     if (uiState.step.isSkippable) {
-        TextButton(onClick = { onEvent(OnboardingEvent.SkipQuickSetup) }, enabled = !uiState.isSaving) {
+        TextButton(onClick = { onEvent(OnboardingEvent.SkipQuickSetup) }, enabled = !uiState.isBusy) {
             Text(stringResource(R.string.onboarding_skip))
         }
     }

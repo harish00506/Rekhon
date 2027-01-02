@@ -124,11 +124,11 @@ class OnboardingViewModel
                 is OnboardingEvent.PinConfirmChanged ->
                     updateState { it.copy(pinConfirmText = event.pin, errorCode = null) }
                 is OnboardingEvent.MonthlyIncomeChanged ->
-                    updateState { it.copy(monthlyIncomeText = event.text).withDerivedPlan(financialSetup) }
+                    updateState { it.copy(monthlyIncomeText = event.text).withQuickSetupEdit(financialSetup) }
                 is OnboardingEvent.RentOrEmiChanged ->
-                    updateState { it.copy(rentOrEmiText = event.text).withDerivedPlan(financialSetup) }
+                    updateState { it.copy(rentOrEmiText = event.text).withQuickSetupEdit(financialSetup) }
                 is OnboardingEvent.TypicalSavingsChanged ->
-                    updateState { it.copy(typicalSavingsText = event.text).withDerivedPlan(financialSetup) }
+                    updateState { it.copy(typicalSavingsText = event.text).withQuickSetupEdit(financialSetup) }
             }
         }
 
@@ -154,19 +154,23 @@ class OnboardingViewModel
          * Output: none.
          * Changelog: 2026-07-26 — Extracted for issue 2.2.
          *            2026-07-28 — Issue 2.5: absorbed Skip, which is no longer always Finish.
+         *            2027-01-02 — Quick setup refuses a figure it cannot read, and Next undoes a Skip.
          */
         private fun advance(skipping: Boolean = false) {
             val state = _uiState.value
             if (!state.canAdvance) {
-                if (!state.isSaving) updateState { it.copy(errorCode = pinProblem(it)) }
+                if (!state.isBusy) updateState { it.copy(errorCode = pinProblem(it)) }
                 return
             }
-            if (skipping && state.step == OnboardingStep.QUICK_SETUP) {
-                updateState { it.copy(quickSetupSkipped = true) }
-            }
+            val isQuickSetup = state.step == OnboardingStep.QUICK_SETUP
+            // Next takes a Skip back: figures typed after returning to the step were thrown away.
+            if (isQuickSetup) updateState { it.copy(quickSetupSkipped = skipping) }
+            val unread = if (isQuickSetup && !skipping) state.findQuickSetupProblems() else emptySet()
             // Skipping the account step means no account, whatever was typed, so nothing is checked.
             val problems = if (state.step.isLast && !skipping) state.findAccountProblems() else emptySet()
             when {
+                unread.isNotEmpty() ->
+                    updateState { it.copy(quickSetupProblems = unread, quickSetupAttempts = it.quickSetupAttempts + 1) }
                 problems.isNotEmpty() ->
                     updateState { it.copy(accountProblems = problems, accountAttempts = it.accountAttempts + 1) }
                 state.step.isLast -> finish(withSeeds = !_uiState.value.quickSetupSkipped, withAccount = !skipping)
@@ -201,7 +205,7 @@ class OnboardingViewModel
          * Input:  [delta] — `+1` or `-1`. Output: none.
          */
         private fun moveBy(delta: Int) {
-            if (_uiState.value.isSaving) return
+            if (_uiState.value.isBusy) return
             val steps = OnboardingStep.entries
             updateState { state ->
                 state.copy(step = steps[(state.step.ordinal + delta).coerceIn(steps.indices)])
@@ -247,7 +251,7 @@ class OnboardingViewModel
             withAccount: Boolean,
         ) {
             val answers = _uiState.value
-            if (answers.isSaving) return
+            if (answers.isBusy) return
             updateState { it.copy(isSaving = true, errorCode = null) }
             viewModelScope.launch {
                 val outcome =
@@ -280,7 +284,7 @@ class OnboardingViewModel
          * Input:  none. Output: none (launches on `viewModelScope`).
          */
         private fun startDemo() {
-            if (_uiState.value.isSaving) return
+            if (_uiState.value.isBusy) return
             updateState { it.copy(isSaving = true, errorCode = null) }
             viewModelScope.launch {
                 val outcome = demoMode.enter()
@@ -375,7 +379,7 @@ class OnboardingViewModel
  * Changelog: 2026-07-27 — Created for issue 2.3.
  *            2026-07-28 — Issue 2.5: moved out of OnboardingViewModel.
  */
-private fun OnboardingUiState.withDerivedPlan(setup: FinancialSetupCoordinator): OnboardingUiState =
+internal fun OnboardingUiState.withDerivedPlan(setup: FinancialSetupCoordinator): OnboardingUiState =
     copy(quickSetupPlan = setup.derive(monthlyIncomeText, rentOrEmiText, typicalSavingsText))
 
 /**
