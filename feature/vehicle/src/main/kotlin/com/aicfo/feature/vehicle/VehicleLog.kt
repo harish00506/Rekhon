@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.aicfo.core.designsystem.component.CfoButton
 import com.aicfo.core.designsystem.component.CfoChipLabel
-import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoSegmentedTabs
 import com.aicfo.core.designsystem.theme.CfoDimens
@@ -81,7 +80,7 @@ private fun ReadingForm(
     onEvent: (VehiclesEvent) -> Unit,
 ) {
     NumberField(uiState.odometerKm, R.string.vehicles_odometer_km) { onEvent(VehiclesEvent.OdometerKmChanged(it)) }
-    CfoDateField(uiState.odometerDate, stringResource(R.string.vehicles_odometer_date)) {
+    PastDateField(uiState.odometerDate, R.string.vehicles_odometer_date, uiState.today) {
         onEvent(VehiclesEvent.OdometerDateChanged(it))
     }
     SaveRow(
@@ -111,8 +110,11 @@ private fun ServiceForm(
     NumberField(uiState.serviceOdometerKm, R.string.vehicles_service_km) {
         onEvent(VehiclesEvent.ServiceOdometerChanged(it))
     }
-    CfoDateField(uiState.serviceDate, stringResource(R.string.vehicles_service_date)) {
+    PastDateField(uiState.serviceDate, R.string.vehicles_service_date, uiState.today) {
         onEvent(VehiclesEvent.ServiceDateChanged(it))
+    }
+    if (uiState.isServiceHalfTyped) {
+        Text(stringResource(R.string.vehicles_service_needs_both), style = MaterialTheme.typography.bodySmall)
     }
     SaveRow(
         textRes = saveLabel(uiState, R.string.vehicles_service_action, R.string.vehicles_service_update),
@@ -145,7 +147,7 @@ private fun RenewalForm(
             )
         }
     }
-    CfoDateField(uiState.renewalDate, stringResource(R.string.vehicles_renewal_date)) {
+    PastDateField(uiState.renewalDate, R.string.vehicles_renewal_date, uiState.today) {
         onEvent(VehiclesEvent.RenewalDateChanged(it))
     }
     RupeeField(uiState.renewalCostRupees, R.string.vehicles_renewal_cost) {
@@ -196,7 +198,7 @@ private fun tabLabel(tab: VehicleLogTab): Int =
     }
 
 /** Result: the renewal's name. Input: [item]. Output: a string resource id. */
-private fun renewalLabel(item: RenewalItem): Int =
+internal fun renewalLabel(item: RenewalItem): Int =
     when (item) {
         RenewalItem.INSURANCE -> R.string.vehicles_renewal_insurance
         RenewalItem.PUC -> R.string.vehicles_renewal_puc

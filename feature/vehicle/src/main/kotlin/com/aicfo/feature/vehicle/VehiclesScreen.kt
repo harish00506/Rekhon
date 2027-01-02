@@ -35,6 +35,7 @@ import com.aicfo.core.designsystem.component.CfoSecondaryButton
 import com.aicfo.core.designsystem.component.CfoTopBar
 import com.aicfo.core.designsystem.component.ScrollHereWhen
 import com.aicfo.core.designsystem.theme.CfoDimens
+import com.aicfo.data.repository.VehicleRepository
 
 /**
  * §12's vehicles, on screen (issue 10.4; P-02, P-07).
@@ -95,7 +96,7 @@ internal fun VehiclesContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (uiState.errorCode != null) {
-            ScrollHereWhen(trigger = Unit) { ErrorLine() }
+            ScrollHereWhen(trigger = Unit) { ErrorLine(uiState.errorField) }
         }
         if (uiState.isLoaded && uiState.vehicles.isEmpty()) {
             Text(stringResource(R.string.vehicles_empty), style = MaterialTheme.typography.bodyMedium)
@@ -115,13 +116,14 @@ internal fun VehiclesContent(
 
 /**
  * What did not save, announced: the form that caused it can be several cards below.
- * Result: one line in the error colour. Input: none. Output: none.
+ * Result: one line in the error colour. Input: [field] — what was refused, if known. Output: none.
  * Changelog: 2026-12-27 — Split out of [VehiclesContent] and announced.
  */
 @Composable
-private fun ErrorLine() {
+private fun ErrorLine(field: String?) {
+    val sameDay = field == VehicleRepository.FIELD_READING_DAY
     Text(
-        stringResource(R.string.vehicles_error),
+        stringResource(if (sameDay) R.string.vehicles_error_same_day else R.string.vehicles_error),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.error,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

@@ -12,6 +12,7 @@ import com.aicfo.data.repository.VehicleRecord
  * What: `state + event → state`, for every event that touches no repository.
  * Result: the next state; an event this object does not own returns [VehiclesUiState] unchanged.
  * Changelog: 2026-12-08 — Created; the field updates moved out of `VehiclesViewModel.typed`.
+ *            2027-01-02 — A form goes back to today, belongs to one vehicle, and opens on what is on file.
  */
 internal object VehiclesFormReducer {
     /**
@@ -52,12 +53,13 @@ internal object VehiclesFormReducer {
         event: VehiclesEvent,
     ): VehiclesUiState? =
         when (event) {
-            is VehiclesEvent.ToggleLog ->
-                clearCorrection(state).copy(
-                    openVehicleId = if (state.openVehicleId == event.vehicleId) null else event.vehicleId,
-                )
+            is VehiclesEvent.ToggleLog -> toggleLog(state, event.vehicleId)
             is VehiclesEvent.SelectLogTab -> clearCorrection(state).copy(logTab = event.tab)
-            is VehiclesEvent.EditRecord -> prefill(state.copy(openVehicleId = event.vehicleId), event.record)
+            is VehiclesEvent.EditRecord ->
+                prefill(
+                    clearCorrection(state).copy(openVehicleId = event.vehicleId, draftVehicleId = event.vehicleId),
+                    event.record,
+                )
             VehiclesEvent.CancelRecordEdit -> clearCorrection(state)
             else -> null
         }
@@ -71,14 +73,21 @@ internal object VehiclesFormReducer {
         event: VehiclesEvent,
     ): VehiclesUiState? =
         when (event) {
-            is VehiclesEvent.OdometerKmChanged -> state.copy(odometerKm = digits(event.km))
+            is VehiclesEvent.OdometerKmChanged -> state.copy(odometerKm = digits(event.km, KM_DIGITS))
             is VehiclesEvent.OdometerDateChanged -> state.copy(odometerDate = event.isoDate)
-            is VehiclesEvent.ServiceCostChanged -> state.copy(serviceCostRupees = digits(event.rupees))
-            is VehiclesEvent.ServiceOdometerChanged -> state.copy(serviceOdometerKm = digits(event.km))
+            is VehiclesEvent.ServiceCostChanged -> state.copy(serviceCostRupees = digits(event.rupees, RUPEE_DIGITS))
+            is VehiclesEvent.ServiceOdometerChanged -> state.copy(serviceOdometerKm = digits(event.km, KM_DIGITS))
             is VehiclesEvent.ServiceDateChanged -> state.copy(serviceDate = event.isoDate)
-            is VehiclesEvent.RenewalItemChanged -> state.copy(renewalItem = event.item)
+            is VehiclesEvent.RenewalItemChanged ->
+                if (event.item == state.renewalItem) {
+                    state
+                } else {
+                    VehicleLogForms.renewalOnFile(
+                        state.copy(renewalItem = event.item),
+                    )
+                }
             is VehiclesEvent.RenewalDateChanged -> state.copy(renewalDate = event.isoDate)
-            is VehiclesEvent.RenewalCostChanged -> state.copy(renewalCostRupees = digits(event.rupees))
+            is VehiclesEvent.RenewalCostChanged -> state.copy(renewalCostRupees = digits(event.rupees, RUPEE_DIGITS))
             else -> null
         }
 
@@ -119,22 +128,51 @@ internal object VehiclesFormReducer {
                     serviceOdometerKm = record.odometerKm.toString(),
                     serviceDate = record.isoDate,
                 )
+            // One row per item, so saving the form is the correction; there is no row id to carry.
+            is VehicleRecord.Renewal -> VehicleLogForms.withRenewal(state, record).copy(logTab = VehicleLogTab.RENEWAL)
         }
 
     /**
-     * Result: no correction in progress, and the figures it had filled in cleared, so a new entry
-     *         does not start from the old row's numbers. Dates stay. Input: [state].
+     * Opens [vehicleId]'s log, or closes it when it is the open one.
+     * Why:    the three forms are shared by every card, so what was typed for one vehicle could be saved
+     *         to the next. Result: another vehicle starts blank; the same one keeps what was typed.
+     * Input:  [state]; [vehicleId]. Output: the next state. Changelog: 2027-01-02 — Created.
      */
-    private fun clearCorrection(state: VehiclesUiState): VehiclesUiState =
-        if (state.editingRecordId == null) {
-            state
-        } else {
-            state.copy(editingRecordId = null, odometerKm = "", serviceCostRupees = "", serviceOdometerKm = "")
+    private fun toggleLog(
+        state: VehiclesUiState,
+        vehicleId: String,
+    ): VehiclesUiState {
+        val settled = clearCorrection(state)
+        return when {
+            state.openVehicleId == vehicleId -> settled.copy(openVehicleId = null)
+            state.draftVehicleId == vehicleId -> settled.copy(openVehicleId = vehicleId)
+            else -> {
+                val blank = VehicleLogForms.blankService(VehicleLogForms.blankReading(settled))
+                VehicleLogForms.renewalOnFile(blank.copy(openVehicleId = vehicleId, draftVehicleId = vehicleId))
+            }
         }
+    }
+
+    /** Result: no correction in progress and its form blank; unchanged without one. Input: [state]. */
+    private fun clearCorrection(state: VehiclesUiState): VehiclesUiState =
+        if (state.editingRecordId == null) state else VehicleLogForms.blankService(VehicleLogForms.blankReading(state))
 }
 
-/** Result: the digits of what was typed — a distance or an amount field holds a number or nothing. */
-internal fun digits(typed: String): String = typed.filter(Char::isDigit)
+/**
+ * Result: the digits of what was typed, and no more of them than a real figure has. A longer run is a slip, and
+ *         overflowed into a crash or a cost of nothing. Input: [typed]; [limit]. Output: [String].
+ * Changelog: 2027-01-02 — [limit].
+ */
+internal fun digits(
+    typed: String,
+    limit: Int,
+): String = typed.filter(Char::isDigit).take(limit)
+
+/** 99,99,999 km: further than any odometer on the road. */
+internal const val KM_DIGITS = 7
+
+/** ₹99,99,99,999: above any service or premium. */
+internal const val RUPEE_DIGITS = 9
 
 /** One rupee is a hundred paise (MNY-001). */
 internal const val PAISE_PER_RUPEE = 100L

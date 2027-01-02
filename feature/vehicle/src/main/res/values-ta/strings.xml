@@ -40,6 +40,7 @@
     <string name="vehicles_service_cost">சர்வீஸுக்கு ஆன செலவு</string>
     <string name="vehicles_service_km">சர்வீஸின்போது ஓடோமீட்டர் (கிமீ)</string>
     <string name="vehicles_service_date">சர்வீஸ் செய்த நாள்</string>
+    <string name="vehicles_service_needs_both">சேமிக்க செலவு, ஓடோமீட்டர் இரண்டையும் நிரப்புங்கள்.</string>
     <string name="vehicles_service_action">சர்வீஸைச் சேமி</string>
     <string name="vehicles_odometer_update">அளவீட்டைப் புதுப்பி</string>
     <string name="vehicles_service_update">சர்வீஸைப் புதுப்பி</string>
@@ -60,6 +61,8 @@
     </plurals>
     <string name="vehicles_record_reading">ஓடோமீட்டர் %1$s கிமீ</string>
     <string name="vehicles_record_service">சர்வீஸ், %1$s, %2$s கிமீ-இல்</string>
+    <string name="vehicles_record_renewal">%1$s புதுப்பிப்பு, %2$s</string>
+    <string name="vehicles_record_renewal_unpriced">%1$s புதுப்பிப்பு</string>
     <string name="vehicles_record_being_edited">%1$s, திருத்தப்படுகிறது</string>
     <string name="vehicles_record_more">%1$s அன்றைய பதிவுக்கு மேலும் செயல்கள்</string>
     <string name="vehicles_record_edit">திருத்து</string>
@@ -87,4 +90,5 @@
     <string name="vehicles_nothing_booked">எதுவும் முன்பதிவு செய்யப்படவும் இல்லை, செலுத்தப்படவும் இல்லை — இவை கணிப்புகள்.</string>
     <string name="vehicles_back">பின்செல்</string>
     <string name="vehicles_error">அது சேமிக்கப்படவில்லை. நீங்கள் எழுதியதைச் சரிபாருங்கள்.</string>
+    <string name="vehicles_error_same_day">அந்த நாளுக்கு ஏற்கனவே ஒரு அளவீடு உள்ளது. அதையே மாற்றுங்கள் அல்லது நீக்குங்கள்.</string>
 </resources>

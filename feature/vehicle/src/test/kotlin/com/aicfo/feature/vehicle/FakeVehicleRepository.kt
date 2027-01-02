@@ -22,6 +22,7 @@ import com.aicfo.domain.engines.vehicle.VehicleAlert
 import com.aicfo.domain.engines.vehicle.VehicleAlertKind
 import com.aicfo.domain.engines.vehicle.VehicleClass
 import com.aicfo.domain.engines.vehicle.VehiclePrediction
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.map
  * Result: a test can assert the paise a rupee field turned into, without a database.
  * Changelog: 2026-09-26 — Created for issue 10.4.
  *            2026-12-08 — Update, record removal, replacingId, a settable refusal, records.
+ *            2027-01-02 — A renewal on file, and a service that can be slow.
  */
 internal class FakeVehicleRepository : VehicleRepository {
     /** The list the screen renders. */
@@ -46,6 +48,9 @@ internal class FakeVehicleRepository : VehicleRepository {
 
     /** When set, the writes that honour it refuse with this error, so a test can see a refusal. */
     var refusal: AppError? = null
+
+    /** When set, a service waits for it, so a test can tap twice while one is being written. */
+    var slowly: CompletableDeferred<Unit>? = null
 
     override fun observeVehicles(): Flow<List<VehicleEntry>> = entries
 
@@ -77,6 +82,7 @@ internal class FakeVehicleRepository : VehicleRepository {
         note: String?,
         replacingId: String?,
     ): Result<Unit, AppError> {
+        slowly?.await()
         writes += "service:$vehicleId:$isoDate:$odometerKm:${cost.minor}" +
             (replacingId?.let { ":replacing=$it" } ?: "")
         return Ok(Unit)
@@ -143,7 +149,7 @@ internal class FakeVehicleRepository : VehicleRepository {
                     ),
                 readings = listOf(OdometerReading("2026-08-02", 44_000)),
                 services = listOf(ServiceRecord("2026-06-01", 40_000, Money(5_00_000L))),
-                records = listOf(READING, SERVICE),
+                records = listOf(READING, RENEWAL, SERVICE),
             )
 
         const val VEHICLE_ID = "vehicle:1"
@@ -153,6 +159,10 @@ internal class FakeVehicleRepository : VehicleRepository {
 
         /** The service behind [entry], with its row id. */
         val SERVICE = VehicleRecord.Service("service:1", "2026-06-01", 40_000, Money(5_00_000L))
+
+        /** The insurance behind [entry], with its row id. */
+        val RENEWAL =
+            VehicleRecord.Renewal("renewal:1", "2026-07-01", RenewalItem.INSURANCE, Money(12_00_000L))
 
         private val ALERT =
             VehicleAlert(VehicleAlertKind.SERVICE_DUE, "2026-10-31", 12, Money(5_50_000L), "VEH-ALERTS")

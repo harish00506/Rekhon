@@ -7,6 +7,7 @@ import com.aicfo.core.common.Err
 import com.aicfo.core.common.IdGenerator
 import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
+import com.aicfo.core.common.flatMap
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.VehicleEntity
@@ -72,10 +73,13 @@ interface VehicleRepository {
      * Records an odometer reading.
      * Why:    one row per reading, and one reading per day: correcting today's figure replaces it
      *         rather than adding a second, which would weight the median towards that day.
-     * Result: `Ok(Unit)`; `Err(Validation("vehicle.odometer"))` for a negative distance.
+     * Result: `Ok(Unit)`; `Err(Validation("vehicle.odometer"))` for a negative distance;
+     *         `Err(Validation(FIELD_READING_DAY))` for a correction that lands on another reading's day,
+     *         which would silently delete that reading.
      * Input:  [vehicleId]; [isoDate]; [km]; [replacingId] — the reading being corrected, or `null`
      *         for a new one. Output: `Result<Unit, AppError>`.
      * Changelog: 2026-12-08 — [replacingId] added, so a reading can be edited in place.
+     *            2027-01-02 — A correction no longer replaces a second reading.
      */
     suspend fun logOdometer(
         vehicleId: String,
@@ -88,10 +92,13 @@ interface VehicleRepository {
      * Records a service that was paid for.
      * Why:    it is the clock the next interval runs from **and** the evidence for what a service
      *         costs this household, so it is one write that moves both the date and the price.
-     * Result: `Ok(Unit)`; `Err(Validation("vehicle.serviceCost"))` for a negative bill.
-     * Input:  [vehicleId]; [isoDate]; [odometerKm]; [cost]; [note]; [replacingId] — the service
-     *         being corrected, or `null` for a new one. Output: `Result<Unit, AppError>`.
+     * Result: `Ok(Unit)`; `Err(Validation("vehicle.serviceCost"))` for a negative bill, and
+     *         `Err(Validation("vehicle.odometer"))` for a negative distance.
+     * Input:  [vehicleId]; [isoDate]; [odometerKm]; [cost]; [note] — `null` keeps a corrected
+     *         service's own; [replacingId] — the service being corrected, or `null` for a new one.
+     * Output: `Result<Unit, AppError>`.
      * Changelog: 2026-12-08 — [replacingId] added, so a service can be edited in place.
+     *            2027-01-02 — A correction keeps the note and the day it was first recorded.
      */
     @Suppress("LongParameterList") // one per column of a service record; a wrapper type would hide it
     suspend fun logService(
@@ -107,7 +114,8 @@ interface VehicleRepository {
      * Records when a policy or certificate was last renewed, and what it cost.
      * Why:    the cost is the household's own figure and the only honest basis for forecasting the
      *         next one — the knowledge base has cadences, not premiums (P-03).
-     * Result: `Ok(Unit)`; one row per item per vehicle, so this replaces rather than accumulates.
+     * Result: `Ok(Unit)`; one row per item per vehicle, so this replaces rather than accumulates;
+     *         `Err(Validation("vehicle.renewalCost"))` for a negative price.
      * Input:  [vehicleId]; [item]; [lastDoneIsoDate]; [lastCost] — `null` when unknown.
      * Output: `Result<Unit, AppError>`.
      */
@@ -142,7 +150,7 @@ interface VehicleRepository {
     ): Result<Unit, AppError>
 
     /**
-     * Takes back one reading or service.
+     * Takes back one reading, service or renewal.
      * Result: `Ok(Unit)`; a **soft** delete (DB-002) — the prediction stops using it, the archive
      *         keeps it. Input: [record]. Output: `Result<Unit, AppError>`.
      * Changelog: 2026-12-08 — Created.
@@ -159,6 +167,11 @@ interface VehicleRepository {
      * Input:  none. Output: `Flow<List<VehicleOutflow>>`.
      */
     fun observePredictedOutflows(): Flow<List<VehicleOutflow>>
+
+    companion object {
+        /** The field named when a corrected reading would land on a day that already has one. */
+        const val FIELD_READING_DAY = "vehicle.readingDay"
+    }
 }
 
 /**
@@ -252,20 +265,29 @@ internal class StoredVehicleRepository(
                 Err(AppError.Validation(FIELD_ODOMETER))
             } else {
                 runCatchingToResult {
+                    val dao = database.vehicleDao()
+                    val profileId = activeProfileId.first()
                     val now = clock.nowUtcMillis()
-                    database.vehicleDao().upsertOdometer(
-                        VehicleOdometerEntity(
-                            // The same id replaces the row (REPLACE), which is what an edit is.
-                            id = replacingId ?: idGenerator.newId("odometer"),
-                            profileId = activeProfileId.first(),
-                            vehicleId = vehicleId,
-                            readIsoDate = isoDate,
-                            km = km,
-                            createdAtUtcMillis = now,
-                            updatedAtUtcMillis = now,
-                        ),
-                    )
-                }
+                    val sameDay = dao.findOdometerOn(profileId, vehicleId, isoDate)
+                    val corrected = replacingId?.let { dao.findOdometer(profileId, it) } ?: sameDay
+                    if (replacingId != null && sameDay != null && sameDay.id != replacingId) {
+                        Err(AppError.Validation(VehicleRepository.FIELD_READING_DAY))
+                    } else {
+                        dao.upsertOdometer(
+                            VehicleOdometerEntity(
+                                // The same id replaces the row (REPLACE), which is what an edit is.
+                                id = replacingId ?: sameDay?.id ?: idGenerator.newId("odometer"),
+                                profileId = profileId,
+                                vehicleId = vehicleId,
+                                readIsoDate = isoDate,
+                                km = km,
+                                createdAtUtcMillis = corrected?.createdAtUtcMillis ?: now,
+                                updatedAtUtcMillis = now,
+                            ),
+                        )
+                        Ok(Unit)
+                    }
+                }.flatMap { it }
             }
         }
 
@@ -278,21 +300,24 @@ internal class StoredVehicleRepository(
         replacingId: String?,
     ): Result<Unit, AppError> =
         withContext(dispatchers.io) {
-            if (cost < Money.ZERO) {
-                Err(AppError.Validation(FIELD_SERVICE_COST))
+            if (cost < Money.ZERO || odometerKm < 0L) {
+                Err(AppError.Validation(if (odometerKm < 0L) FIELD_ODOMETER else FIELD_SERVICE_COST))
             } else {
                 runCatchingToResult {
+                    val dao = database.vehicleDao()
+                    val profileId = activeProfileId.first()
                     val now = clock.nowUtcMillis()
-                    database.vehicleDao().upsertService(
+                    val corrected = replacingId?.let { dao.findService(profileId, it) }
+                    dao.upsertService(
                         VehicleServiceEntity(
                             id = replacingId ?: idGenerator.newId("service"),
-                            profileId = activeProfileId.first(),
+                            profileId = profileId,
                             vehicleId = vehicleId,
                             servicedIsoDate = isoDate,
                             odometerKm = odometerKm,
                             costMinor = cost.minor,
-                            note = note,
-                            createdAtUtcMillis = now,
+                            note = note ?: corrected?.note,
+                            createdAtUtcMillis = corrected?.createdAtUtcMillis ?: now,
                             updatedAtUtcMillis = now,
                         ),
                     )
@@ -307,20 +332,27 @@ internal class StoredVehicleRepository(
         lastCost: Money?,
     ): Result<Unit, AppError> =
         withContext(dispatchers.io) {
-            runCatchingToResult {
-                val now = clock.nowUtcMillis()
-                database.vehicleDao().upsertRenewal(
-                    VehicleRenewalEntity(
-                        id = idGenerator.newId("renewal"),
-                        profileId = activeProfileId.first(),
-                        vehicleId = vehicleId,
-                        item = item.name,
-                        lastDoneIsoDate = lastDoneIsoDate,
-                        lastCostMinor = lastCost?.minor,
-                        createdAtUtcMillis = now,
-                        updatedAtUtcMillis = now,
-                    ),
-                )
+            if (lastCost != null && lastCost < Money.ZERO) {
+                Err(AppError.Validation(FIELD_RENEWAL_COST))
+            } else {
+                runCatchingToResult {
+                    val dao = database.vehicleDao()
+                    val profileId = activeProfileId.first()
+                    val now = clock.nowUtcMillis()
+                    val onFile = dao.findRenewal(profileId, vehicleId, item.name)
+                    dao.upsertRenewal(
+                        VehicleRenewalEntity(
+                            id = onFile?.id ?: idGenerator.newId("renewal"),
+                            profileId = profileId,
+                            vehicleId = vehicleId,
+                            item = item.name,
+                            lastDoneIsoDate = lastDoneIsoDate,
+                            lastCostMinor = lastCost?.minor,
+                            createdAtUtcMillis = onFile?.createdAtUtcMillis ?: now,
+                            updatedAtUtcMillis = now,
+                        ),
+                    )
+                }
             }
         }
 
@@ -364,6 +396,7 @@ internal class StoredVehicleRepository(
                 when (record) {
                     is VehicleRecord.Reading -> dao.softDeleteOdometer(profileId, record.id, now)
                     is VehicleRecord.Service -> dao.softDeleteService(profileId, record.id, now)
+                    is VehicleRecord.Renewal -> dao.softDeleteRenewal(profileId, record.id, now)
                 }
             }
         }
@@ -415,7 +448,7 @@ internal class StoredVehicleRepository(
                     prediction = prediction.value.inCurrency(currency),
                     readings = readingValues,
                     services = serviceValues,
-                    records = VehicleRows.records(readings, services),
+                    records = VehicleRows.records(readings, services, renewals),
                 )
             is Err -> null
         }
@@ -425,5 +458,6 @@ internal class StoredVehicleRepository(
         const val FIELD_LABEL = "vehicle.label"
         const val FIELD_ODOMETER = "vehicle.odometer"
         const val FIELD_SERVICE_COST = "vehicle.serviceCost"
+        const val FIELD_RENEWAL_COST = "vehicle.renewalCost"
     }
 }

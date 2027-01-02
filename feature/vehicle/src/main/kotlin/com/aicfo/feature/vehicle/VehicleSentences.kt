@@ -87,7 +87,7 @@ internal fun historySentence(entry: VehicleEntry): String {
 
 /**
  * Result: one history row in words — "Odometer 44000 km" or "Service, ₹5,000.00 at 40000 km".
- * Input: [record]. Output: the sentence. Changelog: 2026-12-08 — Created.
+ * Input: [record]. Output: the sentence. Changelog: 2026-12-08 — Created. 2027-01-02 — Renewals.
  */
 @Composable
 internal fun recordSentence(record: VehicleRecord): String =
@@ -99,4 +99,9 @@ internal fun recordSentence(record: VehicleRecord): String =
                 maskedAmount(record.cost),
                 record.odometerKm.toString(),
             )
+        is VehicleRecord.Renewal -> {
+            val item = stringResource(renewalLabel(record.item))
+            record.cost?.let { stringResource(R.string.vehicles_record_renewal, item, maskedAmount(it)) }
+                ?: stringResource(R.string.vehicles_record_renewal_unpriced, item)
+        }
     }

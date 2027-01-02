@@ -16,6 +16,7 @@ import com.aicfo.domain.engines.vehicle.VehicleClass
  * Changelog: 2026-09-26 — Created for issue 10.4.
  *            2026-12-08 — Edit a vehicle, edit or delete a record, a tab per log form, and a
  *                         renewal form with a date and a price (screen review 2026-12-08).
+ *            2027-01-02 — [today], [draftVehicleId] and [errorField], so no saved or typed figure is lost.
  *
  * Input:  [vehicles] — each with the prediction as of today; [isLoaded] — false until the first
  *         emission, so an empty list is not mistaken for "nothing recorded"; [newLabel] and
@@ -25,7 +26,8 @@ import com.aicfo.domain.engines.vehicle.VehicleClass
  *         corrected, or `null` for a new one; [odometerKm] and [odometerDate] — the reading;
  *         [serviceCostRupees], [serviceOdometerKm] and [serviceDate] — the service;
  *         [renewalItem], [renewalDate] and [renewalCostRupees] — the renewal; [errorCode] — the
- *         field a refusal named, or `null`.
+ *         kind of the last refusal, or `null`; [errorField] — the field it named; [today] — the profile's,
+ *         which a form goes back to and no record may pass; [draftVehicleId] — whose figures are typed.
  * Output: an immutable value.
  */
 data class VehiclesUiState(
@@ -48,6 +50,9 @@ data class VehiclesUiState(
     val renewalDate: String = "",
     val renewalCostRupees: String = "",
     val errorCode: String? = null,
+    val errorField: String? = null,
+    val today: String = "",
+    val draftVehicleId: String? = null,
 ) {
     /** Whether the add button does anything: a vehicle needs a name. */
     val canAdd: Boolean get() = newLabel.isNotBlank()
@@ -61,6 +66,9 @@ data class VehiclesUiState(
     /** Whether a service can be recorded: a cost, a reading and a date. */
     val canLogService: Boolean
         get() = serviceCostRupees.isNotBlank() && serviceOdometerKm.isNotBlank() && serviceDate.isNotBlank()
+
+    /** Whether a service is half typed: Save is off until both figures are there, and the form says so. */
+    val isServiceHalfTyped: Boolean get() = serviceCostRupees.isBlank() != serviceOdometerKm.isBlank()
 
     /** Whether a renewal can be recorded: a date; the price is optional (the KB has none, P-03). */
     val canLogRenewal: Boolean get() = renewalDate.isNotBlank()
@@ -111,7 +119,7 @@ sealed interface VehiclesEvent {
     /** Stop correcting a row; the form goes back to recording a new one. */
     data object CancelRecordEdit : VehiclesEvent
 
-    /** Take back one reading or service; it is kept for the archive (DB-002). */
+    /** Take back one reading, service or renewal; it is kept for the archive (DB-002). */
     data class RemoveRecord(val record: VehicleRecord) : VehiclesEvent
 
     /** The odometer reading being entered. */

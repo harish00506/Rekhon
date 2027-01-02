@@ -4640,6 +4640,59 @@ interface VehicleDao {
         nowUtcMillis: Long,
     )
 
+    /**
+     * Result: one renewal soft-deleted (DB-002); it stops being chased and forecast.
+     * Input:  [profileId]; [id]; [nowUtcMillis]. Changelog: 2027-01-02 — Created.
+     */
+    @Query(
+        "UPDATE vehicle_renewal SET deleted_at_utc_millis = :nowUtcMillis, updated_at_utc_millis = :nowUtcMillis " +
+            "WHERE profile_id = :profileId AND id = :id",
+    )
+    suspend fun softDeleteRenewal(
+        profileId: String,
+        id: String,
+        nowUtcMillis: Long,
+    )
+
+    /**
+     * Result: the live reading for one day, or `null`; there is at most one (the unique index).
+     * Input:  [profileId]; [vehicleId]; [isoDate]. Changelog: 2027-01-02 — Created.
+     */
+    @Query(
+        "SELECT * FROM vehicle_odometer WHERE profile_id = :profileId AND vehicle_id = :vehicleId " +
+            "AND read_iso_date = :isoDate AND deleted_at_utc_millis IS NULL",
+    )
+    suspend fun findOdometerOn(
+        profileId: String,
+        vehicleId: String,
+        isoDate: String,
+    ): VehicleOdometerEntity?
+
+    /** Result: one reading, or `null`. Input: [profileId]; [id]. Changelog: 2027-01-02 — Created. */
+    @Query("SELECT * FROM vehicle_odometer WHERE profile_id = :profileId AND id = :id")
+    suspend fun findOdometer(
+        profileId: String,
+        id: String,
+    ): VehicleOdometerEntity?
+
+    /** Result: one service, or `null`. Input: [profileId]; [id]. Changelog: 2027-01-02 — Created. */
+    @Query("SELECT * FROM vehicle_service WHERE profile_id = :profileId AND id = :id")
+    suspend fun findService(
+        profileId: String,
+        id: String,
+    ): VehicleServiceEntity?
+
+    /**
+     * Result: the vehicle's row for one kind of renewal, or `null`.
+     * Input:  [profileId]; [vehicleId]; [item]. Changelog: 2027-01-02 — Created.
+     */
+    @Query("SELECT * FROM vehicle_renewal WHERE profile_id = :profileId AND vehicle_id = :vehicleId AND item = :item")
+    suspend fun findRenewal(
+        profileId: String,
+        vehicleId: String,
+        item: String,
+    ): VehicleRenewalEntity?
+
     /** Result: every vehicle row — the archive's read. Input: [profileId]. */
     @Query("SELECT * FROM vehicle WHERE profile_id = :profileId")
     suspend fun allVehicles(profileId: String): List<VehicleEntity>

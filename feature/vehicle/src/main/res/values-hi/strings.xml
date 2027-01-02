@@ -40,6 +40,7 @@
     <string name="vehicles_service_cost">सर्विस का खर्च</string>
     <string name="vehicles_service_km">सर्विस के समय ओडोमीटर (किमी)</string>
     <string name="vehicles_service_date">सर्विस की तारीख</string>
+    <string name="vehicles_service_needs_both">सहेजने के लिए खर्च और ओडोमीटर दोनों भरें।</string>
     <string name="vehicles_service_action">सर्विस सहेजें</string>
     <string name="vehicles_odometer_update">रीडिंग अपडेट करें</string>
     <string name="vehicles_service_update">सर्विस अपडेट करें</string>
@@ -60,6 +61,8 @@
     </plurals>
     <string name="vehicles_record_reading">ओडोमीटर %1$s किमी</string>
     <string name="vehicles_record_service">सर्विस, %1$s, %2$s किमी पर</string>
+    <string name="vehicles_record_renewal">%1$s का नवीनीकरण, %2$s</string>
+    <string name="vehicles_record_renewal_unpriced">%1$s का नवीनीकरण</string>
     <string name="vehicles_record_being_edited">%1$s, बदला जा रहा है</string>
     <string name="vehicles_record_more">%1$s की एंट्री के और विकल्प</string>
     <string name="vehicles_record_edit">बदलें</string>
@@ -87,4 +90,5 @@
     <string name="vehicles_nothing_booked">कुछ भी बुक या भुगतान नहीं किया गया है — ये सिर्फ़ अनुमान हैं।</string>
     <string name="vehicles_back">वापस</string>
     <string name="vehicles_error">यह सहेजा नहीं गया। जो लिखा है उसे जाँच लें।</string>
+    <string name="vehicles_error_same_day">उस दिन की रीडिंग पहले से है। उसे बदलें या हटाएँ।</string>
 </resources>

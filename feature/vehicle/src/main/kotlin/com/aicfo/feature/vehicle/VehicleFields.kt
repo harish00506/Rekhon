@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.aicfo.core.designsystem.component.CfoAmountField
 import com.aicfo.core.designsystem.component.CfoChipLabel
+import com.aicfo.core.designsystem.component.CfoDateField
 import com.aicfo.core.designsystem.component.CfoLabelledField
 import com.aicfo.core.designsystem.theme.CfoDimens
 import com.aicfo.domain.engines.vehicle.VehicleClass
@@ -58,6 +59,26 @@ internal fun RupeeField(
     onChange: (String) -> Unit,
 ) {
     CfoAmountField(value = value, label = stringResource(labelRes), onValueChange = onChange, wholeRupees = true)
+}
+
+/**
+ * The day something happened, so never a day after [today]: one typed ahead bent the prediction.
+ * Input: [isoDate]; [labelRes]; [today] — ISO, or blank for no limit; [onDate]. Output: none.
+ * Changelog: 2027-01-02 — Created.
+ */
+@Composable
+internal fun PastDateField(
+    isoDate: String,
+    labelRes: Int,
+    today: String,
+    onDate: (String) -> Unit,
+) {
+    CfoDateField(
+        isoDate = isoDate,
+        label = stringResource(labelRes),
+        latestIsoDate = today.ifBlank { null },
+        onDateChosen = onDate,
+    )
 }
 
 /**

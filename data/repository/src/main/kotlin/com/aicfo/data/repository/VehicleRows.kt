@@ -19,15 +19,20 @@ internal object VehicleRows {
     /**
      * Result: the history as id'd rows, newest first — the order a person scans for the one they
      *         just mistyped; ties broken by id so the order is stable (P-08).
-     * Input:  [readings]; [services]. Output: `List<VehicleRecord>`.
+     * Input:  [readings]; [services]; [renewals]. Output: `List<VehicleRecord>`.
+     * Changelog: 2027-01-02 — [renewals].
      */
     fun records(
         readings: List<VehicleOdometerEntity>,
         services: List<VehicleServiceEntity>,
+        renewals: List<VehicleRenewalEntity>,
     ): List<VehicleRecord> =
         (
             readings.map { VehicleRecord.Reading(it.id, it.readIsoDate, it.km) } +
-                services.map { VehicleRecord.Service(it.id, it.servicedIsoDate, it.odometerKm, Money(it.costMinor)) }
+                services.map { VehicleRecord.Service(it.id, it.servicedIsoDate, it.odometerKm, Money(it.costMinor)) } +
+                renewals.mapNotNull { row ->
+                    renewal(row)?.let { VehicleRecord.Renewal(row.id, it.lastDoneIsoDate, it.item, it.lastCost) }
+                }
         ).sortedWith(compareByDescending<VehicleRecord> { it.isoDate }.thenBy { it.id })
 
     /**

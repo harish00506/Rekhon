@@ -4,6 +4,7 @@ import com.aicfo.core.common.AppError
 import com.aicfo.core.common.FakeClock
 import com.aicfo.domain.engines.vehicle.RenewalItem
 import com.aicfo.domain.engines.vehicle.VehicleClass
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -167,7 +168,7 @@ class VehiclesEditViewModelTest {
             )
 
             assertEquals(listOf("renewal:vehicle:1:INSURANCE:2026-08-15:1200000"), repository.writes)
-            assertEquals("the price clears once saved", "", model.uiState.first().renewalCostRupees)
+            assertEquals("what was saved stays in view", "12000", model.uiState.first().renewalCostRupees)
         }
 
     @Test
@@ -176,6 +177,60 @@ class VehiclesEditViewModelTest {
             viewModel().onEvent(VehiclesEvent.SetRenewal("vehicle:1", RenewalItem.PUC, "", ""))
 
             assertTrue(repository.writes.isEmpty())
+        }
+
+    @Test
+    fun `the next reading after a correction is for today, not over the row corrected`() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.onEvent(VehiclesEvent.EditRecord(FakeVehicleRepository.VEHICLE_ID, FakeVehicleRepository.READING))
+            model.onEvent(VehiclesEvent.LogOdometer(FakeVehicleRepository.VEHICLE_ID))
+
+            model.onEvent(VehiclesEvent.OdometerKmChanged("45000"))
+            model.onEvent(VehiclesEvent.LogOdometer(FakeVehicleRepository.VEHICLE_ID))
+
+            assertEquals("odometer:vehicle:1:2026-08-15:45000", repository.writes.last())
+        }
+
+    @Test
+    fun `two taps save one service`() =
+        runTest(dispatcher) {
+            val slow = CompletableDeferred<Unit>()
+            repository.slowly = slow
+            val model = viewModel()
+            model.onEvent(VehiclesEvent.ServiceCostChanged("5000"))
+            model.onEvent(VehiclesEvent.ServiceOdometerChanged("44000"))
+
+            repeat(2) { model.onEvent(VehiclesEvent.LogService(FakeVehicleRepository.VEHICLE_ID)) }
+            slow.complete(Unit)
+
+            assertEquals(1, repository.writes.size)
+        }
+
+    @Test
+    fun `a refusal names its field, and the next save clears it`() =
+        runTest(dispatcher) {
+            repository.refusal = AppError.Validation("vehicle.readingDay")
+            val model = viewModel()
+            model.onEvent(VehiclesEvent.OdometerKmChanged("44000"))
+            model.onEvent(VehiclesEvent.LogOdometer(FakeVehicleRepository.VEHICLE_ID))
+            assertEquals("vehicle.readingDay", model.uiState.first().errorField)
+
+            repository.refusal = null
+            model.onEvent(VehiclesEvent.LogOdometer(FakeVehicleRepository.VEHICLE_ID))
+            assertNull(model.uiState.first().errorField)
+        }
+
+    @Test
+    fun `deleting the renewal on the form empties the form`() =
+        runTest(dispatcher) {
+            val model = viewModel()
+            model.onEvent(VehiclesEvent.EditRecord(FakeVehicleRepository.VEHICLE_ID, FakeVehicleRepository.RENEWAL))
+
+            model.onEvent(VehiclesEvent.RemoveRecord(FakeVehicleRepository.RENEWAL))
+
+            assertEquals("", model.uiState.first().renewalCostRupees)
+            assertEquals("2026-08-15", model.uiState.first().renewalDate)
         }
 
     private fun viewModel() = VehiclesViewModel(repository, clock)

@@ -17,7 +17,8 @@ import org.junit.Test
  * Changelog: 2026-12-08 — Created.
  */
 class VehiclesFormReducerTest {
-    private val loaded = VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true)
+    private val loaded =
+        VehiclesUiState(vehicles = listOf(FakeVehicleRepository.entry()), isLoaded = true, today = TODAY)
 
     @Test
     fun `a reading opens on its own tab, filled in`() {
@@ -53,7 +54,7 @@ class VehiclesFormReducerTest {
         }
         assertEquals(VehicleLogTab.SERVICE, switched.logTab)
         assertNull(closed.openVehicleId)
-        assertEquals("the date is kept; only the figures go", "2026-08-02", switched.odometerDate)
+        assertEquals("a kept date would put the next reading over the one corrected", TODAY, switched.odometerDate)
     }
 
     @Test
@@ -94,6 +95,71 @@ class VehiclesFormReducerTest {
     }
 
     @Test
+    fun `the renewal form opens on what is on file, and on today when there is nothing`() {
+        val open = reduce(loaded, VehiclesEvent.ToggleLog("vehicle:1"))
+        assertEquals(listOf("2026-07-01", "12000"), listOf(open.renewalDate, open.renewalCostRupees))
+
+        val puc = reduce(open, VehiclesEvent.RenewalItemChanged(RenewalItem.PUC))
+        assertEquals(listOf(TODAY, ""), listOf(puc.renewalDate, puc.renewalCostRupees))
+
+        val typed = reduce(puc, VehiclesEvent.RenewalCostChanged("100"))
+        assertSame(
+            "the chosen chip tapped again",
+            typed,
+            reduce(typed, VehiclesEvent.RenewalItemChanged(RenewalItem.PUC)),
+        )
+    }
+
+    @Test
+    fun `a renewal opens on its own tab, filled in`() {
+        val state = reduce(loaded, VehiclesEvent.EditRecord("vehicle:1", FakeVehicleRepository.RENEWAL))
+
+        assertEquals(VehicleLogTab.RENEWAL, state.logTab)
+        assertEquals(RenewalItem.INSURANCE, state.renewalItem)
+        assertEquals("12000", state.renewalCostRupees)
+        assertNull("its id is not a reading's or a service's", state.editingRecordId)
+    }
+
+    @Test
+    fun `what was typed stays with its vehicle`() {
+        val typed =
+            listOf(
+                VehiclesEvent.ToggleLog("vehicle:1"),
+                VehiclesEvent.OdometerKmChanged("45000"),
+            ).fold(loaded, ::reduce)
+
+        val reopened =
+            listOf(VehiclesEvent.ToggleLog("vehicle:1"), VehiclesEvent.ToggleLog("vehicle:1")).fold(typed, ::reduce)
+        val another = reduce(typed, VehiclesEvent.ToggleLog("vehicle:2"))
+
+        assertEquals("45000", reopened.odometerKm)
+        assertEquals("", another.odometerKm)
+    }
+
+    @Test
+    fun `a figure longer than any real one stops growing`() {
+        val long = "9".repeat(25)
+        val state =
+            listOf(
+                VehiclesEvent.OdometerKmChanged(long),
+                VehiclesEvent.ServiceOdometerChanged(long),
+                VehiclesEvent.ServiceCostChanged(long),
+                VehiclesEvent.RenewalCostChanged(long),
+            ).fold(loaded, ::reduce)
+
+        assertEquals(listOf(7, 7), listOf(state.odometerKm.length, state.serviceOdometerKm.length))
+        assertEquals(listOf(9, 9), listOf(state.serviceCostRupees.length, state.renewalCostRupees.length))
+    }
+
+    @Test
+    fun `a half typed service says so`() {
+        val half = reduce(loaded, VehiclesEvent.ServiceCostChanged("5000"))
+
+        assertEquals(listOf(false, true), listOf(loaded.isServiceHalfTyped, half.isServiceHalfTyped))
+        assertEquals(false, reduce(half, VehiclesEvent.ServiceOdometerChanged("40000")).isServiceHalfTyped)
+    }
+
+    @Test
     fun `a write event is not the reducer's and leaves the state as it was`() {
         assertSame(loaded, reduce(loaded, VehiclesEvent.AddVehicle))
         assertSame(loaded, reduce(loaded, VehiclesEvent.RemoveRecord(FakeVehicleRepository.READING)))
@@ -103,4 +169,8 @@ class VehiclesFormReducerTest {
         state: VehiclesUiState,
         event: VehiclesEvent,
     ): VehiclesUiState = VehiclesFormReducer.reduce(state, event)
+
+    private companion object {
+        const val TODAY = "2026-08-15"
+    }
 }
