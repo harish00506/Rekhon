@@ -79,25 +79,31 @@ class DefaultMoneyPlanWriter
          * Stores the seeds and the envelopes derived from them.
          * Why:    the income is required and the other two are not — a plan with no income has no
          *         basis to split, and the engine refuses it. That refusal is reported as a field
-         *         error rather than a crash, because it is input the user can fix.
-         * Result: `Ok(Unit)` when both writes land; `Err(Validation("monthlyIncome"))` when the
-         *         amounts do not make a plan; the store's own `Err` when a write fails.
+         *         error rather than a crash, because it is input the user can fix. A figure that
+         *         cannot be read is refused too: read as blank, it removed the stored rent.
+         * Result: `Ok(Unit)` when both writes land; `Err(Validation(field))`, with nothing written,
+         *         naming the unreadable figure, or the income when the amounts do not make a plan;
+         *         the store's own `Err` when a write fails.
          * Input:  [incomeText], [rentText], [savingsText] — rupee amounts as typed; blank is absent.
          * Output: `Result<Unit, AppError>`.
          * Changelog: 2026-08-29 — Created for FR-SET-001.
+         *            2027-01-02 — An unreadable figure is refused instead of read as blank.
          */
         override suspend fun save(
             incomeText: String,
             rentText: String,
             savingsText: String,
         ): Result<Unit, AppError> {
+            val unreadable = unreadableField(incomeText, rentText, savingsText)
             val seeds =
                 QuickSetupSeeds(
                     monthlyIncome = MoneyFormatter.parse(incomeText),
                     rentOrEmi = MoneyFormatter.parse(rentText),
                     typicalSavings = MoneyFormatter.parse(savingsText),
                 )
-            val derived = derive(seeds) ?: return Err(AppError.Validation(INCOME_FIELD))
+            val derived =
+                derive(seeds)?.takeIf { unreadable == null }
+                    ?: return Err(AppError.Validation(unreadable ?: INCOME_FIELD))
             val snapshot = (settingsStore.observe().first() as? Ok)?.value
 
             // Seeds first: they are what this screen reads back, so a failure here must not leave
@@ -106,6 +112,23 @@ class DefaultMoneyPlanWriter
                 quickSetup.applySeeds(derived, profileSeed(snapshot))
             }
         }
+
+        /**
+         * The first figure that was typed but is not an amount.
+         * Why:    `MoneyFormatter.parse` answers `null` both for blank and for "25000.505", and only
+         *         the first means "I have none".
+         * Result: the field's name, or `null` when each is blank or readable.
+         * Input:  [incomeText], [rentText], [savingsText]. Output: [String]?.
+         * Changelog: 2027-01-02 — Created.
+         */
+        private fun unreadableField(
+            incomeText: String,
+            rentText: String,
+            savingsText: String,
+        ): String? =
+            listOf(INCOME_FIELD to incomeText, RENT_FIELD to rentText, SAVINGS_FIELD to savingsText)
+                .firstOrNull { (_, typed) -> typed.isNotBlank() && MoneyFormatter.parse(typed) == null }
+                ?.first
 
         /**
          * Runs the engine over the seeds.
@@ -141,10 +164,14 @@ class DefaultMoneyPlanWriter
             )
 
         private companion object {
-            const val INCOME_FIELD = "monthlyIncome"
             const val FIRST_OF_MONTH = 1
 
             /** Only ever used when the stored profile has no name, which onboarding does not allow. */
             const val DEFAULT_DISPLAY_NAME = "You"
         }
     }
+
+/** The names a refused figure is reported and shown by. */
+internal const val INCOME_FIELD = "monthlyIncome"
+internal const val RENT_FIELD = "rentOrEmi"
+internal const val SAVINGS_FIELD = "typicalSavings"

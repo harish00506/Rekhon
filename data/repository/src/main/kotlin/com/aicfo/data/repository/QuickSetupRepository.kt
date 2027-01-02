@@ -265,16 +265,24 @@ internal class RoomQuickSetupRepository(
  * Keeps what the user confirmed about a rule when the amounts are saved again (ADR-0094, ADR-0097).
  * Why:    REPLACE rewrites the whole row, and the seed always says "the 1st", so editing the monthly
  *         income in Settings would have silently undone "last working day", or a rent already counted.
- * Result: the receiver with the stored cadence, due date and category when the same rule was confirmed
- *         before; otherwise the receiver.
+ * Result: the receiver with the stored account, and the stored cadence, due date and category too when
+ *         the same rule was confirmed before; the receiver alone when it is new or was deleted.
  * Input:  the receiver; [stored] — the seeded rules before this save. Output: the row.
  * Changelog: 2026-12-28 — Created for ADR-0094.
  *            2026-12-30 — Every confirmed rule, not only the salary (ADR-0097).
+ *            2027-01-02 — The account onboarding attached is kept, confirmed or not.
  */
-private fun RecurringRuleEntity.keepingAnswer(stored: List<RecurringRuleEntity>): RecurringRuleEntity =
-    stored.firstOrNull { it.id == id && it.isConfirmed && it.deletedAtUtcMillis == null }?.let {
-        copy(cadence = it.cadence, nextDueIsoDate = it.nextDueIsoDate, categoryId = it.categoryId, isConfirmed = true)
-    } ?: this
+private fun RecurringRuleEntity.keepingAnswer(stored: List<RecurringRuleEntity>): RecurringRuleEntity {
+    val before = stored.firstOrNull { it.id == id && it.deletedAtUtcMillis == null } ?: return this
+    val kept = copy(accountId = before.accountId)
+    if (!before.isConfirmed) return kept
+    return kept.copy(
+        cadence = before.cadence,
+        nextDueIsoDate = before.nextDueIsoDate,
+        categoryId = before.categoryId,
+        isConfirmed = true,
+    )
+}
 
 /** Written on every row this repository creates, so a later screen can tell it apart from a user's own. */
 internal const val SOURCE_QUICK_SETUP = "quick_setup"

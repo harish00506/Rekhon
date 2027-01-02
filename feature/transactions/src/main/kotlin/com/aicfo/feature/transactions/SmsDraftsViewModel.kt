@@ -210,8 +210,10 @@ class SmsDraftsViewModel
          *         can only produce a negative row and a credit alert a positive one, so there is no
          *         path by which a misread spend is recorded as income — the user's choice is whether
          *         to save it at all, and into which account.
-         * Result: the draft leaves the list, or `errorCode` is set and it stays pending.
+         * Result: the draft leaves the list, or `errorCode` is set and it stays pending. A second tap
+         *         does nothing.
          * Input:  [draftId]. Output: none.
+         * Changelog: 2027-01-02 — One write per draft; a double tap recorded the payment twice.
          */
         private fun accept(draftId: String) {
             val state = _uiState.value
@@ -224,6 +226,8 @@ class SmsDraftsViewModel
             // the button is already disabled in, so reaching here at all means a stale tap.
             val magnitude = draft?.let { state.editedAmount(it) }
             if (draft == null || accountId == null || magnitude == null) return
+            if (state.isBeingAdded(draftId)) return
+            _uiState.update { it.copy(beingAdded = it.beingAdded + draftId) }
             val merchant = state.editFor(draft).merchantText.trim().ifBlank { null }
             viewModelScope.launch {
                 val result =
@@ -236,7 +240,9 @@ class SmsDraftsViewModel
                             bookedOn = draft.bookedOn,
                         ),
                     )
-                if (result is Err) _uiState.update { it.copy(errorCode = result.error.code) }
+                if (result is Err) {
+                    _uiState.update { it.copy(beingAdded = it.beingAdded - draftId, errorCode = result.error.code) }
+                }
             }
         }
 
@@ -268,6 +274,7 @@ class SmsDraftsViewModel
          */
 
         private fun dismiss(draftId: String) {
+            if (_uiState.value.isBeingAdded(draftId)) return
             viewModelScope.launch {
                 when (val result = sms.dismiss(draftId)) {
                     is Ok -> recentDeletes.announce(DeletedItem(DeletedItemKind.SMS_DRAFT, draftId))

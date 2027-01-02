@@ -16,6 +16,7 @@
     <string name="settings_money_save">मासिक पैसा सहेजें</string>
     <string name="settings_money_saved">सहेज लिया। आपका डैशबोर्ड अपडेट हो गया है।</string>
     <string name="settings_income_required">अपनी मासिक आमदनी अंकों में लिखें, जैसे 95000।</string>
+    <string name="settings_amount_unreadable">राशि अंकों में लिखें, जैसे 25000, या खाली छोड़ दें।</string>
     <string name="settings_consents_title">ऐप क्या-क्या इस्तेमाल कर सकता है</string>
     <string name="consent_sms_parsing">इस फ़ोन के बैंक संदेश पढ़ें</string>
     <string name="consent_market_data">सोना, क्रिप्टो और फंड के भाव लाएँ</string>

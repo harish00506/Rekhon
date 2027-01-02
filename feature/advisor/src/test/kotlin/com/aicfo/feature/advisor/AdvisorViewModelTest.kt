@@ -3,12 +3,14 @@ package com.aicfo.feature.advisor
 import app.cash.turbine.test
 import com.aicfo.core.common.AppError
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.BuyListRepository
 import com.aicfo.data.repository.BuyListStatus
 import com.aicfo.data.repository.KeptVerdict
 import com.aicfo.domain.engines.purchase.InterviewAnswer
 import com.aicfo.domain.engines.purchase.PaymentMethod
 import com.aicfo.domain.engines.purchase.Urgency
 import com.aicfo.domain.engines.purchase.Verdict
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -61,6 +63,37 @@ class AdvisorViewModelTest {
 
             assertEquals(Money(8_000_00L), repository.asked.single().price)
             assertEquals("Headphones", repository.asked.single().item)
+        }
+
+    /** Two taps while the first is being stored: one wish on the list, one verdict in the history. */
+    @Test
+    fun `a second tap adds no second wish and asks no second question`() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            val held =
+                object : BuyListRepository by buyList {
+                    override suspend fun add(
+                        name: String,
+                        price: Money,
+                        method: PaymentMethod,
+                        monthlyEmi: Money?,
+                        urgency: Urgency,
+                        categoryId: String?,
+                    ) = gate.await().let { buyList.add(name, price, method, monthlyEmi, urgency, categoryId) }
+
+                    override suspend fun advise(itemId: String) = gate.await().let { buyList.advise(itemId) }
+                }
+            val viewModel = AdvisorViewModel(repository, held)
+            viewModel.onEvent(AdvisorEvent.WishNameChanged("Standing desk"))
+            viewModel.onEvent(AdvisorEvent.WishPriceChanged("8000"))
+
+            repeat(2) { viewModel.onEvent(AdvisorEvent.AddWish) }
+            repeat(2) { viewModel.onEvent(AdvisorEvent.AdviseWish("wish:1")) }
+            gate.complete(Unit)
+
+            assertEquals(listOf("Standing desk" to Money(8_000_00L)), buyList.added)
+            assertEquals(listOf("wish:1"), buyList.advised)
+            assertEquals("", viewModel.uiState.value.wishName)
         }
 
     @Test

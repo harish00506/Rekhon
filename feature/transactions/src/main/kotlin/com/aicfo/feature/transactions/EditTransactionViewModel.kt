@@ -148,6 +148,7 @@ internal fun editableType(transaction: Transaction): TransactionType? =
  * Changelog: 2026-12-20 — Created.
  *            2026-12-20 — The recharge plan.
  *            2026-12-25 — The amount and the day, when this row may change them.
+ *            2027-01-02 — A removed category is sent as removed; it read as "unchanged".
  */
 internal fun EditTransactionUiState.toEdit(transaction: Transaction): MerchantEdit =
     MerchantEdit(
@@ -158,6 +159,7 @@ internal fun EditTransactionUiState.toEdit(transaction: Transaction): MerchantEd
         plan = plan.trim().takeIf { it != transaction.recurringPlan.orEmpty() },
         amount = amount.takeIf { typeEditable && it != transaction.amount.magnitude() },
         bookedOn = bookedOn.takeIf { typeEditable && it != transaction.bookedOn }?.let(LocalDate::parse),
+        clearsCategory = categoryId == null && transaction.categoryId != null,
     )
 
 /** Result: the amount without its sign, as the sheet shows it. Input: the receiver. Output: [Money]. */

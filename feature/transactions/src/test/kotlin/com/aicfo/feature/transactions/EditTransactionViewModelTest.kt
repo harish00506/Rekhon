@@ -89,6 +89,18 @@ class EditTransactionViewModelTest {
         assertEquals(listOf(MerchantEdit("txn:1", "Claude", SUBS.id, TransactionType.INCOME)), edits.applied)
     }
 
+    /** Tapping the chosen category again removes it, and that is sent; it used to be dropped as "unchanged". */
+    @Test
+    fun `a removed category is sent as removed`() {
+        val viewModel = EditTransactionViewModel(edits, transactions)
+        viewModel.onEvent(EditTransactionEvent.Opened(playstore().copy(categoryId = SUBS.id)))
+
+        viewModel.onEvent(EditTransactionEvent.CategoryPicked(null))
+        viewModel.onEvent(EditTransactionEvent.Saved)
+
+        assertEquals(listOf(MerchantEdit("txn:1", "playstore@ybl", clearsCategory = true)), edits.applied)
+    }
+
     /** A blank name cannot be saved. */
     @Test
     fun `a blank name cannot be saved`() {

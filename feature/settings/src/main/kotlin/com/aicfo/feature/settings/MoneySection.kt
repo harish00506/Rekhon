@@ -76,13 +76,12 @@ private fun MoneyFields(
         value = uiState.rentOrEmiText,
         label = stringResource(R.string.settings_rent_or_emi),
         onValueChange = { onEvent(SettingsEvent.RentOrEmiChanged(it)) },
+        error = if (uiState.fieldError == RENT_FIELD) stringResource(R.string.settings_amount_unreadable) else null,
     )
     CfoAmountField(
         value = uiState.typicalSavingsText,
         label = stringResource(R.string.settings_typical_savings),
         onValueChange = { onEvent(SettingsEvent.TypicalSavingsChanged(it)) },
+        error = if (uiState.fieldError == SAVINGS_FIELD) stringResource(R.string.settings_amount_unreadable) else null,
     )
 }
-
-/** The field name the ViewModel reports when the income is missing or unparseable. */
-private const val INCOME_FIELD = "monthlyIncome"

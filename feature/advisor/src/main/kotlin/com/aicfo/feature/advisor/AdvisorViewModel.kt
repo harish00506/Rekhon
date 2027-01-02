@@ -125,15 +125,17 @@ class AdvisorViewModel
 
         /**
          * Puts a wish on the list instead of buying it (§13.3).
-         * Result: the list gains it, parked. Input: none. Output: none.
+         * Result: the list gains it once, parked. Input: none. Output: none.
+         * Changelog: 2027-01-02 — A double tap added it twice.
          */
         private fun addWish() {
             val state = _uiState.value
             if (!state.canAddWish) return
+            _uiState.update { it.copy(isAddingWish = true) }
             viewModelScope.launch {
                 when (val result = buyList.add(state.wishName.trim(), rupees(state.wishPriceRupees))) {
-                    is Ok -> _uiState.update { it.copy(wishName = "", wishPriceRupees = "") }
-                    is Err -> _uiState.update { it.copy(errorCode = result.error.code) }
+                    is Ok -> _uiState.update { it.copy(wishName = "", wishPriceRupees = "", isAddingWish = false) }
+                    is Err -> _uiState.update { it.copy(errorCode = result.error.code, isAddingWish = false) }
                 }
             }
         }
@@ -153,6 +155,7 @@ class AdvisorViewModel
 
         /** Asks the advisor about a wish, and shows the card it gives back (issue 10.1). */
         private fun adviseWish(itemId: String) {
+            if (_uiState.value.isAsking) return
             _uiState.update { it.copy(isAsking = true, errorCode = null) }
             viewModelScope.launch {
                 when (val result = buyList.advise(itemId)) {

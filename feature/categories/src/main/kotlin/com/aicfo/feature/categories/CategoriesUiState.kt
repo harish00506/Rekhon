@@ -133,7 +133,8 @@ data class CategoryEditorState(
  * Changelog: 2026-08-08 — Created for issue 4.1.
  *
  * Input:  [id]; [name] — for the message; [usageCount] — live transactions plus live split lines,
- *         `null` while it is still being counted so the dialog can say so rather than claim zero.
+ *         `null` while it is still being counted so the dialog can say so rather than claim zero;
+ *         [isDeleting] — the delete is being written, so a second tap is ignored (2027-01-02).
  * Output: an immutable value.
  */
 @Immutable
@@ -141,6 +142,7 @@ data class DeleteConfirmation(
     val id: String,
     val name: String,
     val usageCount: Int? = null,
+    val isDeleting: Boolean = false,
 )
 
 /**

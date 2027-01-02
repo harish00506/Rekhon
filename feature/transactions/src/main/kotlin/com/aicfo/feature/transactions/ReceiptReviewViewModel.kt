@@ -178,10 +178,13 @@ class ReceiptReviewViewModel
          * Attaches this receipt to a transaction that already exists (FR-OCR-006).
          * Why:    the requirement's alternative to a duplicate. The existing row is not edited: it is
          *         the money that actually moved, and a parser's reading is not better evidence.
-         * Result: sets `isSaved`, or `errorCode`. Input: [transactionId]. Output: none.
+         * Result: sets `isSaved`, or `errorCode`; nothing while a save or a merge is running or done.
+         * Input:  [transactionId]. Output: none.
+         * Changelog: 2027-01-02 — A double tap attached the photo twice.
          */
         private fun merge(transactionId: String) {
-            val bytes = imageBytes ?: return
+            val state = _uiState.value
+            val bytes = imageBytes?.takeUnless { state.isSaving || state.isSaved } ?: return
             _uiState.update { it.copy(isSaving = true, errorCode = null) }
             viewModelScope.launch { finish(receipts.mergeInto(transactionId, bytes)) }
         }

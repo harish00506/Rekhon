@@ -201,9 +201,12 @@ class CategoriesViewModel
          *         would fix.
          * Input:  none. Output: none (launches on `viewModelScope`).
          * Changelog: 2026-08-08 — Created for issue 4.1.
+         *            2027-01-02 — A second tap does nothing; it reported an error over a delete that
+         *            had worked.
          */
         private fun confirmDelete() {
-            val confirming = _uiState.value.confirmingDelete ?: return
+            val confirming = _uiState.value.confirmingDelete?.takeUnless { it.isDeleting } ?: return
+            _uiState.update { it.copy(confirmingDelete = confirming.copy(isDeleting = true)) }
             viewModelScope.launch {
                 val outcome = repository.delete(confirming.id)
                 _uiState.update { state ->

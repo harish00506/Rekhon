@@ -16,6 +16,7 @@
     <string name="settings_money_save">ಮಾಸಿಕ ಹಣ ಉಳಿಸಿ</string>
     <string name="settings_money_saved">ಉಳಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ನವೀಕರಿಸಲಾಗಿದೆ.</string>
     <string name="settings_income_required">ನಿಮ್ಮ ಮಾಸಿಕ ಆದಾಯವನ್ನು ಸಂಖ್ಯೆಯಾಗಿ ಬರೆಯಿರಿ, ಉದಾಹರಣೆಗೆ 95000.</string>
+    <string name="settings_amount_unreadable">ಮೊತ್ತವನ್ನು ಸಂಖ್ಯೆಯಾಗಿ ಬರೆಯಿರಿ, ಉದಾಹರಣೆಗೆ 25000, ಅಥವಾ ಖಾಲಿ ಬಿಡಿ.</string>
     <string name="settings_consents_title">ಆ್ಯಪ್ ಏನನ್ನು ಬಳಸಬಹುದು</string>
     <string name="consent_sms_parsing">ಈ ಸಾಧನದ ಬ್ಯಾಂಕ್ ಸಂದೇಶಗಳನ್ನು ಓದಿ</string>
     <string name="consent_market_data">ಚಿನ್ನ, ಕ್ರಿಪ್ಟೊ ಮತ್ತು ಫಂಡ್ ಬೆಲೆಗಳನ್ನು ತನ್ನಿ</string>

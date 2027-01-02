@@ -1,5 +1,6 @@
 package com.aicfo.data.repository
 
+import androidx.room.withTransaction
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
@@ -201,34 +202,6 @@ data class SmsAccess(
 }
 
 /**
- * One parsed alert awaiting a decision, as anything above the data layer sees it (issue 3.9).
- *
- * Why:    a domain-side value rather than `SmsDraftEntity`, because ARC-005 says a ViewModel never
- *         sees a Room type. [isLowConfidence] is resolved here rather than exposing the raw
- *         threshold, so the screen never has to know what the rulebook's floor is — moving that
- *         floor changes what is flagged without touching a line of UI.
- * Result: the element of [SmsRepository.observePending].
- * Changelog: 2026-08-07 — Created for issue 3.9.
- *
- * Input:  [id] — the draft row; [sender] — the DLT header, shown so the user can recognise it;
- *         [amount] — a positive magnitude in paise (MNY-001); [direction]; [bookedOn];
- *         [counterparty] and [accountTail] — best-effort, `null` when the alert named none;
- *         [confidenceBps] (MNY-002); [isLowConfidence] — whether the screen must flag it.
- * Output: an immutable value.
- */
-data class SmsDraft(
-    val id: String,
-    val sender: String,
-    val amount: Money,
-    val direction: SmsDirection,
-    val bookedOn: LocalDate,
-    val counterparty: String?,
-    val accountTail: String?,
-    val confidenceBps: Int,
-    val isLowConfidence: Boolean,
-)
-
-/**
  * The Room-backed [SmsRepository].
  * Why:    ARC-003 — one public interface, an internal implementation, assembled by the DI graph.
  *
@@ -306,24 +279,39 @@ internal class RoomSmsRepository(
         draft: TransactionDraft,
     ): Result<Transaction, AppError> =
         withContext(dispatchers.io) {
-            val row = database.smsDraftDao().findById(draftId) ?: return@withContext Err(AppError.NotFound)
-            // FR-TXN-009: the provenance is stamped here, not taken from the screen. A caller that
-            // passed `manual` would be recording a claim rather than a fact.
-            transactions.create(draft.copy(source = TransactionSource.SMS))
-                .flatMap { created ->
-                    // Stamped only after the ledger write succeeds — a draft marked accepted with no
-                    // transaction behind it would vanish from the review screen taking the alert
-                    // with it, and the user would never learn the save had failed.
-                    runCatchingToResult {
-                        database.smsDraftDao().setStatus(
-                            id = row.id,
-                            status = SmsRepository.STATUS_ACCEPTED,
-                            transactionId = created.id,
-                            updatedAtUtcMillis = clock.nowUtcMillis(),
-                        )
-                    }.flatMap { Ok(created) }
-                }
+            runCatchingToResult { database.withTransaction { addPending(draftId, draft) } }.flatMap { it }
         }
+
+    /**
+     * Writes a waiting draft's payment and marks the draft as added.
+     * Why:    both in the caller's one database transaction. Marked first and failed, the alert would
+     *         vanish with no payment behind it; paid first and failed to mark, it would still be
+     *         waiting and the user would add it again. A draft already added is refused.
+     * Result: `Ok(transaction)`; `Err(NotFound)` when the draft is gone or no longer waiting; the
+     *         ledger's own `Err` with the draft still waiting. Throws when the mark cannot be written,
+     *         which takes the payment back with it.
+     * Input:  [draftId]; [draft]. Output: `Result<Transaction, AppError>`.
+     * Changelog: 2027-01-02 — Split out of [accept]; a second call recorded the payment twice.
+     */
+    private suspend fun addPending(
+        draftId: String,
+        draft: TransactionDraft,
+    ): Result<Transaction, AppError> {
+        val row = database.smsDraftDao().findById(draftId)
+        if (row?.status != SmsRepository.STATUS_PENDING) return Err(AppError.NotFound)
+        // FR-TXN-009: the provenance is stamped here, not taken from the screen. A caller that
+        // passed `manual` would be recording a claim rather than a fact.
+        val created = transactions.create(draft.copy(source = TransactionSource.SMS))
+        if (created is Ok) {
+            database.smsDraftDao().setStatus(
+                id = draftId,
+                status = SmsRepository.STATUS_ACCEPTED,
+                transactionId = created.value.id,
+                updatedAtUtcMillis = clock.nowUtcMillis(),
+            )
+        }
+        return created
+    }
 
     override suspend fun dismiss(draftId: String): Result<Unit, AppError> =
         withContext(dispatchers.io) {
@@ -450,26 +438,6 @@ internal class RoomSmsRepository(
         return inserted != IGNORED
     }
 
-    /**
-     * Maps a row to the value callers see (ARC-005).
-     * Result: the [SmsDraft]. Input: the receiver. Output: [SmsDraft].
-     * Changelog: 2026-08-07 — Created for issue 3.9.
-     */
-    private fun SmsDraftEntity.toDraft(): SmsDraft =
-        SmsDraft(
-            id = id,
-            sender = sender,
-            amount = Money(amountMinor),
-            direction = if (direction == DIRECTION_CREDIT) SmsDirection.CREDIT else SmsDirection.DEBIT,
-            bookedOn = LocalDate.parse(bookedOn),
-            counterparty = counterparty,
-            accountTail = accountTail,
-            confidenceBps = confidenceBps,
-            // Resolved here so the screen never has to know the rulebook's floor — moving it
-            // changes what is flagged without touching a line of UI.
-            isLowConfidence = confidenceBps < SmsRules().lowConfidenceBps,
-        )
-
     private companion object {
         /** The whole of an amount, as the divisor that turns a percent band into paise. */
         const val PCT_TOTAL = 100L
@@ -478,7 +446,6 @@ internal class RoomSmsRepository(
         const val IGNORED = -1L
 
         /** `sms_draft.direction` for money arriving. */
-        const val DIRECTION_CREDIT = "credit"
     }
 }
 

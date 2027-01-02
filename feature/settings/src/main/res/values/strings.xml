@@ -22,6 +22,7 @@
     <string name="settings_money_saved">Saved. Your dashboard has been updated.</string>
     <string name="settings_income_required">Enter your monthly income as a number, for example
         95000.</string>
+    <string name="settings_amount_unreadable">Enter an amount as a number, like 25000, or leave it empty.</string>
 
     <!-- Consents. P-01: explicit, revocable, per feature. -->
     <string name="settings_consents_title">What the app may use</string>

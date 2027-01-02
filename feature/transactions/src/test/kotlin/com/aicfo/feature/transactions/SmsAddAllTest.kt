@@ -151,6 +151,22 @@ class SmsAddAllTest {
             assertEquals("Tea stall", saved.merchant)
         }
 
+    /** Input: an amount corrected to one already in the ledger. Output: left for review, like any duplicate. */
+    @Test
+    fun `a corrected amount is the one checked for duplicates`() =
+        runTest {
+            sms.duplicateMagnitudes = setOf(15_000L)
+            sms.setDrafts(draft("d1", amount = Money(12_000L)))
+            val viewModel = SmsDraftsViewModel(sms, accounts, recentDeletes)
+            viewModel.onEvent(SmsDraftsEvent.AmountEdited("d1", "150"))
+
+            viewModel.onEvent(SmsDraftsEvent.AddAllRequested)
+            viewModel.onEvent(SmsDraftsEvent.AddAllConfirmed)
+
+            assertTrue(sms.accepted.isEmpty())
+            assertEquals(SmsBulkOutcome(added = 0, leftForReview = 1), viewModel.uiState.value.lastBulk)
+        }
+
     /** Input: a write that fails. Output: the banner, and the running flag cleared. */
     @Test
     fun `a failed write shows the banner`() =

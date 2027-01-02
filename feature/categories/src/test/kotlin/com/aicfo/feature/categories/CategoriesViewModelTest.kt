@@ -2,8 +2,12 @@ package com.aicfo.feature.categories
 
 import app.cash.turbine.test
 import com.aicfo.core.common.AppError
+import com.aicfo.core.common.Err
+import com.aicfo.core.common.Result
 import com.aicfo.core.model.Category
 import com.aicfo.core.model.CategoryNature
+import com.aicfo.data.repository.CategoryRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -253,6 +257,30 @@ class CategoriesViewModelTest {
 
             viewModel.onEvent(CategoriesEvent.ConfirmDelete)
             assertEquals(listOf("category:1"), repository.deleted)
+            assertNull(viewModel.uiState.value.confirmingDelete)
+        }
+
+    /** The second delete found nothing, and a delete that had worked was reported as an error. */
+    @Test
+    fun `confirming a delete twice deletes once and shows no error`() =
+        runTest {
+            val gate = CompletableDeferred<Unit>()
+            val repository = FakeCategoryRepository(listOf(category("category:1", "Chai")))
+            val held =
+                object : CategoryRepository by repository {
+                    override suspend fun delete(id: String): Result<Unit, AppError> {
+                        gate.await()
+                        return if (id in repository.deleted) Err(AppError.NotFound) else repository.delete(id)
+                    }
+                }
+            val viewModel = CategoriesViewModel(held)
+            viewModel.onEvent(CategoriesEvent.DeleteClicked("category:1"))
+
+            repeat(2) { viewModel.onEvent(CategoriesEvent.ConfirmDelete) }
+            gate.complete(Unit)
+
+            assertEquals(listOf("category:1"), repository.deleted)
+            assertNull(viewModel.uiState.value.errorCode)
             assertNull(viewModel.uiState.value.confirmingDelete)
         }
 

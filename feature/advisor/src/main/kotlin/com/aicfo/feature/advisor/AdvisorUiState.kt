@@ -22,7 +22,8 @@ import com.aicfo.domain.engines.purchase.Urgency
  *
  * Input:  [item] / [priceRupees] / [method] / [urgency] / [monthlyEmiRupees] — the question, as
  *         typed; [card] — the verdict and its trace, `null` before the first answer; [history] —
- *         past verdicts, newest first; [isAsking]; [errorCode] — an `AppError` key for the banner,
+ *         past verdicts, newest first; [isAddingWish] — a wish is being stored, so a second tap
+ *         cannot store it again (2027-01-02); [isAsking]; [errorCode] — an `AppError` key for the banner,
  *         never a message composed here (§21.6).
  * Output: an immutable value.
  */
@@ -37,12 +38,16 @@ data class AdvisorUiState(
     val buyList: List<BuyListEntry> = emptyList(),
     val wishName: String = "",
     val wishPriceRupees: String = "",
+    val isAddingWish: Boolean = false,
     val isAsking: Boolean = false,
     val errorCode: String? = null,
 ) {
     /** Whether a wish can be added: it needs a name and a price, like any other question. */
     val canAddWish: Boolean
-        get() = wishName.isNotBlank() && wishPriceRupees.toLongOrNull()?.let { it > 0 } == true
+        get() =
+            !isAddingWish &&
+                wishName.isNotBlank() &&
+                wishPriceRupees.toLongOrNull()?.let { it > 0 } == true
 
     /** Whether the question is complete enough to ask. An EMI needs its instalment (§13.1 step 3). */
     val canAsk: Boolean

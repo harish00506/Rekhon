@@ -97,10 +97,20 @@ class SettingsViewModel
         fun onEvent(event: SettingsEvent) {
             when (event) {
                 is SettingsEvent.MonthlyIncomeChanged ->
-                    _uiState.update { it.copy(monthlyIncomeText = event.value, fieldError = null) }
+                    _uiState.update { it.copy(monthlyIncomeText = event.value).moneyEdited() }
 
-                is SettingsEvent.RentOrEmiChanged -> _uiState.update { it.copy(rentOrEmiText = event.value) }
-                is SettingsEvent.TypicalSavingsChanged -> _uiState.update { it.copy(typicalSavingsText = event.value) }
+                is SettingsEvent.RentOrEmiChanged ->
+                    _uiState.update {
+                        it.copy(
+                            rentOrEmiText = event.value,
+                        ).moneyEdited()
+                    }
+                is SettingsEvent.TypicalSavingsChanged ->
+                    _uiState.update {
+                        it.copy(
+                            typicalSavingsText = event.value,
+                        ).moneyEdited()
+                    }
                 SettingsEvent.SaveMoneyPlan -> saveMoneyPlan()
                 is SettingsEvent.ConsentToggled -> toggleConsent(event.feature, event.granted)
                 is SettingsEvent.PinChanged -> _uiState.update { it.copy(pinText = event.value, fieldError = null) }
@@ -221,10 +231,11 @@ class SettingsViewModel
          * Why:    this is what unfreezes the dashboard's needs/wants/savings split and Safe-to-Spend's
          *         preferred income basis — both read envelopes that only onboarding could write.
          * Result: on success the seeds and the envelopes are both stored and the screen confirms it;
-         *         on refusal the income field is marked rather than the banner raised, because it is
+         *         on refusal the refused field is marked rather than the banner raised, because it is
          *         input the user can fix.
          * Input:  none (reads [uiState]). Output: none.
          * Changelog: 2026-08-29 — Created for FR-SET-001.
+         *            2027-01-02 — The mark goes on the field that was refused, not always the income.
          */
         private fun saveMoneyPlan() {
             val state = _uiState.value
@@ -239,10 +250,9 @@ class SettingsViewModel
                 ) {
                     is Ok -> _uiState.update { it.copy(savedAtLeastOnce = true, fieldError = null, errorCode = null) }
                     is Err ->
-                        if (outcome.error is AppError.Validation) {
-                            _uiState.update { it.copy(fieldError = INCOME_FIELD) }
-                        } else {
-                            raise(outcome.error)
+                        when (val error = outcome.error) {
+                            is AppError.Validation -> _uiState.update { it.copy(fieldError = error.field) }
+                            else -> raise(error)
                         }
                 }
             }
@@ -319,7 +329,6 @@ class SettingsViewModel
         }
 
         private companion object {
-            const val INCOME_FIELD = "monthlyIncome"
             const val PIN_FIELD = "pin"
         }
     }
@@ -336,3 +345,12 @@ class SettingsViewModel
  *            2026-12-25 — No ₹ or commas: the field draws its own, so both were shown twice.
  */
 private fun Money?.plain(): String = this?.let(MoneyFormatter::editable).orEmpty()
+
+/**
+ * The state once one of the monthly figures has changed.
+ * Why:    "Saved" and an error both describe the figures as they were. Left up, "Saved" stood beside a
+ *         rent that had been changed since and was not stored.
+ * Result: both messages are gone. Input: the receiver. Output: [SettingsUiState].
+ * Changelog: 2027-01-02 — Created.
+ */
+private fun SettingsUiState.moneyEdited(): SettingsUiState = copy(savedAtLeastOnce = false, fieldError = null)

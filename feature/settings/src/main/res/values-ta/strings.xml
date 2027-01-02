@@ -16,6 +16,7 @@
     <string name="settings_money_save">மாதப் பணத்தைச் சேமி</string>
     <string name="settings_money_saved">சேமிக்கப்பட்டது. உங்கள் டாஷ்போர்டு புதுப்பிக்கப்பட்டது.</string>
     <string name="settings_income_required">உங்கள் மாத வருமானத்தை எண்ணாக எழுதுங்கள், எடுத்துக்காட்டாக 95000.</string>
+    <string name="settings_amount_unreadable">தொகையை எண்ணாக எழுதுங்கள், எடுத்துக்காட்டாக 25000, அல்லது காலியாக விடுங்கள்.</string>
     <string name="settings_consents_title">ஆப் எதைப் பயன்படுத்தலாம்</string>
     <string name="consent_sms_parsing">இந்தச் சாதனத்தின் வங்கிச் செய்திகளைப் படி</string>
     <string name="consent_market_data">தங்கம், கிரிப்டோ, நிதி விலைகளைப் பெறு</string>

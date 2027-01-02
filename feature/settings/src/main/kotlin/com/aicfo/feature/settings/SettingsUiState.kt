@@ -31,7 +31,7 @@ import com.aicfo.core.datastore.LanguageSetting
  * @property isLoading whether the first read has landed.
  * @property errorCode a failure to show in the banner, or `null`.
  * @property fieldError which field the last save rejected, or `null`.
- * @property savedAtLeastOnce whether a save has succeeded, so the screen can confirm it.
+ * @property savedAtLeastOnce whether the monthly figures on screen are saved; any change clears it.
  * @property backup the encrypted-backup form and where it is (issue 8.1).
  * @property restore the restore flow and where it is (issue 8.2).
  * @property appearance the light/dark choice and the accent hex being edited (ADR-0083).

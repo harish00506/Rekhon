@@ -6,6 +6,7 @@ import com.aicfo.core.common.Ok
 import com.aicfo.core.common.Result
 import com.aicfo.core.common.flatMap
 import com.aicfo.core.common.map
+import com.aicfo.core.model.Money
 import com.aicfo.data.repository.SmsDraft
 import com.aicfo.data.repository.SmsRepository
 import com.aicfo.data.repository.TransactionDraft
@@ -73,7 +74,7 @@ class SmsBulkAccept(
     private suspend fun clearDrafts(state: SmsDraftsUiState): Result<List<SmsDraft>, AppError> {
         val clear = mutableListOf<SmsDraft>()
         for (draft in eligible(state).sortedWith(compareBy({ it.bookedOn }, { it.id }))) {
-            when (val duplicate = sms.findDuplicates(draft.signedAmount(), draft.bookedOn)) {
+            when (val duplicate = sms.findDuplicates(amountOf(state, draft), draft.bookedOn)) {
                 is Err -> return Err(duplicate.error)
                 is Ok -> if (duplicate.value.isEmpty()) clear += draft
             }
@@ -106,8 +107,20 @@ class SmsBulkAccept(
     ): TransactionDraft =
         TransactionDraft(
             accountId = accountId,
-            amount = draft.signedMagnitude(state.editedAmount(draft) ?: draft.amount),
+            amount = amountOf(state, draft),
             merchant = state.editFor(draft).merchantText.trim().ifBlank { null },
             bookedOn = draft.bookedOn,
         )
+
+    /**
+     * The signed amount that will be stored: the user's correction, or the parser's reading.
+     * Why:    the duplicate check used the parser's reading while the correction was what got saved,
+     *         so an amount corrected to one already in the ledger was added again.
+     * Result: [Money], signed by the alert's direction. Input: [state]; [draft]. Output: [Money].
+     * Changelog: 2027-01-02 — Created.
+     */
+    private fun amountOf(
+        state: SmsDraftsUiState,
+        draft: SmsDraft,
+    ): Money = draft.signedMagnitude(state.editedAmount(draft) ?: draft.amount)
 }

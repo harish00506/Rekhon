@@ -1,5 +1,6 @@
 package com.aicfo.data.repository
 
+import androidx.room.withTransaction
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
@@ -217,7 +218,9 @@ internal class StoredBuyListRepository(
         withContext(dispatchers.io) {
             val profileId = activeProfileId.first()
             val income = monthlyIncome.first()
-            runCatchingToResult { record(profileId, itemId, answer, income) }
+            // One transaction here and in [setStatus]: each reads the whole row and writes it back, so an
+            // answer landing beside "remove" could have put the wish back on the list (2027-01-02).
+            runCatchingToResult { database.withTransaction { record(profileId, itemId, answer, income) } }
                 .flatMap { entry -> entry?.let { Ok(it) } ?: Err(AppError.Validation(FIELD_ITEM)) }
         }
 
@@ -228,11 +231,13 @@ internal class StoredBuyListRepository(
         withContext(dispatchers.io) {
             val profileId = activeProfileId.first()
             runCatchingToResult {
-                val dao = database.buyListDao()
-                dao.findItem(profileId, itemId)?.let { item ->
-                    dao.upsertItem(item.copy(status = status.stored, updatedAtUtcMillis = clock.nowUtcMillis()))
+                database.withTransaction {
+                    val dao = database.buyListDao()
+                    dao.findItem(profileId, itemId)?.let { item ->
+                        dao.upsertItem(item.copy(status = status.stored, updatedAtUtcMillis = clock.nowUtcMillis()))
+                    }
+                    Unit
                 }
-                Unit
             }
         }
 

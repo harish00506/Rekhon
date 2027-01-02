@@ -1,5 +1,6 @@
 package com.aicfo.data.repository
 
+import androidx.room.withTransaction
 import com.aicfo.core.common.AppError
 import com.aicfo.core.common.Clock
 import com.aicfo.core.common.DispatcherProvider
@@ -11,6 +12,7 @@ import com.aicfo.core.common.flatMap
 import com.aicfo.core.common.runCatchingToResult
 import com.aicfo.core.crypto.ReceiptImagePrivacy
 import com.aicfo.core.crypto.ReceiptImageStore
+import com.aicfo.core.crypto.StoredImage
 import com.aicfo.core.database.CfoDatabase
 import com.aicfo.core.database.entity.AttachmentEntity
 import com.aicfo.core.model.Money
@@ -253,14 +255,19 @@ internal class RoomReceiptRepository(
             if (imageBytes == null) return@withContext transactions.create(ocrDraft)
             val attachmentId = ids.newId(ReceiptRepository.ID_PREFIX)
             images.write(attachmentId, imageBytes).flatMap { stored ->
-                val created = transactions.create(ocrDraft)
-                when (created) {
-                    // Erase, so a rejected draft cannot leave ciphertext nothing points at.
-                    is Err -> images.erase(stored.fileName).let { created }
-                    is Ok ->
-                        link(attachmentId, created.value.id, stored.fileName, stored.byteSize)
-                            .flatMap { Ok(created.value) }
-                }
+                // One database transaction: the user is told a failed save failed and saves again, so
+                // a payment kept without its photo would be counted twice (2027-01-02).
+                val saved =
+                    runCatchingToResult {
+                        database.withTransaction {
+                            transactions.create(ocrDraft).also { created ->
+                                if (created is Ok) attach(attachmentId, created.value.id, stored)
+                            }
+                        }
+                    }.flatMap { it }
+                // Erase, so a rejected draft cannot leave ciphertext nothing points at.
+                if (saved is Err) images.erase(stored.fileName)
+                saved
             }
         }
 
@@ -271,7 +278,9 @@ internal class RoomReceiptRepository(
         withContext(dispatchers.io) {
             val attachmentId = ids.newId(ReceiptRepository.ID_PREFIX)
             images.write(attachmentId, imageBytes).flatMap { stored ->
-                link(attachmentId, transactionId, stored.fileName, stored.byteSize)
+                val attached = runCatchingToResult { attach(attachmentId, transactionId, stored) }
+                if (attached is Err) images.erase(stored.fileName)
+                attached
             }
         }
 
@@ -298,37 +307,33 @@ internal class RoomReceiptRepository(
     /**
      * Writes the attachment row linking a blob to a transaction.
      * Why:    one function for [save] and [mergeInto], which differ only in where the transaction id
-     *         comes from. **The blob is erased if the row fails**, so the two never come apart in the
-     *         direction that leaves unreferenced ciphertext on the user's device.
-     * Result: `Ok(Unit)` once the row is present, or `Err(AppError.Storage)` with the blob erased.
-     * Input:  [attachmentId]; [transactionId]; [fileName]; [byteSize] — the plaintext's size.
-     * Output: `Result<Unit, AppError>`.
+     *         comes from. It throws rather than returning an error, so a [save] is rolled back whole;
+     *         each caller then erases the blob, and no unreferenced ciphertext stays on the device.
+     * Result: the row is present, or the database's exception.
+     * Input:  [attachmentId]; [transactionId]; [stored] — the blob's name and the plaintext's size.
+     * Output: none.
      * Changelog: 2026-08-06 — Created for issue 3.8.
+     *            2027-01-02 — Was `link`; the callers erase the blob.
      */
-    private suspend fun link(
+    private suspend fun attach(
         attachmentId: String,
         transactionId: String,
-        fileName: String,
-        byteSize: Long,
-    ): Result<Unit, AppError> {
+        stored: StoredImage,
+    ) {
         val now = clock.nowUtcMillis()
-        val written =
-            runCatchingToResult {
-                database.attachmentDao().upsert(
-                    AttachmentEntity(
-                        id = attachmentId,
-                        profileId = activeProfileId.first(),
-                        transactionId = transactionId,
-                        kind = ReceiptRepository.KIND_RECEIPT,
-                        fileName = fileName,
-                        mimeType = ReceiptImagePrivacy.MIME_TYPE,
-                        byteSize = byteSize,
-                        createdAtUtcMillis = now,
-                        updatedAtUtcMillis = now,
-                    ),
-                )
-            }
-        return if (written is Err) images.erase(fileName).let { written } else Ok(Unit)
+        database.attachmentDao().upsert(
+            AttachmentEntity(
+                id = attachmentId,
+                profileId = activeProfileId.first(),
+                transactionId = transactionId,
+                kind = ReceiptRepository.KIND_RECEIPT,
+                fileName = stored.fileName,
+                mimeType = ReceiptImagePrivacy.MIME_TYPE,
+                byteSize = stored.byteSize,
+                createdAtUtcMillis = now,
+                updatedAtUtcMillis = now,
+            ),
+        )
     }
 
     /**

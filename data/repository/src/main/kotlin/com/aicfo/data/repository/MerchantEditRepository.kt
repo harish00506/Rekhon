@@ -74,6 +74,8 @@ interface MerchantEditRepository {
  *         [bookedOn] — this row's new day, or `null` to leave it.
  * Changelog: 2026-12-20 — [plan].
  *            2026-12-25 — [amount] and [bookedOn]: a mistyped amount could not be corrected.
+ *            2027-01-02 — [clearsCategory]: `null` could only mean "unchanged", so a removed category
+ *            stayed. `true` removes it, and [categoryId] is then ignored.
  */
 data class MerchantEdit(
     val transactionId: String,
@@ -83,7 +85,17 @@ data class MerchantEdit(
     val plan: String? = null,
     val amount: Money? = null,
     val bookedOn: LocalDate? = null,
-)
+    val clearsCategory: Boolean = false,
+) {
+    /**
+     * The category a row ends up with.
+     * Why:    the payee's rows, an unnamed row and a recurring rule must all read the edit alike.
+     * Result: none when cleared, the new one when picked, otherwise [current].
+     * Input:  [current] — the stored category id, or `null`. Output: the id, or `null`.
+     * Changelog: 2027-01-02 — Created.
+     */
+    internal fun categoryOver(current: String?): String? = if (clearsCategory) null else categoryId ?: current
+}
 
 /**
  * The Room implementation (ARC-003, ARC-005).
@@ -181,7 +193,9 @@ internal class RoomMerchantEditRepository(
         }
         val renamed = dao.renameMerchant(row.profileId, oldKey ?: newKey, edit.name, now)
         // From here every matched row carries the new name, so category and type match on it.
-        edit.categoryId?.let { dao.recategoriseMerchant(row.profileId, newKey, it, now) }
+        if (edit.clearsCategory || edit.categoryId != null) {
+            dao.recategoriseMerchant(row.profileId, newKey, edit.categoryOver(null), now)
+        }
         edit.type?.let { dao.retypeMerchant(row.profileId, newKey, it.storedValue, now) }
         if (oldKey != null) renameRecurringRules(row.profileId, oldKey, edit, now)
         // Before the plan, which tags every row at this row's amount.
@@ -203,7 +217,7 @@ internal class RoomMerchantEditRepository(
         val isRetyped = edit.type != null && edit.type.storedValue != row.type
         database.transactionDao().upsert(
             row.copy(
-                categoryId = edit.categoryId ?: row.categoryId,
+                categoryId = edit.categoryOver(row.categoryId),
                 type = edit.type?.storedValue ?: row.type,
                 amountMinor = if (isRetyped) -row.amountMinor else row.amountMinor,
                 recurringPlan = if (edit.plan == null) row.recurringPlan else edit.plan.trim().ifEmpty { null },
@@ -327,7 +341,7 @@ internal fun RecurringRuleEntity.renamedTo(
     return copy(
         id = recurringRuleId(profileId, newName, Money(amountMinor).takeIf { planSuffix.isEmpty() }),
         name = newName,
-        categoryId = edit.categoryId ?: categoryId,
+        categoryId = edit.categoryOver(categoryId),
         updatedAtUtcMillis = now,
     )
 }

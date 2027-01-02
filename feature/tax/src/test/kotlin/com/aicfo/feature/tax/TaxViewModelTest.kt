@@ -2,6 +2,10 @@ package com.aicfo.feature.tax
 
 import com.aicfo.core.common.AppError
 import com.aicfo.core.model.Money
+import com.aicfo.data.repository.TaxRepository
+import com.aicfo.domain.engines.tax.Deductions
+import com.aicfo.domain.engines.tax.SalaryIncome
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -63,6 +67,29 @@ class TaxViewModelTest {
             assertEquals(Money(25_000_00L), deductions.section80D)
             assertEquals(Money(2_00_000_00L), deductions.homeLoanInterest)
             assertEquals(Money(1_20_000_00L), deductions.hraExempt)
+        }
+
+    /** The answer to the old salary must not appear under the new one. */
+    @Test
+    fun `a figure changed while estimating drops the late answer`() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Unit>()
+            val held =
+                object : TaxRepository by repository {
+                    override suspend fun estimate(
+                        salary: SalaryIncome,
+                        deductions: Deductions,
+                    ) = gate.await().let { repository.estimate(salary, deductions) }
+                }
+            val viewModel = TaxViewModel(held)
+            type(viewModel, TaxField.SALARY, "1800000")
+            viewModel.onEvent(TaxEvent.Estimate)
+
+            type(viewModel, TaxField.SALARY, "2400000")
+            gate.complete(Unit)
+
+            assertNull(viewModel.uiState.value.estimate)
+            assertFalse(viewModel.uiState.value.isEstimating)
         }
 
     @Test

@@ -384,6 +384,18 @@ class SettingsScreenTest {
         assertEquals(listOf<SettingsEvent>(SettingsEvent.SaveMoneyPlan), events)
     }
 
+    /** A rent or savings figure that cannot be read says so under its own field. */
+    @Test
+    fun `an unreadable rent or savings figure is explained under it`() {
+        page(
+            SettingsPage.MONTHLY_MONEY,
+            SettingsUiState(isLoading = false, rentOrEmiText = "2.5.0", fieldError = "rentOrEmi"),
+        )
+
+        compose.onNodeWithText(text(R.string.settings_amount_unreadable)).assertExists()
+        compose.onNodeWithText(text(R.string.settings_income_required)).assertDoesNotExist()
+    }
+
     @Test
     fun `a finished restore is announced`() {
         page(

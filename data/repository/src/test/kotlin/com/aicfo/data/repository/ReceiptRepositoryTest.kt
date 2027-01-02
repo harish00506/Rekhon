@@ -213,6 +213,20 @@ class ReceiptRepositoryTest {
             )
         }
 
+    /** The user is told it failed and saves again, so a payment left behind would be counted twice. */
+    @Test
+    fun `a payment whose photo cannot be attached is not kept`() =
+        runTest {
+            val draft = draft(newAccount())
+            database.openHelper.writableDatabase
+                .execSQL("CREATE TRIGGER refuse BEFORE INSERT ON attachments BEGIN SELECT RAISE(ABORT, 'full'); END")
+
+            assertTrue(repository.save(draft, SOME_BYTES) is Err)
+
+            assertEquals(emptyList<Any>(), transactions.liveTransactions())
+            assertTrue("and no photo either", blobDirectory().listFiles().orEmpty().isEmpty())
+        }
+
     @Test
     fun `the stored image can be read back`() =
         runTest {

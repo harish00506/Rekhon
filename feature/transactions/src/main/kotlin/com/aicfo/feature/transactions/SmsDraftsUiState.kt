@@ -26,7 +26,8 @@ import com.aicfo.data.repository.SmsDraft
  *         [isScanning]; [lastScanFound] — how many new drafts the last scan recorded, `null` before
  *         any scan, so the screen can say "nothing new" without claiming it never looked;
  *         [errorCode] — an `AppError.code`, never a message (P-01); [edits] — corrections the user
- *         has typed, keyed by draft id, absent until they touch a field.
+ *         has typed, keyed by draft id, absent until they touch a field;
+ *         [beingAdded] — the drafts whose payment is being written or was (2027-01-02).
  * Output: an immutable value.
  */
 data class SmsDraftsUiState(
@@ -41,6 +42,7 @@ data class SmsDraftsUiState(
     val isConfirmingAddAll: Boolean = false,
     val isAddingAll: Boolean = false,
     val lastBulk: SmsBulkOutcome? = null,
+    val beingAdded: Set<String> = emptySet(),
 ) {
     /**
      * Which of the screen's four faces to show.
@@ -93,6 +95,16 @@ data class SmsDraftsUiState(
      */
     fun editedAmount(draft: SmsDraft): Money? =
         MoneyFormatter.parse(editFor(draft).amountText)?.takeIf { it > Money.ZERO }
+
+    /**
+     * Whether [draftId] is on its way into the ledger, or already there.
+     * Why:    its row stays on screen until the list re-emits, so its buttons can still be tapped.
+     *         "Add all" owns every draft while it runs. A failed one leaves [beingAdded] and can be
+     *         tried again.
+     * Result: `true` when a tap on it must do nothing. Input: [draftId]. Output: [Boolean].
+     * Changelog: 2027-01-02 — Created.
+     */
+    fun isBeingAdded(draftId: String): Boolean = isAddingAll || draftId in beingAdded
 
     /**
      * Whether this draft can become a transaction.

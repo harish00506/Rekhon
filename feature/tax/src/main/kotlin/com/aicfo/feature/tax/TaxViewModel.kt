@@ -62,7 +62,13 @@ class TaxViewModel
             _uiState.update { it.copy(typed = it.typed + (field to TaxInputParser.digits(typed)), estimate = null) }
         }
 
-        /** Asks AI-TAX for both regimes, once, when there is a salary to ask about. */
+        /**
+         * Asks AI-TAX for both regimes, once, when there is a salary to ask about.
+         * Why:    a figure typed while the answer is on its way makes that answer about other figures,
+         *         so it is dropped rather than shown beside them (P-02).
+         * Result: the estimate, an error code, or nothing when a figure changed. Input/Output: none.
+         * Changelog: 2027-01-02 — The late answer is dropped.
+         */
         private fun estimate() {
             val state = _uiState.value
             if (!state.canEstimate || state.isEstimating) return
@@ -70,9 +76,11 @@ class TaxViewModel
             viewModelScope.launch {
                 val result = repository.estimate(salaryOf(state), deductionsOf(state))
                 _uiState.update {
-                    when (result) {
-                        is Ok -> it.copy(estimate = result.value, isEstimating = false)
-                        is Err -> it.copy(isEstimating = false, errorCode = result.error.code)
+                    when {
+                        it.typed != state.typed -> it.copy(isEstimating = false)
+                        result is Ok -> it.copy(estimate = result.value, isEstimating = false)
+                        result is Err -> it.copy(isEstimating = false, errorCode = result.error.code)
+                        else -> it
                     }
                 }
             }

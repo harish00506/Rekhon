@@ -78,6 +78,9 @@ class TransactionsViewModel
         // the balances were derived from (TIM-001).
         private val _uiState = MutableStateFlow(TransactionsUiState())
 
+        /** Rows whose delete is still being written, so a second tap is ignored. */
+        private val deleting = mutableSetOf<String>()
+
         /**
          * What the list is querying with (issue 3.6; FR-TXN-007).
          *
@@ -557,9 +560,16 @@ class TransactionsViewModel
          * Result: the row leaves the list with an Undo offered, or `errorCode` is set and it stays.
          * Input:  [transactionId]. Output: none (launches on `viewModelScope`).
          * Changelog: 2026-12-24 — Offers Undo, as deleting a selection already did (screen review).
+         *            2027-01-02 — A second tap does nothing; it reported "not found" over a delete
+         *            that had worked.
          */
         private fun delete(transactionId: String) {
-            viewModelScope.launch { deleteAndArmUndo(listOf(transactionId)) }
+            val isDeleted = transactionId in _uiState.value.undo?.ids.orEmpty()
+            if (isDeleted || !deleting.add(transactionId)) return
+            viewModelScope.launch {
+                deleteAndArmUndo(listOf(transactionId))
+                deleting -= transactionId
+            }
         }
     }
 

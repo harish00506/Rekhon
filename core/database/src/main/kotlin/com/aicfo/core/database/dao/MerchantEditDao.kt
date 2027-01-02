@@ -67,12 +67,13 @@ interface MerchantEditDao {
     ): Int
 
     /**
-     * Gives every plain row with this payee name one category.
+     * Gives every plain row with this payee name one category, or none.
      * Why:    transfers and split parents are left alone. A transfer has no category by design
      *         (issue 3.2), and a split parent's categories live on its lines (issue 3.3), so
      *         writing one there would show the money under two categories.
      * Result: the number of rows changed. Input: [profileId]; [merchantKey]; [categoryId];
      *         [nowUtcMillis]. Output: [Int].
+     * Changelog: 2027-01-02 — [categoryId] may be `null`, which removes the category.
      */
     @Query(
         "UPDATE transactions SET category_id = :categoryId, updated_at_utc_millis = :nowUtcMillis " +
@@ -84,7 +85,7 @@ interface MerchantEditDao {
     suspend fun recategoriseMerchant(
         profileId: String,
         merchantKey: String,
-        categoryId: String,
+        categoryId: String?,
         nowUtcMillis: Long,
     ): Int
 

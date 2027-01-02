@@ -13,10 +13,7 @@ import com.aicfo.core.datastore.ConsentFeature
 import com.aicfo.core.datastore.ConsentState
 import com.aicfo.core.datastore.ConsentStore
 import com.aicfo.core.datastore.LanguageSetting
-import com.aicfo.core.datastore.OnboardingProfile
 import com.aicfo.core.datastore.QuickSetupSeeds
-import com.aicfo.core.datastore.SettingsSnapshot
-import com.aicfo.core.datastore.SettingsStore
 import com.aicfo.core.datastore.ThemeSetting
 import com.aicfo.core.designsystem.theme.accent.HexColor
 import com.aicfo.core.designsystem.theme.accent.HexColorError
@@ -250,6 +247,41 @@ class SettingsViewModelTest {
             }
         }
 
+    /** "Saved" stayed on screen beside figures that had been changed since and were not saved. */
+    @Test
+    fun `the saved message goes as soon as a figure changes`() =
+        runTest {
+            val vm = viewModel(moneyPlan = { _, _, _ -> Ok(Unit) })
+            val edits =
+                listOf(
+                    SettingsEvent.MonthlyIncomeChanged("95000"),
+                    SettingsEvent.RentOrEmiChanged("25000"),
+                    SettingsEvent.TypicalSavingsChanged("10000"),
+                )
+            vm.onEvent(edits.first())
+
+            edits.forEach { edit ->
+                vm.onEvent(SettingsEvent.SaveMoneyPlan)
+                assertTrue(vm.uiState.value.savedAtLeastOnce)
+                vm.onEvent(edit)
+                assertFalse("$edit", vm.uiState.value.savedAtLeastOnce)
+            }
+        }
+
+    /** The refused field is the one marked, and typing in it clears the mark. */
+    @Test
+    fun `a refused rent marks the rent, not the income`() =
+        runTest {
+            val vm = viewModel(moneyPlan = { _, _, _ -> Err(AppError.Validation("rentOrEmi")) })
+            vm.onEvent(SettingsEvent.MonthlyIncomeChanged("95000"))
+
+            vm.onEvent(SettingsEvent.SaveMoneyPlan)
+            assertEquals("rentOrEmi", vm.uiState.value.fieldError)
+
+            vm.onEvent(SettingsEvent.RentOrEmiChanged("25000"))
+            assertNull(vm.uiState.value.fieldError)
+        }
+
     // --- the encrypted backup (issue 8.1; SEC-005, P-01) -------------------------------------------
 
     @Test
@@ -480,14 +512,14 @@ class SettingsViewModelTest {
         onEvent(SettingsEvent.BackupAcknowledged(checked = true))
     }
 
-    /** Result: a ViewModel over the fakes. The money writer is null-object: its own test covers it. */
-    private fun viewModel() =
+    /** Result: a ViewModel over the fakes. Input: [moneyPlan] — refuses to be called unless a test needs it. */
+    private fun viewModel(moneyPlan: MoneyPlanWriter = NeverCalledMoneyPlanWriter) =
         SettingsViewModel(
             settingsStore = settings,
             consentStore = consents,
             appLockStore = appLock,
             pinVerifier = pins,
-            moneyPlan = NeverCalledMoneyPlanWriter,
+            moneyPlan = moneyPlan,
             backupRepository = backups,
             cloudAssist = cloud,
         )
@@ -695,48 +727,6 @@ class SettingsViewModelTest {
             rentText: String,
             savingsText: String,
         ): Result<Unit, AppError> = error("the money writer must not be reached by these tests")
-    }
-
-    /** A settings store with nothing stored: the screen must cope with a profile that skipped setup. */
-    private class FakeSettingsStore : SettingsStore {
-        private val snapshot = MutableStateFlow(SettingsSnapshot())
-
-        override fun observe(): Flow<Result<SettingsSnapshot, AppError>> = snapshot.map { Ok(it) }
-
-        override suspend fun setProfileTimeZone(zoneId: String): Result<Unit, AppError> = Ok(Unit)
-
-        override suspend fun setCurrencyCode(currencyCode: String): Result<Unit, AppError> = Ok(Unit)
-
-        override suspend fun setPrivacyBlurEnabled(enabled: Boolean): Result<Unit, AppError> {
-            snapshot.value = snapshot.value.copy(privacyBlurEnabled = enabled)
-            return Ok(Unit)
-        }
-
-        override suspend fun setTheme(theme: ThemeSetting): Result<Unit, AppError> {
-            snapshot.value = snapshot.value.copy(theme = theme)
-            return Ok(Unit)
-        }
-
-        override suspend fun setLanguage(language: LanguageSetting): Result<Unit, AppError> {
-            snapshot.value = snapshot.value.copy(language = language)
-            return Ok(Unit)
-        }
-
-        override suspend fun setAccentHex(hex: String?): Result<Unit, AppError> {
-            snapshot.value = snapshot.value.copy(accentHex = hex)
-            return Ok(Unit)
-        }
-
-        override suspend fun setQuickSetupSeeds(seeds: QuickSetupSeeds): Result<Unit, AppError> {
-            snapshot.value = snapshot.value.copy(quickSetup = seeds)
-            return Ok(Unit)
-        }
-
-        override suspend fun completeOnboarding(profile: OnboardingProfile): Result<Unit, AppError> = Ok(Unit)
-
-        override suspend fun setDemoModeActive(active: Boolean): Result<Unit, AppError> = Ok(Unit)
-
-        override suspend fun setSmsScanCursor(smsId: Long): Result<Unit, AppError> = Ok(Unit)
     }
 
     private class FakeConsentStore : ConsentStore {
